@@ -2,7 +2,9 @@
 Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnakePresentation
+module
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnakePresentation
 
 
 /-!
@@ -37,6 +39,8 @@ therefore also satisfies `unSnakeSourceFromL₀ ≫ unSnakeδ_U = 0`
 lies in `ker(unSnakeδ_U)`, i.e. the composite `(Y ↪ unSnakeSource) ≫ unSnakeδ_U`
 vanishes (`unSnakeδ_U_comp_unSnakeAug_subtype`).
 -/
+
+@[expose] public section
 
 open CategoryTheory Limits Representation ContinuousCohomology TateCohomology
 

@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.LayerIso
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.RestrictionLimit
+public import CFT.RepresentationTheory.Homological.ContCohomology.LayerIso
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.RestrictionLimit
 
 
 /-!
@@ -48,6 +50,8 @@ The submodule inclusion `A^U ⊆ (res A)^{H∩U}` is `invariants_le_res`
 `layerGroupEquiv` (`CFT/ProfiniteCohomology/LayerIso.lean`); the fixed-layer
 module is Mathlib's `Rep.quotientToInvariants`.
 -/
+
+@[expose] public section
 
 open CategoryTheory Rep Representation
 

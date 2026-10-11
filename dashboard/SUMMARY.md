@@ -1,6 +1,6 @@
 # Technical debt — live summary
 
-Generated **2026-10-10** at `af3d488ce` · interactive dashboard: `dashboard/index.html` in your checkout (self-contained — just open it in a browser) · playbook, ledger & log: [`TechDebt.md`](../TechDebt.md)
+Generated **2026-10-10** at `c07576d74` · interactive dashboard: `dashboard/index.html` in your checkout (self-contained — just open it in a browser) · playbook, ledger & log: [`TechDebt.md`](../TechDebt.md)
 
 > This file is regenerated together with the dashboard (`python3 dashboard/generate.py`); GitHub renders it for everyone with read access.
 
@@ -10,15 +10,15 @@ Generated **2026-10-10** at `af3d488ce` · interactive dashboard: `dashboard/ind
 |---|---:|---:|
 | change *(soft)* | 1696 | 428 |
 | respectTransparency | 576 | 245 |
-| erw | 232 | 54 |
+| erw | 235 | 55 |
 | linter | 143 | 63 |
 | maxHeartbeats | 34 | 25 |
 | maxRecDepth | 15 | 13 |
 | synth maxHeartbeats | 2 | 2 |
 | other | 1 | 1 |
-| **total (strict)** | **1003** | **320** |
+| **total (strict)** | **1006** | **320** |
 
-Severity: 414 medium · 589 low · 1696 soft
+Severity: 414 medium · 592 low · 1696 soft
 
 *soft = recommended cleanup, not strict debt (`change` restates a goal up to defeq); excluded from the strict total.*
 
@@ -67,6 +67,7 @@ whole module — so `file-level` is the column that tracks progress.
 | **Port slab 16 (PR #36)** — slab 16 — 29 modules (levels 41–43): lake build OK (4792 jobs); GATE PASS; 1 licensed sorry (ResCupCompat); hidden ours 0, declared ours 3; rules 2–5 OK. Counts recomputed by generate.py from the tree. | 2026-10-06 | 819 | 0 | 310 | 1 | 1466 |
 | **Port slab 17 (PR #37)** — 100 modules (levels 44–49, 43.5 kloc): build 4888 jobs green, GATE PASS, rules 2-4 OK, 0 sorries; 1 Lean change (@[implicit_reducible] on apexNatIso) | 2026-10-06 | 840 | 0 | 298 | 0 | 1576 |
 | **Port slab 18 (PR #38)** — Slab 18 merged (#38): 98 modules, levels 50-59; §F40 debt batches rode along; tateSurjInflation seam fixed. | 2026-10-07 | 833 | 0 | 291 | 0 | 1638 |
+| **module system (mechanical baseline)** — branch modulesystem/mechanical-baseline (cut from the #41 dashboard-refresh 6dbe28c60 (post #40 reshape)): every CFT module on Lean's module system (module header, public import, blanket @[expose] public section) to match Mathlib master; requiresModuleSystem=true. Whole-tree lake build green (5260 jobs), census 0 sorries/0 axioms, no statement weakened. 1270 files = 1053 mechanical + 217 hand-fixed. Debt: +1 erw (TotalComplexAssembly, @[expose]-forced, simp no-progress); set_option/change neutral. Mechanical baseline only — per-decl @[expose]/private narrowing deferred (open_items). | 2026-10-10 | 771 | 0 | 235 | 0 | 1696 |
 
 ## Port seams — PORT_STANDARD rules 2–4
 
@@ -145,9 +146,9 @@ Inherited hidden `ours` seams in pre-existing modules: **134** remaining of 372 
 
 | site | option | declaration |
 |---|---|---|
-| [Induced.lean:1309](https://github.com/mathlib-initiative/CFT_clean/blob/main/CFT/RepresentationTheory/Homological/TateCohomology/Induced.lean#L1309) | `unusedFintypeInType false` | `isInduced_biprod` |
-| [CompleteResolutionTateBridgeGroupIsoRelabel.lean:138](https://github.com/mathlib-initiative/CFT_clean/blob/main/CFT/RepresentationTheory/Homological/TateCohomology/CompleteResolutionTateBridgeGroupIsoRelabel.lean#L138) | `unusedDecidableInType false` | `completeStandardHomComplex_d_apply` |
-| [CorestrictionTransfer.lean:210](https://github.com/mathlib-initiative/CFT_clean/blob/main/CFT/RepresentationTheory/Homological/TateCohomology/CorestrictionTransfer.lean#L210) | `unusedSectionVars false` | `include` |
+| [Induced.lean:1313](https://github.com/mathlib-initiative/CFT_clean/blob/main/CFT/RepresentationTheory/Homological/TateCohomology/Induced.lean#L1313) | `unusedFintypeInType false` | `isInduced_biprod` |
+| [CompleteResolutionTateBridgeGroupIsoRelabel.lean:142](https://github.com/mathlib-initiative/CFT_clean/blob/main/CFT/RepresentationTheory/Homological/TateCohomology/CompleteResolutionTateBridgeGroupIsoRelabel.lean#L142) | `unusedDecidableInType false` | `completeStandardHomComplex_d_apply` |
+| [CorestrictionTransfer.lean:214](https://github.com/mathlib-initiative/CFT_clean/blob/main/CFT/RepresentationTheory/Homological/TateCohomology/CorestrictionTransfer.lean#L214) | `unusedSectionVars false` | `include` |
 
 ## Fix order — set_option debt, bottom-up by dependency level
 
@@ -185,15 +186,15 @@ Level 0 imports no debt-carrying file; fix those first (blast = transitive impor
 
 `–` = no dependency level: the module carries no core `set_option` flag (its debt is `erw`, `change` or linter suppressions only), which does not propagate through imports.
 
-## erw defeq bridges — 232 sites in 54 files
+## erw defeq bridges — 235 sites in 55 files
 
 Each `erw` marks statements that differ up to defeq; removal recipe in [`TechDebt.md`](../TechDebt.md) §10. Densest files:
 
 | module | erw rewrites |
 |---|---:|
+| `RepresentationTheory.Homological.ContCohomology.HomologyRestrictionShapiroDesc` | 22 |
 | `RepresentationTheory.Homological.TateCohomology.Tate` | 22 |
 | `RepresentationTheory.Homological.TateCohomology.Transfer` | 22 |
-| `RepresentationTheory.Homological.ContCohomology.HomologyRestrictionShapiroDesc` | 20 |
 | `RepresentationTheory.Homological.ContCohomology.Cup.Compat` | 19 |
 | `RepresentationTheory.Homological.TateCohomology.TateResCorBridge` | 8 |
 | `RepresentationTheory.Homological.ContCohomology.Cup.DeflationTateNegBridge` | 7 |
@@ -266,3 +267,4 @@ the look-alikes below are deliberately kept.
 | M | **Defects in the dashboard's tools** — A source review (2026-09-26) found that `sweep_erw.py` misses one-line `set_option … in erw`; mangles `at h <;> tac` and continuation-line `at` clauses; renders same-line calls at stale columns; hides timeouts; checks only each swept file's own text against the `--lake-root` copy, not the modules it imports; and, in `apply` without `--include-defs`, writes a combination that was never compiled together. Its verdicts are compile-only. `generate.py`'s `find_covered_decl` skips any line that starts with `@[`, so a flag above `@[simp] lemma foo …` is attributed to the next line's first token (the flag above `standardComplexRelabelIso_hom_f` is keyed `…::(standardComplexRelabelIso` in `annotations.json`): fix the finder, then re-key that annotation. `sweep_set_options.py`'s phase A pins an error on every removed flag that covers the erroring declaration, so a flag that shares a declaration with a load-bearing one is rejected without being tried alone (§C15). `sigcheck.lean` drops private declarations and hashes `pp.all` strings, which elide; move the sweeps onto the `Expr.hash` over every constant that §C18–§C21 used, and print its coverage. Until these are fixed, re-test every sweep verdict with the flag-on `with_implicit` check (TechDebt Part II §8, §14). |
 | M | **Fix queue still ordered by the import-graph blast radius** — The blast radius counts importing modules, which says little about the declarations that actually use a flagged one (`AFTK.md` §4.3), and many flagged declarations are leaves. A batched `lake exe aftk rdeps module CFT --stdin --jsonl` answers every flagged declaration in seconds: add it to `generate.py` as an optional pass cached by commit, with a leaf badge, and read each row's `status` (`AFTK.md` §6.1). aftk's finding `key` could also replace `module::option=value::decl` as the annotation identity. Lower priority: run `sweep_set_options.py` on aftk's warm workers (`AFTK.md` §6.4), keeping the cold path for the timing gate and the checks of `AFTK.md` §7.1–§7.3. |
 | M | **Debt the scanner cannot see** — `generate.py` counts `set_option`, `erw`, `change` and `sorry`. It does not see the seams that replaced flags: `attribute [local implicit_reducible]` on Mathlib definitions (`CategoryTheory.ihom`/`Rep.ihom` in `DimensionShift`, still untagged upstream, TechDebt Part IV M10–M11; `ConnectData` in `FiniteRepZeroModelTate`; `HomologicalComplex.single` in `ChainComplexConnectHomotopy`; the file-level and section tags in `ShapiroGlue` and `Shapiro`), or the `rw!` in `homologyUnop_hom_naturality`. Nor does it see the defeq abuse TechDebt §C18, §C20 and §C21 listed next to their edits: a `have` that restates an equation up to defeq (`hL := rfl` in `isoExt_inv_naturality_general`, passed as an argument; the restated `hSh` in `corSh_comm_δ` and `hDG`/`hDH` in `Transfer`, consumed by `rw`/`erw`), and closers that need default transparency (`exact`, `rfl`, `fin_cases … rfl`; the terminal `rfl` of `groupCohomologyIso_barResolution_hom`). Count the syntactic forms in the generator, and give the rest a soft class or annotations, so they stop living only in the log. |
+| L | **Module-system narrowing layer (deferred from the mechanical baseline)** — The `modulesystem/mechanical-baseline` migration (TechDebt §C25) put every CFT module on Lean's module system but did so at a *maximally permissive* baseline: a blanket `@[expose] public section` in 1053+ files, 269 de-privatisations across 199 files (≥16 renamed with a module-path suffix to avoid global-name collisions once public, e.g. `coeffM → coeffMFiniteLayer`), and brittle elaboration-order workarounds that `@[expose]` forced (explicit-`show` eqToHom ×16, default-transparency `; rfl` ×6, `(n := r)` scalar pins ×4, one `_proof_N` term-mode conversion). Upstream idiom exposes only the signatures downstream bodies need and keeps proof-only decls private. Narrowing: replace the blanket `@[expose]` with per-decl `@[expose]`/`public`; re-scope the de-privatised decls (private where their bodies need not be public, stable public names where they do); retire the workarounds once the blanket expose is gone. None of this is visible to `generate.py`. |

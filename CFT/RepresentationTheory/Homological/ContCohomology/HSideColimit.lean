@@ -3,10 +3,12 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.Colimit
+module
 
-import Mathlib.Topology.Algebra.ClopenNhdofOne
-import Mathlib.CategoryTheory.Filtered.Final
+public import CFT.RepresentationTheory.Homological.ContCohomology.Colimit
+
+public import Mathlib.Topology.Algebra.ClopenNhdofOne
+public import Mathlib.CategoryTheory.Filtered.Final
 
 /-!
 # Part 7: the `H`-side finite-layer colimit (`profinite-cohom:functor-limit` clause (b), step 1)
@@ -58,6 +60,8 @@ The cofinality uses `IsTopologicalGroup.exist_openNormalSubgroup_sub_open_nhds_o
 `finiteLayerCocone` and its colimit property `isColimit_finiteLayerCocone` are
 from `CFT/ProfiniteCohomology/Colimit.lean` (clause (a)).
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Rep groupCohomology
 

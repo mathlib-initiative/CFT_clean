@@ -3,7 +3,9 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import Mathlib.RepresentationTheory.Rep.Iso
+module
+
+public import Mathlib.RepresentationTheory.Rep.Iso
 
 /-!
 # Foundations: explicit generator formulas for `Rep.diagonalHomEquiv`
@@ -37,6 +39,8 @@ duality iso). They are pure characterizations of the existing Mathlib
 `Rep.diagonalHomEquiv`, `Rep.diagonalSuccIsoFree`, `Rep.freeLift`
 (`Mathlib.RepresentationTheory.Rep.Iso`).
 -/
+
+@[expose] public section
 
 open CategoryTheory
 

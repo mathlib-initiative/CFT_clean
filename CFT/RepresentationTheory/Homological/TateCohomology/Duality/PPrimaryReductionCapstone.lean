@@ -3,13 +3,15 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.PairingCompatQuotient
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.PrimaryComponentPackaging
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.PairingCompatQuotient
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.HomRepPPartIsoProf
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.PrimaryComponentPackaging
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.PrimeToPTorsionPPartIsoDisc
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.HomRepPPartIsoProf
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.PrimeToPTorsionPPartIsoDisc
 
 
 /-!
@@ -61,6 +63,8 @@ into the commuting square and the reduction lemma that `dual-5-1-3` consumes to
 * `aSidePPrimaryIsoDisc` / `aSidePrimaryComponentQMap`
   (`CFT/Duality/PrimeToPTorsionPPartIsoDisc.lean`).
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
 open ClassFieldTheory ContinuousCohomology

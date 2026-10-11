@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import Mathlib.Topology.Homeomorph.Lemmas
-import Mathlib.Topology.Separation.Hausdorff
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UniversalNorms
+module
+
+public import Mathlib.Topology.Homeomorph.Lemmas
+public import Mathlib.Topology.Separation.Hausdorff
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UniversalNorms
 
 
 /-!
@@ -31,6 +33,8 @@ These are faithful: they only equip the blueprint's `C^G` with the topology the
 level-compact hypothesis already provides on each layer, and record closedness of
 the denominator, a genuine premise of the blueprint's compactness argument.
 -/
+
+@[expose] public section
 
 open Representation ContinuousCohomology
 

@@ -3,7 +3,9 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import Mathlib.CategoryTheory.Abelian.Projective.Resolution
+module
+
+public import Mathlib.CategoryTheory.Abelian.Projective.Resolution
 
 /-!
 # Homotopy of lifts into an acyclic (non-projective) target complex
@@ -29,6 +31,8 @@ This is a general, reusable homological-algebra lemma, consumed by the change-of
 normal-form witness argument (comparing lifts into `res_ψ P₂.complex`, which is acyclic
 but not projective).
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Category
 open CategoryTheory.Projective CategoryTheory.ProjectiveResolution

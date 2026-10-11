@@ -3,13 +3,15 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.GeneralBijectivityPosPrimary
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.PrimaryComponentOneIso
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.GeneralBijectivityPosPrimary
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.SeamZeroPSylowComapCtsMap
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.PrimaryComponentOneIso
 
-import Mathlib.Topology.Algebra.Group.CompactOpen
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.SeamZeroPSylowComapCtsMap
+
+public import Mathlib.Topology.Algebra.Group.CompactOpen
 
 /-!
 # Budget-safe ladder maps & θ-verticals for the `i = 2` boundary five-lemma
@@ -88,6 +90,8 @@ degree-1 dual `D(R,1)(p)` and the *profinite* degree-`0` comap dual `D(A,0)(p)`
   the prerequisite `dual-5-2-2-5-1-1` and `g₂` is built there.  (See the comment
   at the end of this file where `g₂` will live.)
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
 open ClassFieldTheory ContinuousCohomology

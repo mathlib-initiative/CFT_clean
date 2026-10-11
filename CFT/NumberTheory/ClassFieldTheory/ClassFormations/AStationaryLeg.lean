@@ -3,17 +3,19 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.InflationIsoTrivialLayer
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.Colimit
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.InflationIsoTrivialLayer
 
-import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInfResMidColimit
+public import CFT.RepresentationTheory.Homological.ContCohomology.Colimit
 
-import CFT.RepresentationTheory.Homological.ContCohomology.Tate
+public import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInfResMidColimit
 
-import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInflationRestriction
+public import CFT.RepresentationTheory.Homological.ContCohomology.Tate
 
-import Mathlib.CategoryTheory.Limits.Constructions.EventuallyConstant
+public import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInflationRestriction
+
+public import Mathlib.CategoryTheory.Limits.Constructions.EventuallyConstant
 
 /-!
 # A-side stationary colimit leg (`cf:nakayama-tate-profinite`, `i = 1`)
@@ -50,6 +52,8 @@ isomorphism, and its inverse packages `tateProfinite A 1` as the finite layer
   `tateProfinite A 1 ≃+ (finiteLayerSystem A 1).obj (op U₀)` (headline, this task,
   deliverable of `class-formations-8-2-2`).
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Rep
 

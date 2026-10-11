@@ -3,10 +3,12 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.LayerShortExact
+module
 
-import Mathlib.CategoryTheory.Limits.Final
-import Mathlib.CategoryTheory.ObjectProperty.FullSubcategory
+public import CFT.RepresentationTheory.Homological.ContCohomology.LayerShortExact
+
+public import Mathlib.CategoryTheory.Limits.Final
+public import Mathlib.CategoryTheory.ObjectProperty.FullSubcategory
 
 /-!
 # The cofinal trivializing-`U` subsystem (`A^U = A`)
@@ -42,6 +44,8 @@ the `i ≤ 0` limit leg.
 
 Cycle-safe: `ClassFormations`-local, no `CFT/Duality/` import.  No new axioms.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits ContinuousCohomology
 

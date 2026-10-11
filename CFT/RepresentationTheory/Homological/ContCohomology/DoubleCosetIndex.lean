@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.TateNegOneCounit
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.CorestrictionLimit
+public import CFT.RepresentationTheory.Homological.ContCohomology.TateNegOneCounit
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.CorestrictionLimit
 
 
 /-!
@@ -35,6 +37,8 @@ Note on the `subgroupOf` orientation: the parent task writes the fiber as
 the intersection `K ∩ U`, count `|U| / |U ∩ K|`) is `rightCosets (K.subgroupOf U)`, and
 that is what is provided here.  Both subgroups have the same order `|K ∩ U|`.
 -/
+
+@[expose] public section
 
 
 namespace ContinuousCohomology

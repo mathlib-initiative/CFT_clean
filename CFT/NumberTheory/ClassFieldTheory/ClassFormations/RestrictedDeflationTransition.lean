@@ -3,17 +3,19 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RestrictedDeflation
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RestrictedDeflationNeg
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RestrictedDeflation
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LevelCompact
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RestrictedDeflationNeg
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ThreadNormImage
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LevelCompact
 
-import CFT.RepresentationTheory.Homological.TateCohomology.TateGroupIsoNegOne
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ThreadNormImage
 
-import CFT.RepresentationTheory.Homological.TateCohomology.TateNegModel
+public import CFT.RepresentationTheory.Homological.TateCohomology.TateGroupIsoNegOne
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.TateNegModel
 
 
 /-!
@@ -61,6 +63,8 @@ the `i ≤ 0` assembly of `ContinuousCohomology.deflation` /
 `tateProfiniteTransition_comp`).
 -/
 
+@[expose] public section
+
 open CategoryTheory CategoryTheory.Limits Representation ContinuousCohomology TateCohomology
 
 namespace ClassFieldTheory
@@ -68,7 +72,7 @@ namespace ClassFieldTheory
 /-- `Fintype` from `Finite`, module-local: Mathlib's Tate API binds `[Fintype _]`, while this
 module binds `[Finite _]` (`port-source`'s signatures; replaces its file-level
 `attribute [local instance] Fintype.ofFinite`, PORT_STANDARD.md rule 1). -/
-private noncomputable local instance instFintypeOfFiniteRestrictedDeflationTransition (α : Type*)
+noncomputable local instance instFintypeOfFiniteRestrictedDeflationTransition (α : Type*)
     [Finite α] : Fintype α :=
   Fintype.ofFinite α
 
@@ -2782,7 +2786,7 @@ morphism (before descending through the surjection `e =
 conjugating the coefficient morphism `φU` by the two restricted third-isomorphism
 coefficient isos `restrictedInfTransCoeffIso`. -/
 -- blueprint.tex cf:flexibility (naturality; φ-morphism middle map on restricted layer, i ≤ -2)
-private noncomputable def subrepUDResHom :
+noncomputable def subrepUDResHom :
     (Rep.resFunctor
       (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup
         h).symm.toMonoidHom).obj
@@ -3098,7 +3102,7 @@ through the surjection `e =
 the two restricted third-isomorphism coefficient isos `restrictedInfTransCoeffIso`
 (over `A`, `A'`), living over `G/U`; `res e` of the descended middle iso is this
 composite by construction. -/
-private noncomputable def subrepUDResIso :
+noncomputable def subrepUDResIso :
     (Rep.resFunctor
       (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup
         h).symm.toMonoidHom).obj

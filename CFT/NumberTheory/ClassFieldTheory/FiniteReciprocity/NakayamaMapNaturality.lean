@@ -3,7 +3,9 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.FiniteReciprocity.Naturality
+module
+
+public import CFT.NumberTheory.ClassFieldTheory.FiniteReciprocity.Naturality
 
 
 /-!
@@ -34,6 +36,8 @@ restriction of scalars, which is not part of this factor.
 * `Rep.resCoindAdjunction`, `Rep.coindFunctor`, `Rep.resFunctor` (Mathlib);
 * `ClassFieldTheory.tateZeroEvalIso`, `evalZC` (`NakayamaMap.lean`).
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
   TateCohomology TateCohomology groupCohomology

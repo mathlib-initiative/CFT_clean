@@ -3,7 +3,9 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.ColimitBridge
+module
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.ColimitBridge
 
 
 /-!
@@ -38,6 +40,8 @@ in `groupCohomology (Rep.quotientToInvariants A U) n`.
 -- blueprint.tex profinite-cohom:colim / profinite-cohom:torsion (finite-layer
    continuous = ordinary cohomology)
 -/
+
+@[expose] public section
 
 open CategoryTheory Rep Representation ContinuousCohomology groupCohomology TopRep
 

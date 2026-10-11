@@ -3,17 +3,19 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.Cup.CompatLayerDeltaBothSeamPosLC
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateDeltaZeroConcrete
+public import CFT.RepresentationTheory.Homological.ContCohomology.Cup.CompatLayerDeltaBothSeamPosLC
 
-import CFT.RepresentationTheory.Homological.ContCohomology.Cup.SeamCtsEngineInputS
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateDeltaZeroConcrete
 
-import CFT.RepresentationTheory.Homological.ContCohomology.Cup.SeamCtsEngineInputT
+public import CFT.RepresentationTheory.Homological.ContCohomology.Cup.SeamCtsEngineInputS
 
-import CFT.RepresentationTheory.Homological.ContCohomology.Cup.LayerCupToDiagonal
+public import CFT.RepresentationTheory.Homological.ContCohomology.Cup.SeamCtsEngineInputT
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.DiagonalChain
+public import CFT.RepresentationTheory.Homological.ContCohomology.Cup.LayerCupToDiagonal
+
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.DiagonalChain
 
 
 /-!
@@ -71,6 +73,8 @@ lift ∪ (dβ)` yields the Leibniz identity WITHOUT any invariants short-exactne
 (the connecting map is the coboundary of a cochain lift, not the SES connecting
 morphism).  `route-1-2` rewires the seam engine onto this node.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits MonoidalCategory
 open TateCohomology groupCohomology ContinuousCohomology

@@ -3,13 +3,15 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FlexibilityAugSurj
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateProfiniteNegOneIsoQuot
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FlexibilityAugSurj
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NegOneFlexibilityQuot
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateProfiniteNegOneIsoQuot
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RestrictedDeflationTransition
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NegOneFlexibilityQuot
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RestrictedDeflationTransition
 
 
 /-!
@@ -58,6 +60,8 @@ negOneLimitOverSubMod, augLimitSubModOver, augLimitSub_le_augLimit}`,
 `ClassFieldTheory.{tateProfiniteNegOneIsoQuot, negOneLimitSub, augLimitSub}`.
 No new limit/norm machinery.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
 open ContinuousCohomology

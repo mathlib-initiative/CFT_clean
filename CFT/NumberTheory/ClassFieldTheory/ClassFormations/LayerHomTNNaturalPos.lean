@@ -3,7 +3,9 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LayerHomTNNatural
+module
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LayerHomTNNatural
 
 
 /-!
@@ -70,6 +72,8 @@ exactly, as demanded by the parent task.  This module lives in the
 `ClassFormations` part and imports no `CFT/Duality/` module, avoiding the import
 cycle.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Rep Opposite ContinuousCohomology
 

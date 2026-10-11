@@ -3,18 +3,20 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import Mathlib.CategoryTheory.CofilteredSystem
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NegOneFibreSystem
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNSurjective
+public import Mathlib.CategoryTheory.CofilteredSystem
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NegOneFibreSystem
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESLimitExactNormSideExact
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNSurjective
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESLimitExactResidualFibreSystem
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESLimitExactNormSideExact
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESLimitExactNormSideExactFibre
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESLimitExactResidualFibreSystem
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Tate
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESLimitExactNormSideExactFibre
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.Tate
 
 
 /-!
@@ -64,6 +66,8 @@ coherent norm-kernel lift to it through the exact SES of norm limits (**STEP
 for the precise remaining formulation, including the divisibility-module
 caveat).
 -/
+
+@[expose] public section
 
 open CategoryTheory Representation ContinuousCohomology
 

@@ -4,7 +4,9 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
 -- Route-P-justified [Fintype] residual: see gate p15-finite-refactor-1-2-gate (2026-07-25).
-import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolutionSeam
+module
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolutionSeam
 
 
 /-!
@@ -40,6 +42,8 @@ The structural rewrite lemmas exposed here (`X`, `d`, and the seam identity
 `d 0 (-1) = ε ≫ μ`) are consumed by the sibling completeness-proof tasks
 `foundations-10-1-3-1-1-1-1-1-1-2`, `-3`, `-4`.
 -/
+
+@[expose] public section
 
 open CategoryTheory
 

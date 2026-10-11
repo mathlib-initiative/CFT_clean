@@ -7,10 +7,12 @@ Authors: CFT contributors
 -- modifiedHomologyZeroIsoCompleteStandardHomNegOne is consumed with a bound
 -- [Fintype] by CompleteResolutionTateBridgeCoindNegOne (-> ProfiniteCohomology);
 -- kept [Fintype] per operator STANDING generalization (commit 2343add70).
-import CFT.Algebra.Homology.ShortComplex.HomologicalComplex
-import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolutionTateBridge
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.ModifiedHomologyZero
+public import CFT.Algebra.Homology.ShortComplex.HomologicalComplex
+public import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolutionTateBridge
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.ModifiedHomologyZero
 
 
 /-!
@@ -57,6 +59,8 @@ reuse of `tateComplexScNegOneIso` and the naturality of `homologyIsoSc'`.
   presentation identity (the deliverable).
   -- blueprint.tex foundations:tate-def (Def. 1.11) — degree-`(-1)` Hom bridge
 -/
+
+@[expose] public section
 
 open CategoryTheory
 open ContinuousCohomology

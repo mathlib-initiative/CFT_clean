@@ -3,23 +3,25 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.Tate
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.Deflation
+public import CFT.RepresentationTheory.Homological.ContCohomology.Tate
 
-import CFT.RepresentationTheory.Homological.ContCohomology.LayerShortExact
+public import CFT.RepresentationTheory.Homological.ContCohomology.Deflation
 
-import CFT.RepresentationTheory.Homological.ContCohomology.FiniteLayers
+public import CFT.RepresentationTheory.Homological.ContCohomology.LayerShortExact
 
-import CFT.RepresentationTheory.Homological.ContCohomology.TateDeltaDeflationZeroOne
+public import CFT.RepresentationTheory.Homological.ContCohomology.FiniteLayers
 
-import CFT.RepresentationTheory.Homological.ContCohomology.TateSeamH1ChangeOfGroup
+public import CFT.RepresentationTheory.Homological.ContCohomology.TateDeltaDeflationZeroOne
 
-import CFT.RepresentationTheory.Homological.ContCohomology.TateFunctor
+public import CFT.RepresentationTheory.Homological.ContCohomology.TateSeamH1ChangeOfGroup
 
-import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInfResDiagram
+public import CFT.RepresentationTheory.Homological.ContCohomology.TateFunctor
 
-import Mathlib.CategoryTheory.Whiskering
+public import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInfResDiagram
+
+public import Mathlib.CategoryTheory.Whiskering
 
 /-!
 # The reusable finite-layer Tate deflate–boundary–inflate square
@@ -43,6 +45,8 @@ content (all declarations relocated verbatim):
 None of these reference any `TateConnecting` declaration, so this module does not
 (directly or transitively) import `TateConnecting`.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Rep TateCohomology
 

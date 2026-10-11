@@ -3,7 +3,9 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.Cup.CompatLeibnizCore
+module
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.Cup.CompatLeibnizCore
 
 
 /-!
@@ -46,6 +48,8 @@ machine-checked composition of `cochainCup_delta_both_heart`, `fixedTensorPairin
 `exists_connecting_cochain_datum_deflFiberSum` / `deflNegCochain`.
 -/
 
+@[expose] public section
+
 open CategoryTheory CategoryTheory.Limits MonoidalCategory
 
 namespace ContinuousCohomology
@@ -54,7 +58,7 @@ namespace ContinuousCohomology
 -- `attribute [local instance] Fintype.ofFinite`, which the port standard (rule 1) forbids.
 -- A named `local instance` supplies the same `Fintype.ofFinite` datum (idiom of
 -- `CFT/ProfiniteCup/DeflationFiberSum.lean`).
-private noncomputable local instance instFintypeOfFiniteCPDBH (α : Type*) [Finite α] :
+noncomputable local instance instFintypeOfFiniteCPDBH (α : Type*) [Finite α] :
     Fintype α :=
   Fintype.ofFinite α
 

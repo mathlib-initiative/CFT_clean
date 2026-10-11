@@ -3,15 +3,17 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousRestriction
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.ResSylow
+public import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousRestriction
 
-import CFT.RepresentationTheory.Homological.ContCohomology.ResSylowClosed
+public import CFT.RepresentationTheory.Homological.ContCohomology.ResSylow
 
-import CFT.RepresentationTheory.Homological.ContCohomology.Torsion
+public import CFT.RepresentationTheory.Homological.ContCohomology.ResSylowClosed
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Sylow
+public import CFT.RepresentationTheory.Homological.ContCohomology.Torsion
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.Sylow
 
 
 /-!
@@ -54,6 +56,8 @@ The two inputs marked above are the dependencies of this node
 pure torsion-theory step is already general and `sorry`-free.  The proof was
 completed in the covering child task `foundations-13-4-1-1`.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Rep ContinuousCohomology
 

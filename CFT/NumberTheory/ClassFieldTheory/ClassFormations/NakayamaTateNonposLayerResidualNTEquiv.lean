@@ -3,21 +3,23 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NakayamaTateNonposResidualASideLeg
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NakayamaTateNonposResidualHgamma
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NakayamaTateNonposResidualASideLeg
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NakayamaTateNonposResidualCoeffIsoBridge
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NakayamaTateNonposResidualHgamma
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ResidualNakayamaTatePontryagin
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NakayamaTateNonposResidualCoeffIsoBridge
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FiniteNakayamaTatePontryaginNatDefl
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ResidualNakayamaTatePontryagin
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNPosResidualASideMatch
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FiniteNakayamaTatePontryaginNatDefl
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NakayamaTateNonposResidualNTRecon
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNPosResidualASideMatch
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ResidualResClassInputs
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NakayamaTateNonposResidualNTRecon
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ResidualResClassInputs
 
 
 /-!
@@ -38,6 +40,8 @@ residual equiv via the class-module transport (B)
 transport (A) `nakayamaTatePontryaginEquiv_moduleIso_naturality`, and substitutes
 the A-side leg identity `cofinalNonposASideLeg` (`-3-2-2`).
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Rep Opposite
 open TateCohomology TateCohomology ClassFieldTheory ContinuousCohomology
@@ -63,7 +67,7 @@ private lemma module_free_fixedRep_nonpos {Γ : Type} [Group Γ] (M : Rep ℤ Γ
     Module.isTorsionFree_int_iff_isAddTorsionFree.mp
       (by convert (inferInstance : Module.IsTorsionFree ℤ M) using 2; exact Subsingleton.elim _ _)
   have hTFM : Module.IsTorsionFree ℤ ↑M :=
-    ⟨fun r hr x y h => zsmul_right_injective (by simpa [isRegular_iff_ne_zero] using hr)
+    ⟨fun r hr x y h => zsmul_right_injective (n := r) (by simpa [isRegular_iff_ne_zero] using hr)
       (by simpa only [← Int.cast_smul_eq_zsmul ℤ, Int.cast_id] using h)⟩
   have : Module.IsTorsionFree ℤ (Rep.quotientToInvariants M N) :=
     ⟨fun r hr x y h => Subtype.ext (hTFM.isSMulRegular hr (by
@@ -194,7 +198,7 @@ theorem cofinalNonposLayerResidualNTEquiv_naturality (i : ℤ) (hi : i ≤ 0)
           convert (inferInstance : Module.IsTorsionFree ℤ A) using 2
           exact Subsingleton.elim _ _)
     haveI hTFA : Module.IsTorsionFree ℤ ↑A :=
-      ⟨fun r hr x y h => zsmul_right_injective (by simpa [isRegular_iff_ne_zero] using hr)
+      ⟨fun r hr x y h => zsmul_right_injective (n := r) (by simpa [isRegular_iff_ne_zero] using hr)
         (by simpa only [← Int.cast_smul_eq_zsmul ℤ, Int.cast_id] using h)⟩
     -- the invariants submodule inherits torsion-freeness (scalar action computed in `A`)
     haveI : Module.IsTorsionFree ℤ (Rep.quotientToInvariants A (V.obj : Subgroup G)) :=

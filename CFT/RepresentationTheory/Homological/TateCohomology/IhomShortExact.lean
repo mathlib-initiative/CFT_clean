@@ -3,14 +3,16 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import Mathlib.RepresentationTheory.Rep.Basic
-import Mathlib.RepresentationTheory.Rep.Iso
-import Mathlib.CategoryTheory.Monoidal.Closed.Basic
-import Mathlib.Algebra.Homology.ShortComplex.ShortExact
-import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
-import Mathlib.Algebra.Module.Injective
-import Mathlib.LinearAlgebra.Isomorphisms
-import Mathlib.CategoryTheory.Abelian.ShortExact
+module
+
+public import Mathlib.RepresentationTheory.Rep.Basic
+public import Mathlib.RepresentationTheory.Rep.Iso
+public import Mathlib.CategoryTheory.Monoidal.Closed.Basic
+public import Mathlib.Algebra.Homology.ShortComplex.ShortExact
+public import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
+public import Mathlib.Algebra.Module.Injective
+public import Mathlib.LinearAlgebra.Isomorphisms
+public import Mathlib.CategoryTheory.Abelian.ShortExact
 
 /-!
 # Contravariant internal-hom `Hom(-, V)` of a short complex (`triviality:p-elementary`)
@@ -41,6 +43,8 @@ retraction of `X.f`. This is the infrastructure needed by the triviality lift
 
 blueprint.tex triviality:p-elementary (Step 2, Hom(-,V) of the ambient SES)
 -/
+
+@[expose] public section
 
 universe u v
 

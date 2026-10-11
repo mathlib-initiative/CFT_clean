@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousCohomologyTransport
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.TopologicalModels
+public import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousCohomologyTransport
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.TopologicalModels
 
 
 /-!
@@ -54,6 +56,8 @@ the group iso is a homeomorphism regardless of whether `S` is closed. The
 deliverable's `IsClosed (S : Set ↥H)` witness is therefore omitted as
 unnecessary (the resulting lemma is strictly more general).
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
 

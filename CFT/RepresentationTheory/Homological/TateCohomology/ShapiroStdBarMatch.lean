@@ -3,21 +3,23 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.ShapiroThetaStdReindex
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.ShapiroThetaStdPresentation
+public import CFT.RepresentationTheory.Homological.TateCohomology.ShapiroThetaStdReindex
 
-import CFT.RepresentationTheory.Homological.TateCohomology.ShapiroNaturalityCore
+public import CFT.RepresentationTheory.Homological.TateCohomology.ShapiroThetaStdPresentation
 
-import CFT.RepresentationTheory.Homological.TateCohomology.ShapiroCoindMatch
+public import CFT.RepresentationTheory.Homological.TateCohomology.ShapiroNaturalityCore
 
-import CFT.RepresentationTheory.Homological.TateCohomology.ShapiroUnitBridge
+public import CFT.RepresentationTheory.Homological.TateCohomology.ShapiroCoindMatch
 
-import CFT.RepresentationTheory.Homological.TateCohomology.ShapiroHomologyIsoOpCancelUp
+public import CFT.RepresentationTheory.Homological.TateCohomology.ShapiroUnitBridge
 
-import CFT.RepresentationTheory.Homological.TateCohomology.GroupCohomologyIsoComparison
+public import CFT.RepresentationTheory.Homological.TateCohomology.ShapiroHomologyIsoOpCancelUp
 
-import CFT.RepresentationTheory.Homological.TateCohomology.ShapiroStdBarReshape
+public import CFT.RepresentationTheory.Homological.TateCohomology.GroupCohomologyIsoComparison
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.ShapiroStdBarReshape
 
 
 /-!
@@ -76,6 +78,8 @@ along `barResolution k G` restricted to `H`) through the two bar↔standard comp
 change of resolution — is the residual consumed via the landed naturality core
 `resCoindYonedaIso_barStdComparison_naturality[_linYoneda]` (`ShapiroNaturalityCore.lean`).
 -/
+
+@[expose] public section
 
 open CategoryTheory Opposite Rep
 

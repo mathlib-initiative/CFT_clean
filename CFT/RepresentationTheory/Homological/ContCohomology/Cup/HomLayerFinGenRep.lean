@@ -3,7 +3,9 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.Cup.HomLayerFinGen
+module
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.Cup.HomLayerFinGen
 
 
 /-!
@@ -45,6 +47,8 @@ LAYER route): the two finite `profiniteLayerCup` terms have first-factor carrier
 * `layerUniversalNormsRep`, `layerUniversalNormsSubtype`, `fixedRep_ρ_mk_coe` —
   `ClassFieldTheory`.
 -/
+
+@[expose] public section
 
 open CategoryTheory Representation ContinuousCohomology ClassFieldTheory
 open TateCohomology

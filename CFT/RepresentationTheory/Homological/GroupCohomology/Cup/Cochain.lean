@@ -3,7 +3,9 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.Diagonal
+module
+
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.Diagonal
 
 
 /-!
@@ -48,6 +50,8 @@ its differential from `TateCohomology.CompleteStandardComplex`, the
 `DiagonalApprox` structure from `groupCohomology.Diagonal`, and Mathlib's monoidal and
 preadditive structure on `Rep k H`; nothing is redefined here.
 -/
+
+@[expose] public section
 
 open CategoryTheory MonoidalCategory
 

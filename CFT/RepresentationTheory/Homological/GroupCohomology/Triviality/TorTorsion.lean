@@ -3,15 +3,17 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import Mathlib.LinearAlgebra.TensorProduct.Basic
-import Mathlib.LinearAlgebra.FreeModule.PID
-import Mathlib.LinearAlgebra.Basis.VectorSpace
-import Mathlib.RingTheory.Localization.BaseChange
-import Mathlib.RingTheory.Flat.Basic
-import Mathlib.RingTheory.Flat.TorsionFree
-import Mathlib.Data.Rat.Cast.Defs
-import Mathlib.Algebra.Module.LocalizedModule.Basic
-import CFT.RepresentationTheory.Homological.GroupCohomology.Triviality.SubmoduleFree
+module
+
+public import Mathlib.LinearAlgebra.TensorProduct.Basic
+public import Mathlib.LinearAlgebra.FreeModule.PID
+public import Mathlib.LinearAlgebra.Basis.VectorSpace
+public import Mathlib.RingTheory.Localization.BaseChange
+public import Mathlib.RingTheory.Flat.Basic
+public import Mathlib.RingTheory.Flat.TorsionFree
+public import Mathlib.Data.Rat.Cast.Defs
+public import Mathlib.Algebra.Module.LocalizedModule.Basic
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Triviality.SubmoduleFree
 
 
 /-!
@@ -52,6 +54,8 @@ this lemma in `CFT/Triviality/HomTensorTor.lean` (task `triviality-6-4-2-2-2`).
 * `TensorProduct.map`, `TensorProduct.directSum` and friends
   (`Mathlib/LinearAlgebra/TensorProduct`).
 -/
+
+@[expose] public section
 
 namespace groupCohomology
 

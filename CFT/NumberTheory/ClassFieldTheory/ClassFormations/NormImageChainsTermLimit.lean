@@ -3,8 +3,10 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import Mathlib.RepresentationTheory.Homological.GroupHomology.Functoriality
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NormImageTowerLimit
+module
+
+public import Mathlib.RepresentationTheory.Homological.GroupHomology.Functoriality
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NormImageTowerLimit
 
 
 /-!
@@ -58,6 +60,8 @@ reassembled through `Finsupp.linearEquivFunOnFinite`.
 `chainsMap_id_f_hom_eq_mapRange`; `Rep.preservesLimits_forget`;
 `Finsupp.lapply`, `Finsupp.mapRange.linearMap`, `Finsupp.linearEquivFunOnFinite`.
 -/
+
+@[expose] public section
 
 open CategoryTheory Representation ContinuousCohomology
 open scoped Finsupp

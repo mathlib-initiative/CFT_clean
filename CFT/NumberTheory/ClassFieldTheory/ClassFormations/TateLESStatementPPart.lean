@@ -3,21 +3,23 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESStatementTwoSided
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ProfinitePSylow
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESStatementTwoSided
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ProfinitePSylowMap
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ProfinitePSylow
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ProfinitePSylowExact
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ProfinitePSylowMap
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateProfiniteTopologyLC
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ProfinitePSylowExact
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESMapContinuityLC
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateProfiniteTopologyLC
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryContinuity
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESMapContinuityLC
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateDeltaZeroBoundaryPMapGen
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryContinuity
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateDeltaZeroBoundaryPMapGen
 
 
 /-!
@@ -104,6 +106,8 @@ finite layer `U` with `#(G/U) = N p^k`, `(N,p) = 1`, and using that
 `Ĥ¹(G/U, (A')ᵁ)` is annihilated by `#(G/U)`). Assembling this and proving
 exactness of every restricted map is deferred to `class-formations-6-5-5`.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
 open ContinuousCohomology

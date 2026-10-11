@@ -3,7 +3,9 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnakeCoeffCompZero
+module
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnakeCoeffCompZero
 
 
 /-!
@@ -48,6 +50,8 @@ where the RHS lives in `unSnakeTargetLimit A' … ≅ (A')^G / (N_G A' ∩ (A')^
 -- blueprint.tex cf:tate-les-lc(i) (terminal deg-0 `ι` vanishes on universal-norm classes)
 -- blueprint.tex cf:tate-les-lc-surj (`i(c₀) ∈ N_G A ⟹ ι([c₀]) = 0`, ~7430-7470)
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Representation ContinuousCohomology
 

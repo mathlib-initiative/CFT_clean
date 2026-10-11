@@ -3,15 +3,17 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.Diagonal
+module
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.DiagonalDifferential
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.Diagonal
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.DiagonalDifferentialNeg
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.DiagonalDifferential
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.DiagonalComposite
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.DiagonalDifferentialNeg
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.DiagonalDifferentialSeam
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.DiagonalComposite
+
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.DiagonalDifferentialSeam
 
 
 /-!
@@ -40,6 +42,8 @@ The two ingredients are already on `main`:
 * `groupCohomology.phiNegPos_hom_single` — `phiNegPos` on a single domain basis tuple as
   the `τ`-sum of transported pure tensors.
 -/
+
+@[expose] public section
 
 open CategoryTheory MonoidalCategory
 

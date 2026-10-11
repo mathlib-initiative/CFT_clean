@@ -3,25 +3,27 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.TateRestrictionLimit
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.HomologyIndIsoCoinf
+public import CFT.RepresentationTheory.Homological.ContCohomology.TateRestrictionLimit
 
-import CFT.RepresentationTheory.Homological.ContCohomology.TransportTailNormalForm
+public import CFT.RepresentationTheory.Homological.ContCohomology.HomologyIndIsoCoinf
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.TransportTailNormalForm
 
 -- The coinvariants-side intermediate short complexes `corLayerCoinvShortComplex` /
 -- `corLayerCoinvIndShortComplex` (formerly defined here) were relocated to the
 -- cycle-free `CorLayerCoinvShortComplex.lean` so the RHS homology-δ tail squares can
 -- reuse them without importing this cycle-carrier module; re-imported here for the
 -- (unchanged) downstream references.
-import CFT.RepresentationTheory.Homological.ContCohomology.CorLayerCoinvShortComplex
+public import CFT.RepresentationTheory.Homological.ContCohomology.CorLayerCoinvShortComplex
 
 -- Rep-level factorisation data (`transportTailNormalForm_eq_map_coeffR`,
 -- `transportTailCoeffR`, `transportTailTailShared`) consumed by the
 -- coefficient-normal-form checkpoint of
 -- `corLayerCoeff_transport_tail_lhs_eq_normalForm`.  ACYCLIC: `CorLayerCoeffTransportRep`
 -- does not import this cycle-carrier module (see its header note).
-import CFT.RepresentationTheory.Homological.ContCohomology.CorLayerCoeffTransportRep
+public import CFT.RepresentationTheory.Homological.ContCohomology.CorLayerCoeffTransportRep
 
 
 /-!
@@ -76,6 +78,8 @@ its being an isomorphism is exactly the substantive homological content.
 -- blueprint.tex profinite-cohom:functor-limit (b)
 -- (homology-level invariants↔coinvariants coefficient transport across L)
 -/
+
+@[expose] public section
 
 open CategoryTheory Rep TateCohomology
 

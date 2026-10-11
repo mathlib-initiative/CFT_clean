@@ -3,14 +3,16 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.Corestriction
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.HMinusTwo
+public import CFT.RepresentationTheory.Homological.TateCohomology.Corestriction
 
-import CFT.RepresentationTheory.Homological.TateCohomology.ChangeCompat
+public import CFT.RepresentationTheory.Homological.TateCohomology.HMinusTwo
 
-import Mathlib.GroupTheory.Transfer
-import Mathlib.GroupTheory.GroupAction.ConjAct
+public import CFT.RepresentationTheory.Homological.TateCohomology.ChangeCompat
+
+public import Mathlib.GroupTheory.Transfer
+public import Mathlib.GroupTheory.GroupAction.ConjAct
 
 /-!
 # Foundations: transfer via the corestriction dual (`foundations:transfer`)
@@ -51,6 +53,8 @@ norm `N_{G/H}`, the finite product over `G/H` of the conjugation automorphisms o
 * `transfer_comp_inclusion_eq_norm` — the normal-case composite
   `Hᵃᵇ → Gᵃᵇ → Hᵃᵇ` equals `N_{G/H}` (proved).
 -/
+
+@[expose] public section
 
 open CategoryTheory
 
@@ -524,14 +528,14 @@ carries the *default* `AddCommGroup.toIntModule` structure on the double dual
 composes (`∘ₗ`) with the `CharacterModule.dual` legs — which also present the
 double dual with the default instance — without hitting the
 `AddCommGroup.toIntModule` vs `CharacterModule.instModule` diamond. -/
-private noncomputable def reflAb (X : Type) [AddCommGroup X] [Finite X] :
+noncomputable def reflAb (X : Type) [AddCommGroup X] [Finite X] :
     X →ₗ[ℤ] CharacterModule (CharacterModule X) :=
   (AddMonoidHom.eval : X →+ CharacterModule (CharacterModule X)).toIntLinearMap
 
 @[simp] private theorem reflAb_apply (X : Type) [AddCommGroup X] [Finite X] (b : X)
     (c : CharacterModule X) : reflAb X b c = c b := rfl
 
-private theorem reflAb_bijective (X : Type) [AddCommGroup X] [Finite X] :
+theorem reflAb_bijective (X : Type) [AddCommGroup X] [Finite X] :
     Function.Bijective (reflAb X) := by
   have h : ⇑(reflAb X) = ⇑(characterModuleReflexive X) := by
     ext b c; rw [reflAb_apply, characterModuleReflexive_apply]
@@ -539,12 +543,12 @@ private theorem reflAb_bijective (X : Type) [AddCommGroup X] [Finite X] :
 
 /-- `reflAb` promoted to a `ℤ`-linear equivalence carrying the default
 (`AddCommGroup.toIntModule`) double-dual module. -/
-private noncomputable def reflAbEquiv (X : Type) [AddCommGroup X] [Finite X] :
+noncomputable def reflAbEquiv (X : Type) [AddCommGroup X] [Finite X] :
     X ≃ₗ[ℤ] CharacterModule (CharacterModule X) :=
   LinearEquiv.ofBijective (reflAb X) (reflAb_bijective X)
 
 /-- Inverse of `reflAb`, presented with the default double-dual module. -/
-private noncomputable def reflAbInv (X : Type) [AddCommGroup X] [Finite X] :
+noncomputable def reflAbInv (X : Type) [AddCommGroup X] [Finite X] :
     CharacterModule (CharacterModule X) →ₗ[ℤ] X :=
   (reflAbEquiv X).symm.toLinearMap
 

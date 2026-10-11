@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.FiniteLayers
+module
 
-import Mathlib.RepresentationTheory.Homological.ContCohomology.Basic
+public import CFT.RepresentationTheory.Homological.ContCohomology.FiniteLayers
+
+public import Mathlib.RepresentationTheory.Homological.ContCohomology.Basic
 
 /-!
 # Part 7: topological coefficient models for continuous cohomology
@@ -39,6 +41,8 @@ discrete, the product `k × M` is discrete, so scalar multiplication and additio
 are continuous for free, which is what makes `TopModuleCat.of k M` typecheck on a
 discretely-topologised module.
 -/
+
+@[expose] public section
 
 open CategoryTheory
 

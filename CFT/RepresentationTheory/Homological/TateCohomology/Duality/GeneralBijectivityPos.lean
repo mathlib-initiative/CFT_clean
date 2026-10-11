@@ -3,39 +3,41 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.GeneralBijectivityPosPrimary
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.GeneralBijectivityPosPrimaryRows
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.GeneralBijectivityPosPrimary
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.GeneralBijectivityPosPrimarySquares
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.GeneralBijectivityPosPrimaryRows
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.GeneralBijectivityPosPrimaryDeltaSquare
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.GeneralBijectivityPosPrimarySquares
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.GeneralBijectivityPosReduction
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.GeneralBijectivityPosPrimaryDeltaSquare
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.GeneralBijectivityPosDualSES
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.GeneralBijectivityPosReduction
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.PosFunctorialitySquares
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.GeneralBijectivityPosDualSES
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.PSylowDualExactRow
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.PosFunctorialitySquares
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.PSylowDualFunctionExactRows
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.PSylowDualExactRow
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESFiveLemmaPackage
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.PSylowDualFunctionExactRows
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.FreePresentation
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESFiveLemmaPackage
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.ProfiniteAssembly
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.FreePresentation
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.GeneralBijectivityLadder
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.ProfiniteAssembly
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.DualPreContinuity
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.GeneralBijectivityLadder
 
-import CFT.RepresentationTheory.Homological.ContCohomology.Cup.UNSurjHypProvider
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.DualPreContinuity
 
-import CFT.RepresentationTheory.Homological.ContCohomology.Cup.LayerDualColumn
+public import CFT.RepresentationTheory.Homological.ContCohomology.Cup.UNSurjHypProvider
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.GeneralBijectivityPosBoundaryAssembly
+public import CFT.RepresentationTheory.Homological.ContCohomology.Cup.LayerDualColumn
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.GeneralBijectivityPosBoundaryAssembly
 
 
 /-!
@@ -72,6 +74,8 @@ bundles `Vi : ThetaResolutionVerticalsPos … i` and `Vim1 : … (i-1)` (needs
 swapped profinite pairing.  The middle vertical `ladderThetaAPos` is definitionally
 `thetaGeTwoPrimaryMap`, so `hlad.middle_bijective` transfers to the statement.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
 open ClassFieldTheory ContinuousCohomology

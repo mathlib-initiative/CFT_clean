@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.HomologyRestrictionShapiroIndIsoBarPresentationDegOne
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.TateShapiroCompleteStandardPresentationDegOne
+public import CFT.RepresentationTheory.Homological.ContCohomology.HomologyRestrictionShapiroIndIsoBarPresentationDegOne
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.TateShapiroCompleteStandardPresentationDegOne
 
 
 /-!
@@ -54,6 +56,8 @@ resolutions and their `coinvariantsTensor` homology at degree `1`.
 
 -- blueprint.tex foundations:shapiro (Prop. 1.13); foundations:restr-complete (Lemma 1.19)
 -/
+
+@[expose] public section
 
 open CategoryTheory
 

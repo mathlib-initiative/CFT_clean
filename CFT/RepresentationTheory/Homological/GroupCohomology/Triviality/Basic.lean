@@ -3,12 +3,14 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.TopologicalModels
+public import CFT.RepresentationTheory.Homological.TateCohomology
 
-import Mathlib.RepresentationTheory.Rep.Res
-import Mathlib.Topology.Algebra.Group.Basic
+public import CFT.RepresentationTheory.Homological.ContCohomology.TopologicalModels
+
+public import Mathlib.RepresentationTheory.Rep.Res
+public import Mathlib.Topology.Algebra.Group.Basic
 
 /-!
 # Triviality: cohomologically trivial modules
@@ -70,6 +72,8 @@ hypothesis. The equivalence of the two forms for finite `G` is the content of
 `CFT/Triviality/Criterion.lean` (it cannot live here without an import cycle,
 since its `→` direction is the two-degree criterion of that module).
 -/
+
+@[expose] public section
 
 open CategoryTheory Limits
 

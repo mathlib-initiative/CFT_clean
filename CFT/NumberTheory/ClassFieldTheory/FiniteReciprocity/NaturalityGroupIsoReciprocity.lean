@@ -3,7 +3,9 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.FiniteReciprocity.NaturalityGroupIsoTnZeroDual
+module
+
+public import CFT.NumberTheory.ClassFieldTheory.FiniteReciprocity.NaturalityGroupIsoTnZeroDual
 
 
 /-!
@@ -42,6 +44,8 @@ of `InvTopGroupIso`.
 * `reciprocityIso_naturality_groupIso` — `(reciprocityIso C₁).hom ≫ abMapModule e
   = cokernelNormTransport e φ ≫ (reciprocityIso C₂).hom`.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
   TateCohomology TateCohomology groupCohomology

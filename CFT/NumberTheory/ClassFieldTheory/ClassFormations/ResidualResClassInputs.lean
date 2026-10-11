@@ -3,15 +3,17 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNPosResidualNTReconSpec
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ResidualClassModule
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNPosResidualNTReconSpec
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ReciprocityInflGamma
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ResidualClassModule
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNNonpos
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ReciprocityInflGamma
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.InvMap
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNNonpos
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.InvMap
 
 
 /-!
@@ -60,6 +62,8 @@ blueprint.tex: `tn:nakayama-tate` (Hom form), `cf:inv-map` (ii), `foundations:in
 (Prop. 1.29).
 -/
 
+@[expose] public section
+
 open CategoryTheory Rep groupCohomology
 open TateCohomology TateCohomology ClassFieldTheory
 open ContinuousCohomology (IsFixedBy)
@@ -70,7 +74,7 @@ namespace ClassFieldTheory
 -- locally via Fintype.ofFinite (proof-irrelevance defeq, Route-P idiom).
 /-- Mathlib's `tateCohomology` needs `Fintype`; the binders here are `[Finite _]`. Replaces
 port-source's file-level `attribute [local instance] Fintype.ofFinite` (rule 1). -/
-private noncomputable local instance instFintypeOfFiniteResidualResClassInputs
+noncomputable local instance instFintypeOfFiniteResidualResClassInputs
     (α : Type*) [Finite α] : Fintype α :=
   Fintype.ofFinite α
 

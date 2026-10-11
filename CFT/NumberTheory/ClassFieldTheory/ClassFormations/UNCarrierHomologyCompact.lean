@@ -3,19 +3,21 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CoeffFiltrationHomologyCompact
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.GeneralDegreePresentation
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CoeffFiltrationHomologyCompact
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FlexibilityLayerCompact
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.GeneralDegreePresentation
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.WholeLayerHomologyCompact
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FlexibilityLayerCompact
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TransportTermContinuity
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.WholeLayerHomologyCompact
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FlexibilityUNCarrierBridge
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TransportTermContinuity
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UniversalNormFlexibleFamily
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FlexibilityUNCarrierBridge
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UniversalNormFlexibleFamily
 
 
 /-!
@@ -52,6 +54,8 @@ together with the compact/Hausdorff/topological-group facts for the Tate terms o
 
 with the accompanying `CompactSpace` / `T2Space` / `IsTopologicalAddGroup` facts.
 -/
+
+@[expose] public section
 
 open CategoryTheory ContinuousCohomology Representation
 

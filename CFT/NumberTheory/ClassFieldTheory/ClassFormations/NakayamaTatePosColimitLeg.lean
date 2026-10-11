@@ -3,15 +3,17 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LayerHomTNPosPerU
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.PontryaginLimitColimit
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LayerHomTNPosPerU
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNPos
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.PontryaginLimitColimit
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalTrivializingSubsystem
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNPos
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalPosLayerTransitionNaturality
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalTrivializingSubsystem
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalPosLayerTransitionNaturality
 
 
 /-!
@@ -55,6 +57,8 @@ colimit of the A-side layer duals `colim_U (Ĥ^{2-i}(G/U, A^U))ᵛ`.
   used to discharge `nakayamaTateProfinitePosColimitAddEquiv` in
   `Reciprocity.lean`.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Rep Opposite TateCohomology
 open ContinuousCohomology

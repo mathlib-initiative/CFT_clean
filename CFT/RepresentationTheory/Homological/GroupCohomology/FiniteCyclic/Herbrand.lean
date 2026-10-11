@@ -3,12 +3,14 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import Mathlib.GroupTheory.QuotientGroup.Basic
-import Mathlib.GroupTheory.QuotientGroup.Finite
-import Mathlib.GroupTheory.Coset.Card
-import Mathlib.GroupTheory.Index
-import Mathlib.Data.Rat.Cast.Defs
-import Mathlib.Tactic.Abel
+module
+
+public import Mathlib.GroupTheory.QuotientGroup.Basic
+public import Mathlib.GroupTheory.QuotientGroup.Finite
+public import Mathlib.GroupTheory.Coset.Card
+public import Mathlib.GroupTheory.Index
+public import Mathlib.Data.Rat.Cast.Defs
+public import Mathlib.Tactic.Abel
 
 /-!
 # Cyclic: the Herbrand quotient (abstract, self-contained part)
@@ -34,6 +36,8 @@ own ahead of the cyclic periodicity/hexagon scaffold.
 The cyclic-`G` specialization `h(G, A) = q_{D, N_G}(A)` and multiplicativity (i)
 are deferred to the cyclic Tate-cohomology scaffold (task cyclic-8).
 -/
+
+@[expose] public section
 
 namespace groupCohomology
 

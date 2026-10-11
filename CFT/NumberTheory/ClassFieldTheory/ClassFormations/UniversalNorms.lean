@@ -3,12 +3,14 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import Mathlib.RepresentationTheory.Invariants
-import Mathlib.RepresentationTheory.Coinvariants
-import Mathlib.Topology.Algebra.OpenSubgroup
-import CFT.RepresentationTheory.Homological.ContCohomology.FiniteLayers
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LevelCompact
+public import Mathlib.RepresentationTheory.Invariants
+public import Mathlib.RepresentationTheory.Coinvariants
+public import Mathlib.Topology.Algebra.OpenSubgroup
+public import CFT.RepresentationTheory.Homological.ContCohomology.FiniteLayers
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LevelCompact
 
 
 /-!
@@ -66,6 +68,8 @@ norm, `Rep.quotientToInvariants` for `C^U` as a `G ⧸ U`-representation,
 `I_G` used elsewhere in the project), and the finiteness of `G ⧸ U`
 (`OpenSubgroup`'s `Finite (G ⧸ U.toSubgroup)` instance for compact `G`).
 -/
+
+@[expose] public section
 
 open Representation ContinuousCohomology
 

@@ -3,16 +3,18 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import Mathlib.CategoryTheory.Filtered.Basic
-import Mathlib.CategoryTheory.Category.Preorder
-import Mathlib.Topology.Category.TopCat.Limits.Konig
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.GeneralDegreePresentation
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.WholeLayerHomologyCompact
+public import Mathlib.CategoryTheory.Filtered.Basic
+public import Mathlib.CategoryTheory.Category.Preorder
+public import Mathlib.Topology.Category.TopCat.Limits.Konig
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.GeneralDegreePresentation
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.HomologyFibreSet
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.WholeLayerHomologyCompact
 
-import CFT.RepresentationTheory.Homological.ContCohomology.CompactTateLimitExact
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.HomologyFibreSet
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.CompactTateLimitExact
 
 
 /-!
@@ -54,6 +56,8 @@ transitions (`layerNormTransitionHomology_continuous`) come from
 siblings `unFibreFunctor` / `unFibreSet` / `unFibreFunctor_obj_*`
 (`UNFibreSystem.lean`), `universalNorms_limit_surjective` (`UNSurjective.lean`).
 -/
+
+@[expose] public section
 
 open CategoryTheory Representation ContinuousCohomology
 

@@ -3,11 +3,13 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.FiniteLayerDegOneCharCoord
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.AlgDualPontryagin
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.FiniteLayerDegOneCharCoord
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FiniteLayerDegOneTNPontryagin
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.AlgDualPontryagin
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FiniteLayerDegOneTNPontryagin
 
 
 /-!
@@ -48,6 +50,8 @@ against `algDualPontryaginEquiv`:
 Source anchors: `blueprint.tex cf:nakayama-tate-profinite` (`i = 1`, finite layer)
 / `tn:nakayama-tate` at the finite quotient `G ⧸ U₀`.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits MonoidalCategory
   TateCohomology TateCohomology groupCohomology

@@ -3,13 +3,15 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.Sylow
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInflation
+public import CFT.RepresentationTheory.Homological.TateCohomology.Sylow
 
-import CFT.RepresentationTheory.Homological.ContCohomology.FiniteLayers
+public import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInflation
 
-import CFT.RepresentationTheory.Homological.ContCohomology.ResSylow
+public import CFT.RepresentationTheory.Homological.ContCohomology.FiniteLayers
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.ResSylow
 
 
 /-!
@@ -47,6 +49,8 @@ hypothesis compares underlying continuous linear maps instead of an `HEq`.)
 The transition cohomology map `mixedLayerInflationMap` and the packaged functor
 `mixedLayerTargetSystem` are built in the sibling children `-2-2` / `-2-3`.
 -/
+
+@[expose] public section
 
 open CategoryTheory TopRep TateCohomology
 

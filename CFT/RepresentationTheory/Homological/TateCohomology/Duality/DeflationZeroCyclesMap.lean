@@ -3,7 +3,9 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.DeflationLayerPreservation
+module
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.DeflationLayerPreservation
 
 
 /-!
@@ -30,6 +32,8 @@ invariants map `deflZeroInvMap` across it.
 Faithful to blueprint `profinite-cohom:deflation` (ii): identity-on-`Hom^G`.
 -/
 
+@[expose] public section
+
 open CategoryTheory ContinuousCohomology
 
 namespace TateCohomology
@@ -37,7 +41,7 @@ namespace TateCohomology
 /-- Module-local `Fintype` from `Finite` (replaces the source's blanket
 `attribute [local instance] Fintype.ofFinite`, which PORT_STANDARD.md rule 1 forbids;
 same idiom as `CFT/Duality/DeflationLayerPreservation.lean`). -/
-private noncomputable local instance instFintypeOfFiniteDeflationZeroCyclesMap (α : Type*)
+noncomputable local instance instFintypeOfFiniteDeflationZeroCyclesMap (α : Type*)
     [Finite α] : Fintype α :=
   Fintype.ofFinite α
 
@@ -51,7 +55,7 @@ variable (A C : Rep ℤ G) [Module.Finite ℤ A]
   {V U : OpenNormalSubgroup G}
 
 /-- Local alias for the degree-0 coefficient representation `Hom(A,C)^M`. -/
-private noncomputable abbrev coeffM (M : OpenNormalSubgroup G) : Rep ℤ (G ⧸ (M : Subgroup G)) :=
+noncomputable abbrev coeffM (M : OpenNormalSubgroup G) : Rep ℤ (G ⧸ (M : Subgroup G)) :=
   Rep.quotientToInvariants (homRep A C) (M : Subgroup G)
 
 /-- **Cocycle/invariants identification at degree `0`.** The degree-0 concrete

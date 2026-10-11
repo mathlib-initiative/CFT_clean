@@ -13,28 +13,30 @@ Authors: CFT contributors
 -- (`TateLESStatementTwoSided → …Unbounded → …ConnectingUnbounded →
 -- TateDeltaZeroConcreteGen → TateDeltaZeroConcrete`).  The only reference to
 -- `tateLES_twoSided_unbounded` in this file is in prose comments.
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESStatement
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RelativeInflation
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESStatement
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNMapSurjective
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RelativeInflation
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateZeroInvariantsSurjection
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNMapSurjective
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ProfinitePSylow
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateZeroInvariantsSurjection
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LayerTateCompact
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ProfinitePSylow
 
-import CFT.RepresentationTheory.Homological.ContCohomology.Tate
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LayerTateCompact
 
-import CFT.RepresentationTheory.Homological.ContCohomology.LayerShortExact
+public import CFT.RepresentationTheory.Homological.ContCohomology.Tate
 
-import CFT.RepresentationTheory.Homological.ContCohomology.TateConnecting
+public import CFT.RepresentationTheory.Homological.ContCohomology.LayerShortExact
 
-import CFT.RepresentationTheory.Homological.ContCohomology.DeflationH0Seam
+public import CFT.RepresentationTheory.Homological.ContCohomology.TateConnecting
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.DeflationH0Seam
 
 -- BUMP (E.8 family): `Concrete.colimit_rep_eq_zero` is no longer in the transitive closure.
-import Mathlib.CategoryTheory.Limits.ConcreteCategory.WithAlgebraicStructures
+public import Mathlib.CategoryTheory.Limits.ConcreteCategory.WithAlgebraicStructures
 
 /-!
 # Part 9: the concrete degree-`0` connecting map `δ⁰` and the finite-layer inflation
@@ -87,6 +89,8 @@ direct system `finiteLayerSystem`, and the finite-quotient inflation API lives i
 `RelativeInflation` (imported).
 -/
 
+@[expose] public section
+
 open CategoryTheory CategoryTheory.Limits
 open ContinuousCohomology
 open Representation
@@ -98,7 +102,7 @@ namespace ClassFieldTheory
 -- `local instance` is `instanceReducible`, so the statements stay defeq-interchangeable with the
 -- `Fintype.ofFinite _` spelling (TechDebt.md Part III, "Replacing `attribute [local instance]
 -- Fintype.ofFinite`").
-private noncomputable local instance instFintypeOfFiniteTateDeltaZeroConcrete (α : Type*)
+noncomputable local instance instFintypeOfFiniteTateDeltaZeroConcrete (α : Type*)
     [Finite α] : Fintype α :=
   Fintype.ofFinite α
 

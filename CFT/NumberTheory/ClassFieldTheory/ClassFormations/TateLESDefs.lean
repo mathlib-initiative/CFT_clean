@@ -3,19 +3,21 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LevelCompact
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UniversalNorms
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LevelCompact
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UniversalNormLimits
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UniversalNorms
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LayerUniversalNorms
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UniversalNormLimits
 
-import CFT.RepresentationTheory.Homological.ContCohomology.Tate
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LayerUniversalNorms
 
-import CFT.RepresentationTheory.Homological.ContCohomology.TateFunctor
+public import CFT.RepresentationTheory.Homological.ContCohomology.Tate
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Tate
+public import CFT.RepresentationTheory.Homological.ContCohomology.TateFunctor
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.Tate
 
 
 /-!
@@ -59,6 +61,8 @@ the `G/U`-invariance field into the `le_comap` hypothesis. The layer objects
 `Rep.quotientToInvariants`, `layerNorm`, `layerNormTransition` come from Part 9's existing
 `UniversalNorms` / `UniversalNormLimits`.
 -/
+
+@[expose] public section
 
 open Representation ContinuousCohomology
 

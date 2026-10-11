@@ -3,7 +3,9 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.Cup.CompatPosLayerModelBridge
+module
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.Cup.CompatPosLayerModelBridge
 
 
 /-!
@@ -41,6 +43,8 @@ Composing the two by transitivity gives the identity.  The only bookkeeping is t
 `(m+1)` ↔ `↑((m+1).toNat)` degree spelling, dissolved by reducing `m` to a native
 `↑p` (`obtain ⟨p, rfl⟩`), after which `↑p + 1` and `↑((↑p+1).toNat)` are defeq.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Rep
 open TateCohomology ContinuousCohomology groupCohomology

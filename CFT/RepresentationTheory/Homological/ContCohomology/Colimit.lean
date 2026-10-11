@@ -3,13 +3,15 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.FiniteLayerCocone
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.ColimitBridge
+public import CFT.RepresentationTheory.Homological.ContCohomology.FiniteLayerCocone
 
-import CFT.RepresentationTheory.Homological.ContCohomology.ColimitReflect
+public import CFT.RepresentationTheory.Homological.ContCohomology.ColimitBridge
 
-import CFT.RepresentationTheory.Homological.ContCohomology.HomologyCochainColimit
+public import CFT.RepresentationTheory.Homological.ContCohomology.ColimitReflect
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.HomologyCochainColimit
 
 
 /-!
@@ -56,6 +58,8 @@ the two squares) to a `ModuleCat` colimit of
 to `TopModuleCat k`.
 -/
 
+@[expose] public section
+
 open CategoryTheory CategoryTheory.Limits Rep
 
 namespace ContinuousCohomology
@@ -90,7 +94,8 @@ transition-map compatibility square `continuousInflationMap_comp_bridgeV`. -/
 @[implicit_reducible]
 noncomputable def finiteLayerBridgeNatIso (n : ℕ) :
     finiteLayerSystemCont A n ⋙ forgetTopModuleCat k ≅
-      finiteLayerCochainSystem A ⋙ homologyFunctorN (k := k) n :=
+      finiteLayerCochainSystem A ⋙
+        HomologicalComplex.homologyFunctor (ModuleCat k) (ComplexShape.up ℕ) n :=
   NatIso.ofComponents (fun U => bridgeU A U.unop n) (by
     intro U V f
     -- `f : U ⟶ V` in `(OpenNormalSubgroup G)ᵒᵖ` corresponds to `V.unop ≤ U.unop`

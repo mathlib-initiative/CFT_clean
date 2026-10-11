@@ -3,15 +3,17 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.CorestrictionLimit
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.IndComp
+public import CFT.RepresentationTheory.Homological.ContCohomology.CorestrictionLimit
 
-import CFT.RepresentationTheory.Homological.ContCohomology.IndAlongEquiv
+public import CFT.RepresentationTheory.Homological.ContCohomology.IndComp
 
-import CFT.RepresentationTheory.Homological.ContCohomology.QuotientCoinvariantsInd
+public import CFT.RepresentationTheory.Homological.ContCohomology.IndAlongEquiv
 
-import Mathlib.RepresentationTheory.Induced
+public import CFT.RepresentationTheory.Homological.ContCohomology.QuotientCoinvariantsInd
+
+public import Mathlib.RepresentationTheory.Induced
 
 /-!
 # The coinvariants/`Ind` corLayer coefficient object (cross-quotient base change)
@@ -52,6 +54,8 @@ corestriction.  It has no Mathlib support and no prior project analogue.
 
 -- blueprint.tex profinite-cohom:functor-limit (c) (cross-quotient `Ind`/coinvariants base change)
 -/
+
+@[expose] public section
 
 open CategoryTheory Rep Representation
 

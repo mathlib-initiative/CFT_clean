@@ -3,11 +3,13 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.FreeDualTranspose
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.SubtypeBarComparison
+public import CFT.RepresentationTheory.Homological.TateCohomology.FreeDualTranspose
 
-import CFT.RepresentationTheory.Homological.TateCohomology.RestrictedFree
+public import CFT.RepresentationTheory.Homological.TateCohomology.SubtypeBarComparison
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.RestrictedFree
 
 
 /-!
@@ -43,6 +45,8 @@ the bar complex `barComplex k K`:
 This is step (1) of the `p15-degree-one-anchor-1-4-1-4-1` route (see that task's notes).
 `g` enters only through its components and `.comm`; no formula for it is used.
 -/
+
+@[expose] public section
 
 open CategoryTheory
 

@@ -4,11 +4,13 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
 -- Route-P-justified [Fintype] residual: see gate p15-finite-refactor-1-2-gate (2026-07-25).
-import CFT.RepresentationTheory.Homological.TateCohomology.ChainComplexConnect
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.DualStandardComplex
+public import CFT.RepresentationTheory.Homological.TateCohomology.ChainComplexConnect
 
-import Mathlib.CategoryTheory.Monoidal.Closed.Basic
+public import CFT.RepresentationTheory.Homological.TateCohomology.DualStandardComplex
+
+public import Mathlib.CategoryTheory.Monoidal.Closed.Basic
 
 /-!
 # Foundations: the norm seam of the complete standard resolution
@@ -61,6 +63,8 @@ augmentation `ε` makes both seam-vanishing conditions fall out of `d ∘ ε = 0
 * `TateCohomology.completeStandardComplexConnectData k H` — the packaged
   `ChainComplex.ConnectData (Rep.standardComplex k H) (dualStandardComplex k H)`.
 -/
+
+@[expose] public section
 
 open CategoryTheory MonoidalCategory MonoidalClosed Limits
 

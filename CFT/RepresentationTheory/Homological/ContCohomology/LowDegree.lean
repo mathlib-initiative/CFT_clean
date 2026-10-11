@@ -3,8 +3,10 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.Functoriality
-import Mathlib.RepresentationTheory.Homological.ContCohomology.LowDegree
+module
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.Functoriality
+public import Mathlib.RepresentationTheory.Homological.ContCohomology.LowDegree
 
 /-!
 # For Mathlib: naturality of `ContinuousCohomology.zeroIso`
@@ -25,6 +27,8 @@ projection from the cocycles and the kernel inclusion, which is what the natural
 
 **Delete this file when the bump containing the PR lands.**
 -/
+
+@[expose] public section
 
 universe u v
 

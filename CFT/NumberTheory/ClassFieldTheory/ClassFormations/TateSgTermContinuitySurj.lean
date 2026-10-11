@@ -3,7 +3,9 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TransportTermContinuity
+module
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TransportTermContinuity
 
 
 /-!
@@ -61,6 +63,8 @@ over the profinite `G`.  Accordingly:
   `G ⧸ U` with `S.g = g` it supplies exactly the surjection input.
 -/
 
+@[expose] public section
+
 open CategoryTheory ContinuousCohomology Representation
 
 namespace ClassFieldTheory
@@ -68,7 +72,7 @@ namespace ClassFieldTheory
 /-- `Fintype` from `Finite`, module-local: the definition bodies and Mathlib APIs used here bind
 `[Fintype _]`, while this module binds `[Finite _]` (`port-source`'s signatures; replaces its
 file-level `attribute [local instance] Fintype.ofFinite`, PORT_STANDARD.md rule 1). -/
-private noncomputable local instance instFintypeOfFiniteTateSgTermContinuitySurj (α : Type*)
+noncomputable local instance instFintypeOfFiniteTateSgTermContinuitySurj (α : Type*)
     [Finite α] : Fintype α :=
   Fintype.ofFinite α
 

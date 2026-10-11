@@ -4,10 +4,12 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
 -- Route-P-justified [Fintype] residual: see gate p15-finite-refactor-1-2-gate (2026-07-25).
-import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolutionComparison
+module
 
-import Mathlib.Algebra.Homology.Opposite
-import Mathlib.Algebra.Homology.HomologySequenceLemmas
+public import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolutionComparison
+
+public import Mathlib.Algebra.Homology.Opposite
+public import Mathlib.Algebra.Homology.HomologySequenceLemmas
 
 /-!
 # Foundations: uniqueness of complete `k[H]`-resolutions up to homotopy
@@ -41,6 +43,8 @@ computed from *any* complete resolution.  This is what
 * `CompleteResolution.homologyIsoOp` — degreewise homology isomorphism after any
   contravariant additive functor (the `Hom_H(-, B)` direction).
 -/
+
+@[expose] public section
 
 open CategoryTheory
 

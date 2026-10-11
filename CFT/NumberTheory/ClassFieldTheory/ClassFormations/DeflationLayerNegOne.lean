@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DeflationTermCompactNegOne
+module
 
-import CFT.Algebra.Homology.ShortComplex.ModuleCat
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DeflationTermCompactNegOne
+
+public import CFT.Algebra.Homology.ShortComplex.ModuleCat
 
 /-!
 # Part 9: layer-level presentation legs for the degree-`(-1)` deflation continuity
@@ -48,6 +50,8 @@ The assembly `interLayerTopology_continuous_deflationNegOne`
 (`TateTransitionContinuity.lean`) composes these three legs.
 -/
 
+@[expose] public section
+
 open CategoryTheory Representation ContinuousCohomology TateCohomology
 
 namespace ClassFieldTheory
@@ -56,7 +60,7 @@ namespace ClassFieldTheory
 -- locally via Fintype.ofFinite (proof-irrelevance defeq, Route-P idiom).  A named module-local
 -- instance replaces `port-source`'s file-level `attribute [local instance] Fintype.ofFinite`
 -- (PORT_STANDARD.md rule 1).
-private noncomputable local instance instFintypeOfFiniteDeflationLayerNegOne (α : Type*)
+noncomputable local instance instFintypeOfFiniteDeflationLayerNegOne (α : Type*)
     [Finite α] : Fintype α :=
   Fintype.ofFinite α
 

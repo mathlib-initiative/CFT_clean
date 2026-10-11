@@ -3,13 +3,15 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import Mathlib.Algebra.Homology.ShortComplex.HomologicalComplex
-import Mathlib.Algebra.Homology.ShortComplex.PreservesHomology
-import Mathlib.Algebra.Homology.HomologicalComplexLimits
-import Mathlib.Algebra.Homology.ShortComplex.FunctorEquivalence
-import Mathlib.Algebra.Category.ModuleCat.AB
-import Mathlib.Algebra.Category.ModuleCat.Colimits
-import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
+module
+
+public import Mathlib.Algebra.Homology.ShortComplex.HomologicalComplex
+public import Mathlib.Algebra.Homology.ShortComplex.PreservesHomology
+public import Mathlib.Algebra.Homology.HomologicalComplexLimits
+public import Mathlib.Algebra.Homology.ShortComplex.FunctorEquivalence
+public import Mathlib.Algebra.Category.ModuleCat.AB
+public import Mathlib.Algebra.Category.ModuleCat.Colimits
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Part 7: filtered colimits commute with homology in `ModuleCat k`
@@ -59,6 +61,8 @@ Filtered-colimit exactness is `AB5 (ModuleCat k)` from Mathlib; we do not reprov
 it. Homology is Mathlib's `HomologicalComplex.homologyFunctor` /
 `ShortComplex.homologyFunctor`.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
 

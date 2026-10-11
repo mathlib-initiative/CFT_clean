@@ -3,13 +3,15 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnakeMixedCore
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnakeTargetTopology
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnakeMixedCore
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LayerTateZeroIso
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnakeTargetTopology
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNSurjectivityColumnFiniteLayerBridge
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LayerTateZeroIso
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNSurjectivityColumnFiniteLayerBridge
 
 
 /-!
@@ -58,6 +60,8 @@ After these the identity is the pure quotient-of-invariants reconciliation
 the same underlying `A'`-vector — the `i`-preimage `unResidualPreimage` of its ambient
 value — because both `incl` and the layer inclusion `coeff` are realized by that preimage.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Representation ContinuousCohomology
 

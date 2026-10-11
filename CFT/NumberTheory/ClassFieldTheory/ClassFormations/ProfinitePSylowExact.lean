@@ -3,7 +3,9 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ProfinitePSylowRetraction
+module
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ProfinitePSylowRetraction
 
 
 /-!
@@ -37,6 +39,8 @@ Exactness `X(p) → Y(p) → Z(p)` is proved directly from `Function.Exact f g`:
 Continuity of `f` enters exactly through `pSylowRetraction_naturality`, which is
 only available for continuous homomorphisms.
 -/
+
+@[expose] public section
 
 namespace ClassFieldTheory
 

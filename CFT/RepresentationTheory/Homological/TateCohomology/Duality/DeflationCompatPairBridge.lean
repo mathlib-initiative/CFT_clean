@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.DeflNegHomologyMap
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.DeflationCompatiblePair
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.DeflNegHomologyMap
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.DeflationCompatiblePair
 
 
 /-!
@@ -41,6 +43,8 @@ The proof is a two-step reduction:
 Faithful to blueprint `profinite-cohom:deflation` /
 `profinite-cohom:homology-duality`.
 -/
+
+@[expose] public section
 
 open CategoryTheory ContinuousCohomology TateCohomology Rep
 

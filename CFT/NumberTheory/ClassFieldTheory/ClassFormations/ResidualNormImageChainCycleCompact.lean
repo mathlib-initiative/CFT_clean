@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ResidualNormImageCyclesLimit
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ResidualNormImageHomologyCompact
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ResidualNormImageCyclesLimit
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ResidualNormImageHomologyCompact
 
 
 /-!
@@ -65,6 +67,8 @@ For `A` level-compact (`IsLevelCompact A`), `[TotallyDisconnectedSpace G]`, and
 `ModuleCat.mono_iff_injective`, `continuousAdd_induced`.  Mirrors
 `NormImageChainCycleCompact.lean` and the descent helpers closely.
 -/
+
+@[expose] public section
 
 open CategoryTheory Representation ContinuousCohomology TateCohomology
 open scoped Finsupp

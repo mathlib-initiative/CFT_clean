@@ -3,13 +3,15 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import Mathlib.Topology.Constructions
-import Mathlib.Topology.Algebra.ConstMulAction
-import Mathlib.Topology.Algebra.Monoid
-import Mathlib.Topology.Separation.Hausdorff
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LevelCompact
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UniversalNormLimits
+public import Mathlib.Topology.Constructions
+public import Mathlib.Topology.Algebra.ConstMulAction
+public import Mathlib.Topology.Algebra.Monoid
+public import Mathlib.Topology.Separation.Hausdorff
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LevelCompact
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UniversalNormLimits
 
 
 /-!
@@ -58,6 +60,8 @@ stable named topology. The factor `Rep.quotientToInvariants A V.toSubgroup`
 of the index `G ⧸ U.toSubgroup` reuses the `Finite (G ⧸ U.toSubgroup)` instance
 available for open subgroups of a compact group (as in `UniversalNormLimits`).
 -/
+
+@[expose] public section
 
 open Representation ContinuousCohomology
 

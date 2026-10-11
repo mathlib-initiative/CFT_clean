@@ -3,13 +3,15 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.HTwoProfiniteZ
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.Abelianization
+public import CFT.RepresentationTheory.Homological.ContCohomology.HTwoProfiniteZ
 
-import CFT.RepresentationTheory.Homological.ContCohomology.LayerPontryaginDualNatural
+public import CFT.RepresentationTheory.Homological.ContCohomology.Abelianization
 
-import Mathlib.Topology.Algebra.PontryaginDual
+public import CFT.RepresentationTheory.Homological.ContCohomology.LayerPontryaginDualNatural
+
+public import Mathlib.Topology.Algebra.PontryaginDual
 
 /-!
 # Foundations `foundations:H-2-ab`, profinite clause: `H²(G, ℤ)^∨ ≅ Gᵃᵇ`
@@ -59,6 +61,8 @@ each dual `H²(G/U, ℤ)^∨ ≅ (G/U)ᵃᵇ`, and passing to the limit gives
 `lim_U (G/U)ᵃᵇ ≅ Gᵃᵇ` (`continuousMulEquivAbelianizedLimit`). The proof is
 deferred to the follow-up task `foundations-14-3-4`.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Rep TateCohomology
 

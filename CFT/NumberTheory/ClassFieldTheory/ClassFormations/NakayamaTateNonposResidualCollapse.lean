@@ -3,11 +3,13 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNNonpos
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ReciprocityInflGamma
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNNonpos
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.InvMap
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ReciprocityInflGamma
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.InvMap
 
 
 /-!
@@ -31,6 +33,8 @@ honest layer fundamental class survives.
 CONSTRAINTS.  `ClassFormations`-local (no `CFT/Duality/` import).  No new axioms.
 -/
 
+@[expose] public section
+
 open CategoryTheory CategoryTheory.Limits Rep Opposite
 open TateCohomology TateCohomology ClassFieldTheory ContinuousCohomology
 open ContinuousCohomology (IsFixedBy)
@@ -41,7 +45,7 @@ namespace ClassFieldTheory
 -- locally via Fintype.ofFinite (proof-irrelevance defeq, Route-P idiom).
 /-- Mathlib's `tateCohomology` needs `Fintype`; the binders here are `[Finite _]`. Replaces
 port-source's file-level `attribute [local instance] Fintype.ofFinite` (rule 1). -/
-private noncomputable local instance instFintypeOfFiniteNakayamaTateNonposResidualCollapse
+noncomputable local instance instFintypeOfFiniteNakayamaTateNonposResidualCollapse
     (α : Type*) [Finite α] : Fintype α :=
   Fintype.ofFinite α
 

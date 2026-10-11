@@ -3,7 +3,9 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.InvLimPrimaryStabEquiv
+module
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.InvLimPrimaryStabEquiv
 
 
 /-!
@@ -38,6 +40,8 @@ Deliverable 2 of the parent `dual-5-3-1-1-2-2-1-1-1-2` uses to turn the integral
 -- blueprint.tex profinite-cohom:tate-les (seam i = 0, finite-regime transport)
 -- blueprint.tex profinite-cohom:topology (ii) (invLimPrimary stabilises to the finite layer)
 -/
+
+@[expose] public section
 
 open CategoryTheory
 open ClassFieldTheory

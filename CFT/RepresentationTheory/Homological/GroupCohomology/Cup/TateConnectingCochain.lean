@@ -3,11 +3,13 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.CochainDescent
+module
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.HomComplexConnecting
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.CochainDescent
 
-import Mathlib.Algebra.Homology.ConcreteCategory
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.HomComplexConnecting
+
+public import Mathlib.Algebra.Homology.ConcreteCategory
 
 /-!
 # Tate connecting map at chain level on `Hom_G(X_•, -)` (`cup:tate` (iii),(iv))
@@ -60,6 +62,8 @@ Mathlib's `ShortComplex.ShortExact.δ_apply` (the concrete-category snake-lemma
 representative), the homology `cyclesMk`/`homologyπ` API, and the comparison
 bridge `tateCohomologyIsoLinearYonedaHomology`; nothing is redefined here.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits MonoidalCategory
 open scoped TensorProduct

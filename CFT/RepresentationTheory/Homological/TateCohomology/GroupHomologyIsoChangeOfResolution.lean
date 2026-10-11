@@ -3,8 +3,10 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import Mathlib.RepresentationTheory.Homological.GroupHomology.Basic
-import CFT.RepresentationTheory.Homological.TateCohomology.ShapiroGlueHomology
+module
+
+public import Mathlib.RepresentationTheory.Homological.GroupHomology.Basic
+public import CFT.RepresentationTheory.Homological.TateCohomology.ShapiroGlueHomology
 
 
 /-!
@@ -31,6 +33,8 @@ map `resolutionToBar` and specializes those two lemmas to it.
 
 -- blueprint.tex foundations:shapiro (Prop. 1.13) -- change-of-resolution substrate
 -/
+
+@[expose] public section
 
 open CategoryTheory groupHomology Rep
 

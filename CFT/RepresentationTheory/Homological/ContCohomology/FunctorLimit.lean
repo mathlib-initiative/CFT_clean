@@ -3,20 +3,22 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.FiniteLayers
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousCochain
+public import CFT.RepresentationTheory.Homological.ContCohomology.FiniteLayers
 
-import Mathlib.RepresentationTheory.Rep.Res
-import Mathlib.RepresentationTheory.Homological.GroupCohomology.Functoriality
-import Mathlib.Topology.Algebra.Category.ProfiniteGrp.Basic
-import Mathlib.Algebra.Category.ModuleCat.AB
-import Mathlib.Algebra.Category.ModuleCat.FilteredColimits
-import Mathlib.CategoryTheory.Limits.ConcreteCategory.Basic
-import Mathlib.Algebra.Homology.GrothendieckAbelian
-import Mathlib.Algebra.Homology.ShortComplex.PreservesHomology
-import Mathlib.Algebra.Homology.ShortComplex.FunctorEquivalence
-import Mathlib.Algebra.Homology.ShortComplex.Limits
+public import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousCochain
+
+public import Mathlib.RepresentationTheory.Rep.Res
+public import Mathlib.RepresentationTheory.Homological.GroupCohomology.Functoriality
+public import Mathlib.Topology.Algebra.Category.ProfiniteGrp.Basic
+public import Mathlib.Algebra.Category.ModuleCat.AB
+public import Mathlib.Algebra.Category.ModuleCat.FilteredColimits
+public import Mathlib.CategoryTheory.Limits.ConcreteCategory.Basic
+public import Mathlib.Algebra.Homology.GrothendieckAbelian
+public import Mathlib.Algebra.Homology.ShortComplex.PreservesHomology
+public import Mathlib.Algebra.Homology.ShortComplex.FunctorEquivalence
+public import Mathlib.Algebra.Homology.ShortComplex.Limits
 
 /-!
 # Part 7: the abstract cofiltered system for `profinite-cohom:functor-limit`
@@ -80,6 +82,8 @@ inflation of coefficients; `ContinuousCohomology.IsDiscrete`
 (`FiniteLayers.lean`) for discreteness; `OpenNormalSubgroup`
 (`Topology.Algebra.OpenSubgroup`) for the open-normal filtration.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Rep Representation
 

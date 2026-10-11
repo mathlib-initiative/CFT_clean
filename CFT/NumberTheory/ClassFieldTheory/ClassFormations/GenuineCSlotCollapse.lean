@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.GenuineCoeffDescent
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NakayamaTateNonposResidualNTRecon
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.GenuineCoeffDescent
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NakayamaTateNonposResidualNTRecon
 
 
 /-!
@@ -55,6 +57,8 @@ CONSTRAINTS.  Compile with `lake build`; no new axioms; `ClassFormations`-local
 Source anchors: `blueprint.tex cf:nakayama-tate-profinite` (i ≤ 0, dual form),
 `foundations:inf-res` (Prop. 1.29), `cf:inv-map` (ii).
 -/
+
+@[expose] public section
 
 open CategoryTheory Rep TateCohomology
 open ContinuousCohomology (IsFixedBy)

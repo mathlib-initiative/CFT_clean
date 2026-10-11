@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.ShapiroNaturalityCoreComplete
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.CompleteStandardHomConnectData
+public import CFT.RepresentationTheory.Homological.TateCohomology.ShapiroNaturalityCoreComplete
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.CompleteStandardHomConnectData
 
 
 /-!
@@ -48,6 +50,8 @@ the degree-`1` group-homology generator match
 (`coinvariantsTensorIndHom_mk_tmul_indVMk` ↔
 `resCompletionRcyInvG_f`/`resCoindHomEquiv`).
 -/
+
+@[expose] public section
 
 open CategoryTheory Opposite Rep
 

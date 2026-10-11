@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.ShapiroThetaStdReindex
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.ShapiroStdBarMatch
+public import CFT.RepresentationTheory.Homological.TateCohomology.ShapiroThetaStdReindex
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.ShapiroStdBarMatch
 
 
 /-!
@@ -37,6 +39,8 @@ Because those helpers import `Shapiro`, the two theorems are relocated here
 (the only module in the chain that can see both helpers) rather than proved in
 place in `Shapiro.lean`; nothing upstream consumes them, so this is a pure move.
 -/
+
+@[expose] public section
 
 attribute [local instance] Fintype.ofFinite
 

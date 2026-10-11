@@ -3,13 +3,15 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
-import Mathlib.CategoryTheory.CofilteredSystem
-import Mathlib.Algebra.Category.ModuleCat.Limits
-import Mathlib.CategoryTheory.Limits.ConcreteCategory.Basic
-import Mathlib.Topology.Category.TopCat.Limits.Konig
-import Mathlib.Topology.Algebra.Monoid
-import CFT.RepresentationTheory.Homological.ContCohomology.TateLimitExact
+module
+
+public import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
+public import Mathlib.CategoryTheory.CofilteredSystem
+public import Mathlib.Algebra.Category.ModuleCat.Limits
+public import Mathlib.CategoryTheory.Limits.ConcreteCategory.Basic
+public import Mathlib.Topology.Category.TopCat.Limits.Konig
+public import Mathlib.Topology.Algebra.Monoid
+public import CFT.RepresentationTheory.Homological.ContCohomology.TateLimitExact
 
 
 /-!
@@ -35,6 +37,8 @@ specialized to the level-compact Tate layers by the consumer.
 
 -- blueprint.tex cf:flexibility (varprojlim exactness on compact groups)
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
 

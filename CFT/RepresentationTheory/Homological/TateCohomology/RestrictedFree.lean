@@ -3,11 +3,13 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import Mathlib.RepresentationTheory.Rep.Basic
-import Mathlib.RepresentationTheory.Rep.Res
-import Mathlib.RepresentationTheory.Basic
-import Mathlib.RepresentationTheory.Equiv
-import Mathlib.GroupTheory.Coset.Basic
+module
+
+public import Mathlib.RepresentationTheory.Rep.Basic
+public import Mathlib.RepresentationTheory.Rep.Res
+public import Mathlib.RepresentationTheory.Basic
+public import Mathlib.RepresentationTheory.Equiv
+public import Mathlib.GroupTheory.Coset.Basic
 
 /-!
 # Foundations: the restricted `G`-free representation is a free `k[H]`-module
@@ -41,6 +43,8 @@ the `k[H]`-basis elements `single a (MonoidAlgebra.single (rep q) 1)` and an ext
   (Mathlib `RepresentationTheory/Basic.lean`, `Equiv.lean`).
 * `Finsupp.curryLinearEquiv`, `Finsupp.domLCongr` and `QuotientGroup.rightRel`.
 -/
+
+@[expose] public section
 
 open CategoryTheory QuotientGroup Finsupp
 

@@ -3,15 +3,17 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNSurjectivityColumnTermContinuitySurj
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CoeffFiltrationHomologyCompact
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNSurjectivityColumnTermContinuitySurj
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LevelCompactMap
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CoeffFiltrationHomologyCompact
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ResidualFamilyClosed
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LevelCompactMap
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNFlexibleFamilyResidual
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ResidualFamilyClosed
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNFlexibleFamilyResidual
 
 
 /-!
@@ -56,6 +58,8 @@ system.
 -- blueprint.tex cf:tate-les-lc(i) (the level SES `0 → A'(U) → \UN_U(A) → \UN_U(A'') → 0`)
 -- blueprint.tex cf:tate-les-lc-surj (level surjectivity + compact topology package)
 -/
+
+@[expose] public section
 
 open CategoryTheory Representation ContinuousCohomology
 

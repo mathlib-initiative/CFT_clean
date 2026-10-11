@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousDimensionShift
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.ProfiniteQuotientSection
+public import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousDimensionShift
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.ProfiniteQuotientSection
 
 
 /-!
@@ -62,6 +64,8 @@ and through `A.ρ` (the `H`-part of the `G`-action) on the values, as the bluepr
 -- blueprint.tex foundations:ind (twist iso `Ind^1_G(A|_1) ≅ Ind_G(A)`)
 -- blueprint.tex foundations:ind-acyclic (stability clause)
 -/
+
+@[expose] public section
 
 open CategoryTheory ContinuousMap
 open scoped Topology

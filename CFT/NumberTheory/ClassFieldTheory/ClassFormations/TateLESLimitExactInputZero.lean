@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESLimitExactInput
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNSurjectivityColumnBoundaryConeZero
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESLimitExactInput
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNSurjectivityColumnBoundaryConeZero
 
 
 /-!
@@ -54,6 +56,8 @@ via the degree-`0` identifications.
 -- blueprint.tex cf:tate-les-lc (i) (degree-0 finite-layer middle-node input assembly)
 -- blueprint.tex foundations:tate-les (Thm. 1.12) (per-layer middle exactness at degree 0)
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Representation ContinuousCohomology
   TateCohomology

@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.Cup.Basic
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.TateRestriction
+public import CFT.RepresentationTheory.Homological.ContCohomology.Cup.Basic
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.TateRestriction
 
 
 /-!
@@ -38,6 +40,8 @@ to `colimit.ι (finiteLayerSystem (res X) n.toNat)` at
 `restrictionIndexFunctor.obj (op U) = op (restrictionONS H U)`, i.e. the H-side ι
 at `restrictionONS H U`. No new definitions are introduced.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Rep
 open ContinuousCohomology

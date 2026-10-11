@@ -3,13 +3,15 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.HomologyMackeyInvariantsSideBase
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.HomologyMackeyDeflationBase
+public import CFT.RepresentationTheory.Homological.ContCohomology.HomologyMackeyInvariantsSideBase
 
-import CFT.RepresentationTheory.Homological.ContCohomology.HomologyRestrictionBaseTransferSum
+public import CFT.RepresentationTheory.Homological.ContCohomology.HomologyMackeyDeflationBase
 
-import CFT.RepresentationTheory.Homological.TateCohomology.HomologyGroupIsoBase
+public import CFT.RepresentationTheory.Homological.ContCohomology.HomologyRestrictionBaseTransferSum
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.HomologyGroupIsoBase
 
 
 /-!
@@ -69,12 +71,14 @@ included via `fixedInclRes` (identity on underlying vectors), this is exactly
 -- blueprint.tex profinite-cohom:functor-limit (b) (SIDE-A base-degree assembly)
 -/
 
+@[expose] public section
+
 open CategoryTheory Rep Representation TateCohomology
 
 namespace ContinuousCohomology
 
 -- Named replacement for `attribute [local instance] Fintype.ofFinite` (port standard rule 1).
-private noncomputable local instance instFintypeOfFiniteLocal (α : Type*) [Finite α] : Fintype α :=
+noncomputable local instance instFintypeOfFiniteLocal_RepresentationTheory_Homological_ContCohomology_HomologyMackeyInvariantsSideBaseAssembly (α : Type*) [Finite α] : Fintype α :=
   Fintype.ofFinite α
 
 universe u

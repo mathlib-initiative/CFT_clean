@@ -3,11 +3,13 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.FunctorLimit
+module
 
-import Mathlib.LinearAlgebra.Pi
-import Mathlib.CategoryTheory.Limits.Types.Filtered
-import Mathlib.CategoryTheory.Filtered.Basic
+public import CFT.RepresentationTheory.Homological.ContCohomology.FunctorLimit
+
+public import Mathlib.LinearAlgebra.Pi
+public import Mathlib.CategoryTheory.Limits.Types.Filtered
+public import Mathlib.CategoryTheory.Filtered.Basic
 
 /-!
 # A fixed finite group's cohomology commutes with filtered colimits of coefficients
@@ -50,6 +52,8 @@ finite products commute with filtered colimits in `ModuleCat k`.
 
 -- blueprint.tex profinite-cohom:functor-limit / profinite-cohom:colim-mathlib
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
 

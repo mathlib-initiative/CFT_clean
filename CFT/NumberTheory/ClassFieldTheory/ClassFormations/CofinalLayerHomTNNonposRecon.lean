@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NakayamaTateNonposResidualNTRecon
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FiniteNakayamaTatePontryaginNatDefl
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NakayamaTateNonposResidualNTRecon
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FiniteNakayamaTatePontryaginNatDefl
 
 
 /-!
@@ -55,6 +57,8 @@ ascribed `Rep.res (cofinalNonposReducedQuot …)` coefficient types (see the not
 exposes the Tate-layer transport `T_V` (`cofinalNonposCoeffTransportTate`) that the
 reconciliation and `-3-1` consume.
 -/
+
+@[expose] public section
 
 open CategoryTheory MonoidalCategory MonoidalClosed Rep
 

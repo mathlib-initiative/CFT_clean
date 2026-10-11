@@ -3,11 +3,13 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.HomLayerProfiniteFinite
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.TateProfiniteGrpTransport
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.HomLayerProfiniteFinite
 
-import Mathlib.Topology.Algebra.PontryaginDual
+public import CFT.RepresentationTheory.Homological.ContCohomology.TateProfiniteGrpTransport
+
+public import Mathlib.Topology.Algebra.PontryaginDual
 
 /-!
 # Topology packaging for `cf:nakayama-tate-profinite`
@@ -57,6 +59,8 @@ convention is carried exactly.  This module imports only `ContinuousCohomology`
 and `ClassFieldTheory.HomLayerProfiniteFinite` (no `TateCohomology`), avoiding the
 import cycle.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Rep ContinuousCohomology
 

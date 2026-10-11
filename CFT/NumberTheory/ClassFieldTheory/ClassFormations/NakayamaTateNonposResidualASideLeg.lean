@@ -3,11 +3,13 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NakayamaTateNonposLayerNatural
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NakayamaTateNonposResidualNTRecon
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NakayamaTateNonposLayerNatural
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.HomLayerCoeffReductionInfNat
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NakayamaTateNonposResidualNTRecon
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.HomLayerCoeffReductionInfNat
 
 
 /-!
@@ -72,6 +74,8 @@ A-side coefficient module for the tool is
   the Noether-III `(A^{W.obj})^{N_W} ≅ A^{W.obj}` identification.  Proof deferred.
 -/
 
+@[expose] public section
+
 open CategoryTheory CategoryTheory.Limits Rep Opposite
 open TateCohomology TateCohomology ClassFieldTheory ContinuousCohomology
 open ContinuousCohomology (IsFixedBy)
@@ -82,7 +86,7 @@ namespace ClassFieldTheory
 -- locally via Fintype.ofFinite (proof-irrelevance defeq, Route-P idiom).
 /-- Mathlib's `tateCohomology` needs `Fintype`; the binders here are `[Finite _]`. Replaces
 port-source's file-level `attribute [local instance] Fintype.ofFinite` (rule 1). -/
-private noncomputable local instance instFintypeOfFiniteNakayamaTateNonposResidualASideLeg
+noncomputable local instance instFintypeOfFiniteNakayamaTateNonposResidualASideLeg
     (α : Type*) [Finite α] : Fintype α :=
   Fintype.ofFinite α
 

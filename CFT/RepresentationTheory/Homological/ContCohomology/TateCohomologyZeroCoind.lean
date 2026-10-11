@@ -3,20 +3,22 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.Algebra.Homology.ShortComplex.HomologicalComplex
-import CFT.RepresentationTheory.Homological.ContCohomology.TateCohomologyZero
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.TateCohomologyZeroNat
+public import CFT.Algebra.Homology.ShortComplex.HomologicalComplex
+public import CFT.RepresentationTheory.Homological.ContCohomology.TateCohomologyZero
 
-import CFT.RepresentationTheory.Homological.TateCohomology.TateChangeOfGroup
+public import CFT.RepresentationTheory.Homological.ContCohomology.TateCohomologyZeroNat
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Shapiro
+public import CFT.RepresentationTheory.Homological.TateCohomology.TateChangeOfGroup
 
-import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolutionTateBridge
+public import CFT.RepresentationTheory.Homological.TateCohomology.Shapiro
 
-import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolutionTateBridgeCoind
+public import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolutionTateBridge
 
-import CFT.RepresentationTheory.Homological.TateCohomology.SubtypeBarComparison
+public import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolutionTateBridgeCoind
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.SubtypeBarComparison
 
 
 /-!
@@ -44,6 +46,8 @@ decomposition `G = ⊔_q H · corRep q` equals `N_H (∑_q f (corRep q))`.
   Tate–Shapiro isomorphism (evaluation-at-`1` map `shEval1 H B`).
   -- blueprint.tex foundations:shapiro (Prop. 1.13); foundations:tate-cor-res (Prop. 1.20)
 -/
+
+@[expose] public section
 
 open CategoryTheory Rep Representation
 open TateCohomology

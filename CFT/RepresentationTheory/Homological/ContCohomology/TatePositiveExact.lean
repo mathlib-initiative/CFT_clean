@@ -3,15 +3,17 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.TateFunctor
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.Tate
+public import CFT.RepresentationTheory.Homological.ContCohomology.TateFunctor
 
-import CFT.RepresentationTheory.Homological.ContCohomology.HomologyCochainColimit
+public import CFT.RepresentationTheory.Homological.ContCohomology.Tate
 
-import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousDimensionShiftLES
+public import CFT.RepresentationTheory.Homological.ContCohomology.HomologyCochainColimit
 
-import CFT.RepresentationTheory.Homological.ContCohomology.ColimitBridge
+public import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousDimensionShiftLES
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.ColimitBridge
 
 
 /-!
@@ -56,6 +58,8 @@ finiteness-free replacement via the continuous-cochain LES.
 -- blueprint.tex profinite-cohom:tate-les / cf:tate-les-lc(ii)
 -/
 
+@[expose] public section
+
 open CategoryTheory CategoryTheory.Limits Rep
 
 namespace ContinuousCohomology
@@ -82,7 +86,10 @@ continuous cochains); passing it through the degree-`m` homology functor gives
 @[implicit_reducible]
 noncomputable def contCohomologyForgottenIso (M : Rep.{u} k G) (hM : IsDiscrete M) (m : ℕ) :
     (forgottenContCohomologyFunctor (k := k) (H := G) m).obj M ≅ contCohomology M m :=
-  (homologyFunctorN (k := k) m).mapIso (homogInhomogCochainIso M hM)
+  -- `homologyFunctorN` inlined here (this is an exposed def body, which cannot reference the
+  -- `private` abbrev); the abbrev is retained for the proof-body uses below.
+  (HomologicalComplex.homologyFunctor (ModuleCat k) (ComplexShape.up ℕ) m).mapIso
+    (homogInhomogCochainIso M hM)
 
 /-- **The colimit bridge `tateProfinite M n ≅ contCohomology M n.toNat`**
 (`profinite-cohom:colim`, `profinite-cohom:tate-profinite`).

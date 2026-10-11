@@ -3,7 +3,9 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.TateAssocShiftRight
+module
+
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.TateAssocShiftRight
 
 
 /-!
@@ -19,6 +21,8 @@ from the `foldInner`/`foldOuter` folds).
 
 blueprint.tex cup:tate (Prop. 2.13).
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits MonoidalCategory MonoidalClosed TensorProduct
 
@@ -275,7 +279,7 @@ theorem tateCup_assoc_shiftUp_step_mp_rhs_master (A B C : Rep k G) (p q r : ℤ)
       eqToHom (by rw [show ((p + (q + r)) + 1 : ℤ) = (p + 1) + (q + r) by ring]; rfl) ≫
       (tateCohomologyFunctor ((p + 1) + (q + r))).map
         (X := (A ⊗ (B ⊗ C) : Rep k G)) (Y := ((A ⊗ B) ⊗ C : Rep k G)) (α_ A B C).inv ≫
-      eqToHom (by rw [show ((p + 1) + (q + r) : ℤ) = ((p + 1) + q) + r by ring])) =
+      eqToHom (by rw [show ((p + 1) + (q + r) : ℤ) = ((p + 1) + q) + r by ring]; rfl)) =
     ((α_ (tateCohomology ((shiftUpShortComplex A).X₃) p)
           (tateCohomology B q) (tateCohomology C r)).hom ≫
       tensorHom (𝟙 (tateCohomology ((shiftUpShortComplex A).X₃) p))
@@ -289,7 +293,9 @@ theorem tateCup_assoc_shiftUp_step_mp_rhs_master (A B C : Rep k G) (p q r : ℤ)
           shiftUpPairingLeft (A ⊗ B : Rep k G) C ((A ⊗ B) ⊗ C : Rep k G)
             (𝟙 ((A ⊗ B) ⊗ C : Rep k G))) ≫
       TateCohomology.δ (shiftUpShortComplex_shortExact ((A ⊗ B) ⊗ C : Rep k G)) (p + q + r) ≫
-      eqToHom (by rw [show (p + q + r + 1 : ℤ) = (p + 1) + q + r from by ring]; rfl) := by
+      eqToHom (show tateCohomology (shiftUpShortComplex ((A ⊗ B) ⊗ C)).X₁ (p + q + r + 1)
+            = tateCohomology (shiftUpShortComplex ((A ⊗ B) ⊗ C)).X₁ ((p + 1) + q + r) by
+          rw [show (p + q + r + 1 : ℤ) = (p + 1) + q + r from by ring]) := by
   -- Both sides share the prefix `(α_ …).hom ≫ (𝟙 ⊗ cupBC)`; after right-associating,
   -- the two tails are reconciled by the reducible-section tail lemmas above (which carry
   -- all the `shiftUp`/`.X₃` junction-crossing rewrites).  This theorem lives in the
@@ -604,7 +610,9 @@ noncomputable def tateCup_shift_left_up_lhs_master (p q r : ℤ) (A B C : Rep k 
   tateCup_shift_left_up_master_assemble _ _ _ _ _ _
     (TateCohomology.δ
         (TateCohomology.shiftUpShortComplex_shortExact ((A ⊗ B) ⊗ C)) (p + q + r) ≫
-      eqToHom (by rw [show (p + q + r + 1 : ℤ) = (p + 1) + q + r from by ring]))
+      eqToHom (show tateCohomology (TateCohomology.shiftUpShortComplex ((A ⊗ B) ⊗ C)).X₁ (p + q + r + 1)
+            = tateCohomology (TateCohomology.shiftUpShortComplex ((A ⊗ B) ⊗ C)).X₁ ((p + 1) + q + r) by
+          rw [show (p + q + r + 1 : ℤ) = (p + 1) + q + r from by ring]))
     (tateCup_shift_left_up_master_foldInner p q A B)
     (tateCup_shift_left_up_master_foldOuter p q r A B C)
 

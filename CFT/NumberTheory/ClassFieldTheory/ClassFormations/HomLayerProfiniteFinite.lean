@@ -3,13 +3,15 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.HomLayerCoeffReduction
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RelativeHomTN
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.HomLayerCoeffReduction
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FiniteLayerDeflation
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RelativeHomTN
 
-import CFT.RepresentationTheory.Homological.ContCohomology.TopologyFiniteLayers
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FiniteLayerDeflation
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.TopologyFiniteLayers
 
 
 /-!
@@ -44,6 +46,8 @@ Quantifying over all `U` gives
 This module lives in the `ClassFormations` part and imports no `CFT/Duality/`
 module (avoiding the import cycle).
 -/
+
+@[expose] public section
 
 open CategoryTheory Rep
 

@@ -3,8 +3,10 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import Mathlib.NumberTheory.Padics.PadicIntegers
-import Mathlib.RingTheory.Filtration
+module
+
+public import Mathlib.NumberTheory.Padics.PadicIntegers
+public import Mathlib.RingTheory.Filtration
 
 /-!
 # Krull `p`-divisibility ⇒ membership for finitely generated `ℤ_[p]`-modules
@@ -34,6 +36,8 @@ and the one the parent's own proof route describes ("the image `w̄` of `w` in
 intersection theorem for the Noetherian local ring `ℤ_[p]` gives
 `⋂ₙ (p)ⁿ • (M/R) = ⊥`.
 -/
+
+@[expose] public section
 
 namespace ContinuousCohomology
 

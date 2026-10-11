@@ -3,11 +3,13 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.FiniteReciprocity.Inflation
+module
 
-import CFT.NumberTheory.ClassFieldTheory.FiniteReciprocity.InvTopGroupIso
+public import CFT.NumberTheory.ClassFieldTheory.FiniteReciprocity.Inflation
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.InvMap
+public import CFT.NumberTheory.ClassFieldTheory.FiniteReciprocity.InvTopGroupIso
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.InvMap
 
 
 /-!
@@ -65,6 +67,8 @@ transitively `sorry`-free.
 Source anchors: `blueprint.tex cf:inv-map` (i), `tn:cup-delta-gamma` (b),
 `cf:axioms` ((1/n)ℤ/ℤ ↪ ℚ/ℤ), `thm:finrec-nakayama-map`.
 -/
+
+@[expose] public section
 
 open CategoryTheory Rep groupCohomology
 open ClassFieldTheory ClassFieldTheory

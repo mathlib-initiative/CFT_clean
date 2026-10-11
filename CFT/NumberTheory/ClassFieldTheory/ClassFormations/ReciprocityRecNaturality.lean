@@ -3,13 +3,15 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ReciprocityInflGamma
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ReciprocityDomainBridge
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ReciprocityInflGamma
 
-import CFT.NumberTheory.ClassFieldTheory.FiniteReciprocity.NaturalityGroupIso
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ReciprocityDomainBridge
 
-import CFT.NumberTheory.ClassFieldTheory.FiniteReciprocity.NaturalityGroupIsoReciprocity
+public import CFT.NumberTheory.ClassFieldTheory.FiniteReciprocity.NaturalityGroupIso
+
+public import CFT.NumberTheory.ClassFieldTheory.FiniteReciprocity.NaturalityGroupIsoReciprocity
 
 
 /-!
@@ -45,6 +47,8 @@ disconnected `G`.
   layer map `rec (C^K) c_K`.
 -/
 
+@[expose] public section
+
 open CategoryTheory CategoryTheory.Limits Rep groupCohomology
 open TateCohomology (IsClassModule IsFundamentalClass tateClassOfCocycle)
 open ClassFieldTheory
@@ -54,7 +58,7 @@ namespace ClassFieldTheory
 -- Finite refactor (p15-finite-refactor-1-1-1, FACT-1): uniform Fintype.ofFinite
 -- A named private local instance replaces port-source's file-level
 -- `attribute [local instance] Fintype.ofFinite` (PORT_STANDARD rule 1).
-private noncomputable local instance instFintypeOfFiniteReciprocityRecNaturality
+noncomputable local instance instFintypeOfFiniteReciprocityRecNaturality
     (α : Type*) [Finite α] :
     Fintype α :=
   Fintype.ofFinite α

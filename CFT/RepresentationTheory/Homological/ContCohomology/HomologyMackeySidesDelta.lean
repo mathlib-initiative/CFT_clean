@@ -3,16 +3,18 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.HomologyMackeySides
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.Deflation
+public import CFT.RepresentationTheory.Homological.ContCohomology.HomologyMackeySides
 
-import CFT.RepresentationTheory.Homological.ContCohomology.ShapiroHomologyDelta
+public import CFT.RepresentationTheory.Homological.ContCohomology.Deflation
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.ShapiroHomologyDelta
 
 -- The invariants-side single-step homology-δ tail square (and its Shapiro/restriction
 -- ingredients) were relocated to the cycle-free `HomologyRestrictionDelta`
 -- (single-source-of-truth; consumed here by `homologyMackeyInvariantsSide_δ_naturality`).
-import CFT.RepresentationTheory.Homological.ContCohomology.HomologyRestrictionDelta
+public import CFT.RepresentationTheory.Homological.ContCohomology.HomologyRestrictionDelta
 
 -- The coinvariants-side (RHS) single-step homology-δ tail squares
 -- (`corLayerCoeffHomologyTransport_δ_naturality`, `corLayerCoinvIndIso_δ_naturality`,
@@ -22,7 +24,7 @@ import CFT.RepresentationTheory.Homological.ContCohomology.HomologyRestrictionDe
 -- can reuse them without importing the cycle-carrier `CorLayerCoeffTransport`).  This file
 -- now consumes `homologyMackeyCoinvariantsSide_δ_naturality_tail` from there; it no longer
 -- imports `CorLayerCoeffTransport`.
-import CFT.RepresentationTheory.Homological.ContCohomology.CorLayerCoeffTransportDelta
+public import CFT.RepresentationTheory.Homological.ContCohomology.CorLayerCoeffTransportDelta
 
 
 /-!
@@ -67,6 +69,8 @@ parent chain notes, sessions 12–13).
 
 -- blueprint.tex profinite-cohom:functor-limit (b) (single-step homology-side δ square)
 -/
+
+@[expose] public section
 
 open CategoryTheory Rep TateCohomology
 

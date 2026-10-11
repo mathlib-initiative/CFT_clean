@@ -3,13 +3,15 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNFlexibleFamily
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNResidualInvariantsCompact
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNFlexibleFamily
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FlexibilityLayerCompact
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNResidualInvariantsCompact
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LevelCompactMap
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FlexibilityLayerCompact
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LevelCompactMap
 
 
 /-!
@@ -78,6 +80,8 @@ task `class-formations-…-3-1`.
   *layer* topology on `tateCohomology (unResidualRepFaithful …) n`, with
   `_compactSpace` and `_t2Space`.
 -/
+
+@[expose] public section
 
 open CategoryTheory ContinuousCohomology Representation
 

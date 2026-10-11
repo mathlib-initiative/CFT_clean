@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.AxiomsSubstrate
+module
 
-import Mathlib.GroupTheory.Index
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.AxiomsSubstrate
+
+public import Mathlib.GroupTheory.Index
 
 /-!
 # Part 9: Formation modules and class formations (`cf:axioms`)
@@ -50,6 +52,8 @@ is phrased as `IsZero` of the degree-1 layer cohomology. The bundled structure
 carries `inv_{U/V}` as a family indexed by pairs of open subgroups with
 `V ◁ U`.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
 

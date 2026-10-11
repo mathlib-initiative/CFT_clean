@@ -3,21 +3,23 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.SnakeInputDeltaContinuity
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnakePresentationMiddle
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.SnakeInputDeltaContinuity
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnakeSourceTopology
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnakePresentationMiddle
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnakeTargetTopology
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnakeSourceTopology
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNSnakeTermMapContinuity
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnakeTargetTopology
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnakeDescent
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNSnakeTermMapContinuity
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateProfiniteZeroSnakeTargetProjection
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnakeDescent
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNSurjectivityColumnTermContinuitySurj
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateProfiniteZeroSnakeTargetProjection
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNSurjectivityColumnTermContinuitySurj
 
 
 /-!
@@ -50,6 +52,8 @@ term-map continuity helpers.
   `sorry -- proof: class-formations-6-5-5-5-3-4-3-2-3-2-1-2-3` inside
   `unSnakeδFactored_U_continuous` (`TateLESBoundaryZeroSnakeFactoredLimitContinuity.lean`).
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Representation ContinuousCohomology
   TateCohomology Topology

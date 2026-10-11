@@ -3,15 +3,17 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.Cup.Compat
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.TatePositiveExact
+public import CFT.RepresentationTheory.Homological.ContCohomology.Cup.Compat
 
-import CFT.RepresentationTheory.Homological.ContCohomology.Cup.TatePosLayerCoproj
+public import CFT.RepresentationTheory.Homological.ContCohomology.TatePositiveExact
 
-import CFT.RepresentationTheory.Homological.ContCohomology.LayerAgreementDelta
+public import CFT.RepresentationTheory.Homological.ContCohomology.Cup.TatePosLayerCoproj
 
-import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInflationDelta
+public import CFT.RepresentationTheory.Homological.ContCohomology.LayerAgreementDelta
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInflationDelta
 
 
 /-!
@@ -46,6 +48,8 @@ the landed `tateProfiniteι_comp_δPos`; the left-hand side peel of the
 continuous-cochain δ — the genuine remaining content — is isolated as
 `tateProfiniteι_comp_δPosDisc` and deferred to a proof child.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Rep TateCohomology
 open ContinuousCohomology

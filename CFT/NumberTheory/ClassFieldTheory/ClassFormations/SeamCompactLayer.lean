@@ -3,15 +3,17 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateDeltaZeroConcrete
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CoeffFiltrationHomologyCompact
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateDeltaZeroConcrete
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNResidualFixedClosed
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CoeffFiltrationHomologyCompact
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateProfiniteTopologyLC
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNResidualFixedClosed
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.SeamCompactTie
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateProfiniteTopologyLC
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.SeamCompactTie
 
 
 /-!
@@ -29,6 +31,8 @@ Write
 * `T = tateProfinite A'' 0` — the profinite degree-`0` object;
 * `K = seamCompactLayer j U = { a ∈ A^U : j a ∈ (A'')^G }` — the compact rep-layer.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Representation ContinuousCohomology
 

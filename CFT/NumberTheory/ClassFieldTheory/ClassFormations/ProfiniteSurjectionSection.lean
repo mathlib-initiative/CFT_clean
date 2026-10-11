@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import Mathlib.Topology.Algebra.Group.Basic
-import Mathlib.Topology.Separation.Profinite
-import Mathlib.Topology.Algebra.OpenSubgroup
+module
+
+public import Mathlib.Topology.Algebra.Group.Basic
+public import Mathlib.Topology.Separation.Profinite
+public import Mathlib.Topology.Algebra.OpenSubgroup
 
 /-!
 # Continuous set-sections of surjections of profinite additive groups
@@ -75,6 +77,8 @@ cutting `T` down to a closed union of `U`-cosets meeting every coset of `S + U` 
 continuous bijection from a compact space onto a Hausdorff one, whose inverse is the
 section (`Continuous.continuous_symm_of_equiv_compact_to_t2`).
 -/
+
+@[expose] public section
 
 namespace ClassFieldTheory
 

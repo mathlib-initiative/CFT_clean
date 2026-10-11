@@ -3,15 +3,17 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FlexibilityLayerCompact
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.GeneralDegreePresentation
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FlexibilityLayerCompact
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.WholeLayerCompact
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.GeneralDegreePresentation
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DeflationChainsTerm
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.WholeLayerCompact
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateTransitionContinuity
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DeflationChainsTerm
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateTransitionContinuity
 
 
 /-!
@@ -48,6 +50,8 @@ is strengthened.
 with the accompanying `CompactSpace` / `T2Space` / `IsTopologicalAddGroup` facts.
 -/
 
+@[expose] public section
+
 open CategoryTheory ContinuousCohomology Representation
 
 namespace ClassFieldTheory
@@ -56,7 +60,7 @@ universe u
 
 /-- `Fintype` from `Finite`, local to this module: the presentation isos, finite sums and norm
 maps need an enumeration of the finite (quotient) groups the statements carry as `[Finite _]`. -/
-private noncomputable local instance instFintypeOfFiniteWholeLayerHomologyCompact (α : Type*)
+noncomputable local instance instFintypeOfFiniteWholeLayerHomologyCompact (α : Type*)
     [Finite α] : Fintype α :=
   Fintype.ofFinite α
 
@@ -198,7 +202,7 @@ section TermTopology
 variable {A : Rep k G} (hlc : IsLevelCompact A)
   (U : OpenNormalSubgroup G) [Finite (G ⧸ U.toSubgroup)]
 
-private abbrev wholeLayerCoeffMod := ↥(Rep.quotientToInvariants A U.toSubgroup)
+abbrev wholeLayerCoeffMod := ↥(Rep.quotientToInvariants A U.toSubgroup)
 
 /-- **Product topology on the terms of `tateComplex (Rep.quotientToInvariants A U.toSubgroup)`**
 (whole-layer analogue of `flexTermTopology`). Every term is a finite index set of

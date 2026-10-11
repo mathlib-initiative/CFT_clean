@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import Mathlib.CategoryTheory.Abelian.Ext
-import Mathlib.CategoryTheory.Abelian.LeftDerived
-import Mathlib.Algebra.Homology.Opposite
+module
+
+public import Mathlib.CategoryTheory.Abelian.Ext
+public import Mathlib.CategoryTheory.Abelian.LeftDerived
+public import Mathlib.Algebra.Homology.Opposite
 
 /-!
 # Ext resolution-comparison helper
@@ -27,6 +29,8 @@ at `f = 𝟙 X` (where `(F.leftDerived n).map (𝟙 X) = 𝟙`), for the additiv
 bookkeeping to transport `F.mapHomologicalComplex` on `φ` into the `unop`'d
 precomposition chain map `linYonedaPrecomp φ Y`.
 -/
+
+@[expose] public section
 
 open CategoryTheory Limits Opposite
 

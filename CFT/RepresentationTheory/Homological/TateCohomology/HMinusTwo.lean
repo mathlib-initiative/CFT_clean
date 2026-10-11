@@ -3,21 +3,23 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.Tate
+module
 
-import Mathlib.RepresentationTheory.Homological.GroupCohomology.LowDegree
-import CFT.RepresentationTheory.Homological.TateCohomology.LongExactSequence
+public import CFT.RepresentationTheory.Homological.TateCohomology.Tate
 
-import CFT.RepresentationTheory.Homological.TateCohomology.DimensionShift
+public import Mathlib.RepresentationTheory.Homological.GroupCohomology.LowDegree
+public import CFT.RepresentationTheory.Homological.TateCohomology.LongExactSequence
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Annihilation
+public import CFT.RepresentationTheory.Homological.TateCohomology.DimensionShift
 
-import Mathlib.Algebra.Module.CharacterModule
-import Mathlib.GroupTheory.FiniteAbelian.Basic
-import Mathlib.Topology.Instances.AddCircle.Defs
-import Mathlib.Data.Nat.Totient
-import Mathlib.RepresentationTheory.Coinvariants
-import Mathlib.RepresentationTheory.Invariants
+public import CFT.RepresentationTheory.Homological.TateCohomology.Annihilation
+
+public import Mathlib.Algebra.Module.CharacterModule
+public import Mathlib.GroupTheory.FiniteAbelian.Basic
+public import Mathlib.Topology.Instances.AddCircle.Defs
+public import Mathlib.Data.Nat.Totient
+public import Mathlib.RepresentationTheory.Coinvariants
+public import Mathlib.RepresentationTheory.Invariants
 
 /-!
 # Foundations: `Ĥ⁻²(G, ℤ) ≅ Gᵃᵇ` and the duality `H²(G, ℤ)* ≅ Gᵃᵇ`
@@ -57,6 +59,8 @@ This module scaffolds the blueprint proposition `foundations:H-2-ab`:
 Mathlib's `groupHomology.H1AddEquivOfIsTrivial` / `Abelianization`. We do **not**
 redefine `Gᵃᵇ`, group homology, or `ℚ/ℤ` here.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
 

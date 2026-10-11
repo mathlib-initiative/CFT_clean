@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RelBaseVWholeGroup
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESLimitExactNormSideExact
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RelBaseVWholeGroup
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESLimitExactNormSideExact
 
 
 /-!
@@ -45,6 +47,8 @@ whole-group pullback that any level-pair correction is then applied to.
 `fhom_mem_layerUniversalNorms` (functoriality of `\UN`),
 `layerNormLimitMap_surjective` (step (2)), `layerNormLimitMap_coe`.
 -/
+
+@[expose] public section
 
 open CategoryTheory Representation ContinuousCohomology
 

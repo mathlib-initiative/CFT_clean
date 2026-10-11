@@ -3,13 +3,15 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ReciprocityLayerTransport
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ReciprocityLayerData
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ReciprocityLayerTransport
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ReciprocityInflationBridge
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ReciprocityLayerData
 
-import CFT.RepresentationTheory.Homological.TateCohomology.TateGroupIso
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ReciprocityInflationBridge
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.TateGroupIso
 
 
 /-!
@@ -44,6 +46,8 @@ Setting: `U K : OpenNormalSubgroup G` with `π : U ⟶ K` (so `U ≤ K`).  Put
   `inflationMap_fundamentalClassLayer` (`inf(γ_K) = [K:U]·γ_U`, `InvMap.lean`),
   matching `#Δ = Nat.card (K/U) = (U:Subgroup G).relIndex K = [K:U]`.
 -/
+
+@[expose] public section
 
 open CategoryTheory Rep groupCohomology
 open TateCohomology (IsClassModule IsFundamentalClass tateClassOfCocycle)

@@ -3,7 +3,9 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.TateConnecting
+module
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.TateConnecting
 
 
 /-!
@@ -41,6 +43,8 @@ seam `Ĥ¹(G/V, A'^V)`:
 These are the layerwise ingredients consumed by the functorial packaging and the
 filtered-colimit assembly (`profinite-cohom-16-6-4-3`).
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Rep TateCohomology
 

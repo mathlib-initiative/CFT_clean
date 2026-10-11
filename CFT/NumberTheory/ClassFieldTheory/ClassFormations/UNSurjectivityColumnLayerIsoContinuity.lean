@@ -3,13 +3,15 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNSurjectivityColumnLayerIso
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNResidualLayerCompact
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNSurjectivityColumnLayerIso
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNResidualFaithfulLayerCompact
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNResidualLayerCompact
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateCoeffMapContinuity
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNResidualFaithfulLayerCompact
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateCoeffMapContinuity
 
 
 /-!
@@ -60,6 +62,8 @@ of the inverse map `RepIso.symm.hom = RepIso.inv` — the coefficient datum for 
 `.hom` direction.  The `.hom` direction of `RepIso` itself is the datum for the
 `.inv` direction of the Tate iso.
 -/
+
+@[expose] public section
 
 open CategoryTheory Representation ContinuousCohomology TateCohomology
 

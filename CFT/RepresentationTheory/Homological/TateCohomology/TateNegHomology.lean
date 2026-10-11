@@ -3,11 +3,13 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolutionTateBridge
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Tate
+public import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolutionTateBridge
 
-import CFT.RepresentationTheory.Homological.TateCohomology.TateNegModel
+public import CFT.RepresentationTheory.Homological.TateCohomology.Tate
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.TateNegModel
 
 
 /-!
@@ -39,6 +41,8 @@ The relevant complex is `TateCohomology.dualStandardComplexHomComplex A`
   (Mathlib `tateComplex.evalNeg` / `tateComplex_d_neg`), the concrete chain-level
   anchor for the point-2 homology iso.
 -/
+
+@[expose] public section
 
 attribute [local instance] Fintype.ofFinite
 

@@ -3,11 +3,13 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.PosFunctorialitySquares
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.EvalCupModuleCompat
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.PosFunctorialitySquares
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.HomRepPrimeToPTorsion
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.EvalCupModuleCompat
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.HomRepPrimeToPTorsion
 
 
 /-!
@@ -57,6 +59,8 @@ Faithful to `blueprint.tex` `dual:ii-content` Step 3,
 `cor:profinite-cup-pairing-swapped` at `i ≥ 2`.  Fully general in `A` (no torsion
 hypothesis).
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits MonoidalCategory ClassFieldTheory
   ContinuousCohomology

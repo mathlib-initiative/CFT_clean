@@ -3,13 +3,15 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateProfiniteTopologyLC
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FlexibilityProjectionNaturality
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateProfiniteTopologyLC
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNFlexibilityLimitTopology
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FlexibilityProjectionNaturality
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNCarrierHomologyCompact
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNFlexibilityLimitTopology
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNCarrierHomologyCompact
 
 
 /-!
@@ -69,6 +71,8 @@ whole layer and inverts it via compactness
 general `tateδLESNeg_leg1_continuous` pattern — no per-layer injectivity needed;
 see the docstring of `unUnivNormSourceFlexibilityLayerπ_continuous_negOne`.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Representation ContinuousCohomology Topology
 

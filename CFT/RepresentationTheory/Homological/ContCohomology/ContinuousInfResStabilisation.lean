@@ -3,13 +3,15 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInfResExact
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.ClosedSubgroupCofinal
+public import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInfResExact
 
-import CFT.RepresentationTheory.Homological.ContCohomology.ClosedSubgroupTransport
+public import CFT.RepresentationTheory.Homological.ContCohomology.ClosedSubgroupCofinal
 
-import CFT.RepresentationTheory.Homological.ContCohomology.HSideColimit
+public import CFT.RepresentationTheory.Homological.ContCohomology.ClosedSubgroupTransport
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.HSideColimit
 
 
 /-!
@@ -58,6 +60,8 @@ carrier through `forgetTopModuleCat`; the group-frame transfer (arbitrary open
 
 -- blueprint.tex foundations:inf-res / dual:topology-redundant
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Rep TopRep
 

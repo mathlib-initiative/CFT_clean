@@ -3,11 +3,13 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import Mathlib.Algebra.MonoidAlgebra.Basic
-import Mathlib.RingTheory.Ideal.Operations
-import Mathlib.RingTheory.Ideal.Maps
-import Mathlib.Algebra.Ring.GeomSum
-import Mathlib.GroupTheory.OrderOfElement
+module
+
+public import Mathlib.Algebra.MonoidAlgebra.Basic
+public import Mathlib.RingTheory.Ideal.Operations
+public import Mathlib.RingTheory.Ideal.Maps
+public import Mathlib.Algebra.Ring.GeomSum
+public import Mathlib.GroupTheory.OrderOfElement
 
 /-!
 # The augmentation ideal of a finite cyclic group
@@ -34,6 +36,8 @@ augmentation ideal, so we introduce it here as a thin layer over
 `MonoidAlgebra.lift` (the augmentation is the algebra map sending every group
 element to `1`).
 -/
+
+@[expose] public section
 
 open scoped Pointwise
 

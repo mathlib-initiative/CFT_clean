@@ -3,13 +3,15 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.GeneralBijectivityPosPrimary
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.PSylowDualFunctionExactRows
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.GeneralBijectivityPosPrimary
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESExactA'Unbounded
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.PSylowDualFunctionExactRows
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESExactA''Unbounded
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESExactA'Unbounded
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESExactA''Unbounded
 
 
 /-!
@@ -51,6 +53,8 @@ underlying degree-`≥ 1` exactness is `tateLES_pPart`(b1⁺) for the same-degre
 Blueprint `dual:abstract`(ii) / `dual:ii-content` Step 3 (the five-lemma ladder
 rows, `i ≥ 2`).
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
 open ClassFieldTheory ContinuousCohomology

@@ -3,12 +3,14 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import Mathlib.RepresentationTheory.Homological.GroupCohomology.Shapiro
-import CFT.RepresentationTheory.Homological.TateCohomology.Induced
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.ChangeOfGroup
+public import Mathlib.RepresentationTheory.Homological.GroupCohomology.Shapiro
+public import CFT.RepresentationTheory.Homological.TateCohomology.Induced
 
-import CFT.RepresentationTheory.Homological.TateCohomology.ShapiroGlue
+public import CFT.RepresentationTheory.Homological.TateCohomology.ChangeOfGroup
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.ShapiroGlue
 
 
 /-!
@@ -35,6 +37,8 @@ unchanged (`shPhi`, `resCoindHomEquiv_symm_comp_unit`,
 
 -- blueprint.tex foundations:shapiro (Prop. 1.13); foundations:res (Def. 1.14)
 -/
+
+@[expose] public section
 
 open CategoryTheory Rep
 

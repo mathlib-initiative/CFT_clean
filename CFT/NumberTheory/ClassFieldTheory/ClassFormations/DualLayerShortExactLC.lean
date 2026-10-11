@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LayerShortExactLC
+module
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.TateAssocShiftRight
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LayerShortExactLC
+
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.TateAssocShiftRight
 
 
 /-!
@@ -85,6 +87,8 @@ which is already `depends_on` this task.
 
 -- blueprint.tex cf:tate-les-lc (ii) / cf:tate-les-lc-surj (dual cofinal layer SES producer)
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Representation
 open ContinuousCohomology ContinuousCohomology

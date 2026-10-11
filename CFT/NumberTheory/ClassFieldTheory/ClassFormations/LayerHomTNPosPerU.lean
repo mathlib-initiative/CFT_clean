@@ -3,19 +3,21 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LayerHomTNNaturalPos
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FiniteNakayamaTatePontryagin
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LayerHomTNNaturalPos
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RelativeHomTNPontryagin
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FiniteNakayamaTatePontryagin
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RelativeTNFaithfulPontryagin
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RelativeHomTNPontryagin
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.HomLayerProfiniteFinite
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RelativeTNFaithfulPontryagin
 
-import CFT.RepresentationTheory.Homological.TateCohomology.ChangeOfGroup
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.HomLayerProfiniteFinite
 
-import CFT.RepresentationTheory.Homological.TateCohomology.TateGroupIso
+public import CFT.RepresentationTheory.Homological.TateCohomology.ChangeOfGroup
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.TateGroupIso
 
 
 /-!
@@ -75,6 +77,8 @@ Once this lands, `class-formations-8-3-1-1-1` packages this per-`U` `MulEquiv` i
 the `FiniteGrp` iso `layerNakayamaTatePosIsoComponent` exactly as
 `finiteLayerPontryaginDualIsoComponent` (`LayerPontryaginDualNatural.lean`) does.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Rep Opposite ContinuousCohomology
 

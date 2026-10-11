@@ -3,13 +3,15 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UniversalNormLimits
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FlexibilityProduct
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UniversalNormLimits
 
-import Mathlib.RepresentationTheory.Submodule
-import Mathlib.GroupTheory.Divisible
-import Mathlib.Algebra.Category.Grp.Injective
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FlexibilityProduct
+
+public import Mathlib.RepresentationTheory.Submodule
+public import Mathlib.GroupTheory.Divisible
+public import Mathlib.Algebra.Category.Grp.Injective
 
 /-!
 # Part 9/10: the per-layer universal-norm subgroup `N_U C`
@@ -57,6 +59,8 @@ machinery is introduced here; we only assemble the inverse limit / intersection
 and package the divisibility hypothesis. We do **not** redefine
 `universalNorms` / `normImage`.
 -/
+
+@[expose] public section
 
 open CategoryTheory Representation ContinuousCohomology
 

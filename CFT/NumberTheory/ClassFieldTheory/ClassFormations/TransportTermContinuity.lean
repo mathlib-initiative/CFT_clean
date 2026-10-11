@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DeflationTermCompact
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.TateGroupIso
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DeflationTermCompact
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.TateGroupIso
 
 
 /-!
@@ -55,6 +57,8 @@ These two facts (per direction) are the deliverables of the child tasks
 `class-formations-6-5-5-5-2-3-2-1` (reindex) and
 `class-formations-6-5-5-5-2-3-2-2` (identity-coefficient), assembled here.
 -/
+
+@[expose] public section
 
 open CategoryTheory Representation TateCohomology
 

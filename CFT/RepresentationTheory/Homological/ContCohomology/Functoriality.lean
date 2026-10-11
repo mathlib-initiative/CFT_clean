@@ -3,7 +3,9 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import Mathlib.RepresentationTheory.Homological.ContCohomology.Functoriality
+module
+
+public import Mathlib.RepresentationTheory.Homological.ContCohomology.Functoriality
 
 /-!
 # For Mathlib: congruence for `ContinuousCohomology.cochainsMap` / `map`, and the functor
@@ -28,6 +30,8 @@ map `ContinuousCohomology.map`).
 
 **Delete this file when the bump containing the PR lands.**
 -/
+
+@[expose] public section
 
 universe u v
 

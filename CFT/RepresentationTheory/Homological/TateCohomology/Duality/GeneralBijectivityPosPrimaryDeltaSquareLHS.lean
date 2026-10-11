@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.GeneralBijectivityPosPrimaryDeltaTransport
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.TateLESDeltaRungPosSquare
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.GeneralBijectivityPosPrimaryDeltaTransport
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.TateLESDeltaRungPosSquare
 
 
 /-!
@@ -58,6 +60,8 @@ see the module `notes`).  Blueprint `dual:abstract`(ii) Step 3 /
 `prop:profinite-cup-compat`(v'-β) / `cup:delta-both-tate` (δ-move sign
 `(-1)^{p+1}` at `p = i-1`).
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
 open ClassFieldTheory ContinuousCohomology

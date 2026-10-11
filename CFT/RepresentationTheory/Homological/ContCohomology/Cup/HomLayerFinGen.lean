@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.HomRep
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LayerUniversalNorms
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.HomRep
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LayerUniversalNorms
 
 
 /-!
@@ -55,6 +57,8 @@ freeness/finiteness/`U`-fixes-`M` hypotheses; the coordinatewise-basis argument
 for the backward inclusion is `mem_layerUniversalNorms_homRep_iff_mpr`.
 `#print axioms mem_layerUniversalNorms_homRep_iff` is clean.
 -/
+
+@[expose] public section
 
 open CategoryTheory Representation ContinuousCohomology ClassFieldTheory
 open TateCohomology

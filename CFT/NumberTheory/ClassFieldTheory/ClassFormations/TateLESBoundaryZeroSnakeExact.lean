@@ -3,17 +3,19 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnakeExactInput
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnakeFactoredLimitContinuity
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnakeExactInput
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnakeCoeffCompZero
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnakeFactoredLimitContinuity
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnakeExactCoeffSquare
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnakeCoeffCompZero
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNCarrierHomologyCompact
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnakeExactCoeffSquare
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESExactA'Limit
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNCarrierHomologyCompact
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESExactA'Limit
 
 
 /-!
@@ -34,6 +36,8 @@ snake source/target topologies (NOT the deflation ones).
 
 -- blueprint.tex cf:tate-les-lc (i) (terminal degree-`0` snake-model exactness)
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Representation ContinuousCohomology
   TateCohomology

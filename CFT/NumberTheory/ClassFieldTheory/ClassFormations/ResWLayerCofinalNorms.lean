@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ResWLayerFixedRepBridge
+module
 
-import Mathlib.Topology.Algebra.ClopenNhdofOne
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ResWLayerFixedRepBridge
+
+public import Mathlib.Topology.Algebra.ClopenNhdofOne
 
 /-!
 # Cofinality of the whole-`G` normal family below a `↥W` layer
@@ -57,6 +59,8 @@ norm images.
 `ProfiniteGrp.exist_openNormalSubgroup_sub_open_nhds_of_one`
 (`Mathlib.Topology.Algebra.ClopenNhdofOne`).  No new mathematics, no weakening.
 -/
+
+@[expose] public section
 
 open CategoryTheory Representation ContinuousCohomology
 

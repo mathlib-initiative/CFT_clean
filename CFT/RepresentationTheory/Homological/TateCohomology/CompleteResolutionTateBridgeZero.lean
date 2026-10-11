@@ -8,11 +8,13 @@ Authors: CFT contributors
 -- (TateNegOneShapiroReadOff/Crux via CompleteResolutionTateBridgeCoindNegOne); kept
 -- [Fintype] per operator STANDING generalization (commit 2343add70, 2026-07-25):
 -- auto-justify measured cross-part defeq breaks, no per-batch gate.
-import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolutionTateBridge
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.TateCohomologyZero
+public import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolutionTateBridge
 
-import CFT.Algebra.Homology.ShortComplex.HomologicalComplex
+public import CFT.RepresentationTheory.Homological.ContCohomology.TateCohomologyZero
+
+public import CFT.Algebra.Homology.ShortComplex.HomologicalComplex
 
 /-!
 # Foundations: degree-`0` module presentation of the standard Hom bridge
@@ -56,6 +58,8 @@ content is needed beyond the transport, exactly as in the `-1` companion.
   `TateCohomologyZero.lean`, since that target is exactly `normShortComplexZero B`).
   -- blueprint.tex foundations:tate-def (Def. 1.11) — degree-`0` Hom bridge
 -/
+
+@[expose] public section
 
 open CategoryTheory
 open ContinuousCohomology

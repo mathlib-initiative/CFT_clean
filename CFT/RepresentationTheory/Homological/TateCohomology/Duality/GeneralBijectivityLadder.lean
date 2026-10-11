@@ -3,13 +3,15 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESFiveLemmaPackage
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESDeltaRung
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESFiveLemmaPackage
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.ProfiniteAssembly
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESDeltaRung
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.TopologicalDual
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.ProfiniteAssembly
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.TopologicalDual
 
 
 /-!
@@ -69,6 +71,8 @@ here is faithful to the blueprint (no hypothesis added/dropped/weakened); the
 declarations are deliberately *generic* so each elaborates cheaply and the assembly
 carries only the (unavoidable) `FiveLemmaLadder`-field defeq.
 -/
+
+@[expose] public section
 
 open CategoryTheory
 open ClassFieldTheory ContinuousCohomology

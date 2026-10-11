@@ -3,13 +3,15 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import Mathlib.Topology.Algebra.Group.Quotient
-import Mathlib.Topology.Algebra.ClopenNhdofOne
-import Mathlib.Topology.ContinuousMap.Basic
-import Mathlib.Topology.Homeomorph.Lemmas
-import Mathlib.Topology.Separation.Hausdorff
-import Mathlib.GroupTheory.Coset.Basic
-import Mathlib.Order.Disjointed
+module
+
+public import Mathlib.Topology.Algebra.Group.Quotient
+public import Mathlib.Topology.Algebra.ClopenNhdofOne
+public import Mathlib.Topology.ContinuousMap.Basic
+public import Mathlib.Topology.Homeomorph.Lemmas
+public import Mathlib.Topology.Separation.Hausdorff
+public import Mathlib.GroupTheory.Coset.Basic
+public import Mathlib.Order.Disjointed
 
 /-!
 # Profinite quotient by a closed subgroup: continuous section and product splitting
@@ -47,6 +49,8 @@ because `mk (contSection (mk g)) = mk g`.
 
 -- blueprint.tex foundations:ind-acyclic (stability clause)
 -/
+
+@[expose] public section
 
 open scoped Topology
 

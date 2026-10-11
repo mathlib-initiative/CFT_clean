@@ -3,11 +3,13 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.PrimaryComponentOneIso
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.FreeBijectivityOne
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.PrimaryComponentOneIso
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.PrimaryComponentExtension
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.FreeBijectivityOne
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.PrimaryComponentExtension
 
 
 /-!
@@ -49,6 +51,8 @@ of `T(p)` (and its extension to `T`) has finite `p`-power order.
   (`PrimaryComponentExtension.exists_extension_ptorsion`) with `p^b • χ = 0`; then
   `x := e.symm ⟨χ⟩` satisfies `p^b • x = 0` so `x ∈ S(p)`, and `e(↑x)|T(p) = ψ`.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
 open ClassFieldTheory ContinuousCohomology

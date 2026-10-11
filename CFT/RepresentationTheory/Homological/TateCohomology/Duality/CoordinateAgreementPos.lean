@@ -3,15 +3,17 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.TargetDualIdentificationPos
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.CoordinateAgreementPosThetaLayer
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.TargetDualIdentificationPos
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.CoordinateAgreementPosLayerSurj
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.CoordinateAgreementPosThetaLayer
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.CoordinateAgreementPosRHSLayer
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.CoordinateAgreementPosLayerSurj
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.FiniteLayerPairingReconcilePos
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.CoordinateAgreementPosRHSLayer
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.FiniteLayerPairingReconcilePos
 
 
 /-!
@@ -78,6 +80,8 @@ layer-coordinate agreement via `dualityPairing₂_reflection`), and
 `dual-4-3-3-2-3` (colimit-passage assembly, which discharges the `sorry` below,
 also consuming the target dual identification proof `dual-4-3-3-1-2`).
 -/
+
+@[expose] public section
 
 open ClassFieldTheory ContinuousCohomology
 open CategoryTheory CategoryTheory.Limits

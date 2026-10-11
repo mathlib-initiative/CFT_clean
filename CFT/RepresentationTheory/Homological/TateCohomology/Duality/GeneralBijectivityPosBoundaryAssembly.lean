@@ -3,35 +3,37 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.GeneralBijectivityPosReduction
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.GeneralBijectivityPosDualSES
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.GeneralBijectivityPosReduction
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.GeneralBijectivityPosPrimarySquares
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.GeneralBijectivityPosDualSES
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.GeneralBijectivityPosBoundaryRows
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.GeneralBijectivityPosPrimarySquares
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.GeneralBijectivityPosBoundaryDeltaSquare
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.GeneralBijectivityPosBoundaryRows
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.GeneralBijectivityPosBoundarySquares
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.GeneralBijectivityPosBoundaryDeltaSquare
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.PrimaryComponentOneIso
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.GeneralBijectivityPosBoundarySquares
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.GeneralBijectivityOnePrimaryAssembly
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.PrimaryComponentOneIso
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.TopologicalPairingSeamBridge
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.GeneralBijectivityOnePrimaryAssembly
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESFiveLemmaPackage
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.TopologicalPairingSeamBridge
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.FreePresentation
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESFiveLemmaPackage
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.ProfiniteAssembly
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.FreePresentation
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.GeneralBijectivityLadder
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.ProfiniteAssembly
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.DualPreContinuity
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.GeneralBijectivityLadder
 
-import CFT.RepresentationTheory.Homological.ContCohomology.Cup.UNSurjHypProvider
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.DualPreContinuity
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.Cup.UNSurjHypProvider
 
 
 /-!
@@ -74,6 +76,8 @@ thetaOnePrimaryMap F/R` and the degree-2 middle/right verticals `Vi.ladderThetaA
 rows from `dual-5-2-2-5-2`, squares from `dual-5-2-2-5-3`).  Its `middle_bijective`
 is definitionally `thetaGeTwoPrimaryMap A' C … 2 …`, feeding the reduction's `hquot`.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits MonoidalCategory
 open ClassFieldTheory ContinuousCohomology

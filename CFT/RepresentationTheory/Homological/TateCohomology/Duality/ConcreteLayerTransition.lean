@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.DeflationLayerPreservation
+module
 
-import CFT.Algebra.Homology.ShortComplex.ModuleCat
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.DeflationLayerPreservation
+
+public import CFT.Algebra.Homology.ShortComplex.ModuleCat
 
 /-!
 # Duality — the concrete layer deflation transition on `Zⁱ/Bⁱ` (`i ≤ 0`)
@@ -37,6 +39,8 @@ via `QuotientAddGroup.continuous_map` + `hlc.continuous_sigmaMap`.
 
 Faithful to blueprint `profinite-cohom:deflation`.
 -/
+
+@[expose] public section
 
 open CategoryTheory ContinuousCohomology
 

@@ -3,13 +3,15 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.GeneralDegreeInclusionSquare
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.GeneralDegreeUniversalNormCarrier
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.GeneralDegreeInclusionSquare
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ThreadNormImage
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.GeneralDegreeUniversalNormCarrier
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FlexibilityUNCarrierSection
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ThreadNormImage
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FlexibilityUNCarrierSection
 
 
 /-!
@@ -34,6 +36,8 @@ The remaining honest mathematical core — the homology-carrier norm-image
 containment `H` (universal norms lie in the image of the layerwise inclusion) —
 is fed to the bridge here and is deferred to its own task.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Representation ContinuousCohomology TateCohomology
 

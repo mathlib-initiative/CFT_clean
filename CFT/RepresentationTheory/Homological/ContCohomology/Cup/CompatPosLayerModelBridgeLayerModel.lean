@@ -3,11 +3,13 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.Cup.CompatDeltaBothPosDiscStage2Pass
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.Cup.CompatPosLayerDatumBridge
+public import CFT.RepresentationTheory.Homological.ContCohomology.Cup.CompatDeltaBothPosDiscStage2Pass
 
-import CFT.RepresentationTheory.Homological.ContCohomology.LayerAgreement
+public import CFT.RepresentationTheory.Homological.ContCohomology.Cup.CompatPosLayerDatumBridge
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.LayerAgreement
 
 
 /-!
@@ -68,6 +70,8 @@ Two clean steps, both purely over the finite quotient `H = G ⧸ W`:
 
 Faithful to blueprint `profinite-cohom:colim` / `profinite-cup:cts-delta`.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Rep
 open TateCohomology ContinuousCohomology groupCohomology
@@ -224,7 +228,7 @@ The transport `w = Φ⁻¹ v` of the descended value function `v` through the la
 chain iso `Φ = fixedLayerHomogInhomogCochainIso ≪≫ finiteLayerContCochainIso` is a
 cocycle in the forgotten homogeneous continuous cochain complex, because `v` is a
 cocycle (`hcoc`) and `Φ⁻¹` is a chain map. -/
-private theorem descendContForgotten_cocycle (A : Rep ℤ G) (n : ℕ) [T2Space G]
+theorem descendContForgotten_cocycle (A : Rep ℤ G) (n : ℕ) [T2Space G]
     (W : OpenNormalSubgroup G) (x : contCochainSubmodule A n)
     (hfix : ∀ (σ : Fin n → G) (g : G), g ∈ W → A.ρ g (x.val σ) = x.val σ)
     (hcoc : inhomogeneousCochains.d (Rep.quotientToInvariants A (W : Subgroup G)) n

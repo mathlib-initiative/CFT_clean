@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ProfiniteInverseLimit
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FinitePSylowProjector
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ProfiniteInverseLimit
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FinitePSylowProjector
 
 
 /-!
@@ -38,6 +40,8 @@ The idempotent / range / retraction / continuity statements are stated faithfull
 here; their proofs are scaffolded with `sorry -- proof: class-formations-6-5-5-1-1-3`.
 Naturality is the separate child `class-formations-6-5-5-1-1-4`.
 -/
+
+@[expose] public section
 
 open CategoryTheory
 

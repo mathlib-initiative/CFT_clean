@@ -3,7 +3,9 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ResidualNormImageChainsTermLimit
+module
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ResidualNormImageChainsTermLimit
 
 
 /-!
@@ -53,6 +55,8 @@ cancel the mono `iCycles` and reduce to the chain-term limit's universal propert
 `residualNormImageTowerIncl(_self/_comp)`, `residualUniversalNormsToNormImage`
 (+ `_comp_towerIncl`).  Mirrors `NormImageCyclesLimit.lean` closely.
 -/
+
+@[expose] public section
 
 open CategoryTheory Representation ContinuousCohomology TateCohomology
 open scoped Finsupp
@@ -206,7 +210,7 @@ variable (F : FlexibleFamily A) (hlc : IsLevelCompact A) (U : OpenNormalSubgroup
   [Finite (G ⧸ U.toSubgroup)] (n : ℕ)
 
 /-- The degree of the target of the differential out of `Cₙ`: `m = n - 1`. -/
-private noncomputable abbrev residualCycM (n : ℕ) : ℕ := (ComplexShape.down ℕ).next n
+noncomputable abbrev residualCycM (n : ℕ) : ℕ := (ComplexShape.down ℕ).next n
 
 /-- The residual chain-term cone (degree `n`) obtained from a cone `s` over the
 residual cycle diagram by post-composing every leg with the kernel inclusion

@@ -3,13 +3,15 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.Cup.Basic
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.FiniteLayers
+public import CFT.RepresentationTheory.Homological.ContCohomology.Cup.Basic
 
-import CFT.RepresentationTheory.Homological.TateCohomology.ChangeCompat
+public import CFT.RepresentationTheory.Homological.ContCohomology.FiniteLayers
 
-import CFT.RepresentationTheory.Homological.TateCohomology.InflationRestriction
+public import CFT.RepresentationTheory.Homological.TateCohomology.ChangeCompat
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.InflationRestriction
 
 
 /-!
@@ -36,6 +38,8 @@ consumed by the degree-`0/1` Tate-δ change-of-group square
   i.e. the natural degree-`0` change-of-group comparison intertwining the ordinary
   `H⁰`-deflation with the modified `Ĥ⁰`-deflation across the tying map `H⁰ ↠ Ĥ⁰`.
 -/
+
+@[expose] public section
 
 universe u
 

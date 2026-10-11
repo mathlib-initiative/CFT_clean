@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import Mathlib.RepresentationTheory.Coinvariants
-import Mathlib.RepresentationTheory.Induced
-import Mathlib.CategoryTheory.Adjunction.Unique
+module
+
+public import Mathlib.RepresentationTheory.Coinvariants
+public import Mathlib.RepresentationTheory.Induced
+public import Mathlib.CategoryTheory.Adjunction.Unique
 
 /-!
 # Coinvariants across a quotient are induction along the quotient map
@@ -40,6 +42,8 @@ adjoints (`Adjunction.leftAdjointUniq`) they are naturally isomorphic.
 
 -- blueprint.tex profinite-cohom:functor-limit (c) (coinvariants across a quotient = Ind along mk')
 -/
+
+@[expose] public section
 
 open CategoryTheory Rep Representation
 

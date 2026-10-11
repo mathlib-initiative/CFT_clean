@@ -3,7 +3,9 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.WholeLayerCompact
+module
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.WholeLayerCompact
 
 
 /-!
@@ -45,6 +47,8 @@ continuous bijection onto a Hausdorff space is a homeomorphism — is what this 
 supplies, keyed to the `wholeTermTopology` term topologies used by
 `scCyclesTopology` / `scQuotTopology`.
 -/
+
+@[expose] public section
 
 open CategoryTheory ContinuousCohomology Representation
 

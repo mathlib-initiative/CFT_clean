@@ -3,15 +3,17 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.ConcreteLayerTransition
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.PresentationHomologyIso
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.ConcreteLayerTransition
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.PresentationBridgeNegOne
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.PresentationHomologyIso
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.DeflationCoeffCochainNegOne
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.PresentationBridgeNegOne
 
-import CFT.RepresentationTheory.Homological.ContCohomology.Tate
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.DeflationCoeffCochainNegOne
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.Tate
 
 
 /-!
@@ -47,6 +49,8 @@ compatible-pair transport) against the `Submodule.mapQ` cochain-level map on the
 
 Faithful to blueprint `profinite-cohom:deflation` / `dual:topological-pairing`.
 -/
+
+@[expose] public section
 
 open CategoryTheory ContinuousCohomology
 
@@ -169,7 +173,7 @@ kernel `normKer` (the Tate norm is `Representation.norm` conjugated by `chainsIs
 private lemma chainsIso₀_mem_normKer {H : Type} [Group H] [Finite H] [Fintype H] (B : Rep ℤ H)
     (x : (groupHomology.inhomogeneousChains B).X 0) (hx : (Rep.tateNorm B).hom x = 0) :
     (groupHomology.chainsIso₀ B).hom.hom x ∈ normKer B := by
-  obtain rfl : ‹Fintype H› = TateCohomology.instFintypeOfFiniteLocal H := Subsingleton.elim _ _
+  obtain rfl : ‹Fintype H› = Fintype.ofFinite H := Subsingleton.elim _ _
   have h := congr($(TateCohomology.tateNorm_cochains B).hom x)
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply, hx, map_zero, ModuleCat.hom_ofHom] at h
   exact LinearMap.mem_ker.mpr h.symm

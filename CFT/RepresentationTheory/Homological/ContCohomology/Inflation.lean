@@ -3,8 +3,10 @@ Copyright (c) 2026 Richard Hill. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Richard Hill
 -/
-import Mathlib.RepresentationTheory.Continuous.TopRep
-import Mathlib.Topology.Algebra.Group.Quotient
+module
+
+public import Mathlib.RepresentationTheory.Continuous.TopRep
+public import Mathlib.Topology.Algebra.Group.Quotient
 
 /-!
 # For Mathlib: the `N`-invariants of a topological representation as a `G ⧸ N`-representation
@@ -36,6 +38,8 @@ this construction is functorial in `π`.
 
 **Delete this file when the bump containing the PR lands.**
 -/
+
+@[expose] public section
 
 universe u₁ u₂ u₃
 open CategoryTheory

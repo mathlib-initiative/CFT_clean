@@ -3,7 +3,9 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateProfiniteSeamZeroDelta
+module
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateProfiniteSeamZeroDelta
 
 
 /-!
@@ -46,6 +48,8 @@ The proof is purely categorical (no elementwise / level-compactness argument):
 -- blueprint.tex profinite-cohom:tate-les (integral seam δ, i = 0, layer-independence)
 -- blueprint.tex cf:tate-les-lc (choice-independence of infl(seam class))
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Rep TateCohomology
 

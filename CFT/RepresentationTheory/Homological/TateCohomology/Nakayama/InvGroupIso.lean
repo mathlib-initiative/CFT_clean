@@ -3,13 +3,15 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.Nakayama.SplitDeltaSqGroupIso
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Nakayama.Theorem
+public import CFT.RepresentationTheory.Homological.TateCohomology.Nakayama.SplitDeltaSqGroupIso
 
-import CFT.NumberTheory.ClassFieldTheory.FiniteReciprocity.NaturalityGroupIso
+public import CFT.RepresentationTheory.Homological.TateCohomology.Nakayama.Theorem
 
-import CFT.NumberTheory.ClassFieldTheory.FiniteReciprocity.NaturalityGroupIsoZMod
+public import CFT.NumberTheory.ClassFieldTheory.FiniteReciprocity.NaturalityGroupIso
+
+public import CFT.NumberTheory.ClassFieldTheory.FiniteReciprocity.NaturalityGroupIsoZMod
 
 
 /-!
@@ -49,6 +51,8 @@ The proof is a pure assembly of the naturality of each of the four factors of
   `cokernelTateH0NormTrivialIsoZMod_naturality`
   (`NaturalityGroupIsoZMod.lean`), giving the `ZMod` residue cast `zmodCastCard`.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits groupCohomology
 open TateCohomology ClassFieldTheory

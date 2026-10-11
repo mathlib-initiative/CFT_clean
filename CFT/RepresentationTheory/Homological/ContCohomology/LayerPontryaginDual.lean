@@ -3,16 +3,18 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.HMinusTwo
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Annihilation
+public import CFT.RepresentationTheory.Homological.TateCohomology.HMinusTwo
 
-import CFT.RepresentationTheory.Homological.ContCohomology.FiniteLayers
+public import CFT.RepresentationTheory.Homological.TateCohomology.Annihilation
 
-import CFT.RepresentationTheory.Homological.ContCohomology.Abelianization
+public import CFT.RepresentationTheory.Homological.ContCohomology.FiniteLayers
 
-import Mathlib.Topology.Algebra.PontryaginDual
-import Mathlib.Analysis.Fourier.FiniteAbelian.PontryaginDuality
+public import CFT.RepresentationTheory.Homological.ContCohomology.Abelianization
+
+public import Mathlib.Topology.Algebra.PontryaginDual
+public import Mathlib.Analysis.Fourier.FiniteAbelian.PontryaginDuality
 
 /-!
 # Reconciling the finite `CharacterModule` dual with `PontryaginDual`
@@ -38,6 +40,8 @@ This is the layer-level input to the profinite duality
 normal layer `U`, with `M = H²(G/U, ℤ)` and the finite-level duality identifying
 `CharacterModule M ≅ (G/U)ᵃᵇ`.
 -/
+
+@[expose] public section
 
 open CategoryTheory AddCircle
 open scoped BigOperators

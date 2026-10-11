@@ -3,13 +3,15 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.Cup.CompatDeltaFstLCCore
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FlexibilityProjectionNaturality
+public import CFT.RepresentationTheory.Homological.ContCohomology.Cup.CompatDeltaFstLCCore
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryPeel
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FlexibilityProjectionNaturality
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryPeelZero
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryPeel
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryPeelZero
 
 
 /-!
@@ -38,6 +40,8 @@ universal-norm connecting map `ClassFieldTheory.tateδLES SA.X₁ … (i-1) …`
 * `…_lc` — the SES statement, obtained by joint-epi descent over the positive
   factor (`tensor_tateProfiniteι_hom_ext`).
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits MonoidalCategory
 open TateCohomology groupCohomology ContinuousCohomology

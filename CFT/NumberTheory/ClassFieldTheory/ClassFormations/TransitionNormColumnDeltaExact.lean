@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TransitionNormColumnDeltaMap
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESQuotZeroInput
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TransitionNormColumnDeltaMap
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESQuotZeroInput
 
 
 /-!
@@ -58,6 +60,8 @@ naturality of `i`/`j` w.r.t. the partial norm is the already-landed
 
 -- blueprint.tex cf:tate-les-lc(i) (degree-`0` residual induced map `i∗`)
 -/
+
+@[expose] public section
 
 open CategoryTheory Representation ContinuousCohomology
 

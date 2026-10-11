@@ -3,22 +3,24 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.RestrictedStandardComplex
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.RestrictedFree
+public import CFT.RepresentationTheory.Homological.TateCohomology.RestrictedStandardComplex
 
-import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolutionInstances
+public import CFT.RepresentationTheory.Homological.TateCohomology.RestrictedFree
 
-import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolutionInstancesRestricted
+public import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolutionInstances
 
-import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolutionSeamNorm
+public import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolutionInstancesRestricted
 
-import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolutionComparison
+public import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolutionSeamNorm
 
-import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolutionUniqueness
+public import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolutionComparison
 
-import Mathlib.Algebra.Homology.Additive
-import Mathlib.LinearAlgebra.Finsupp.Defs
+public import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolutionUniqueness
+
+public import Mathlib.Algebra.Homology.Additive
+public import Mathlib.LinearAlgebra.Finsupp.Defs
 
 /-!
 # Foundations: the explicit positive (bar) half of the `Res → standard` comparison chain map
@@ -69,6 +71,8 @@ written formula on generators,
 * `TateCohomology.completeStandardResolution`,
   `TateCohomology.completeStandardResolutionRestricted` (`CompleteResolutionInstances*.lean`).
 -/
+
+@[expose] public section
 
 -- Route P (gate p15-finite-refactor-1-2-gate): tier defs keep [Fintype]; supply it
 -- automatically from the [Finite] binders below at the tier boundary
@@ -261,7 +265,7 @@ variable [DecidableEq G]
 omit [Finite G] [DecidableEq G] in
 /-- Coordinatewise inclusion `↥H ↪ G` on index tuples, `(d : Fin 1 → ↥H) ↦ (fun i => (d i : G))`;
 injective because `H.subtype` is. -/
-private lemma subCoe_inj :
+lemma subCoe_inj :
     Function.Injective (fun (d : Fin 1 → ↥H) => fun (i : Fin 1) => ((d i : G))) := by
   intro d d' hdd
   funext i

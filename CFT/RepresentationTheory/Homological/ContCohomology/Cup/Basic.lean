@@ -3,36 +3,38 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import Mathlib.Algebra.Category.ModuleCat.Monoidal.Closed
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.Tate
+module
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.TateGroupIso
+public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Closed
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.Tate
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.TateExplicit
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.TateGroupIso
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.ChangeOfGroup
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.TateExplicit
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.GradedCommShift
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.ChangeOfGroup
 
-import CFT.RepresentationTheory.Homological.ContCohomology.Deflation
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.GradedCommShift
 
-import CFT.RepresentationTheory.Homological.ContCohomology.Cup.DeflationTateNegOne
+public import CFT.RepresentationTheory.Homological.ContCohomology.Deflation
 
-import CFT.RepresentationTheory.Homological.ContCohomology.Cup.DeflationFiberSum
+public import CFT.RepresentationTheory.Homological.ContCohomology.Cup.DeflationTateNegOne
 
-import CFT.RepresentationTheory.Homological.ContCohomology.CupColimit
+public import CFT.RepresentationTheory.Homological.ContCohomology.Cup.DeflationFiberSum
 
-import CFT.RepresentationTheory.Homological.ContCohomology.BilinearColimitDescent
+public import CFT.RepresentationTheory.Homological.ContCohomology.CupColimit
 
-import CFT.RepresentationTheory.Homological.ContCohomology.Tate
+public import CFT.RepresentationTheory.Homological.ContCohomology.BilinearColimitDescent
 
-import CFT.RepresentationTheory.Homological.ContCohomology.TateFunctor
+public import CFT.RepresentationTheory.Homological.ContCohomology.Tate
 
-import CFT.RepresentationTheory.Homological.ContCohomology.FiniteLayers
+public import CFT.RepresentationTheory.Homological.ContCohomology.TateFunctor
 
-import CFT.RepresentationTheory.Homological.TateCohomology.ChangeOfGroup
+public import CFT.RepresentationTheory.Homological.ContCohomology.FiniteLayers
 
-import Mathlib.Algebra.Category.ModuleCat.Monoidal.Closed
+public import CFT.RepresentationTheory.Homological.TateCohomology.ChangeOfGroup
+
+public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Closed
 
 /-!
 # Part 8: base of the profinite cup product (`profinite-cup`)
@@ -85,6 +87,8 @@ subject of the follow-up scaffold tasks `profinite-cup-1-2` and
 API and are stated there, building on this file).
 -/
 
+@[expose] public section
+
 open CategoryTheory CategoryTheory.Limits MonoidalCategory
 open TateCohomology groupCohomology ContinuousCohomology
 open ContinuousCohomology.BilinearColimitDescent
@@ -94,7 +98,7 @@ namespace ContinuousCohomology
 -- `Fintype` out of `[Finite]`: `port-source` carried a file-level
 -- `attribute [local instance] Fintype.ofFinite`, which the port standard (rule 1) forbids.
 -- A named `local instance` supplies the same `Fintype.ofFinite` datum (TechDebt.md Part II).
-private noncomputable local instance instFintypeOfFinitePCBasic (α : Type*) [Finite α] :
+noncomputable local instance instFintypeOfFinitePCBasic (α : Type*) [Finite α] :
     Fintype α :=
   Fintype.ofFinite α
 

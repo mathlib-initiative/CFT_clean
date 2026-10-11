@@ -3,15 +3,17 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.FiniteLayers
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.TateCohomologyZero
+public import CFT.RepresentationTheory.Homological.ContCohomology.FiniteLayers
 
-import CFT.RepresentationTheory.Homological.ContCohomology.Tate
+public import CFT.RepresentationTheory.Homological.ContCohomology.TateCohomologyZero
 
-import CFT.RepresentationTheory.Homological.ContCohomology.UniversalNorms
+public import CFT.RepresentationTheory.Homological.ContCohomology.Tate
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UniversalNormLimits
+public import CFT.RepresentationTheory.Homological.ContCohomology.UniversalNorms
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UniversalNormLimits
 
 
 /-!
@@ -53,6 +55,8 @@ It introduces the objects that later scaffold/proof tasks
 -- blueprint.tex profinite-cohom:topology (ii)
 -- blueprint.tex profinite-cohom:tate-profinite
 -/
+
+@[expose] public section
 
 open CategoryTheory Rep Representation groupCohomology
 
@@ -428,7 +432,7 @@ theorem invLimEval_apply (V : OpenNormalSubgroup G)
 /-- The `V`-component of the layer-transported section of a cone `s` over the
 degree-`0` deflation diagram: `secFun s x V = (layerIso V) ((s.π.app V) x)`. -/
 @[implicit_reducible]
-private noncomputable def invLimSectionFun
+noncomputable def invLimSectionFun
     (s : CategoryTheory.Limits.Cone (tateProfiniteDiagram A 0 (le_refl 0)))
     (x : s.pt) (V : OpenNormalSubgroup G) :
     ↥((Rep.invariantsFunctor ℤ G).obj A) ⧸ normFiltration A V :=
@@ -466,7 +470,7 @@ private theorem invLimSectionFun_forward
 /-- The explicit limit cone over the degree-`0` deflation inverse system
 `tateProfiniteDiagram A 0` with cone point `invLim (normFiltration A)`. -/
 @[implicit_reducible]
-private noncomputable def invLimCone :
+noncomputable def invLimCone :
     CategoryTheory.Limits.Cone (tateProfiniteDiagram A 0 (le_refl 0)) where
   pt := ModuleCat.of ℤ ↥(invLim (normFiltration A))
   π :=
@@ -492,7 +496,7 @@ private noncomputable def invLimCone :
 -- The layer-transported section of a cone `s` really lies in the inverse limit:
 -- the full `invLim` cutting condition holds by refining through `V ⊓ U`.
 omit [TotallyDisconnectedSpace G] in
-private theorem invLimSection_mem
+theorem invLimSection_mem
     (s : CategoryTheory.Limits.Cone (tateProfiniteDiagram A 0 (le_refl 0))) (x : s.pt) :
     (fun V => invLimSectionFun A s x V) ∈ invLim (normFiltration A) := by
   intro V U h
@@ -507,7 +511,7 @@ private theorem invLimSection_mem
 
 /-- The additive lift `s.pt →+ invLim (normFiltration A)` from a cone `s`. -/
 @[implicit_reducible]
-private noncomputable def invLimLiftHom
+noncomputable def invLimLiftHom
     (s : CategoryTheory.Limits.Cone (tateProfiniteDiagram A 0 (le_refl 0))) :
     s.pt →+ ↥(invLim (normFiltration A)) :=
   AddMonoidHom.mk'
@@ -518,7 +522,7 @@ private noncomputable def invLimLiftHom
 
 /-- The cone `invLimCone` is a limit cone. -/
 @[implicit_reducible]
-private noncomputable def invLimIsLimit :
+noncomputable def invLimIsLimit :
     CategoryTheory.Limits.IsLimit (invLimCone A) where
   lift s := ModuleCat.ofHom
     { toFun := fun x => invLimLiftHom A s x
@@ -904,7 +908,7 @@ theorem invLimEvalGen_apply (V : OpenNormalSubgroup G)
 /-- The `V`-component of the layer-transported section of a cone `s` over
 `tateProfiniteDiagram A 0 ⋙ Gk`. -/
 @[implicit_reducible]
-private noncomputable def invLimSectionFunGen
+noncomputable def invLimSectionFunGen
     (s : CategoryTheory.Limits.Cone
       (tateProfiniteDiagram A 0 (le_refl 0) ⋙ forgetToAddCommGrp k))
     (x : s.pt) (V : OpenNormalSubgroup G) :
@@ -944,7 +948,7 @@ private theorem invLimSectionFunGen_forward
 `AddCommGrpCat.of (invLim (normFiltration A))` (general-`k` sibling of
 `invLimCone`). -/
 @[implicit_reducible]
-private noncomputable def invLimConeGen :
+noncomputable def invLimConeGen :
     CategoryTheory.Limits.Cone
       (tateProfiniteDiagram A 0 (le_refl 0) ⋙ forgetToAddCommGrp k) where
   pt := AddCommGrpCat.of ↥(invLim (normFiltration A))
@@ -982,7 +986,7 @@ private theorem qmap_compGen {a b c : OpenNormalSubgroup G}
 
 -- The layer-transported section of a cone `s` really lies in the inverse limit.
 omit [TotallyDisconnectedSpace G] in
-private theorem invLimSection_memGen
+theorem invLimSection_memGen
     (s : CategoryTheory.Limits.Cone
       (tateProfiniteDiagram A 0 (le_refl 0) ⋙ forgetToAddCommGrp k)) (x : s.pt) :
     (fun V => invLimSectionFunGen A s x V) ∈ invLim (normFiltration A) := by
@@ -998,7 +1002,7 @@ private theorem invLimSection_memGen
   exact invLimSectionFunGen_forward A s x hWU
 
 /-- The additive lift `s.pt →+ invLim (normFiltration A)` from a cone `s`. -/
-private noncomputable def invLimLiftHomGen
+noncomputable def invLimLiftHomGen
     (s : CategoryTheory.Limits.Cone
       (tateProfiniteDiagram A 0 (le_refl 0) ⋙ forgetToAddCommGrp k)) :
     ↥s.pt →+ ↥(invLim (normFiltration A)) :=
@@ -1009,7 +1013,7 @@ private noncomputable def invLimLiftHomGen
       exact map_add ((tateProfiniteLayerZeroIsoAddGen A V).hom.hom.comp (s.π.app V).hom) x y)
 
 /-- The cone `invLimConeGen` is a limit cone. -/
-private noncomputable def invLimConeGenIsLimit :
+noncomputable def invLimConeGenIsLimit :
     CategoryTheory.Limits.IsLimit (invLimConeGen A) where
   lift s := AddCommGrpCat.ofHom (invLimLiftHomGen A s)
   fac s V := by

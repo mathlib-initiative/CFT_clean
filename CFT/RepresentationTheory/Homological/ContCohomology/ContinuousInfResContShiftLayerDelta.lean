@@ -3,13 +3,15 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInvariantsShortExact
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInducedLayerAcyclic
+public import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInvariantsShortExact
 
-import CFT.RepresentationTheory.Homological.TateCohomology.DimensionShift
+public import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInducedLayerAcyclic
 
-import CFT.RepresentationTheory.Homological.TateCohomology.CohomologyGroupIso
+public import CFT.RepresentationTheory.Homological.TateCohomology.DimensionShift
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.CohomologyGroupIso
 
 
 /-!
@@ -56,6 +58,8 @@ two identifications against the common target is the remaining assembly.
 
 -- blueprint.tex foundations:dim-shift / foundations:les (continuous-shift layer δ-iso)
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits ContinuousCohomology
 

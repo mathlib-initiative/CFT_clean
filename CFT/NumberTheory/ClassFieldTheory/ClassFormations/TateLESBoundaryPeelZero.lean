@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryPeel
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnakeTargetTopology
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryPeel
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnakeTargetTopology
 
 
 /-!
@@ -53,6 +55,8 @@ The `-1 + 1` degree in the target of `tateδLES … (-1)` is bridged to the lite
 
 Cite blueprint `cf:tate-les-lc`(i).
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Representation ContinuousCohomology
 

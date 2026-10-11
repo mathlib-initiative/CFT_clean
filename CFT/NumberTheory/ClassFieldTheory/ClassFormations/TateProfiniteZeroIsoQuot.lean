@@ -3,7 +3,9 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LayerTateZeroIso
+module
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LayerTateZeroIso
 
 
 /-!
@@ -46,6 +48,8 @@ Two `k`-linear halves are assembled:
 
 -- blueprint.tex cf:universal-norms-lc
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Representation ContinuousCohomology
 
@@ -152,14 +156,14 @@ theorem tateZeroLimitCone_π_app (V : OpenNormalSubgroup G) :
 
 /-- Section thread from a cone `s`: transport each component through
 `profiniteLayerTateZeroIso`. -/
-private noncomputable def tateZeroSectionFun
+noncomputable def tateZeroSectionFun
     (s : Cone (tateProfiniteDiagram A 0 (le_refl (0 : ℤ)))) (x : s.pt)
     (U : (OpenNormalSubgroup G)ᵒᵈ) : layerTateZero A (OrderDual.ofDual U) :=
   (profiniteLayerTateZeroIso A (OrderDual.ofDual U)).hom
     ((s.π.app (OrderDual.ofDual U)) x)
 
 omit [TotallyDisconnectedSpace G] in
-private theorem tateZeroSectionFun_mem
+theorem tateZeroSectionFun_mem
     (s : Cone (tateProfiniteDiagram A 0 (le_refl (0 : ℤ)))) (x : s.pt) :
     (fun U => tateZeroSectionFun A s x U) ∈ tateZeroLimitSub A := by
   rw [mem_tateZeroLimitSub, tateZeroLimit, mem_AddInvLim]

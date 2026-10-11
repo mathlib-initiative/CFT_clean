@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.LayerTransportColimHomology
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.FiniteDiscreteComparison
+public import CFT.RepresentationTheory.Homological.ContCohomology.LayerTransportColimHomology
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.FiniteDiscreteComparison
 
 
 /-!
@@ -43,6 +45,8 @@ finite-layer colimit comparison the P4a Route-A conjugation needs.
   reindexed `IsColimit` cocone for `hSideContCochainSystem A H ⋙ eval n` with apex
   `contCochainSubmodule (Rep.res H.subtype A) n`, for `IsDiscrete A` and closed `H`.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Rep groupCohomology
 

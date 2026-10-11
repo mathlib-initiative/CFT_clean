@@ -3,15 +3,17 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.Cup.Basic
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.Cup.DeflationFiberSum
+public import CFT.RepresentationTheory.Homological.ContCohomology.Cup.Basic
 
-import CFT.RepresentationTheory.Homological.ContCohomology.Cup.DeflationTateNegOne
+public import CFT.RepresentationTheory.Homological.ContCohomology.Cup.DeflationFiberSum
 
-import CFT.RepresentationTheory.Homological.ContCohomology.Cup.TateNegOnePresentation
+public import CFT.RepresentationTheory.Homological.ContCohomology.Cup.DeflationTateNegOne
 
-import CFT.RepresentationTheory.Homological.ContCohomology.Deflation
+public import CFT.RepresentationTheory.Homological.ContCohomology.Cup.TateNegOnePresentation
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.Deflation
 
 
 /-!
@@ -54,6 +56,8 @@ Faithful to blueprint `cf:tate-les-lc` (negative range) and the deflation chain
 (`profinite-cohom:deflation-chain`, `foundations:tate-def`).
 -/
 
+@[expose] public section
+
 open CategoryTheory
 open ContinuousCohomology
 
@@ -70,7 +74,7 @@ universe u
 -- `attribute [local instance] Fintype.ofFinite`, which the port standard (rule 1) forbids.
 -- A named `local instance` supplies the same `Fintype.ofFinite` datum (idiom of
 -- `CFT/ProfiniteCup/DeflationFiberSum.lean`).
-private noncomputable local instance instFintypeOfFiniteCNDR (α : Type*) [Finite α] :
+noncomputable local instance instFintypeOfFiniteCNDR (α : Type*) [Finite α] :
     Fintype α :=
   Fintype.ofFinite α
 variable {k G : Type u} [CommRing k] [Group G] [Finite G] [DecidableEq G]

@@ -3,18 +3,20 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.ColimitBridge
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.FiniteGroupCohomology
+public import CFT.RepresentationTheory.Homological.ContCohomology.ColimitBridge
 
-import CFT.RepresentationTheory.Homological.ContCohomology.RepForgetExact
+public import CFT.RepresentationTheory.Homological.ContCohomology.FiniteGroupCohomology
 
-import CFT.RepresentationTheory.Homological.ContCohomology.DiscreteContinuousMap
+public import CFT.RepresentationTheory.Homological.ContCohomology.RepForgetExact
 
-import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInvariantsEv1
+public import CFT.RepresentationTheory.Homological.ContCohomology.DiscreteContinuousMap
 
-import Mathlib.Algebra.Homology.ShortComplex.ShortExact
-import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
+public import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInvariantsEv1
+
+public import Mathlib.Algebra.Homology.ShortComplex.ShortExact
+public import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
 
 /-!
 # Degreewise short-exactness of the forgotten continuous homogeneous cochains
@@ -75,6 +77,8 @@ separate lemmas (and separate proof tasks):
 -- blueprint.tex foundations:les (long exact cohomology sequence; exactness of the
 -- continuous-cochain functor on discrete modules over a compact group)
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits ContinuousCohomology TopRep
 

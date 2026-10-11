@@ -3,17 +3,19 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.TateConnecting
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.TateFunctor
+public import CFT.RepresentationTheory.Homological.ContCohomology.TateConnecting
 
-import CFT.RepresentationTheory.Homological.ContCohomology.TateLimitExact
+public import CFT.RepresentationTheory.Homological.ContCohomology.TateFunctor
 
-import CFT.RepresentationTheory.Homological.ContCohomology.TateColimitExact
+public import CFT.RepresentationTheory.Homological.ContCohomology.TateLimitExact
 
-import CFT.RepresentationTheory.Homological.ContCohomology.TateProfiniteZeroInvLim
+public import CFT.RepresentationTheory.Homological.ContCohomology.TateColimitExact
 
-import Mathlib.CategoryTheory.CofilteredSystem
+public import CFT.RepresentationTheory.Homological.ContCohomology.TateProfiniteZeroInvLim
+
+public import Mathlib.CategoryTheory.CofilteredSystem
 
 /-!
 # Part 7: the long exact Tate sequence over a profinite group
@@ -55,6 +57,8 @@ sequence. A consumer needing an integral cross-seam boundary must obtain it from
   every map (including the connecting maps) continuous (`profinite-cohom:topology`
   API, `tateProfiniteProfiniteGrp`). Scaffolded by `profinite-cohom-5-3-2`.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Rep TateCohomology
 

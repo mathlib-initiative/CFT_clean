@@ -3,11 +3,13 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateProfiniteZeroLayerProjection
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnakeTargetProjection
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateProfiniteZeroLayerProjection
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateProfiniteZeroIsoQuotNaturality
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnakeTargetProjection
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateProfiniteZeroIsoQuotNaturality
 
 
 /-!
@@ -61,6 +63,8 @@ so the LHS is `reconcile.hom ≫ (isoQuot A').inv ≫ tateProfiniteMap ≫ (isoQ
 `Submodule.Quotient`-level identity: both send `[c']` (class of an invariant
 `c' ∈ (A')^G`) to the layer class of `i.hom c'` in `A^G/N_{G/U}A(U)`.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Representation ContinuousCohomology
 

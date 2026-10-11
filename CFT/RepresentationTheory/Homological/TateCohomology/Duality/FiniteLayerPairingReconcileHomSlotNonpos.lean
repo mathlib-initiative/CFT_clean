@@ -3,11 +3,13 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.FiniteReciprocity.NakayamaPairingGroupIso
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNNonposApply
+public import CFT.NumberTheory.ClassFieldTheory.FiniteReciprocity.NakayamaPairingGroupIso
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerF2Collapse
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNNonposApply
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerF2Collapse
 
 
 /-!
@@ -59,6 +61,8 @@ The iso identity is `cofinalNonposHomSlotReconcile_iso`, `he` is
 
 `blueprint.tex cf:nakayama-tate-profinite`, `eq:finrec-infl-gamma`.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Rep
 open ContinuousCohomology (IsFixedBy)

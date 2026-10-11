@@ -3,13 +3,15 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundary
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FlexibilityConeLegProjection
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundary
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNSurjectivityColumnCompositeZero
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FlexibilityConeLegProjection
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateProfiniteZeroSnakeTargetProjection
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNSurjectivityColumnCompositeZero
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateProfiniteZeroSnakeTargetProjection
 
 
 /-!
@@ -58,6 +60,8 @@ Both split on the position of `n` in `n ≤ -1` (mirroring `tateδLES`):
 `unNormImageSurjProperty_ι_initial` (`UNSurjectivityColumnCofinal.lean`);
 `Functor.Initial.limitIso`, `limit.pre_π`, `limit.lift_π`, `limit.hom_ext`.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Representation ContinuousCohomology
 

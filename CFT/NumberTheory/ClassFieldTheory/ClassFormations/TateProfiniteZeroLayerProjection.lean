@@ -3,11 +3,13 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateProfiniteZeroIsoQuot
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnakeLayer
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateProfiniteZeroIsoQuot
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNSurjective
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnakeLayer
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNSurjective
 
 
 /-!
@@ -35,6 +37,8 @@ own child `class-formations-6-1-5-2-1-1`.
 -- blueprint.tex cf:tate-les-lc(i) (A-side terminal deg-0 layer projection)
 -- blueprint.tex cf:universal-norms-lc (`Θ⁰(G,A) ≅ A^G / N_G A`)
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Representation ContinuousCohomology
 

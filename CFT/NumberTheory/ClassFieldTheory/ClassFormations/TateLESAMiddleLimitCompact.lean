@@ -3,21 +3,23 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESLimitExactInput
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FlexibilityLayerCompact
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESLimitExactInput
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LevelCompactMap
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FlexibilityLayerCompact
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UniversalNormFlexibleFamily
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LevelCompactMap
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNSurjectivityColumnCofinal
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UniversalNormFlexibleFamily
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNSurjectivityColumnLayerIsoContinuity
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNSurjectivityColumnCofinal
 
-import CFT.RepresentationTheory.Homological.ContCohomology.CompactTateLimitExact
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNSurjectivityColumnLayerIsoContinuity
 
-import Mathlib.CategoryTheory.Filtered.Final -- BUMP (bump-final-green-16): E.8, no longer re-exported
+public import CFT.RepresentationTheory.Homological.ContCohomology.CompactTateLimitExact
+
+public import Mathlib.CategoryTheory.Filtered.Final -- BUMP (bump-final-green-16): E.8, no longer re-exported
 
 /-!
 # Part 9: compact-engine limit exactness for the middle A-node segment (general `k`)
@@ -59,6 +61,8 @@ self-contained (and genuinely large) continuity fact deferred to the child task
 -- blueprint.tex cf:tate-les-lc (i) (middle-node compact limit exactness, general k)
 -- blueprint.tex cf:flexibility (compact layer topology on the Tate layers)
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits ContinuousCohomology
 

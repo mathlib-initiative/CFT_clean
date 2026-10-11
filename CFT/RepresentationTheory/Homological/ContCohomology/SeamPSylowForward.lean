@@ -3,17 +3,19 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.TateLES
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ProfinitePSylow
+public import CFT.RepresentationTheory.Homological.ContCohomology.TateLES
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateProfiniteSeamZeroDeltaBridgeCompat
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ProfinitePSylow
 
-import CFT.RepresentationTheory.Homological.ContCohomology.SeamStabBridgeDelta
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateProfiniteSeamZeroDeltaBridgeCompat
 
-import CFT.RepresentationTheory.Homological.ContCohomology.SeamLayerPrimaryExact
+public import CFT.RepresentationTheory.Homological.ContCohomology.SeamStabBridgeDelta
 
-import CFT.RepresentationTheory.Homological.ContCohomology.InvLimPrimaryFiniteSylow
+public import CFT.RepresentationTheory.Homological.ContCohomology.SeamLayerPrimaryExact
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.InvLimPrimaryFiniteSylow
 
 
 /-!
@@ -55,6 +57,8 @@ The top-level theorem performs this dichotomy via `Classical.em` on the
 `hp`-statement; each branch is discharged by its own child task
 (`dual-5-3-1-1-2-2-1-1-1-1`, `dual-5-3-1-1-2-2-1-1-1-2`).
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Rep TateCohomology
 open ClassFieldTheory

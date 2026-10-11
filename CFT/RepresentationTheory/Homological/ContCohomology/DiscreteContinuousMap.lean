@@ -3,8 +3,10 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import Mathlib.Topology.CompactOpen
-import Mathlib.Topology.Compactness.Compact
+module
+
+public import Mathlib.Topology.CompactOpen
+public import Mathlib.Topology.Compactness.Compact
 
 /-!
 # Discreteness of `C(X, Y)` for compact `X` and discrete `Y`
@@ -31,6 +33,8 @@ Since every singleton in `C(X, Y)` is open, the space is discrete.
 
 Cites `blueprint.tex \label{profinite-cohom:colim}`.
 -/
+
+@[expose] public section
 
 open Set
 

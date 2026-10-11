@@ -3,15 +3,17 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.Cup.CompatDeltaBothPosDiscStage2Pass
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.Cup.CompatPosLayerModelBridgeComparison
+public import CFT.RepresentationTheory.Homological.ContCohomology.Cup.CompatDeltaBothPosDiscStage2Pass
 
-import CFT.RepresentationTheory.Homological.ContCohomology.Cup.CompatPosLayerDatumBridge
+public import CFT.RepresentationTheory.Homological.ContCohomology.Cup.CompatPosLayerModelBridgeComparison
 
-import CFT.RepresentationTheory.Homological.ContCohomology.Cup.CtsDeltaWholeGroup
+public import CFT.RepresentationTheory.Homological.ContCohomology.Cup.CompatPosLayerDatumBridge
 
-import CFT.RepresentationTheory.Homological.ContCohomology.Cup.TatePosLayerCoproj
+public import CFT.RepresentationTheory.Homological.ContCohomology.Cup.CtsDeltaWholeGroup
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.Cup.TatePosLayerCoproj
 
 
 /-!
@@ -66,6 +68,8 @@ an available instance (`profinite = compact + T2 + totally disconnected`), so th
 `[T2Space G]` helpers apply via `have : T2Space G := inferInstance` without
 touching downstream consumers.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Rep
 open TateCohomology ContinuousCohomology groupCohomology

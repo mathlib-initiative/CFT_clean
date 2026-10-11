@@ -3,11 +3,13 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.Algebra.Exact.Basic
-import CFT.Algebra.Homology.ShortComplex.Basic
-import CFT.RepresentationTheory.Homological.GroupCohomology.Basic
-import CFT.RepresentationTheory.Homological.GroupCohomology.LongExactSequence
-import Mathlib.RepresentationTheory.Homological.GroupCohomology.LongExactSequence
+module
+
+public import CFT.Algebra.Exact.Basic
+public import CFT.Algebra.Homology.ShortComplex.Basic
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Basic
+public import CFT.RepresentationTheory.Homological.GroupCohomology.LongExactSequence
+public import Mathlib.RepresentationTheory.Homological.GroupCohomology.LongExactSequence
 
 /-!
 # Foundations: the long exact cohomology sequence
@@ -82,6 +84,8 @@ since `𝒮.map πₖ = 𝒮.transpose.Xₖ` definitionally.  This is what lets 
 `rw`/`simp` freely where the previous version needed
 `set_option backward.isDefEq.respectTransparency false` and a `change`.
 -/
+
+@[expose] public section
 
 open CategoryTheory ShortComplex
 

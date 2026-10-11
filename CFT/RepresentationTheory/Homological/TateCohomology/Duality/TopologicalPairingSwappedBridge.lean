@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.TopologicalDual
+module
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.TateAssocShiftRight
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.TopologicalDual
+
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.TateAssocShiftRight
 
 
 /-!
@@ -47,6 +49,8 @@ analogs of both the bridge and the eval-cup witnesses:
 Faithful to `blueprint.tex` `dual:topological-pairing`(b),
 `cor:profinite-cup-pairing-swapped`, `prop:profinite-cup-compat`(v)/(v′).
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits MonoidalCategory ClassFieldTheory
   ContinuousCohomology

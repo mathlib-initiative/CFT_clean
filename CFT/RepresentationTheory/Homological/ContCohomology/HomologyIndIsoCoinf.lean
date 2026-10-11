@@ -3,17 +3,19 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.HomologyRestriction
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.HomologyRestrictionShapiroDesc
+public import CFT.RepresentationTheory.Homological.ContCohomology.HomologyRestriction
 
-import CFT.RepresentationTheory.Homological.ContCohomology.Deflation
+public import CFT.RepresentationTheory.Homological.ContCohomology.HomologyRestrictionShapiroDesc
 
-import CFT.RepresentationTheory.Homological.ContCohomology.CorestrictionLimit
+public import CFT.RepresentationTheory.Homological.ContCohomology.Deflation
 
-import CFT.RepresentationTheory.Homological.ContCohomology.CoinvariantsIndCorLayer
+public import CFT.RepresentationTheory.Homological.ContCohomology.CorestrictionLimit
 
-import CFT.RepresentationTheory.Homological.TateCohomology.HomologyGroupIso
+public import CFT.RepresentationTheory.Homological.ContCohomology.CoinvariantsIndCorLayer
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.HomologyGroupIso
 
 
 /-!
@@ -53,6 +55,8 @@ well-typed and stated as an equality; the mathematical proof is deferred to
 -- blueprint.tex profinite-cohom:functor-limit (c)
 -- (cross-quotient `groupHomology.indIso`/coinflation compatibility)
 -/
+
+@[expose] public section
 
 open CategoryTheory Rep TateCohomology
 

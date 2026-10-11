@@ -8,9 +8,11 @@ Authors: CFT contributors
 -- anchored by the kept-[Fintype] Foundations bridges CompleteResolutionTateBridge{Zero,NegOne};
 -- migrating it to [Finite]+ofFinite breaks those defeq consumers in-session (machine-checked
 -- 2026, TateCohomologyZero->CompleteResolutionTateBridgeZero:93,185). Collected by -6-4/-10 sweep.
-import CFT.RepresentationTheory.Homological.ContCohomology.TateNegOneCounit
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.TateNegOneShapiro
+public import CFT.RepresentationTheory.Homological.ContCohomology.TateNegOneCounit
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.TateNegOneShapiro
 
 
 /-!
@@ -54,6 +56,8 @@ inverse** isomorphisms `Ĥ₀(G, Coind B) ≅ Ĥ₀(H, B)`:
 * `cosetSumModHomZeroEquiv B` — the packaged `LinearEquiv` `Ĥ₀(G,Coind B) ≃ₗ Ĥ₀(H,B)`.
   -- blueprint.tex foundations:tate-cor-res (Prop. 1.20) — coset-sum ≅ Shapiro inverse
 -/
+
+@[expose] public section
 
 open CategoryTheory Rep Representation groupCohomology groupHomology
 open TateCohomology

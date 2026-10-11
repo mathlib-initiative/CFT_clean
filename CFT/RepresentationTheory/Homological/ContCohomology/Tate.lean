@@ -3,29 +3,31 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.Deflation
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.TateCohomologyZeroNat
+public import CFT.RepresentationTheory.Homological.ContCohomology.Deflation
 
-import CFT.RepresentationTheory.Homological.ContCohomology.Colimit
+public import CFT.RepresentationTheory.Homological.ContCohomology.TateCohomologyZeroNat
 
-import CFT.RepresentationTheory.Homological.TateCohomology.TateGroupIso
+public import CFT.RepresentationTheory.Homological.ContCohomology.Colimit
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Annihilation
+public import CFT.RepresentationTheory.Homological.TateCohomology.TateGroupIso
 
-import Mathlib.Topology.Algebra.OpenSubgroup
-import Mathlib.Topology.Algebra.Category.ProfiniteGrp.Limits
-import Mathlib.Algebra.Group.TypeTags.Hom
-import Mathlib.Algebra.Group.TypeTags.Finite
-import Mathlib.Algebra.Category.ModuleCat.Limits
-import Mathlib.Algebra.Category.ModuleCat.Colimits
-import Mathlib.GroupTheory.Torsion
-import Mathlib.CategoryTheory.Limits.ConcreteCategory.Basic
-import CFT.RepresentationTheory.Homological.TateCohomology.Annihilation
+public import CFT.RepresentationTheory.Homological.TateCohomology.Annihilation
 
-import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousCochain
+public import Mathlib.Topology.Algebra.OpenSubgroup
+public import Mathlib.Topology.Algebra.Category.ProfiniteGrp.Limits
+public import Mathlib.Algebra.Group.TypeTags.Hom
+public import Mathlib.Algebra.Group.TypeTags.Finite
+public import Mathlib.Algebra.Category.ModuleCat.Limits
+public import Mathlib.Algebra.Category.ModuleCat.Colimits
+public import Mathlib.GroupTheory.Torsion
+public import Mathlib.CategoryTheory.Limits.ConcreteCategory.Basic
+public import CFT.RepresentationTheory.Homological.TateCohomology.Annihilation
 
-import CFT.RepresentationTheory.Homological.ContCohomology.UniversalNorms
+public import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousCochain
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.UniversalNorms
 
 
 /-!
@@ -98,6 +100,8 @@ follow-up task `profinite-cohom-4-1-1`.
 * `ContinuousCohomology.tateProfiniteπ A hi U` — the projection
   `Ĥⁱ(G, A) ⟶ Ĥⁱ(G/U, A^U)` of the limit cone (`i ≤ 0`).
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Rep TateCohomology
 

@@ -3,13 +3,15 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.Abstract
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESStatementPPart
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.Abstract
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESConnectingUnbounded
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESStatementPPart
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.PSylowDualExactRow
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESConnectingUnbounded
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.PSylowDualExactRow
 
 
 /-!
@@ -80,6 +82,8 @@ These two clusters require pinning the negative-degree `p`-Sylow-comap codomains
 to match the `θ`-vertical codomains and are recorded precisely in the task notes.
 Every declaration here elaborates in isolation well under the elaboration budget.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
 open ClassFieldTheory ContinuousCohomology

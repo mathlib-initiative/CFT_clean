@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.DualStandardComplexDifferential
+module
 
-import Mathlib.RepresentationTheory.Coinvariants
+public import CFT.RepresentationTheory.Homological.TateCohomology.DualStandardComplexDifferential
+
+public import Mathlib.RepresentationTheory.Coinvariants
 
 /-!
 # Foundations: finite free tensor–Hom self-duality, natural in the free module
@@ -34,6 +36,8 @@ formula for `g`.  It is stated over an arbitrary finite group (no subgroup, no
 `Fintype`-heavy intertwiner modules without the giant-object `whnf` walls
 recorded in that task's ledger.
 -/
+
+@[expose] public section
 
 open CategoryTheory MonoidalCategory MonoidalClosed Finsupp
 

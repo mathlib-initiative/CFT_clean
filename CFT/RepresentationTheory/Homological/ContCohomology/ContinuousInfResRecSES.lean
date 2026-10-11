@@ -3,11 +3,13 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInfResShiftLayerFunctor
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInfResUSideColimitConj
+public import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInfResShiftLayerFunctor
 
-import CFT.RepresentationTheory.Homological.TateCohomology.InflationRestrictionGroupChange
+public import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInfResUSideColimitConj
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.InflationRestrictionGroupChange
 
 
 /-!
@@ -77,6 +79,8 @@ The parent deliverable's phrasing of the right term as `V ↦ kernel
 sibling `layerInfResShiftMid`.  There is no in-tree iso `shiftUp_{G⧸V}(A^V) ≅
 (shiftUp_G A)^V`; only the change-of-group *map* `shiftUpChange`.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
 

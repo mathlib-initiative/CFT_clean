@@ -9,15 +9,17 @@ Authors: CFT contributors
 -- import the parent's own upstream modules (which supply every `Rep`/`groupHomology`/
 -- resolution definition used here) and provide a local `rfl` copy of `moduleCat_comp_hom_apply`,
 -- so the parent can consume `midPush`/`outerPush`.
-import CFT.RepresentationTheory.Homological.ContCohomology.HomologyRestrictionShapiroRestrictedResolutionComparisonDegOne
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.HomologyRestriction
+public import CFT.RepresentationTheory.Homological.ContCohomology.HomologyRestrictionShapiroRestrictedResolutionComparisonDegOne
 
-import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolutionComparisonExplicit
+public import CFT.RepresentationTheory.Homological.ContCohomology.HomologyRestriction
 
-import CFT.RepresentationTheory.Homological.TateCohomology.ShapiroNaturalityCoreComplete
+public import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolutionComparisonExplicit
 
-import CFT.RepresentationTheory.Homological.ContCohomology.CompleteStandardHomIsoGroupHomologyChainRepr
+public import CFT.RepresentationTheory.Homological.TateCohomology.ShapiroNaturalityCoreComplete
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.CompleteStandardHomIsoGroupHomologyChainRepr
 
 
 /-!
@@ -68,6 +70,8 @@ on its own (the `barComplex` vs `(barResolution k G).complex` junction of Mathli
 
 -- blueprint.tex foundations:shapiro (Prop. 1.13); foundations:restr-complete (Lemma 1.19)
 -/
+
+@[expose] public section
 
 open CategoryTheory TateCohomology
 

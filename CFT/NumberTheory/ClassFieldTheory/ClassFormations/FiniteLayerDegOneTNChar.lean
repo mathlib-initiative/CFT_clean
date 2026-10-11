@@ -3,11 +3,13 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FiniteLayerHomTN
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FiniteNakayamaTatePontryagin
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FiniteLayerHomTN
 
-import CFT.NumberTheory.ClassFieldTheory.FiniteReciprocity.NakayamaMap
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FiniteNakayamaTatePontryagin
+
+public import CFT.NumberTheory.ClassFieldTheory.FiniteReciprocity.NakayamaMap
 
 
 /-!
@@ -49,6 +51,8 @@ specializes it to the finite layer.
   `Ĥ¹(G/U₀, Hom(A^{U₀},C^{U₀})) ≃+ CharacterModule (Ĥ¹(G/U₀, A^{U₀}))`.
 -/
 
+@[expose] public section
+
 open CategoryTheory CategoryTheory.Limits MonoidalCategory
   TateCohomology TateCohomology groupCohomology
 
@@ -58,7 +62,7 @@ namespace ClassFieldTheory
 -- `attribute [local instance] Fintype.ofFinite`, which the port standard (rule 1) forbids. A
 -- named `local instance` is `instanceReducible`, so the statements stay defeq-interchangeable
 -- with the `Fintype.ofFinite _` spelling of the neighbouring modules.
-private noncomputable local instance instFintypeOfFiniteFiniteLayerDegOneTNChar
+noncomputable local instance instFintypeOfFiniteFiniteLayerDegOneTNChar
     (α : Type*) [Finite α] : Fintype α :=
   Fintype.ofFinite α
 

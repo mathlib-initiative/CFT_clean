@@ -3,15 +3,17 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolutionTateBridge
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.TateGroupIso
+public import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolutionTateBridge
 
-import CFT.RepresentationTheory.Homological.TateCohomology.StandardComplexGroupIso
+public import CFT.RepresentationTheory.Homological.TateCohomology.TateGroupIso
 
-import CFT.RepresentationTheory.Homological.TateCohomology.DualStandardComplexGroupIso
+public import CFT.RepresentationTheory.Homological.TateCohomology.StandardComplexGroupIso
 
-import CFT.RepresentationTheory.Homological.TateCohomology.CompleteStandardComplexGroupIso
+public import CFT.RepresentationTheory.Homological.TateCohomology.DualStandardComplexGroupIso
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.CompleteStandardComplexGroupIso
 
 
 /-!
@@ -53,6 +55,8 @@ supply `φ` degreewise:
   `φ = resDualDiagCongr e n` (the transpose reindexing via `e.symm`, matching the
   `Finsupp.mapDomain`/`e.symm` form of `relabelChains`'s component).
 -/
+
+@[expose] public section
 
 attribute [local instance] Fintype.ofFinite
 

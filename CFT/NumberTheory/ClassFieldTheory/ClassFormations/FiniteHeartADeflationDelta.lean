@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FiniteNakayamaTatePontryaginNat
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.TateDeltaDeflationNegOne
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FiniteNakayamaTatePontryaginNat
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.TateDeltaDeflationNegOne
 
 
 /-!
@@ -54,6 +56,8 @@ do **not** route through a Tate–Nakayama-square transport
 This is `class-formations-8-3-1-1-1-1-1-4-1-2-1-1-2-1-2`.
 -/
 
+@[expose] public section
+
 open CategoryTheory CategoryTheory.Limits
 open TateCohomology ContinuousCohomology
 
@@ -64,7 +68,7 @@ universe u
 /-- `Fintype` from `Finite`, for the Mathlib `tateCohomology`/`TateCohomology.δ` API (which takes
 `[Fintype]` where the statements below bind `[Finite]`). One named module-local instance instead
 of a file-level `attribute [local instance] Fintype.ofFinite` (`TechDebt.md` Part II). -/
-private noncomputable local instance instFintypeOfFiniteFiniteHeartADeflationDelta
+noncomputable local instance instFintypeOfFiniteFiniteHeartADeflationDelta
     (α : Type*) [Finite α] : Fintype α :=
   Fintype.ofFinite α
 

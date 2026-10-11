@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RestrictedNormSnakeDeflation
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RestrictedNormSnake'
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RestrictedNormSnakeDeflation
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RestrictedNormSnake'
 
 
 /-!
@@ -54,6 +56,8 @@ position; the only edit is the ambient rep in the `congrArg` type ascriptions
 `RestrictedNormSnake'.lean` in place of the single-ambient ones.
 -/
 
+@[expose] public section
+
 universe u
 
 open CategoryTheory CategoryTheory.Limits Representation
@@ -64,7 +68,7 @@ namespace ClassFieldTheory
 /-- `Fintype` from `Finite`, as `port-source`'s file-level `attribute [local instance]
 Fintype.ofFinite` did (the port standard forbids file-level attributes): the finite-group norms
 in the statements below need it. Same idiom as `RestrictedNormSnakeDeflation.lean`. -/
-private noncomputable local instance instFintypeOfFiniteRestrictedNormSnakeDeflation' (α : Type*)
+noncomputable local instance instFintypeOfFiniteRestrictedNormSnakeDeflation' (α : Type*)
     [Finite α] : Fintype α :=
   Fintype.ofFinite α
 

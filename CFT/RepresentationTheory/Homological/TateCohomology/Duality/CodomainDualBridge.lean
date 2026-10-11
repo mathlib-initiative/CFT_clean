@@ -3,11 +3,13 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.TopologicalDual
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TorsionCharacterPontryaginBridge
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.TopologicalDual
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.PontryaginColimitLimitGeneral
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TorsionCharacterPontryaginBridge
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.PontryaginColimitLimitGeneral
 
 
 /-!
@@ -58,6 +60,8 @@ coincide.  This module produces the reconciling `AddEquiv`
   `CFT/ClassFormations/{NakayamaTateProfiniteTarget,PontryaginColimitLimitGeneral}.lean`.
 * `isTorsion_tateProfinite` : `CFT/ProfiniteCohomology/Tate.lean`.
 -/
+
+@[expose] public section
 
 open ClassFieldTheory ContinuousCohomology
 

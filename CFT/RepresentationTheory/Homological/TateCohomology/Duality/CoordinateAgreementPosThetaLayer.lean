@@ -3,7 +3,9 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.TopologicalDual
+module
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.TopologicalDual
 
 
 /-!
@@ -48,6 +50,8 @@ The graded-commutativity sign `(-1)^{(i*(2-i)).natAbs}`
 This mirrors the nonpos theta-side layer lemma (`dual-4-3-1-3`) / the `i ≤ 0`
 `dualityPairing_reflection` usage in `FreeBijectivityNonpos`.
 -/
+
+@[expose] public section
 
 open ClassFieldTheory ContinuousCohomology
 open CategoryTheory CategoryTheory.Limits

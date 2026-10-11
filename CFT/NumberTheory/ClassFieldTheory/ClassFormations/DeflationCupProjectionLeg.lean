@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DeflationCupProjectionNegOne
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DeflationCupProjectionNegSucc
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DeflationCupProjectionNegOne
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DeflationCupProjectionNegSucc
 
 
 /-!
@@ -42,6 +44,8 @@ branch files, which import `DeflationCupProjection.lean`: proving the step there
 would create an import cycle.
 -/
 
+@[expose] public section
+
 open CategoryTheory MonoidalCategory groupCohomology
 open TateCohomology ContinuousCohomology groupCohomology
 
@@ -52,7 +56,7 @@ namespace ClassFieldTheory
 -- locally via Fintype.ofFinite (proof-irrelevance defeq, Route-P idiom).
 -- A named private local instance replaces port-source's file-level
 -- `attribute [local instance] Fintype.ofFinite` (PORT_STANDARD rule 1).
-private noncomputable local instance instFintypeOfFiniteDCPLeg (α : Type*) [Finite α] :
+noncomputable local instance instFintypeOfFiniteDCPLeg (α : Type*) [Finite α] :
     Fintype α :=
   Fintype.ofFinite α
 

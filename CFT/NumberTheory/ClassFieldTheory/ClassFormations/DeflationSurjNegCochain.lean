@@ -3,11 +3,13 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DeflationCupProjection
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DeflationChainsTerm
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DeflationCupProjection
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RestrictedDeflationNeg
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DeflationChainsTerm
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RestrictedDeflationNeg
 
 
 /-!
@@ -44,13 +46,15 @@ keeps the compatible-pair `.inv` coefficient relabel to `Y` as the outer factor.
   cochain form (the deliverable).
 -/
 
+@[expose] public section
+
 open CategoryTheory Representation ContinuousCohomology TateCohomology
 
 namespace ClassFieldTheory
 
 /-- Module-local `Fintype` from `Finite` (replaces port-source's file-level
 `attribute [local instance] Fintype.ofFinite`, PORT_STANDARD rule 1). -/
-private noncomputable local instance instFintypeOfFiniteDSNC (α : Type*) [Finite α] :
+noncomputable local instance instFintypeOfFiniteDSNC (α : Type*) [Finite α] :
     Fintype α :=
   Fintype.ofFinite α
 
@@ -243,7 +247,7 @@ variable {Γ' Γ : Type} [Group Γ'] [Group Γ] [Finite Γ'] [Finite Γ]
 -- `LinearMap.ker` carrier instead of `Submodule.module`.
 section
 
-private noncomputable local instance (priority := 100000) instSubmoduleModuleDSNC
+noncomputable local instance (priority := 100000) instSubmoduleModuleDSNC
     {R M : Type*} [Semiring R] [AddCommMonoid M] [Module R M] (p : Submodule R M) :
     Module R p :=
   Submodule.module p

@@ -3,8 +3,10 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import Mathlib.Algebra.Category.ModuleCat.Basic
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ProfinitePSylow
+module
+
+public import Mathlib.Algebra.Category.ModuleCat.Basic
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ProfinitePSylow
 
 
 /-!
@@ -23,6 +25,8 @@ layer below both `TateLESStatementPPart` and the boundary-`p`-map assembly
 `p`-map file).  The definition is topology-free (`abelianProfinitePSylow` is the
 purely algebraic `⋂_{p∤m} m • X`), so it fits at this upstream layer.
 -/
+
+@[expose] public section
 
 open CategoryTheory
 

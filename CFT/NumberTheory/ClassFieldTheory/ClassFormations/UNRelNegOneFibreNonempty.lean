@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NegOneSurjective
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LayerUniversalNorms
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NegOneSurjective
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LayerUniversalNorms
 
 
 /-!
@@ -43,6 +45,8 @@ the norm-kernel coefficient via the coherent-thread presentation.
 
 Faithful to `cf:tate-les-lc`(i) / `cf:universal-norms-lc`(ii).
 -/
+
+@[expose] public section
 
 open CategoryTheory Representation ContinuousCohomology
 

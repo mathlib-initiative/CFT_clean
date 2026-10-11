@@ -3,19 +3,21 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FiniteLayerHomTN
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RelativeTateNakayama
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FiniteLayerHomTN
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RelativeTNDimShift
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RelativeTateNakayama
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RelativeTNFgDualBase
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RelativeTNDimShift
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RelativeTNCohTrivialLayer
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RelativeTNFgDualBase
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Nakayama.Theorem
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RelativeTNCohTrivialLayer
 
-import CFT.RepresentationTheory.Homological.ContCohomology.Deflation
+public import CFT.RepresentationTheory.Homological.TateCohomology.Nakayama.Theorem
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.Deflation
 
 
 /-!
@@ -55,6 +57,8 @@ faithfully.
 The statement below is faithful and final; its proof is the open task
 `foundations-tate-hs-invariants-dimshift-3` (this file's continuation).
 -/
+
+@[expose] public section
 
 open CategoryTheory Rep TateCohomology TateCohomology
 

@@ -3,11 +3,13 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousCochain
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.ColimitBridge
+public import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousCochain
 
-import CFT.RepresentationTheory.Homological.ContCohomology.DiscreteContinuousComparison
+public import CFT.RepresentationTheory.Homological.ContCohomology.ColimitBridge
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.DiscreteContinuousComparison
 
 
 /-!
@@ -48,6 +50,8 @@ identification as future work, so it is established here.
   `discreteModel A` (delegating to the general, `sorry`-free
   `isZero_continuousCohomology_discreteModel_iff_groupCohomology`).
 -/
+
+@[expose] public section
 
 open CategoryTheory groupCohomology CategoryTheory.Limits
 

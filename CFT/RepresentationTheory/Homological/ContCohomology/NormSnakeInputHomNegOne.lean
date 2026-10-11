@@ -1,11 +1,13 @@
 /-
 Copyright (c) 2026 CFT contributors. All rights reserved.
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.NormSnake
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.Deflation
+public import CFT.RepresentationTheory.Homological.ContCohomology.NormSnake
 
-import CFT.RepresentationTheory.Homological.TateCohomology.TateConnectingReprNeg
+public import CFT.RepresentationTheory.Homological.ContCohomology.Deflation
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.TateConnectingReprNeg
 
 
 
@@ -32,6 +34,8 @@ naturality of the tying map `tateNegOneToH0` and of `groupHomology.H0Iso`.
 This is `profinite-cohom-5-2-1-1-1-1-3-1-1-2-2-1`, the `(-1,0)`-window analogue of
 `TateCohomology.tateSnakeInputHomL₀` (`CFT/Foundations/Tate.lean`).
 -/
+
+@[expose] public section
 
 universe u
 

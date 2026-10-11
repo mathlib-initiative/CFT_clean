@@ -3,11 +3,13 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FiniteLayerDegOneTNChar
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.HomLayerDegreeOneCoeffTransport
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FiniteLayerDegOneTNChar
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FiniteLayerPontryaginBridge
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.HomLayerDegreeOneCoeffTransport
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FiniteLayerPontryaginBridge
 
 
 /-!
@@ -45,6 +47,8 @@ positive degree) is folded in via `CharacterModule.congr`, converting the
 
 * `ClassFieldTheory.finiteLayerDegOneTNPontryagin` — the stated `AddEquiv`.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits MonoidalCategory
   TateCohomology TateCohomology groupCohomology

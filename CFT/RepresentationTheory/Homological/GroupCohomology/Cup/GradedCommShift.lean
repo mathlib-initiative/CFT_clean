@@ -3,13 +3,15 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.Cohomology
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.DimensionShift
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.Cohomology
 
-import Mathlib.CategoryTheory.Monoidal.Category
-import Mathlib.Algebra.Homology.ShortComplex.ShortExact
-import Mathlib.CategoryTheory.Abelian.ShortExact
+public import CFT.RepresentationTheory.Homological.TateCohomology.DimensionShift
+
+public import Mathlib.CategoryTheory.Monoidal.Category
+public import Mathlib.Algebra.Homology.ShortComplex.ShortExact
+public import Mathlib.CategoryTheory.Abelian.ShortExact
 
 /-!
 # Tensor-exactness of the dimension-shift sequences (for `cup:assoc-comm`)
@@ -52,6 +54,8 @@ The `k`-splitting exactness proof (`shiftUpTensorRight_shortExact` /
 and is deferred to `cup-6-2-2-1`; the statements below are the faithful, exact
 shapes `cup-6-2-3` consumes.
 -/
+
+@[expose] public section
 
 open CategoryTheory MonoidalCategory BraidedCategory Limits TateCohomology
 

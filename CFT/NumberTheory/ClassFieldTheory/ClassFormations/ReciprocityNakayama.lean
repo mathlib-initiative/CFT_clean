@@ -2,11 +2,13 @@
 Copyright (c) 2024 ff-core. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.Reciprocity
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNNonposStepC
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.Reciprocity
 
-import CFT.RepresentationTheory.Homological.ContCohomology.HMinusTwoAbelianization
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNNonposStepC
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.HMinusTwoAbelianization
 
 
 /-!
@@ -39,6 +41,8 @@ finite `foundations:H-2-ab` / `def:finrec-rec` duality isos
 `H²(G/U,ℤ)^∨ ≅ (G/U)ᵃᵇ`.  Their agreement is the finite-group coherence
 `layerPontryaginDualMulEquiv_eq_cofinalCodomainBridge`.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Rep groupCohomology
 open ContinuousCohomology.profiniteAbelianization

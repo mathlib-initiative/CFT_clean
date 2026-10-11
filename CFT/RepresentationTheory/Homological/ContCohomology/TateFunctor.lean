@@ -3,7 +3,9 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.Tate
+module
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.Tate
 
 
 /-!
@@ -55,6 +57,8 @@ The **definition** of `tateProfiniteMap` and the **functor laws** (`map_id`,
 * `tateProfiniteMap_id`, `tateProfiniteMap_comp` — the functor laws.
 * `tateProfiniteMap_comp_π` — compatibility with the limit projections `i ≤ 0`.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Rep TateCohomology
 

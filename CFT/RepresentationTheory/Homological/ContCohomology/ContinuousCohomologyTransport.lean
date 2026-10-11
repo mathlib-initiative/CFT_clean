@@ -3,7 +3,9 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInflation
+module
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInflation
 
 
 /-!
@@ -73,6 +75,8 @@ Everything is proved; nothing is deferred, and the module needs no
 
 -- blueprint.tex sec:profinite-cohom (continuous cohomology is a group functor up to iso)
 -/
+
+@[expose] public section
 
 open CategoryTheory TopRep
 

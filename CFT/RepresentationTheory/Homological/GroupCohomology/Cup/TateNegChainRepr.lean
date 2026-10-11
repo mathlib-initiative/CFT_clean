@@ -3,11 +3,13 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.TateComparison
+module
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.CochainDescent
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.TateComparison
 
-import CFT.RepresentationTheory.Homological.TateCohomology.TateNegModel
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.CochainDescent
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.TateNegModel
 
 
 /-!
@@ -44,6 +46,8 @@ touched; the class equality is obtained from the cycles-level compatibility
 `homologyπ_negTateCyclesIso` and `homologyπ` naturality of the fixed chain
 comparison `tateComplexIsoLinearYoneda`.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
 

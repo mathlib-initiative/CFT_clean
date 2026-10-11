@@ -3,11 +3,13 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NegOneUNBridgeRepresentative
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NegOneCoreTateH0PullbackId
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NegOneUNBridgeRepresentative
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNSurjColumnResidualLayerTateH0
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NegOneCoreTateH0PullbackId
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNSurjColumnResidualLayerTateH0
 
 
 /-!
@@ -53,6 +55,8 @@ Strictly BELOW `NegOneUniversalNormDescentML`: imports only the three child
 modules (each of which sits below that boundary).  `tateδ_tateNegOneClass` lives
 in `CFT/Cup/TateExplicit.lean`, also below the boundary.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits ContinuousCohomology Representation
 

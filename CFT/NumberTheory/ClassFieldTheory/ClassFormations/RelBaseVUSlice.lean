@@ -3,7 +3,9 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RelBaseVWholeGroup
+module
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RelBaseVWholeGroup
 
 
 /-!
@@ -48,6 +50,8 @@ The lemma itself is NOT a wrapper of the crux: it consumes neither `i`/`z` nor
 `layerNormLimit_exists_of_layerUniversalNorms` (step (1)), `mem_AddInvLim`
 (norm-limit coherence), `layerNormTransition`.
 -/
+
+@[expose] public section
 
 open CategoryTheory Representation ContinuousCohomology
 

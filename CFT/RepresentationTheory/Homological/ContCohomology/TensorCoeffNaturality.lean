@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.CupColimit
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.TateFunctor
+public import CFT.RepresentationTheory.Homological.ContCohomology.CupColimit
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.TateFunctor
 
 
 /-!
@@ -33,6 +35,8 @@ and lets `Compat` import `CompatLeibnizCore` instead.
 The declaration keeps its original namespace (`ContinuousCohomology`) so every
 existing reference resolves unchanged.
 -/
+
+@[expose] public section
 
 open CategoryTheory MonoidalCategory
 open ContinuousCohomology

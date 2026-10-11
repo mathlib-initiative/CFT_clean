@@ -3,11 +3,13 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NegOneFibreSystem
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LayerUniversalNorms
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NegOneFibreSystem
 
-import CFT.RepresentationTheory.Homological.ContCohomology.CompactTateLimitExact
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LayerUniversalNorms
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.CompactTateLimitExact
 
 
 /-!
@@ -50,6 +52,8 @@ to an exact-value pin.
 
 Faithful to `cf:universal-norms-lc` (pinned coherent norm-kernel thread, König).
 -/
+
+@[expose] public section
 
 open CategoryTheory Representation ContinuousCohomology
 

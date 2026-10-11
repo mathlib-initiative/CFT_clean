@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.ProfiniteAssembly
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateProfiniteTopologyLC
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.ProfiniteAssembly
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateProfiniteTopologyLC
 
 
 /-!
@@ -47,6 +49,8 @@ incarnation `eM` satisfying the cone-leg law `hSrc`, `eM` is a homeomorphism ont
 `lake build` green; no new `sorry`/`axiom`.  Faithful to blueprint
 `dual:topological-pairing`(a).
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Rep ContinuousCohomology ClassFieldTheory
 
@@ -113,7 +117,7 @@ being definitionally equal). -/
 -- Transparent wrapper (a retyping of `tateProfiniteAddEquivLC`): `implicit_reducible`
 -- (PORT_STANDARD.md §3 rule 3; verdict in `dashboard/definitions/`).
 @[implicit_reducible]
-private noncomputable def eLC :
+noncomputable def eLC :
     Additive ↥(homRepProfiniteGrp A C hlc i hi) ≃+ ↥(tateProfinite (homRep A C) i) :=
   tateProfiniteAddEquivLC (homRep A C) hlc i hi
 

@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.Basic
+module
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.CochainDescent
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.Basic
+
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.CochainDescent
 
 
 /-!
@@ -36,6 +38,8 @@ model `Cᴳ`, and ordinary `H⁰(G, C)`, glued by
 
 blueprint.tex `cup:tate` (Prop. 2.13)(ii) — degree-`0` comparison bridge.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
 

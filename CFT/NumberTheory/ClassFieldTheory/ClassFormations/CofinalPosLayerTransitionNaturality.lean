@@ -3,15 +3,17 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNPos
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalHomLayerReductionEquivNat
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNPos
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNPosRelativeNTNatural
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalHomLayerReductionEquivNat
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.PontryaginLimitColimit
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNPosRelativeNTNatural
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalTrivializingSubsystem
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.PontryaginLimitColimit
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalTrivializingSubsystem
 
 
 /-!
@@ -52,6 +54,8 @@ collapses to the identity), so the per-factor squares are considerably simpler.
 
 Cycle-safe (`ClassFormations`-local, no `CFT/Duality/` import).  No new axioms.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Rep Opposite ContinuousCohomology
 

@@ -3,15 +3,17 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNSurjectivityColumnBoundary
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateDeltaLayerContinuity
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNSurjectivityColumnBoundary
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNCarrierHomologyCompact
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateDeltaLayerContinuity
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNResidualTermCompact
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNCarrierHomologyCompact
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNSurjectivityColumnTermContinuitySurj
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNResidualTermCompact
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNSurjectivityColumnTermContinuitySurj
 
 
 /-!
@@ -65,6 +67,8 @@ as `unLayerLayerTopology`.  The **target** is the engine's own
 `scLayerTopology (…X₁….sc (i+1)) (unResidualTermTopology …)`, i.e. the canonical
 induced-across-homology-equiv compact layer topology on the residual `X₁` term.
 -/
+
+@[expose] public section
 
 open CategoryTheory Representation ContinuousCohomology
 

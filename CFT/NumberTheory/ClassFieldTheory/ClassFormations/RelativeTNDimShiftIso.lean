@@ -3,7 +3,9 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RelativeTNDimShift
+module
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RelativeTNDimShift
 
 
 
@@ -49,6 +51,8 @@ nonzero third term.
 blueprint.tex foundations:tate-les (Thm. 1.12); tn:nakayama-tate.
 -/
 
+@[expose] public section
+
 open CategoryTheory CategoryTheory.Limits
 
 namespace ClassFieldTheory
@@ -56,7 +60,7 @@ namespace ClassFieldTheory
 /-- `Fintype` from `Finite`, module-local: Mathlib's Tate API binds `[Fintype _]`, while this
 module binds `[Finite _]` (`port-source`'s signatures; replaces its file-level
 `attribute [local instance] Fintype.ofFinite`, PORT_STANDARD.md rule 1). -/
-private noncomputable local instance instFintypeOfFiniteRelativeTNDimShiftIso (α : Type*)
+noncomputable local instance instFintypeOfFiniteRelativeTNDimShiftIso (α : Type*)
     [Finite α] : Fintype α :=
   Fintype.ofFinite α
 

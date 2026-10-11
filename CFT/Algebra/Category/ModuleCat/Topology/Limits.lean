@@ -3,10 +3,12 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import Mathlib.Algebra.Category.ModuleCat.Limits
-import Mathlib.CategoryTheory.Limits.Types.Limits
-import Mathlib.Topology.Compactness.Compact
-import Mathlib.Topology.Separation.Hausdorff
+module
+
+public import Mathlib.Algebra.Category.ModuleCat.Limits
+public import Mathlib.CategoryTheory.Limits.Types.Limits
+public import Mathlib.Topology.Compactness.Compact
+public import Mathlib.Topology.Separation.Hausdorff
 
 /-!
 # For Mathlib: the inverse-limit topology on a limit of compact modules is compact
@@ -21,6 +23,8 @@ No Mathlib PR yet; a candidate.  Target: next to `Mathlib/Algebra/Category/Modul
 The topologies are explicit arguments (not instances) because the CFT consumers equip the
 objects of their diagrams with non-instance layer topologies.
 -/
+
+@[expose] public section
 
 namespace ModuleCat
 

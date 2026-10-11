@@ -3,28 +3,30 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology
+module
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.Tate
+public import CFT.RepresentationTheory.Homological.TateCohomology
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Triviality.Basic
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.Tate
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Triviality.Step1
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Triviality.Basic
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Triviality.HomVanish
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Triviality.Step1
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Triviality.Criterion
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Triviality.HomVanish
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Triviality.SubmoduleFree
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Triviality.Criterion
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Triviality.FreeResolution
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Triviality.SubmoduleFree
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Triviality.HomTensorTor
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Triviality.FreeResolution
 
-import Mathlib.GroupTheory.Divisible
-import Mathlib.GroupTheory.Sylow
-import Mathlib.CategoryTheory.Adjunction.Additive
-import Mathlib.Algebra.Category.Grp.Injective
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Triviality.HomTensorTor
+
+public import Mathlib.GroupTheory.Divisible
+public import Mathlib.GroupTheory.Sylow
+public import Mathlib.CategoryTheory.Adjunction.Additive
+public import Mathlib.Algebra.Category.Grp.Injective
 
 /-!
 # Triviality: cohomological triviality of `Hom` and `⊗`
@@ -92,6 +94,8 @@ The proofs (deferred to the `triviality-6-*` children) reuse:
 * the Tate long exact sequence (`foundations:tate-les`) and prime-to-order
   vanishing (`foundations:prime-to-order-vanish`, `foundations-12`).
 -/
+
+@[expose] public section
 
 open CategoryTheory MonoidalCategory Limits
 

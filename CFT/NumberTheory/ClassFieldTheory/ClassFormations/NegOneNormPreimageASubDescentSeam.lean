@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NegOneNormPreimageASubFibre
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UniversalNormColumns
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NegOneNormPreimageASubFibre
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UniversalNormColumns
 
 
 /-!
@@ -51,6 +53,8 @@ Strictly BELOW `NegOneUniversalNormDescentML`; imports only the scaffold
 `NegOneNormPreimageASubFibre` and `UniversalNormColumns`.  No `hdiv`, no coherent
 `A''` thread, no snake `δ = 0`, no new axioms.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Representation ContinuousCohomology
 

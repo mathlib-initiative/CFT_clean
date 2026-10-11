@@ -3,11 +3,13 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ResidualTrivialTermCompact
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateSgTermContinuitySurj
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ResidualTrivialTermCompact
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateDeltaLayerContinuity
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateSgTermContinuitySurj
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateDeltaLayerContinuity
 
 
 /-!
@@ -60,6 +62,8 @@ source `X₃` short complex (degree `i`) and target `X₁` short complex (degree
 `i+1`), which is exactly the pair of compact layer topologies a `Continuous`
 hypothesis on `surjColumnδ` requires in the `δⁱ`-assembly consumer.
 -/
+
+@[expose] public section
 
 open CategoryTheory Representation ContinuousCohomology
 

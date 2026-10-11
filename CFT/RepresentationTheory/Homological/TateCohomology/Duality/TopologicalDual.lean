@@ -3,21 +3,23 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.TopologicalPairing
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.Cup.Compat
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.TopologicalPairing
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.FiniteLayerC2Compact
+public import CFT.RepresentationTheory.Homological.ContCohomology.Cup.Compat
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.FiniteLayerCupCochainZeroHomology
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.FiniteLayerC2Compact
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.FiniteLayerCupNegOne
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.FiniteLayerCupCochainZeroHomology
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.FiniteLayerCupNegMap
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.FiniteLayerCupNegOne
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.FiniteLayerCupNegContinuity
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.FiniteLayerCupNegMap
 
-import Mathlib.Topology.Algebra.Group.CompactOpen
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.FiniteLayerCupNegContinuity
+
+public import Mathlib.Topology.Algebra.Group.CompactOpen
 
 /-!
 # Part 10: the topological (Pontryagin) dual and continuity of `θᵢ`
@@ -117,6 +119,8 @@ each `θ₁ x` has discrete domain).
 * Adjoint pairing maps : `thetaLeZero`, `thetaGeTwo`, `thetaOne`
   (`dual-1-1`/`dual-1-2`).
 -/
+
+@[expose] public section
 
 open ClassFieldTheory ContinuousCohomology
 open CategoryTheory CategoryTheory.Limits

@@ -8,11 +8,13 @@ Authors: CFT contributors
 -- (TateNegOneShapiroReadOff/Crux via CompleteResolutionTateBridgeCoindNegOne); kept
 -- [Fintype] per operator STANDING generalization (commit 2343add70, 2026-07-25):
 -- auto-justify measured cross-part defeq breaks, no per-batch gate.
-import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolutionInstances
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.RestrictedStandardComplex
+public import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolutionInstances
 
-import CFT.RepresentationTheory.Homological.TateCohomology.DimensionShift
+public import CFT.RepresentationTheory.Homological.TateCohomology.RestrictedStandardComplex
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.DimensionShift
 
 
 /-!
@@ -56,6 +58,8 @@ the contracting homotopy, and seam exactness) are deferred to the dedicated
 proof children of `foundations-10-1-3-1-1-1-1-1-3`; see the module docstring of
 `CompleteResolutionInstances.lean` for the analogous `G`-case wiring.
 -/
+
+@[expose] public section
 
 open CategoryTheory
 

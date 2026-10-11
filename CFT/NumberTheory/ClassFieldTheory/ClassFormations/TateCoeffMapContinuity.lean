@@ -3,11 +3,13 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.WholeLayerCompact
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TransportTermContinuity
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.WholeLayerCompact
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LevelCompactMap
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TransportTermContinuity
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LevelCompactMap
 
 
 /-!
@@ -40,6 +42,8 @@ coefficient-layer continuity datum `continuous_fixedRepMap hf U` — the genuine
 (see `LevelCompactMap.lean`).
 -/
 
+@[expose] public section
+
 open CategoryTheory Representation ContinuousCohomology
 
 namespace ClassFieldTheory
@@ -47,7 +51,7 @@ namespace ClassFieldTheory
 /-- `Fintype` from `Finite`, module-local: the definition bodies and Mathlib APIs used here bind
 `[Fintype _]`, while this module binds `[Finite _]` (`port-source`'s signatures; replaces its
 file-level `attribute [local instance] Fintype.ofFinite`, PORT_STANDARD.md rule 1). -/
-private noncomputable local instance instFintypeOfFiniteTateCoeffMapContinuity (α : Type*)
+noncomputable local instance instFintypeOfFiniteTateCoeffMapContinuity (α : Type*)
     [Finite α] : Fintype α :=
   Fintype.ofFinite α
 

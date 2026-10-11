@@ -3,23 +3,25 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnakeLayer
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RestrictedDeflationTransition
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnakeLayer
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UniversalNormFlexibleFamily
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RestrictedDeflationTransition
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLES
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UniversalNormFlexibleFamily
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateProfiniteZeroIsoQuot
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLES
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNSurjectivityColumnCofinal
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateProfiniteZeroIsoQuot
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LevelCompactMap
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNSurjectivityColumnCofinal
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnakeDescent
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LevelCompactMap
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnakeDeflationKerMap
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnakeDescent
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnakeDeflationKerMap
 
 
 /-!
@@ -81,13 +83,15 @@ norm transitions (`layerNormTransition_self` / `layerNormTransition_comp`,
 shape mirrors `ContinuousCohomology.tateProfiniteDiagram`.
 -/
 
+@[expose] public section
+
 open CategoryTheory Limits Representation ContinuousCohomology
 
 namespace ClassFieldTheory
 
 /-- `Fintype` from `Finite`, for Mathlib's degree-`(-1)` Tate functor on `[Finite H]` groups
 (replaces port-source's file-level `attribute [local instance] Fintype.ofFinite`). -/
-private noncomputable local instance instFintypeOfFiniteTateLESBoundaryZeroSnake (α : Type*)
+noncomputable local instance instFintypeOfFiniteTateLESBoundaryZeroSnake (α : Type*)
     [Finite α] : Fintype α :=
   Fintype.ofFinite α
 

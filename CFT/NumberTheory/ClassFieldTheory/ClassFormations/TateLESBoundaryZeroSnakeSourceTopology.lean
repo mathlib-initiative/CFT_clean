@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnake
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNCarrierHomologyCompact
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnake
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNCarrierHomologyCompact
 
 
 /-!
@@ -54,6 +56,8 @@ terminal segment at `Θ⁰`, blueprint.tex ~7455–7470.
 (`LayerUniversalNorms.lean`, `UniversalNorms.lean`); `unLayerLayerTopology`,
 `unLayerLayerTopology_t2Space` (`UNCarrierHomologyCompact.lean`).
 -/
+
+@[expose] public section
 
 open CategoryTheory Representation ContinuousCohomology TateCohomology
 

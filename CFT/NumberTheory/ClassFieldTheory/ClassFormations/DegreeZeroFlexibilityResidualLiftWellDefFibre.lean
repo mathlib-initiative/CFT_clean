@@ -3,11 +3,13 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DegreeZeroFlexibilityResidualLift
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DegreeZeroFlexibilityResidualCompact
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DegreeZeroFlexibilityResidualLift
 
-import CFT.RepresentationTheory.Homological.ContCohomology.CompactTateLimitExact
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DegreeZeroFlexibilityResidualCompact
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.CompactTateLimitExact
 
 
 /-!
@@ -49,6 +51,8 @@ The coherence-DEPENDENT inputs (`normWitnessSet_nonempty` and the
 coherence-preserving fibre transition well-definedness) are NOT proved here —
 they use `hd`/coherence and are the crux child `-2-2`.
 -/
+
+@[expose] public section
 
 open CategoryTheory Representation ContinuousCohomology
 

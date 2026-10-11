@@ -3,13 +3,15 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousDimensionShiftLES
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousDimensionShift
+public import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousDimensionShiftLES
 
-import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInducedAcyclic
+public import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousDimensionShift
 
-import CFT.RepresentationTheory.Homological.ContCohomology.HSideColimit
+public import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInducedAcyclic
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.HSideColimit
 
 
 /-!
@@ -59,6 +61,8 @@ underlying acyclicity obligations `isZero_continuousCohomology_Iobj`
 
 -- blueprint.tex foundations:dim-shift (degenerate LES δ-isomorphism)
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
 

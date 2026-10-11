@@ -3,17 +3,19 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.CompleteStandardComplex
+module
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.DiagonalPlusMinus
+public import CFT.RepresentationTheory.Homological.TateCohomology.CompleteStandardComplex
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.DiagonalDifferential
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.DiagonalPlusMinus
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.DiagonalDifferentialNeg
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.DiagonalDifferential
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.DiagonalDifferentialPos
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.DiagonalDifferentialNeg
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.DiagonalDifferentialSeam
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.DiagonalDifferentialPos
+
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.DiagonalDifferentialSeam
 
 
 /-!
@@ -45,6 +47,8 @@ in `Diagonal.lean`), so there is no import cycle.
   `phiMinusPlus_comp_oneTensorD_termIso_inv_single` — the composite substrate
   lemmas consumed by the `negPos`/`minusPlus` chain corners.
 -/
+
+@[expose] public section
 
 open CategoryTheory MonoidalCategory
 

@@ -3,12 +3,14 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import Mathlib.Topology.Algebra.Group.TopologicalAbelianization
-import Mathlib.Topology.Algebra.Group.Quotient
-import Mathlib.Topology.Algebra.ClopenNhdofOne
-import Mathlib.GroupTheory.Abelianization.Defs
-import Mathlib.GroupTheory.Abelianization.Finite
-import Mathlib.Topology.Algebra.Category.ProfiniteGrp.Limits
+module
+
+public import Mathlib.Topology.Algebra.Group.TopologicalAbelianization
+public import Mathlib.Topology.Algebra.Group.Quotient
+public import Mathlib.Topology.Algebra.ClopenNhdofOne
+public import Mathlib.GroupTheory.Abelianization.Defs
+public import Mathlib.GroupTheory.Abelianization.Finite
+public import Mathlib.Topology.Algebra.Category.ProfiniteGrp.Limits
 
 /-!
 # Profinite abelianization `Gᵃᵇ = G/‾[G,G]‾`
@@ -54,6 +56,8 @@ The completion of profiniteness (`TotallyDisconnectedSpace (Gᵃᵇ)`) and the
 finite-layer limit description `Gᵃᵇ ≅ lim_U (G/U)ᵃᵇ` are stated here and proved
 in the follow-up tasks `foundations-14-3-1-1` and `foundations-14-3-1-2`.
 -/
+
+@[expose] public section
 
 open scoped commutatorElement
 open Subgroup

@@ -3,16 +3,18 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import Mathlib.RepresentationTheory.Homological.TateCohomology.Basic
-import Mathlib.RepresentationTheory.Homological.GroupCohomology.LongExactSequence
-import Mathlib.Algebra.Homology.HomologySequence
-import Mathlib.RepresentationTheory.Homological.GroupCohomology.LowDegree
-import Mathlib.RepresentationTheory.Homological.GroupHomology.LowDegree
-import Mathlib.Data.ZMod.Basic
-import Mathlib.Data.ZMod.QuotientRing
-import CFT.RepresentationTheory.Homological.TateCohomology.CochainComplex
+module
 
-import CFT.Algebra.Homology.HomologyIsoSc
+public import Mathlib.RepresentationTheory.Homological.TateCohomology.Basic
+public import Mathlib.RepresentationTheory.Homological.GroupCohomology.LongExactSequence
+public import Mathlib.Algebra.Homology.HomologySequence
+public import Mathlib.RepresentationTheory.Homological.GroupCohomology.LowDegree
+public import Mathlib.RepresentationTheory.Homological.GroupHomology.LowDegree
+public import Mathlib.Data.ZMod.Basic
+public import Mathlib.Data.ZMod.QuotientRing
+public import CFT.RepresentationTheory.Homological.TateCohomology.CochainComplex
+
+public import CFT.Algebra.Homology.HomologyIsoSc
 
 
 /-!
@@ -67,6 +69,8 @@ We do **not** re-define the Tate complex, the norm map, or the connecting
 homomorphism here.
 -/
 
+@[expose] public section
+
 open CategoryTheory CategoryTheory.Limits groupCohomology groupHomology
 
 namespace TateCohomology
@@ -81,7 +85,7 @@ variable {k G : Type u} [CommRing k] [Group G] [Finite G]
 -- every statement below stays defeq-interchangeable with the `Fintype.ofFinite _` spelling used
 -- by the neighbouring modules (same pattern as
 -- `CFT/ProfiniteCohomology/TateShapiroNegDeltaRHS.lean`).
-noncomputable local instance instFintypeOfFiniteLocal (α : Type*) [Finite α] : Fintype α :=
+noncomputable local instance instFintypeOfFiniteLocal_RepresentationTheory_Homological_TateCohomology_Tate (α : Type*) [Finite α] : Fintype α :=
   Fintype.ofFinite α
 
 /-- `tateCohomology A n` is by definition the `n`-th homology of
@@ -375,19 +379,19 @@ Dually to degree `0`: `coker d₁₀ ≅ A_G` and the descended map is the norm,
 
 /-- The degree-`(-1)` short complex `K.X 1 --d₁₀--> K.X 0 --tateNorm--> L.X 0` of the
 Tate complex (around the connecting degree `-1`). -/
-private noncomputable abbrev tateSC1 : ShortComplex (ModuleCat k) :=
+noncomputable abbrev tateSC1 : ShortComplex (ModuleCat k) :=
   (tateComplex A).sc' (-2) (-1) 0
 
-private lemma tateSC1_f : (tateSC1 A).f = (inhomogeneousChains A).d 1 0 := by
+lemma tateSC1_f : (tateSC1 A).f = (inhomogeneousChains A).d 1 0 := by
   rw [HomologicalComplex.shortComplexFunctor'_obj_f, CochainComplex.ConnectData.cochainComplex_d,
     CochainComplex.ConnectData.d_sub_two_sub_one]
 
-private lemma tateSC1_g : (tateSC1 A).g = Rep.tateNorm A := by
+lemma tateSC1_g : (tateSC1 A).g = Rep.tateNorm A := by
   rw [HomologicalComplex.shortComplexFunctor'_obj_g, tateComplex_d_neg_one]
 
 /-- The bridge isomorphism `coker d₁₀ ≅ A_G` identifying the categorical cokernel of
 the degree-`(-2→-1)` differential of the Tate complex with the coinvariants. -/
-private noncomputable def tateCoker0Iso :
+noncomputable def tateCoker0Iso :
     cokernel (tateSC1 A).f ≅ (Rep.coinvariantsFunctor k G).obj A :=
   cokernelIsoOfEq (tateSC1_f A) ≪≫
     cokernel.mapIso _ (d₁₀ A) (chainsIso₁ A) (chainsIso₀ A) (comp_d₁₀_eq A).symm ≪≫
@@ -431,7 +435,7 @@ private lemma coinvNormSubtypeCochains :
       Rep.tateNorm A := by
   rw [normMk_subtype_assoc, ← tateNorm_eq']
 
-private lemma tateDescEq :
+lemma tateDescEq :
     cokernel.desc (tateSC1 A).f (tateSC1 A).g (tateSC1 A).zero =
       (tateCoker0Iso A).hom ≫ (normCoinvariantsToInvariants A ≫
         (ModuleCat.ofHom A.ρ.invariants.subtype ≫ (cochainsIso₀ A).inv)) := by
@@ -448,7 +452,7 @@ private lemma tateDescEq :
 
 /-- Dual to `cokernelTateToNorm0`: the kernel of the abstract norm agrees with the
 kernel of the concrete norm `A_G → Aᴳ`. -/
-private noncomputable def kernelTateToNorm1 :
+noncomputable def kernelTateToNorm1 :
     kernel (tateH0Norm A) ≅ kernel (normCoinvariantsToInvariants A) :=
   kernelIsIsoComp (groupHomology.H0Iso A).hom
       (normCoinvariantsToInvariants A ≫ (groupCohomology.H0Iso A).inv) ≪≫

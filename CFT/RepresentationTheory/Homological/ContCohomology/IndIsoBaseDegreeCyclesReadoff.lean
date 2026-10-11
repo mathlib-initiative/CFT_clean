@@ -3,17 +3,19 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.IndIsoBaseDegree
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.RestrictedBarResolution
+public import CFT.RepresentationTheory.Homological.ContCohomology.IndIsoBaseDegree
 
-import CFT.RepresentationTheory.Homological.ContCohomology.HomologyIndIsoBaseCoinvariants
+public import CFT.RepresentationTheory.Homological.ContCohomology.RestrictedBarResolution
 
-import CFT.RepresentationTheory.Homological.ContCohomology.HomologyMackeyCoinvariantsBaseChar
+public import CFT.RepresentationTheory.Homological.ContCohomology.HomologyIndIsoBaseCoinvariants
 
-import CFT.RepresentationTheory.Homological.TateCohomology.ShapiroGlueHomology
+public import CFT.RepresentationTheory.Homological.ContCohomology.HomologyMackeyCoinvariantsBaseChar
 
-import CFT.RepresentationTheory.Homological.TateCohomology.ShapiroGlue
+public import CFT.RepresentationTheory.Homological.TateCohomology.ShapiroGlueHomology
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.ShapiroGlue
 
 
 /-!
@@ -77,6 +79,8 @@ parent-module `indCoinvReadoff` / `indCoinvReadoff_indVMk`.
 
 -- blueprint.tex foundations:shapiro (Prop 1.13); profinite-cohom:functor-limit (b)
 -/
+
+@[expose] public section
 
 open CategoryTheory Rep Representation groupHomology Finsupp TensorProduct
 

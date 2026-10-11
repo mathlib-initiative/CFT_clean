@@ -3,13 +3,15 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.HomologyRestriction
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.Homology
+public import CFT.RepresentationTheory.Homological.ContCohomology.HomologyRestriction
 
-import CFT.RepresentationTheory.Homological.ContCohomology.HomologyCoindTateShDimShift
+public import CFT.RepresentationTheory.Homological.ContCohomology.Homology
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Shapiro
+public import CFT.RepresentationTheory.Homological.ContCohomology.HomologyCoindTateShDimShift
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.Shapiro
 
 
 /-!
@@ -43,6 +45,8 @@ The proof follows the scouted route:
 -- blueprint.tex foundations:tate-cor-res (Prop. 1.20) / foundations:shapiro (Prop. 1.13)
 -/
 
+@[expose] public section
+
 open CategoryTheory Rep Representation TateCohomology
 
 namespace ContinuousCohomology
@@ -54,7 +58,7 @@ universe u
 -- A named `local instance` is `instanceReducible`, so it unfolds at `.implicit` transparency and
 -- the statements below stay defeq-interchangeable with the `Fintype.ofFinite _` spelling used by
 -- the neighbouring modules.
-private noncomputable local instance instFintypeOfFiniteHomologyRestrictionBridge (α : Type*)
+noncomputable local instance instFintypeOfFiniteHomologyRestrictionBridge (α : Type*)
     [Finite α] : Fintype α :=
   Fintype.ofFinite α
 

@@ -3,15 +3,17 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.GeneralBijectivityPosPrimary
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.TateLESDeltaRungPosSquare
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.GeneralBijectivityPosPrimary
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.GeneralBijectivityPosPrimaryDeltaTransport
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.TateLESDeltaRungPosSquare
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.GeneralBijectivityPosPrimaryDeltaF2
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.GeneralBijectivityPosPrimaryDeltaTransport
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.GeneralBijectivityPosPrimaryDeltaSquareLHS
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.GeneralBijectivityPosPrimaryDeltaF2
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.GeneralBijectivityPosPrimaryDeltaSquareLHS
 
 
 /-!
@@ -35,6 +37,8 @@ subtraction), so the profinite incarnation datum `Vim1.eTgtR`/`Vim1.hTgtπR` and
 `eqToHom`/`ladderThetaA_deltaDegreeBridge` casts of the `i ≤ 0` proof), by
 generalizing the degree to a free variable and `subst`ing the equality.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
 open ClassFieldTheory ContinuousCohomology

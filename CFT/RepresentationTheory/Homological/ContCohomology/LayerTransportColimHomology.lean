@@ -3,15 +3,17 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.HSideColimitModule
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.Colimit
+public import CFT.RepresentationTheory.Homological.ContCohomology.HSideColimitModule
 
-import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousCochain
+public import CFT.RepresentationTheory.Homological.ContCohomology.Colimit
 
-import CFT.RepresentationTheory.Homological.ContCohomology.USideCochainColimit
+public import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousCochain
 
-import CFT.RepresentationTheory.Homological.ContCohomology.CoeffColimitIso
+public import CFT.RepresentationTheory.Homological.ContCohomology.USideCochainColimit
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.CoeffColimitIso
 
 
 /-!
@@ -54,6 +56,8 @@ The domain-side (`HU/U`-side) analogue for `uSideLayerSystem` is filed as a
 follow-up child (it needs the domain-side finite-layer cochain system, a heavier
 build not yet present).
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Rep
 

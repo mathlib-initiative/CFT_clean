@@ -3,13 +3,15 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESDefs
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DeflationNormBridge
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESDefs
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RestrictedDeflation
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DeflationNormBridge
 
-import CFT.Algebra.Homology.ShortComplex.ModuleCat
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RestrictedDeflation
+
+public import CFT.Algebra.Homology.ShortComplex.ModuleCat
 
 /-!
 # Part 9: coefficient pieces of the restricted degree-`(≤ -2)` deflation
@@ -66,6 +68,8 @@ coefficient identification `(A^V)^{U/V} ≃ A^U`), and the deflation ↔
 norm-transition bridge `ClassFieldTheory.normEndo_quotOfQuot_coe`.
 -/
 
+@[expose] public section
+
 open CategoryTheory Representation ContinuousCohomology TateCohomology
 
 namespace ClassFieldTheory
@@ -73,7 +77,7 @@ namespace ClassFieldTheory
 /-- `Fintype` from `Finite`, module-local: Mathlib's Tate API binds `[Fintype _]`, while this
 module binds `[Finite _]` (`port-source`'s signatures; replaces its file-level
 `attribute [local instance] Fintype.ofFinite`, PORT_STANDARD.md rule 1). -/
-private noncomputable local instance instFintypeOfFiniteRestrictedDeflationNeg (α : Type*)
+noncomputable local instance instFintypeOfFiniteRestrictedDeflationNeg (α : Type*)
     [Finite α] : Fintype α :=
   Fintype.ofFinite α
 
@@ -1209,7 +1213,7 @@ attribute [implicit_reducible] tateNegTermInv
 
 /-- `(embeddingUpIntLE (-1)).f n = Int.negSucc n`: the degree bookkeeping of the
 `≤ -1` embedding. -/
-private lemma embLE_f_negSucc (n : ℕ) :
+lemma embLE_f_negSucc (n : ℕ) :
     (ComplexShape.embeddingUpIntLE (-1)).f n = Int.negSucc n := by
   simp only [ComplexShape.embeddingUpIntLE_f]; omega
 

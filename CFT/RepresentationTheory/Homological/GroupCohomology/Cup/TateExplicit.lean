@@ -3,49 +3,51 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.Basic
+module
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.TateExplicitHomog
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.Basic
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.Cohomology
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.TateExplicitHomog
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.ChangeOfGroup
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.Cohomology
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.Tate
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.ChangeOfGroup
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.TateComparison
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.Tate
 
-import CFT.RepresentationTheory.Homological.TateCohomology.TateGroupCohomologyDelta
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.TateComparison
 
-import CFT.RepresentationTheory.Homological.TateCohomology.TateConnectingReprNeg
+public import CFT.RepresentationTheory.Homological.TateCohomology.TateGroupCohomologyDelta
 
-import CFT.RepresentationTheory.Homological.TateCohomology.TateConnectingReprNegGeneralClass
+public import CFT.RepresentationTheory.Homological.TateCohomology.TateConnectingReprNeg
 
-import CFT.RepresentationTheory.Homological.TateCohomology.TateNegModel
+public import CFT.RepresentationTheory.Homological.TateCohomology.TateConnectingReprNegGeneralClass
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.TateNegTwoChainRepr
+public import CFT.RepresentationTheory.Homological.TateCohomology.TateNegModel
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.TateNegTwoDiagonalValue
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.TateNegTwoChainRepr
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.TateNegTwoFirstFactor
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.TateNegTwoDiagonalValue
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.TateNegOneExt
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.TateNegTwoFirstFactor
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.TateNegOneTargetFactor
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.TateNegOneExt
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.TateCupGeneralRepr
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.TateNegOneTargetFactor
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.TateCupCochainDefs
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.TateCupGeneralRepr
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.TateNegChainRepr
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.TateCupCochainDefs
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.TateNegCupCochainICycles
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.TateNegChainRepr
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.DegreeZeroCModelBridge
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.TateNegCupCochainICycles
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Corestriction
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.DegreeZeroCModelBridge
 
-import CFT.RepresentationTheory.Homological.TateCohomology.TateConnectingRepr
+public import CFT.RepresentationTheory.Homological.TateCohomology.Corestriction
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.TateConnectingRepr
 
 
 /-!
@@ -107,6 +109,8 @@ through the pairing `φ : A ⊗ B ⟶ C` into `C^{q-1}(G, C)`.
   `tateCohomologyIsoNormQuotient`, `tateH0ToTateZero`.
 -/
 
+@[expose] public section
+
 open CategoryTheory MonoidalCategory TensorProduct
 
 namespace groupCohomology
@@ -120,7 +124,7 @@ variable {k G : Type u} [CommRing k] [Group G] [Finite G]
 -- (which replace the retired `TateCohomology` abbrevs) take `[Fintype _]`.  A named
 -- `local instance` supplies the same `Fintype.ofFinite` datum (idiom of
 -- `CFT/Foundations/TateGroupIso.lean`).
-private noncomputable local instance instFintypeOfFiniteLocal (α : Type*) [Finite α] : Fintype α :=
+noncomputable local instance instFintypeOfFiniteLocal_RepresentationTheory_Homological_GroupCohomology_Cup_TateExplicit (α : Type*) [Finite α] : Fintype α :=
   Fintype.ofFinite α
 
 /-! ## The explicit `p = -1` cochain -/

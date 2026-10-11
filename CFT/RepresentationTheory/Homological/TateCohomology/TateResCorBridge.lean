@@ -3,11 +3,13 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.ShapiroResidual
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.TateChangeOfGroup
+public import CFT.RepresentationTheory.Homological.TateCohomology.ShapiroResidual
 
-import CFT.RepresentationTheory.Homological.TateCohomology.CorestrictionTransferAssembly
+public import CFT.RepresentationTheory.Homological.TateCohomology.TateChangeOfGroup
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.CorestrictionTransferAssembly
 
 
 /-!
@@ -35,6 +37,8 @@ first module in the chain that sees both `tateSh_hom_comp_iso` and the chain-lev
 statements are byte-identical to their previous homes and every consumer merely picks
 up this module by import.
 -/
+
+@[expose] public section
 
 attribute [local instance] Fintype.ofFinite
 

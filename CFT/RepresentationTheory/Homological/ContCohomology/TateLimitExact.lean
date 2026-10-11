@@ -3,10 +3,12 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
-import Mathlib.CategoryTheory.CofilteredSystem
-import Mathlib.Algebra.Category.ModuleCat.Limits
-import Mathlib.CategoryTheory.Limits.ConcreteCategory.Basic
+module
+
+public import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
+public import Mathlib.CategoryTheory.CofilteredSystem
+public import Mathlib.Algebra.Category.ModuleCat.Limits
+public import Mathlib.CategoryTheory.Limits.ConcreteCategory.Basic
 
 /-!
 # Cofiltered-limit exactness of termwise-finite short complexes of ℤ-modules
@@ -27,6 +29,8 @@ The main input is `nonempty_sections_of_finite_cofiltered_system`
 (`Mathlib/CategoryTheory/CofilteredSystem.lean`): a cofiltered system of
 finite nonempty types has a nonempty set of sections.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
 

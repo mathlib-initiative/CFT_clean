@@ -3,7 +3,9 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateSnakeRepr
+module
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateSnakeRepr
 
 
 /-!
@@ -59,6 +61,8 @@ deliverable `-3-2`), so it applies verbatim to both the `wholeTermTopology`
 `scLayer_continuous_tateδ` — `Continuous (TateCohomology.δ hS i).hom` for the source/target
 `scLayerTopology` compact layer topologies.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Topology
 

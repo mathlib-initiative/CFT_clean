@@ -3,19 +3,21 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.GeneralDegreeHomologyThread
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.GeneralDegreeNormImageFactor
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.GeneralDegreeHomologyThread
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LayerUniversalNorms
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.GeneralDegreeNormImageFactor
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NormImageHomologyFibreSystem
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LayerUniversalNorms
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CoeffFiltrationHomologyCompact
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NormImageHomologyFibreSystem
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NormImageCyclesLimit
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CoeffFiltrationHomologyCompact
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NormImageChainCycleCompact
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NormImageCyclesLimit
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NormImageChainCycleCompact
 
 
 /-!
@@ -77,6 +79,8 @@ descent lemma).
 `coinflationHomology`, `coeffNorm`, and the degree-`(-1)` reindexing pattern in
 `UNSurjective.lean` / `universalNorms_limit_surjective`.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Representation ContinuousCohomology
 

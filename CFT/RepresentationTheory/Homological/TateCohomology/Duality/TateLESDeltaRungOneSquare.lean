@@ -3,11 +3,13 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.TateLESDeltaRungOne
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.TopologicalPairingSeamBridge
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.TateLESDeltaRungOne
 
-import CFT.RepresentationTheory.Homological.ContCohomology.SeamPSylowForward
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.TopologicalPairingSeamBridge
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.SeamPSylowForward
 
 
 /-!
@@ -79,6 +81,8 @@ Every hypothesis is exactly the union of the hypotheses of
 (`thetaOneCts`, `thetaLeZeroCts` at `i = 0`).  No hypothesis is weakened,
 dropped, or added.  Faithful to `blueprint.tex` `dual:abstract`(ii) Step 3 (seam
 δ-rung connecting square, `i = 1`) and `prop:profinite-cup-compat`(v'-β),(v'-α). -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
 open ContinuousCohomology Representation

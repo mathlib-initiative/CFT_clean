@@ -3,7 +3,9 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInflationRestriction
+module
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInflationRestriction
 
 
 /-!
@@ -44,6 +46,8 @@ proposition (`cf:nakayama-tate-profinite`, `i = 1`).
 
 -- blueprint.tex cf:nakayama-tate-profinite (i = 1) — trivial-action inflation iso
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Rep groupCohomology
 

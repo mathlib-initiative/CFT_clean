@@ -3,11 +3,13 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FiniteNakayamaTatePontryaginNatDeflGenuine
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FiniteNakayamaTatePontryaginNatDeflGenuineRecon
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FiniteNakayamaTatePontryaginNatDeflGenuine
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FiniteNakayamaTatePontryaginNatDeflGenuineCup
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FiniteNakayamaTatePontryaginNatDeflGenuineRecon
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FiniteNakayamaTatePontryaginNatDeflGenuineCup
 
 
 /-!
@@ -72,6 +74,8 @@ Source anchors: `blueprint.tex cf:nakayama-tate-profinite` (dual form),
 `cf:inv-map` (ii), `foundations:inf-res` (Prop. 1.29), `tn:nakayama-tate` (dual form).
 -/
 
+@[expose] public section
+
 open CategoryTheory CategoryTheory.Limits MonoidalCategory groupCohomology
 open TateCohomology TateCohomology ClassFieldTheory ContinuousCohomology
 
@@ -82,7 +86,7 @@ universe u
 -- FACT-1 (finite-refactor): canonical enumeration file-wide; binders generalized.
 -- A named private local instance replaces port-source's file-level
 -- `attribute [local instance] Fintype.ofFinite` (PORT_STANDARD rule 1).
-private noncomputable local instance instFintypeOfFiniteNatDeflGenuineNat
+noncomputable local instance instFintypeOfFiniteNatDeflGenuineNat
     (α : Type*) [Finite α] : Fintype α :=
   Fintype.ofFinite α
 

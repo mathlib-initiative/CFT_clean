@@ -3,11 +3,13 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.FiniteReciprocity.NaturalityGroupIso
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Tate
+public import CFT.NumberTheory.ClassFieldTheory.FiniteReciprocity.NaturalityGroupIso
 
-import CFT.RepresentationTheory.Homological.TateCohomology.CompleteStandardComplexGroupIso
+public import CFT.RepresentationTheory.Homological.TateCohomology.Tate
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.CompleteStandardComplexGroupIso
 
 
 /-!
@@ -31,6 +33,8 @@ relabel `φ = (resTrivialIso e).symm` intertwines the two identifications with t
   `(cokernelTateH0NormTrivialIsoZMod G₁).hom ≫ zmodCastCard e
      = cokernelNormTransport e φ ≫ (cokernelTateH0NormTrivialIsoZMod G₂).hom`.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
   TateCohomology TateCohomology groupCohomology

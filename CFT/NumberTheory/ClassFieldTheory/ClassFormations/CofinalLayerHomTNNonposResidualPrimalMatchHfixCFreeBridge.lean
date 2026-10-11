@@ -3,7 +3,9 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNNonposResidualPrimalMatchHfixCFreeDefs
+module
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNNonposResidualPrimalMatchHfixCFreeDefs
 
 
 /-!
@@ -41,6 +43,8 @@ identification `hker` explicitly and constructs the identity-on-vectors iso.
 CONSTRAINTS.  Compile with `lake build`; no new axioms; no `IsFixedBy C`; coeff reps
 pinned to `Rep.{0,0,0} ℤ G`; `ClassFormations`-local (no `CFT/Duality/` import).
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Rep ContinuousCohomology
 
@@ -138,7 +142,7 @@ section CPRefl
 
 /-- Canonical `Fintype` enumeration of a `Finite` group, for the Tate complexes of
 `tateCP_inv_comp_refl_hom` (whose statement binds `[Finite H₁] [Finite H₂]`). -/
-private noncomputable local instance instFintypeOfFiniteHfixCFreeBridge (α : Type*) [Finite α] :
+noncomputable local instance instFintypeOfFiniteHfixCFreeBridge (α : Type*) [Finite α] :
     Fintype α :=
   Fintype.ofFinite α
 

@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LayerUniversalNorms
+module
 
-import Mathlib.Topology.Algebra.ClopenNhdofOne
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LayerUniversalNorms
+
+public import Mathlib.Topology.Algebra.ClopenNhdofOne
 
 /-!
 # Profinite non-degeneracy passes to open subgroups
@@ -37,6 +39,8 @@ Route:
 
 Pure infrastructure; no blueprint content beyond the standing profinite
 non-degeneracy convention. -/
+
+@[expose] public section
 
 namespace ClassFieldTheory
 

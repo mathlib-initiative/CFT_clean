@@ -3,18 +3,20 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnakeLayer
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnake
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnakeLayer
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LayerUniversalNorms
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnake
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FlexibilityProduct
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LayerUniversalNorms
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UniversalNorms
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FlexibilityProduct
 
-import Mathlib.CategoryTheory.Category.Preorder
-import Mathlib.Topology.Category.TopCat.Limits.Konig
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UniversalNorms
+
+public import Mathlib.CategoryTheory.Category.Preorder
+public import Mathlib.Topology.Category.TopCat.Limits.Konig
 
 /-!
 # Part 9 (dual): the degree-`0` SOURCE residual fibre inverse system inside `\UN_·(A')`
@@ -88,6 +90,8 @@ Nonemptiness (`sourceZeroFibre_nonempty_at_unSurj`) is the divisibility/`lim¹ =
 core and is deliberately NOT proved here — it is the sibling task (which will
 `depends_on` this one).  No new axioms; sorry-free.
 -/
+
+@[expose] public section
 
 open CategoryTheory Representation ContinuousCohomology
 

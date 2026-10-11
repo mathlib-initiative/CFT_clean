@@ -3,11 +3,13 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.HomologyRestrictionShapiroCoeffAlignmentDegOne
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.HomologyRestrictionShapiroDesc
+public import CFT.RepresentationTheory.Homological.ContCohomology.HomologyRestrictionShapiroCoeffAlignmentDegOne
 
-import CFT.RepresentationTheory.Homological.TateCohomology.TateChangeOfGroup
+public import CFT.RepresentationTheory.Homological.ContCohomology.HomologyRestrictionShapiroDesc
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.TateChangeOfGroup
 
 
 /-!
@@ -52,6 +54,8 @@ the degree-`1` Shapiro resolution-independence kernel.
 -- foundations:tate-def (Def. 1.11)
 -/
 
+@[expose] public section
+
 open CategoryTheory TateCohomology
 
 namespace ContinuousCohomology
@@ -62,7 +66,7 @@ universe u
 -- upstream, e.g. `tateCohomologyIsoGroupHomology`). A named module-local instance replaces
 -- `port-source`'s file-level `attribute [local instance] Fintype.ofFinite` (PORT_STANDARD.md
 -- rule 1), as in `HomologyRestrictionShapiroCoeffAlignmentDegOne.lean`.
-private noncomputable local instance instFintypeOfFiniteHRShapiroChainIdDegOne (α : Type*)
+noncomputable local instance instFintypeOfFiniteHRShapiroChainIdDegOne (α : Type*)
     [Finite α] : Fintype α :=
   Fintype.ofFinite α
 

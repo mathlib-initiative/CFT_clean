@@ -3,23 +3,25 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NakayamaTateNonposLayerNatural
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DeflationForwardMorphismNTNat
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NakayamaTateNonposLayerNatural
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNNonposCoeffTransportMor
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DeflationForwardMorphismNTNat
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNPosResidualCoeffTransportFactor
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNNonposCoeffTransportMor
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NakayamaTateNonposResidualASideLeg
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNPosResidualCoeffTransportFactor
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NakayamaTateNonposResidualCoeffIsoBridge
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NakayamaTateNonposResidualASideLeg
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerCodomainBridge
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NakayamaTateNonposResidualCoeffIsoBridge
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ResidualInflationHgamma
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerCodomainBridge
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ResidualNakayamaTatePontryagin
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ResidualInflationHgamma
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ResidualNakayamaTatePontryagin
 
 
 /-!
@@ -78,6 +80,8 @@ forward shape: for `z ∈ Ĥⁱ(ihom(res q̄ A^W)(res q̄ C^W))` (the deflation 
 both `NakayamaTateNonposLayerNatural` and the deflMor primitive to avoid the import
 cycle documented in `-3-3`'s notes.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Rep Opposite
 open TateCohomology TateCohomology ClassFieldTheory ContinuousCohomology

@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.HMinusTwo
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Transfer
+public import CFT.RepresentationTheory.Homological.TateCohomology.HMinusTwo
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.Transfer
 
 
 /-!
@@ -52,6 +54,8 @@ Thus both routes of the main square go from `CharacterModule (H²(A))` /
 `qModAddCircleEquiv`, `hTwoZDualIsoAbelianization` from
 `TateCohomology.HMinusTwo`. No object is redefined.
 -/
+
+@[expose] public section
 
 open CategoryTheory
 

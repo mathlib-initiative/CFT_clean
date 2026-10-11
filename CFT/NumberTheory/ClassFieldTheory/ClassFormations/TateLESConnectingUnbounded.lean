@@ -3,11 +3,13 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESCompositeZero
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateDeltaZeroConcreteGen
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESCompositeZero
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESConnectingPosGen
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateDeltaZeroConcreteGen
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESConnectingPosGen
 
 
 /-!
@@ -48,6 +50,8 @@ These are exactly the `δ`/`hz2`/`hz3` data the general assembly
 -- blueprint.tex cf:tate-les-lc (ii) (unbounded two-sided connecting family, general k)
 -/
 
+@[expose] public section
+
 open CategoryTheory CategoryTheory.Limits
 open ContinuousCohomology
 
@@ -76,21 +80,21 @@ resulting map is a statement about the topology-free objects. -/
 -- `@[implicit_reducible]`: a transparent wrapper (`tateδPosGen` at the discrete topology `⊥`),
 -- so `tateδUnbounded_pos` sees through it at `.implicit` transparency.
 @[implicit_reducible]
-private noncomputable def tateδPosWrap (n : ℤ) (hn : 1 ≤ n) :
+noncomputable def tateδPosWrap (n : ℤ) (hn : 1 ≤ n) :
     tateProfinite A'' n ⟶ tateProfinite A' (n + 1) := by
   letI : TopologicalSpace k := ⊥
   letI : DiscreteTopology k := ⟨rfl⟩
   exact tateδPosGen i j hij hA' hA hA'' hSE n hn
 
 /-- Composite-zero at `Θⁿ(G,A'')` for the positive wrapper: `Θⁿ(j) ≫ δⁿ = 0`. -/
-private theorem tateLESMapj_comp_tateδPosWrap (n : ℤ) (hn : 1 ≤ n) :
+theorem tateLESMapj_comp_tateδPosWrap (n : ℤ) (hn : 1 ≤ n) :
     tateLESMapj A A'' j n ≫ tateδPosWrap i j hij hA' hA hA'' hSE n hn = 0 := by
   let : TopologicalSpace k := ⊥
   let : DiscreteTopology k := ⟨rfl⟩
   exact tateLESMapj_comp_tateδPosGen i j hij hA' hA hA'' hSE n hn
 
 /-- Composite-zero at `Θⁿ⁺¹(G,A')` for the positive wrapper: `δⁿ ≫ Θⁿ⁺¹(i) = 0`. -/
-private theorem tateδPosWrap_comp_tateLESMapι (n : ℤ) (hn : 1 ≤ n) :
+theorem tateδPosWrap_comp_tateLESMapι (n : ℤ) (hn : 1 ≤ n) :
     tateδPosWrap i j hij hA' hA hA'' hSE n hn ≫ tateLESMapι A' A i (n + 1) = 0 := by
   let : TopologicalSpace k := ⊥
   let : DiscreteTopology k := ⟨rfl⟩

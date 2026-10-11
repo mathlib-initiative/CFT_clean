@@ -8,15 +8,17 @@ Authors: CFT contributors
 -- (TateNegOneShapiroReadOff/Crux via CompleteResolutionTateBridgeCoindNegOne); kept
 -- [Fintype] per operator STANDING generalization (commit 2343add70, 2026-07-25):
 -- auto-justify measured cross-part defeq breaks, no per-batch gate.
-import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolutionTateBridge
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolutionTateBridgeZero
+public import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolutionTateBridge
 
-import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolutionInstancesRestricted
+public import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolutionTateBridgeZero
 
-import Mathlib.RepresentationTheory.Coinduced
-import Mathlib.RepresentationTheory.Rep.Res
-import Mathlib.RepresentationTheory.FiniteIndex
+public import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolutionInstancesRestricted
+
+public import Mathlib.RepresentationTheory.Coinduced
+public import Mathlib.RepresentationTheory.Rep.Res
+public import Mathlib.RepresentationTheory.FiniteIndex
 
 /-!
 # Foundations: the coinduced Tate/restricted-Hom-complex bridge
@@ -53,6 +55,8 @@ standard bridge at the group `G` and module `coind H.subtype B` yields the resul
 
 Consumed by `foundations-10-1-3-1-1-2-3`.
 -/
+
+@[expose] public section
 
 open CategoryTheory Opposite
 

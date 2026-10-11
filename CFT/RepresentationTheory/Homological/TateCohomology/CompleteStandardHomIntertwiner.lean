@@ -3,26 +3,28 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.ShapiroIndIsoFold
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.GroupHomologyIsoChangeOfResolution
+public import CFT.RepresentationTheory.Homological.TateCohomology.ShapiroIndIsoFold
 
-import CFT.RepresentationTheory.Homological.TateCohomology.ResBarComparisonLift
+public import CFT.RepresentationTheory.Homological.TateCohomology.GroupHomologyIsoChangeOfResolution
 
-import CFT.RepresentationTheory.Homological.TateCohomology.ShapiroNaturalityCoreComplete
+public import CFT.RepresentationTheory.Homological.TateCohomology.ResBarComparisonLift
 
-import CFT.RepresentationTheory.Homological.TateCohomology.CompleteStandardHomCrossConnectData
+public import CFT.RepresentationTheory.Homological.TateCohomology.ShapiroNaturalityCoreComplete
 
-import CFT.RepresentationTheory.Homological.TateCohomology.CoindHomDualityLeafAssembly
+public import CFT.RepresentationTheory.Homological.TateCohomology.CompleteStandardHomCrossConnectData
 
-import CFT.RepresentationTheory.Homological.TateCohomology.CompleteStandardHomologyIsoGroupHomologyNaturality
+public import CFT.RepresentationTheory.Homological.TateCohomology.CoindHomDualityLeafAssembly
 
-import CFT.RepresentationTheory.Homological.TateCohomology.HomologyIsoOpRestrictedStandardDuality
+public import CFT.RepresentationTheory.Homological.TateCohomology.CompleteStandardHomologyIsoGroupHomologyNaturality
 
-import CFT.RepresentationTheory.Homological.TateCohomology.RestrictedOpHomDualityDegNegTwoPresentation
+public import CFT.RepresentationTheory.Homological.TateCohomology.HomologyIsoOpRestrictedStandardDuality
 
-import Mathlib.RepresentationTheory.Homological.GroupHomology.Shapiro
-import Mathlib.RepresentationTheory.FiniteIndex
+public import CFT.RepresentationTheory.Homological.TateCohomology.RestrictedOpHomDualityDegNegTwoPresentation
+
+public import Mathlib.RepresentationTheory.Homological.GroupHomology.Shapiro
+public import Mathlib.RepresentationTheory.FiniteIndex
 
 /-!
 # Foundations: seam/instance helpers for the ℤ Hom ↔ tensor-coinvariants bridge
@@ -74,6 +76,8 @@ transposed comparison `resBarToBar K`, and the degreewise closed-form leaf is
 sorry-free and axiom-clean.
 Built Tate-free on the `C`-side: no `tateCohomologyCoindIso_hom_factors`.
 -/
+
+@[expose] public section
 
 open CategoryTheory Opposite Rep
 

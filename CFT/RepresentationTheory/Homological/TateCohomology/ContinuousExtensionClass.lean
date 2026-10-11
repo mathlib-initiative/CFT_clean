@@ -3,11 +3,13 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.ExtensionClassification
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousCochain
+public import CFT.RepresentationTheory.Homological.TateCohomology.ExtensionClassification
 
-import Mathlib.Topology.LocallyConstant.Basic
+public import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousCochain
+
+public import Mathlib.Topology.LocallyConstant.Basic
 
 /-!
 # Foundations: the section 2-cocycle as a continuous 2-cocycle (case (3))
@@ -54,6 +56,8 @@ blueprint's "discrete `A`" means both:
   open, the condition used throughout `ContinuousCochain.lean` to fix cochain
   values inside `A^U`.
 -/
+
+@[expose] public section
 
 open CategoryTheory groupCohomology ContinuousCohomology
 

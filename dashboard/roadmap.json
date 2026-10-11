@@ -1,6 +1,6 @@
 {
  "_comment": "Hand-curated judgement that generate.py renders into SUMMARY.md. Counts are NEVER stored here — the generator recounts them from the tree on every run, so this file cannot go stale about numbers. Determining that a declaration is a *pure alias* requires reading it; that judgement is what lives here.",
- "updated": "2026-10-07",
+ "updated": "2026-10-10",
  "aliases": [],
  "not_aliases": [
   {
@@ -184,6 +184,11 @@
    "title": "Debt the scanner cannot see",
    "detail": "`generate.py` counts `set_option`, `erw`, `change` and `sorry`. It does not see the seams that replaced flags: `attribute [local implicit_reducible]` on Mathlib definitions (`CategoryTheory.ihom`/`Rep.ihom` in `DimensionShift`, still untagged upstream, TechDebt Part IV M10–M11; `ConnectData` in `FiniteRepZeroModelTate`; `HomologicalComplex.single` in `ChainComplexConnectHomotopy`; the file-level and section tags in `ShapiroGlue` and `Shapiro`), or the `rw!` in `homologyUnop_hom_naturality`. Nor does it see the defeq abuse TechDebt §C18, §C20 and §C21 listed next to their edits: a `have` that restates an equation up to defeq (`hL := rfl` in `isoExt_inv_naturality_general`, passed as an argument; the restated `hSh` in `corSh_comm_δ` and `hDG`/`hDH` in `Transfer`, consumed by `rw`/`erw`), and closers that need default transparency (`exact`, `rfl`, `fin_cases … rfl`; the terminal `rfl` of `groupCohomologyIso_barResolution_hom`). Count the syntactic forms in the generator, and give the rest a soft class or annotations, so they stop living only in the log.",
    "size": "M"
+  },
+  {
+   "title": "Module-system narrowing layer (deferred from the mechanical baseline)",
+   "detail": "The `modulesystem/mechanical-baseline` migration (TechDebt §C25) put every CFT module on Lean's module system but did so at a *maximally permissive* baseline: a blanket `@[expose] public section` in 1053+ files, 269 de-privatisations across 199 files (≥16 renamed with a module-path suffix to avoid global-name collisions once public, e.g. `coeffM → coeffMFiniteLayer`), and brittle elaboration-order workarounds that `@[expose]` forced (explicit-`show` eqToHom ×16, default-transparency `; rfl` ×6, `(n := r)` scalar pins ×4, one `_proof_N` term-mode conversion). Upstream idiom exposes only the signatures downstream bodies need and keeps proof-only decls private. Narrowing: replace the blanket `@[expose]` with per-decl `@[expose]`/`public`; re-scope the de-privatised decls (private where their bodies need not be public, stable public names where they do); retire the workarounds once the blanket expose is gone. None of this is visible to `generate.py`.",
+   "size": "L"
   }
  ],
  "exempt": [
@@ -421,6 +426,12 @@
    "commit": "ea7e83f80",
    "date": "2026-10-07",
    "note": "Slab 18 merged (#38): 98 modules, levels 50-59; §F40 debt batches rode along; tateSurjInflation seam fixed."
+  },
+  {
+   "label": "module system (mechanical baseline)",
+   "commit": "c07576d74",
+   "date": "2026-10-10",
+   "note": "branch modulesystem/mechanical-baseline (cut from the #41 dashboard-refresh 6dbe28c60 (post #40 reshape)): every CFT module on Lean's module system (module header, public import, blanket @[expose] public section) to match Mathlib master; requiresModuleSystem=true. Whole-tree lake build green (5260 jobs), census 0 sorries/0 axioms, no statement weakened. 1270 files = 1053 mechanical + 217 hand-fixed. Debt: +1 erw (TotalComplexAssembly, @[expose]-forced, simp no-progress); set_option/change neutral. Mechanical baseline only — per-decl @[expose]/private narrowing deferred (open_items)."
   }
  ]
 }

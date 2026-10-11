@@ -3,13 +3,15 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DeflationCupProjectionGenuineDecoupledBase
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DeflationCupProjectionNegOne
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DeflationCupProjectionGenuineDecoupledBase
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DeflationCupProjectionNegSucc
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DeflationCupProjectionNegOne
 
-import CFT.RepresentationTheory.Homological.TateCohomology.NormKernelChangeOfGroup
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DeflationCupProjectionNegSucc
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.NormKernelChangeOfGroup
 
 
 /-!
@@ -106,6 +108,8 @@ Refutation of the retired step route:
 `tasks/sources/RAISEQ-DEFL-IND-MIDDLE-REFUTATION.md`.
 -/
 
+@[expose] public section
+
 open CategoryTheory CategoryTheory.Limits MonoidalCategory groupCohomology
 open TateCohomology TateCohomology ClassFieldTheory ContinuousCohomology groupCohomology
 
@@ -116,7 +120,7 @@ namespace ClassFieldTheory
 -- migrated upstream `[Finite G]` objects.
 /-- Mathlib's `tateCohomology` needs `Fintype`; the binders here are `[Finite _]`. Replaces
 port-source's file-level `attribute [local instance] Fintype.ofFinite` (rule 1). -/
-private noncomputable local instance instFintypeOfFiniteDeflationCupProjectionGenuineDecoupledRange
+noncomputable local instance instFintypeOfFiniteDeflationCupProjectionGenuineDecoupledRange
     (α : Type*) [Finite α] : Fintype α :=
   Fintype.ofFinite α
 
@@ -270,7 +274,7 @@ section FixedLayerPairing
 -- `attribute [local instance]`, so a named section-local instance carries the `Submodule.module`
 -- datum (idiom of `CFT/ClassFormations/DeflationSurjNegCochain.lean`): without it a bare
 -- `⊗ₜ[ℤ]` on an invariants carrier synthesizes `AddCommGroup.toIntModule` instead.
-private noncomputable local instance (priority := 100000) instSubmoduleModuleDCPGDR
+noncomputable local instance (priority := 100000) instSubmoduleModuleDCPGDR
     {R M : Type*} [Semiring R] [AddCommMonoid M] [Module R M] (p : Submodule R M) :
     Module R p :=
   Submodule.module p

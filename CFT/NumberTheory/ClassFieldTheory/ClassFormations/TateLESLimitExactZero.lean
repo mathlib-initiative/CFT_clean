@@ -3,13 +3,15 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESLimitExactInputZero
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESLimitExact
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESLimitExactInputZero
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESLimitExact
 
 -- `IsCofiltered.of_exists_of_isCofiltered_of_fullyFaithful` (Mathlib.CategoryTheory.Filtered.Final)
 -- is not pulled in transitively by CFT's import closure; import it directly.
-import Mathlib.CategoryTheory.Filtered.Final
+public import Mathlib.CategoryTheory.Filtered.Final
 
 /-!
 # Part 9: the degree-`0` UN-column limit middle-exactness of the Tate LES
@@ -76,6 +78,8 @@ here.
 -- blueprint.tex foundations:tate-les (Thm. 1.12) (per-layer middle exactness at degree 0)
 -- blueprint.tex cf:universal-norms-lean (Mittag-Leffler via finiteness)
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
 

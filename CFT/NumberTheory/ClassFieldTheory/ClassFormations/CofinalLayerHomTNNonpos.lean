@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNPos
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LayerHomTNNatural
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNPos
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LayerHomTNNatural
 
 
 /-!
@@ -58,6 +60,8 @@ The output type matches the underlying carriers of the `i ≤ 0` assembly functo
 CONSTRAINTS.  Cycle-safe (`ClassFormations`-local, no `CFT/Duality/` import).  Carries
 `[Module.Finite ℤ A]`, `[Module.Free ℤ A]`.  No new axioms.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Rep Opposite ContinuousCohomology
 

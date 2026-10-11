@@ -3,11 +3,13 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.HomologyIndIsoBaseNormalForm
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.HomologyBarResolutionBridge
+public import CFT.RepresentationTheory.Homological.ContCohomology.HomologyIndIsoBaseNormalForm
 
-import Mathlib.RepresentationTheory.Homological.GroupHomology.Shapiro
+public import CFT.RepresentationTheory.Homological.ContCohomology.HomologyBarResolutionBridge
+
+public import Mathlib.RepresentationTheory.Homological.GroupHomology.Shapiro
 
 /-!
 # Base-degree (`n = 0`) H₀/coinvariants handle for `groupHomology.indIso`
@@ -55,6 +57,8 @@ follow-up).  The chain:
 
 -- blueprint.tex profinite-cohom:functor-limit (b) (Shapiro base-degree coset-sum)
 -/
+
+@[expose] public section
 
 open CategoryTheory Rep Representation groupHomology MonoidalCategory
 

@@ -3,7 +3,9 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.DeflationChainMapNeg
+module
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.DeflationChainMapNeg
 
 
 /-!
@@ -36,6 +38,8 @@ No new abstract deflation object is created; the full-complex
 `tateComplex ⟶ tateComplex` `Hom` is intentionally *not* reintroduced (it would
 be unfaithful — see `dual-3-2-2-2-1-1-4`).
 -/
+
+@[expose] public section
 
 open CategoryTheory Rep Representation ContinuousCohomology TateCohomology
 

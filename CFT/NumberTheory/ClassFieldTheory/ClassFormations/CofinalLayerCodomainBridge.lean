@@ -3,11 +3,13 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RelativeTNFaithfulPontryagin
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerF2Collapse
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RelativeTNFaithfulPontryagin
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FiniteNakayamaTateReciprocity
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerF2Collapse
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FiniteNakayamaTateReciprocity
 
 
 /-!
@@ -42,6 +44,8 @@ heart (`nakayamaTatePontryaginEquiv_zrep_zero_eq_reciprocityIso`).
 
 No new axioms.
 -/
+
+@[expose] public section
 
 open CategoryTheory Rep TateCohomology TateCohomology ContinuousCohomology
 

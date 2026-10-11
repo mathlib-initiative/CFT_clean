@@ -3,11 +3,13 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UniversalNorms
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnakeLayer
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UniversalNorms
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnakeTargetProjection
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnakeLayer
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnakeTargetProjection
 
 
 /-!
@@ -47,6 +49,8 @@ for the `A'(V)` family.  Both directions are available already:
 -- blueprint.tex cf:tate-les-lc(i) (`N_G A' = ⋂_V N_{G/V}A'(V) = ⋂_V N_{G/V}(A')^V`)
 -- blueprint.tex cf:flexibility (residual König lift for the `A'(V)` family)
 -/
+
+@[expose] public section
 
 open CategoryTheory Representation
 

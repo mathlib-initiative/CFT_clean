@@ -8,12 +8,14 @@ Authors: CFT contributors
 -- anchored by the kept-[Fintype] Foundations bridges CompleteResolutionTateBridge{Zero,NegOne};
 -- migrating it to [Finite]+ofFinite breaks those defeq consumers in-session (machine-checked
 -- 2026, TateCohomologyZero->CompleteResolutionTateBridgeZero:93,185). Collected by -6-4/-10 sweep.
-import CFT.RepresentationTheory.Homological.ContCohomology.ModifiedHomologyZero
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.TateChangeOfGroup
+public import CFT.RepresentationTheory.Homological.ContCohomology.ModifiedHomologyZero
 
-import Mathlib.RepresentationTheory.Coinduced
-import Mathlib.GroupTheory.Coset.Card
+public import CFT.RepresentationTheory.Homological.TateCohomology.TateChangeOfGroup
+
+public import Mathlib.RepresentationTheory.Coinduced
+public import Mathlib.GroupTheory.Coset.Card
 
 /-!
 # Degree-`(-1)` counit / coset-sum norm-kernel map (transversal-fixed)
@@ -58,6 +60,8 @@ descends to the norm kernels.
 * `cosetSumModHomZero B` — the induced (transversal-independent) modified-homology map.
   -- blueprint.tex foundations:tate-cor-res (Prop. 1.20) — degree-(-1) counit read-off
 -/
+
+@[expose] public section
 
 open CategoryTheory Rep Representation groupCohomology groupHomology
 open TateCohomology

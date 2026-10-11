@@ -3,11 +3,13 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNNonposDomain
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ResidualNTAsideTransport
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNNonposDomain
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerNakayamaTatePontryagin
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ResidualNTAsideTransport
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerNakayamaTatePontryagin
 
 
 /-!
@@ -50,6 +52,8 @@ Keep `A = ℤ` trivial, `i = 0`.  No new axioms.  Consumed by `-3-3-2`.
 
 blueprint.tex: `tn:nakayama-tate`, `cf:nakayama-tate-profinite` (cofinal coeff collapse).
 -/
+
+@[expose] public section
 
 open CategoryTheory MonoidalClosed Rep
 open TateCohomology TateCohomology

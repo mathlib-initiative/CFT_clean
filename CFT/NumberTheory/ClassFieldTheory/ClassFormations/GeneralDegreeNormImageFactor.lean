@@ -7,9 +7,11 @@ Authors: CFT contributors
 -- prerequisites so this factorisation module sits BELOW
 -- `GeneralDegreeHomologyDescent` (which consumes it); importing the carrier
 -- module would create a build cycle Descent → NormImageFactor → Carrier → Descent.
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.GeneralDegreePresentation
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LayerUniversalNorms
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.GeneralDegreePresentation
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LayerUniversalNorms
 
 
 /-!
@@ -43,6 +45,8 @@ equivariance `layerNormTransition_ρ`).
 `layerUniversalNormsRep` / `layerUniversalNormsSubtype` (pattern),
 `Rep.subrepresentation`, `Rep.subtype`, `groupHomology.map`.
 -/
+
+@[expose] public section
 
 open CategoryTheory Representation ContinuousCohomology TateCohomology
 

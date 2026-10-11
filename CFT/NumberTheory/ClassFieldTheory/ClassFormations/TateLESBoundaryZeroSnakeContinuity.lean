@@ -3,13 +3,15 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZero
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnake
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZero
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnakeFactoredLimitContinuity
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnake
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNSourceFlexibilityContinuity
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnakeFactoredLimitContinuity
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNSourceFlexibilityContinuity
 
 
 /-!
@@ -72,6 +74,8 @@ strictly smaller, self-contained continuity fact.
 `unUnivNormSourceFlexibility_hom_continuous_negOne`, `tateδZeroSnakeSourceIso`,
 `unSnakeδFactoredLimit`, `tateδZeroSnakeTargetIso`, `tateδZero`.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Representation ContinuousCohomology
   TateCohomology

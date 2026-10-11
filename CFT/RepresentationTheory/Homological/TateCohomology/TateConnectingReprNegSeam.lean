@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.TateConnectingReprNeg
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.DimensionShift
+public import CFT.RepresentationTheory.Homological.TateCohomology.TateConnectingReprNeg
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.DimensionShift
 
 
 /-!
@@ -45,6 +47,8 @@ the evaluation-cup transport (blueprint.tex `tn:duality-QZ` Case `i = 0`).
 Blueprint references: `foundations:dim-shift`, `foundations:tate-def`,
 `foundations:tate-les`, `tn:duality-QZ` (Case `i = 0`, ~L3494–3533).
 -/
+
+@[expose] public section
 
 attribute [local instance] Fintype.ofFinite
 

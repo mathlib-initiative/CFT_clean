@@ -3,15 +3,17 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.TateLESDeltaRungOneSquare
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.GeneralBijectivityOnePrimaryLowerRow
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.TateLESDeltaRungOneSquare
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.GeneralBijectivityOnePrimaryRows
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.GeneralBijectivityOnePrimaryLowerRow
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.PrimaryComponentOneIso
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.GeneralBijectivityOnePrimaryRows
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.PrimaryComponentPackaging
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.PrimaryComponentOneIso
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.PrimaryComponentPackaging
 
 
 /-!
@@ -90,6 +92,8 @@ Every hypothesis is exactly the union of the hypotheses of the seam engine
 dropped, or added.  Faithful to `blueprint.tex` `dual:abstract`(ii) Step 3 (seam
 δ-rung `sq₂` + boundary remarks; `prop:profinite-cup-compat`(v'-α),(v'-β)).
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
 open ClassFieldTheory ContinuousCohomology Representation

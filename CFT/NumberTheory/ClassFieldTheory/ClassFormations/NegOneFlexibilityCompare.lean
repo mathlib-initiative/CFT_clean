@@ -3,15 +3,17 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NegOneFlexibilityLimit
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NegOneNormKernelLimit
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NegOneFlexibilityLimit
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FlexibilityAugLimit
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NegOneNormKernelLimit
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NegOneQuotFibreSystem
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FlexibilityAugLimit
 
-import CFT.RepresentationTheory.Homological.ContCohomology.CompactTateLimitExact
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NegOneQuotFibreSystem
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.CompactTateLimitExact
 
 
 /-!
@@ -46,6 +48,8 @@ negOneLimitOverSub_eq, augLimitSub, augSubLayer, augSubLayer_le_augSub}` and
 `ClassFieldTheory.{negOneLimit, layerNormLimit, augSub_le_normKer,
 mem_AddInvLim}`.  No new norm machinery is introduced.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
 open ContinuousCohomology

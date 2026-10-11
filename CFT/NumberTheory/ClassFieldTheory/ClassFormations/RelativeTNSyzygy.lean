@@ -3,14 +3,16 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RelativeTNCoinduced
+module
 
-import Mathlib.Algebra.Category.ModuleCat.Biproducts
-import Mathlib.LinearAlgebra.FreeModule.PID
-import Mathlib.RingTheory.Finiteness.Defs
-import Mathlib.Algebra.Homology.ShortComplex.ShortExact
-import Mathlib.CategoryTheory.Abelian.ShortExact
-import Mathlib.Algebra.Category.ModuleCat.Projective
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RelativeTNCoinduced
+
+public import Mathlib.Algebra.Category.ModuleCat.Biproducts
+public import Mathlib.LinearAlgebra.FreeModule.PID
+public import Mathlib.RingTheory.Finiteness.Defs
+public import Mathlib.Algebra.Homology.ShortComplex.ShortExact
+public import Mathlib.CategoryTheory.Abelian.ShortExact
+public import Mathlib.Algebra.Category.ModuleCat.Projective
 
 /-!
 # The syzygy short exact sequence `0 → ΩA → P → A → 0`
@@ -54,6 +56,8 @@ downstream while staying short exact.
 
 blueprint.tex foundations:ind-acyclic (Prop. 1.10); tn:nakayama-tate.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Rep TateCohomology
 

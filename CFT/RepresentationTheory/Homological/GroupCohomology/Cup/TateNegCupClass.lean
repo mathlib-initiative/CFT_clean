@@ -3,7 +3,9 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.HomogNormalization
+module
+
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.HomogNormalization
 
 
 /-!
@@ -37,6 +39,8 @@ its statements can mention `tateNegCupCochain` (defined in
 `CFT/Cup/TateExplicit.lean`, below `HomogNormalization`).
 -- blueprint.tex cup:homog-comparison (Lemma 2.2) / cup:tate-explicit (Prop. 2.14) -/
 
+@[expose] public section
+
 open CategoryTheory MonoidalCategory TensorProduct CategoryTheory.Limits TateCohomology
 
 namespace groupCohomology
@@ -50,7 +54,7 @@ variable {k G : Type u} [CommRing k] [Group G] [Finite G]
 -- `TateCohomology.δ` (which replace the retired `TateCohomology` aliases) take `[Fintype _]`.
 -- A named, private `local instance` supplies the same `Fintype.ofFinite` datum (idiom of
 -- `CFT/Cup/TateExplicit.lean`, `CFT/Cup/HomogNormalization.lean`).
-private noncomputable local instance instFintypeOfFiniteTateNegCupClass (α : Type*) [Finite α] :
+noncomputable local instance instFintypeOfFiniteTateNegCupClass (α : Type*) [Finite α] :
     Fintype α :=
   Fintype.ofFinite α
 

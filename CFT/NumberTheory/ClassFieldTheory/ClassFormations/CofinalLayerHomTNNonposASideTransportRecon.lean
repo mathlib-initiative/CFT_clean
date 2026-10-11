@@ -3,13 +3,15 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNNonposGenuineCoeffClause
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NakayamaTateNonposGenuineASideClause
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNNonposGenuineCoeffClause
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NakayamaTateNonposResidualCoeffIsoBridge
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NakayamaTateNonposGenuineASideClause
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ResidualNTAsideTransport
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NakayamaTateNonposResidualCoeffIsoBridge
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ResidualNTAsideTransport
 
 
 /-!
@@ -67,6 +69,8 @@ Source anchors: `blueprint.tex cf:nakayama-tate-profinite` (i ≤ 0, dual form),
 `tn:nakayama-tate` (dual form, A-side coefficient functoriality),
 `foundations:inf-res` (Prop. 1.29).
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Rep Opposite
 open TateCohomology TateCohomology ClassFieldTheory ContinuousCohomology
@@ -142,7 +146,7 @@ theorem cofinalNonposASideTransportRecon (i : ℤ) (hi : i ≤ 0)
         (by convert
             (inferInstance : Module.IsTorsionFree ℤ A) using 2; exact Subsingleton.elim _ _)
     haveI hTFA : Module.IsTorsionFree ℤ ↑A :=
-      ⟨fun r hr x y h => zsmul_right_injective (by simpa [isRegular_iff_ne_zero] using hr)
+      ⟨fun r hr x y h => zsmul_right_injective (n := r) (by simpa [isRegular_iff_ne_zero] using hr)
         (by simpa only [← Int.cast_smul_eq_zsmul ℤ, Int.cast_id] using h)⟩
     -- the invariants submodule inherits torsion-freeness (scalar action computed in `A`)
     haveI : Module.IsTorsionFree ℤ (Rep.quotientToInvariants A (V.obj : Subgroup G)) :=

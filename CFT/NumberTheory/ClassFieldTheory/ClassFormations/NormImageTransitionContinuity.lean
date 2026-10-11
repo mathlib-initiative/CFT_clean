@@ -3,13 +3,15 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NormImageHomologyCompact
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NormImageHomologyFibreSystem
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NormImageHomologyCompact
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.WholeLayerCompact
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NormImageHomologyFibreSystem
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TransportTermContinuity
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.WholeLayerCompact
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TransportTermContinuity
 
 
 /-!
@@ -37,6 +39,8 @@ continuity for `normImageLayerTopology` is the analytic content
 from continuity of the closed-submodule coefficient inclusion
 `layerNormImageTowerIncl`).
 -/
+
+@[expose] public section
 
 open CategoryTheory ContinuousCohomology Representation
 

@@ -3,11 +3,13 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.Axioms
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.HSideColimit
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.Axioms
 
-import CFT.RepresentationTheory.Homological.ContCohomology.PrimeToOrderVanishing
+public import CFT.RepresentationTheory.Homological.ContCohomology.HSideColimit
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.PrimeToOrderVanishing
 
 
 /-!
@@ -53,6 +55,8 @@ here.  The continuous apex is the filtered colimit of the *finite* layers
 
 -- blueprint.tex cf:axioms (I) / cf:tate-les-lc-surj (cofinal continuous H¹(W, res C) = 0)
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Representation
 open ContinuousCohomology

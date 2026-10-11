@@ -3,7 +3,9 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import Mathlib.Algebra.Homology.ShortComplex.ShortExact
+module
+
+public import Mathlib.Algebra.Homology.ShortComplex.ShortExact
 
 /-!
 # For Mathlib: transposing a short complex of short complexes
@@ -30,6 +32,8 @@ directions, in place of six separate hypotheses.
 
 **Delete this file when the bump containing the PR lands.**
 -/
+
+@[expose] public section
 
 namespace CategoryTheory.ShortComplex
 

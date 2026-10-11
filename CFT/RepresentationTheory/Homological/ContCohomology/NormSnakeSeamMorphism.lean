@@ -1,11 +1,13 @@
 /-
 Copyright (c) 2026 CFT contributors. All rights reserved.
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.NormSnake
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.Deflation
+public import CFT.RepresentationTheory.Homological.ContCohomology.NormSnake
 
-import CFT.RepresentationTheory.Homological.ContCohomology.TateCohomologyZeroNat
+public import CFT.RepresentationTheory.Homological.ContCohomology.Deflation
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.TateCohomologyZeroNat
 
 
 
@@ -28,6 +30,8 @@ naturality of `tateZeroπ` (`tateZeroπ_comp_tateCohomologyFunctor_map`).
 Blueprint reference: `profinite-cohom:deflation` (degree-`0` cokernel bridge), the
 `(-1,0)`-window analogue of `snakeInputHomL₃` in `CFT/Foundations/Tate.lean`.
 -/
+
+@[expose] public section
 
 universe u
 

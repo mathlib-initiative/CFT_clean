@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.LayerTransportColimitInjective
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.LayerTransportColimitSurjective
+public import CFT.RepresentationTheory.Homological.ContCohomology.LayerTransportColimitInjective
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.LayerTransportColimitSurjective
 
 
 /-!
@@ -49,6 +51,8 @@ in `ModuleCat`, `AdditiveColimitDescent`) into:
 * `triviality-2-3-2-2-4-2-3` — **assembly**: bijective ⇒ `IsIso` for the
   `ModuleCat k` colimit map, discharging the `sorry` below.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Rep
 

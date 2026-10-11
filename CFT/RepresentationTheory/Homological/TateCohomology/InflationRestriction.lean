@@ -3,14 +3,16 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.ChangeOfGroup
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.ChangeCompat
+public import CFT.RepresentationTheory.Homological.TateCohomology.ChangeOfGroup
 
-import CFT.RepresentationTheory.Homological.TateCohomology.DimensionShiftFunctor
+public import CFT.RepresentationTheory.Homological.TateCohomology.ChangeCompat
 
-import Mathlib.RepresentationTheory.Homological.GroupCohomology.Functoriality
-import Mathlib.CategoryTheory.Abelian.DiagramLemmas.KernelCokernelComp
+public import CFT.RepresentationTheory.Homological.TateCohomology.DimensionShiftFunctor
+
+public import Mathlib.RepresentationTheory.Homological.GroupCohomology.Functoriality
+public import Mathlib.CategoryTheory.Abelian.DiagramLemmas.KernelCokernelComp
 
 /-!
 # Foundations: inflation–restriction / the five-term exact sequence
@@ -45,6 +47,8 @@ No placeholder is committed for the transgression map itself: a weak stand-in fo
 `tg` would pollute the exactness statements that consume it, so the real
 definition is deferred to `foundations-15-1` rather than stubbed here.
 -/
+
+@[expose] public section
 
 open CategoryTheory
 

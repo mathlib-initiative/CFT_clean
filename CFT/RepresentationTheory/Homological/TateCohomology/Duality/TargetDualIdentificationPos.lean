@@ -3,13 +3,15 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.TopologicalDual
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.Reciprocity
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.TopologicalDual
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.PontryaginLimitColimit
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.Reciprocity
 
-import CFT.RepresentationTheory.Homological.ContCohomology.LayerPontryaginDual
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.PontryaginLimitColimit
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.LayerPontryaginDual
 
 
 /-!
@@ -78,6 +80,8 @@ to the children `dual-4-3-3-1-1` (coefficient bridge) and `dual-4-3-3-1-2`
 or `nakayamaTate*` map — it is exactly the target-side plumbing named by
 `dual-4-3-3`.
 -/
+
+@[expose] public section
 
 open ClassFieldTheory ContinuousCohomology
 open CategoryTheory CategoryTheory.Limits

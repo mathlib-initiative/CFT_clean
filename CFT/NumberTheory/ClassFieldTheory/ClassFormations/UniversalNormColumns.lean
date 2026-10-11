@@ -3,14 +3,16 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import Mathlib.Algebra.Exact.Basic
-import Mathlib.Algebra.Homology.ShortComplex.ShortExact
-import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
-import Mathlib.RepresentationTheory.Invariants
-import Mathlib.RepresentationTheory.Coinvariants
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UniversalNorms
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.TateFunctor
+public import Mathlib.Algebra.Exact.Basic
+public import Mathlib.Algebra.Homology.ShortComplex.ShortExact
+public import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
+public import Mathlib.RepresentationTheory.Invariants
+public import Mathlib.RepresentationTheory.Coinvariants
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UniversalNorms
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.TateFunctor
 
 
 /-!
@@ -71,6 +73,8 @@ subrepresentation / quotient representation API
 through the (exact, faithful) forgetful functor
 `forget₂ (Rep k (G ⧸ U)) (ModuleCat k)` for the degree-`(-1)` column.
 -/
+
+@[expose] public section
 
 open CategoryTheory Limits Representation ContinuousCohomology
 

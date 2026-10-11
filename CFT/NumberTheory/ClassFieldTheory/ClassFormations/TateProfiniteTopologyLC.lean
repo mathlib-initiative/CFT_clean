@@ -3,10 +3,12 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateProfiniteGrpLC
+module
 
-import Mathlib.Topology.Homeomorph.TransferInstance
-import Mathlib.Topology.Algebra.Module.TransferInstance
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateProfiniteGrpLC
+
+public import Mathlib.Topology.Homeomorph.TransferInstance
+public import Mathlib.Topology.Algebra.Module.TransferInstance
 
 /-!
 # The transported profinite topology on `Ĥⁿ(G, C)` for level-compact `C` (`n ≤ 0`)
@@ -45,6 +47,8 @@ that later continuity tasks reference explicitly, rather than as global
 (`class-formations-6-5-5-5-3-4-1`) of `class-formations-6-5-5-5-3-4`
 (blueprint `cf:universal-norms-lc`, blueprint.tex 7268–7302).
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Representation ContinuousCohomology
 

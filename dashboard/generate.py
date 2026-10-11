@@ -44,7 +44,10 @@ SLABS_DIR = Path(__file__).resolve().parent / "slabs"
 # missed until a cross-check against `aftk tech-debt` (which reads elaborator info trees) found 2.
 SET_OPTION_RE = re.compile(
     r"^(\s*)set_option\s+([\w.]+)\s+(\S+?)\s*(?:(in)\b.*|(?:--.*)?)$")
-IMPORT_RE = re.compile(r"^import\s+(CFT\.[\w.]+)")
+# Imports may carry module-system visibility modifiers after the module migration
+# (`public import`, `private import`, `public meta import`); match them all, and a
+# plain `import` for any pre-migration file.
+IMPORT_RE = re.compile(r"^(?:public\s+|private\s+|meta\s+)*import\s+(CFT\.[\w.]+)")
 DECL_RE = re.compile(
     r"^\s*(?:@\[[^\]]*\]\s*)?"
     r"(?:private\s+|protected\s+|scoped\s+|local\s+|noncomputable\s+|unsafe\s+|partial\s+)*"

@@ -3,11 +3,13 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.HSideColimit
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.Tate
+public import CFT.RepresentationTheory.Homological.ContCohomology.HSideColimit
 
-import Mathlib.CategoryTheory.Filtered.Final
+public import CFT.RepresentationTheory.Homological.ContCohomology.Tate
+
+public import Mathlib.CategoryTheory.Filtered.Final
 
 /-!
 # Part 7: the `H`-side finite-layer *limit* reindexing (deflation regime, `i ≤ 0`)
@@ -53,6 +55,8 @@ Object map/cofinality: `restrictionONS`, `restrictionONS_mono`,
 (`Mathlib/CategoryTheory/Filtered/Final.lean`). The limit reindexing iso:
 `CategoryTheory.Functor.Initial.limitIso` (`Mathlib/CategoryTheory/Limits/Final.lean`).
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Rep
 

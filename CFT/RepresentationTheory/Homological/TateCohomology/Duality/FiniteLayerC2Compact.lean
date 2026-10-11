@@ -3,11 +3,13 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.TopologicalPairing
+module
 
-import Mathlib.RepresentationTheory.Homological.GroupCohomology.LowDegree
-import Mathlib.Topology.Algebra.Group.ClosedSubgroup
-import Mathlib.Topology.LocallyConstant.Basic
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.TopologicalPairing
+
+public import Mathlib.RepresentationTheory.Homological.GroupCohomology.LowDegree
+public import Mathlib.Topology.Algebra.Group.ClosedSubgroup
+public import Mathlib.Topology.LocallyConstant.Basic
 
 /-!
 # Part 10: compact model of the degree-2 cocycles `Z²(G/V, C^V)` and continuity of the class map
@@ -53,6 +55,8 @@ LowDegree`).  Finiteness of `H²` is `finiteLayerClassGroup_finite`
 (`CFT/Duality/TopologicalDual.lean`); the closed-finite-index ⇒ open step is
 `AddSubgroup.isOpen_of_isClosed_of_finiteIndex` (as used in `CFT/Foundations/Sylow.lean`).
 -/
+
+@[expose] public section
 
 open ClassFieldTheory ContinuousCohomology groupCohomology
 

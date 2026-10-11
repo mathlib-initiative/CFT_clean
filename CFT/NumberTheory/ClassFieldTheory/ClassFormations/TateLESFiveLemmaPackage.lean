@@ -3,17 +3,19 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESStatement
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESExactA'Zero
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESStatement
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESStatementTwoSided
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESExactA'Zero
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.FreeBijectivityNonpos
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESStatementTwoSided
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.DualExactRow
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.FreeBijectivityNonpos
 
-import CFT.RepresentationTheory.Homological.ContCohomology.TatePositiveExact
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.DualExactRow
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.TatePositiveExact
 
 
 /-!
@@ -98,6 +100,8 @@ maps, and the `\UN`-surjectivity `UNSurjHyp` (the faithful surjective-norm
 hypothesis, `cf:tate-les-lc-surj`).  No hypothesis is added, dropped, or
 weakened; the accessors are definitional re-exports of the landed theorems.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
 open ContinuousCohomology Representation

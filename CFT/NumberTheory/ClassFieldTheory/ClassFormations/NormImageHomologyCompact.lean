@@ -3,11 +3,13 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FlexibilityProduct
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.GeneralDegreeNormImageFactor
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FlexibilityProduct
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Topology
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.GeneralDegreeNormImageFactor
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.Topology
 
 /-!
 # Norm-image homology König system, part 2/4, sub-step 1/4: coefficient topology
@@ -42,6 +44,8 @@ closed in the Hausdorff `A^U` (`hlc.t2Space U`).
 with the accompanying `IsClosed`, `CompactSpace`, `T2Space`,
 `IsTopologicalAddGroup` results.
 -/
+
+@[expose] public section
 
 open CategoryTheory ContinuousCohomology Representation
 

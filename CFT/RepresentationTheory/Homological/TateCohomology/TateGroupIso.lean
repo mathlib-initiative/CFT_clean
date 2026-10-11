@@ -3,11 +3,13 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.Tate
+module
 
-import Mathlib.RepresentationTheory.Homological.GroupCohomology.Functoriality
-import Mathlib.RepresentationTheory.Homological.GroupHomology.Functoriality
-import Mathlib.RepresentationTheory.Rep.Res
+public import CFT.RepresentationTheory.Homological.TateCohomology.Tate
+
+public import Mathlib.RepresentationTheory.Homological.GroupCohomology.Functoriality
+public import Mathlib.RepresentationTheory.Homological.GroupHomology.Functoriality
+public import Mathlib.RepresentationTheory.Rep.Res
 
 /-!
 # Foundations: Tate functoriality along a group isomorphism (relabeling)
@@ -41,12 +43,14 @@ group by a bijection.  We assemble them with `CochainComplex.ConnectData.map`
 and upgrade to an isomorphism via `HomologicalComplex.isIso_of_components`.
 -/
 
+@[expose] public section
+
 -- `Fintype` out of `[Finite]`: the source carried a file-level
 -- `attribute [local instance] Fintype.ofFinite`, which the port standard (rule 1) forbids.
 -- A named `local instance` is `instanceReducible`, so it unfolds at `.implicit` transparency and
 -- the statements below stay defeq-interchangeable with the `Fintype.ofFinite _` spelling used by
 -- the neighbouring modules (the idiom of `CFT/Foundations/{DimensionShift,Shapiro,Tate}.lean`).
-private noncomputable local instance instFintypeOfFiniteLocal (α : Type*) [Finite α] : Fintype α :=
+noncomputable local instance instFintypeOfFiniteLocal_RepresentationTheory_Homological_TateCohomology_TateGroupIso (α : Type*) [Finite α] : Fintype α :=
   Fintype.ofFinite α
 
 open CategoryTheory Rep Representation groupCohomology groupHomology

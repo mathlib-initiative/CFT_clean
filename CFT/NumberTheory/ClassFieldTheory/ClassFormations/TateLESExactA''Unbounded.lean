@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESConnectingUnbounded
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESExactA''Pos
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESConnectingUnbounded
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESExactA''Pos
 
 
 /-!
@@ -44,6 +46,8 @@ machinery-splitting) case analysis and is itself `sorry`-free.
 
 -- blueprint.tex cf:tate-les-lc (ii) (exactness at Θⁿ(G,A''), n ≥ 0, general k)
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
 open ContinuousCohomology

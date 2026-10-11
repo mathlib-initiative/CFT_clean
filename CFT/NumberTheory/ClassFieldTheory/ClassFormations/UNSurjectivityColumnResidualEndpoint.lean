@@ -3,13 +3,15 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNSurjectivityColumnLayerIso
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RestrictedNormCycleLiftSurj
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNSurjectivityColumnLayerIso
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LayerUniversalNormsSurj
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RestrictedNormCycleLiftSurj
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RestrictedDeflation
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LayerUniversalNormsSurj
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RestrictedDeflation
 
 
 /-!
@@ -48,6 +50,8 @@ object `A'` itself.  This module bridges the two in two steps:
 (`RestrictedDeflation.lean`); `unResidualFixed`, `mem_unResidualFixed`,
 `fhom_mem_layerUniversalNorms`, `fixedRepMap_val`, `unResidualRep`, `unSurjColumn`.
 -/
+
+@[expose] public section
 
 open CategoryTheory Representation ContinuousCohomology
 

@@ -3,21 +3,23 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.WholeGroupLayers
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FiniteLayerClassModule
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.WholeGroupLayers
 
-import CFT.RepresentationTheory.Homological.ContCohomology.Colimit
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FiniteLayerClassModule
 
-import CFT.RepresentationTheory.Homological.ContCohomology.ColimitBridge
+public import CFT.RepresentationTheory.Homological.ContCohomology.Colimit
 
-import CFT.RepresentationTheory.Homological.ContCohomology.AdditiveColimitDescent
+public import CFT.RepresentationTheory.Homological.ContCohomology.ColimitBridge
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Tate
+public import CFT.RepresentationTheory.Homological.ContCohomology.AdditiveColimitDescent
 
-import CFT.RepresentationTheory.Homological.TateCohomology.TateGroupIso
+public import CFT.RepresentationTheory.Homological.TateCohomology.Tate
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Nakayama.Theorem
+public import CFT.RepresentationTheory.Homological.TateCohomology.TateGroupIso
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.Nakayama.Theorem
 
 
 /-!
@@ -80,6 +82,8 @@ colimit are Part 7 (`ProfiniteCohomology`); `IsClassModule`/`IsFundamentalClass`
 are Part 5 (`TateCohomology.ClassModule`); the Tate/ordinary comparison is Part 1
 (`TateCohomology.Tate`).  Nothing is redefined locally.
 -/
+
+@[expose] public section
 
 open CategoryTheory Rep groupCohomology
 open ContinuousCohomology (canonicalInf finiteLayerSystem IsDiscrete

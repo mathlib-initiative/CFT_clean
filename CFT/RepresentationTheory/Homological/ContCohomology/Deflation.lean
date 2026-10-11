@@ -3,39 +3,41 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.FiniteLayers
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.Homology
+public import CFT.RepresentationTheory.Homological.ContCohomology.FiniteLayers
 
-import CFT.RepresentationTheory.Homological.ContCohomology.HomologyConnecting
+public import CFT.RepresentationTheory.Homological.ContCohomology.Homology
 
-import CFT.RepresentationTheory.Homological.ContCohomology.ModifiedHomologyZero
+public import CFT.RepresentationTheory.Homological.ContCohomology.HomologyConnecting
 
-import CFT.RepresentationTheory.Homological.ContCohomology.TateNegOneNaturality
+public import CFT.RepresentationTheory.Homological.ContCohomology.ModifiedHomologyZero
 
-import CFT.RepresentationTheory.Homological.ContCohomology.TateNegOneCoeffNaturality
+public import CFT.RepresentationTheory.Homological.ContCohomology.TateNegOneNaturality
 
-import CFT.RepresentationTheory.Homological.ContCohomology.NegativeStandardComplex
+public import CFT.RepresentationTheory.Homological.ContCohomology.TateNegOneCoeffNaturality
 
-import CFT.RepresentationTheory.Homological.ContCohomology.TateCohomologyZero
+public import CFT.RepresentationTheory.Homological.ContCohomology.NegativeStandardComplex
 
-import CFT.RepresentationTheory.Homological.ContCohomology.TateCohomologyZeroNat
+public import CFT.RepresentationTheory.Homological.ContCohomology.TateCohomologyZero
 
-import CFT.RepresentationTheory.Homological.TateCohomology.TateGroupIso
+public import CFT.RepresentationTheory.Homological.ContCohomology.TateCohomologyZeroNat
 
-import CFT.RepresentationTheory.Homological.TateCohomology.ChangeOfGroup
+public import CFT.RepresentationTheory.Homological.TateCohomology.TateGroupIso
 
-import CFT.RepresentationTheory.Homological.TateCohomology.ChangeCompat
+public import CFT.RepresentationTheory.Homological.TateCohomology.ChangeOfGroup
 
-import CFT.RepresentationTheory.Homological.TateCohomology.HomologyGroupIso
+public import CFT.RepresentationTheory.Homological.TateCohomology.ChangeCompat
 
-import Mathlib.RepresentationTheory.Rep.Res
-import Mathlib.RepresentationTheory.Coinvariants
-import Mathlib.RepresentationTheory.Homological.GroupHomology.Functoriality
-import Mathlib.RepresentationTheory.Homological.GroupHomology.LongExactSequence
-import Mathlib.CategoryTheory.Linear.Basic
-import Mathlib.Algebra.Homology.HomologicalComplex
-import Mathlib.Algebra.Homology.HomologySequenceLemmas
+public import CFT.RepresentationTheory.Homological.TateCohomology.HomologyGroupIso
+
+public import Mathlib.RepresentationTheory.Rep.Res
+public import Mathlib.RepresentationTheory.Coinvariants
+public import Mathlib.RepresentationTheory.Homological.GroupHomology.Functoriality
+public import Mathlib.RepresentationTheory.Homological.GroupHomology.LongExactSequence
+public import Mathlib.CategoryTheory.Linear.Basic
+public import Mathlib.Algebra.Homology.HomologicalComplex
+public import Mathlib.Algebra.Homology.HomologySequenceLemmas
 
 /-!
 # Part 7: deflation build pieces (coefficient norm and coinflation on homology)
@@ -85,12 +87,14 @@ specialising `G := G/V`, `A := Rep.quotientToInvariants A V`, `U := U/V`; the bl
   (`.../GroupHomology/Functoriality.lean`) for coinflation on homology.
 -/
 
+@[expose] public section
+
 -- `Fintype` out of `[Finite]`: the source carried a file-level
 -- `attribute [local instance] Fintype.ofFinite`, which the port standard (rule 1) forbids.
 -- A named `local instance` is `instanceReducible`, so it unfolds at `.implicit` transparency and
 -- the statements below stay defeq-interchangeable with the `Fintype.ofFinite _` spelling used by
 -- the neighbouring modules (cf. `CFT/ProfiniteCohomology/TateShapiroNegDesc.lean`).
-private noncomputable local instance instFintypeOfFiniteLocal (α : Type*) [Finite α] : Fintype α :=
+noncomputable local instance instFintypeOfFiniteLocal_RepresentationTheory_Homological_ContCohomology_Deflation (α : Type*) [Finite α] : Fintype α :=
   Fintype.ofFinite α
 
 open CategoryTheory Rep Representation

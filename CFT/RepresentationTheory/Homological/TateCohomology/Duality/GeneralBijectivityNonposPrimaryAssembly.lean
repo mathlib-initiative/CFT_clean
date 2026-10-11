@@ -3,29 +3,31 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.GeneralBijectivityNonposPrimaryRows
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.GeneralBijectivityNonposPrimarySquares
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.GeneralBijectivityNonposPrimaryRows
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.PrimaryComponentPackaging
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.GeneralBijectivityNonposPrimarySquares
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.FreePresentation
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.PrimaryComponentPackaging
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.ProfiniteAssembly
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.FreePresentation
 
-import CFT.RepresentationTheory.Homological.ContCohomology.Cup.UNSurjHypProvider
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.ProfiniteAssembly
 
-import CFT.RepresentationTheory.Homological.ContCohomology.Cup.LayerDualColumn
+public import CFT.RepresentationTheory.Homological.ContCohomology.Cup.UNSurjHypProvider
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.DualPreContinuity
+public import CFT.RepresentationTheory.Homological.ContCohomology.Cup.LayerDualColumn
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LayerUniversalNorms
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.DualPreContinuity
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESFiveLemmaPackage
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LayerUniversalNorms
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESMapContinuityLC
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESFiveLemmaPackage
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryContinuity
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESMapContinuityLC
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryContinuity
 
 
 /-!
@@ -75,6 +77,8 @@ them); `hpG`/`hCp` are part of the part-(ii) hypothesis set but the `i ≤ 0`
 five-lemma engine does not consume them (in contrast to the pos-primary branch,
 which needs `hCp` for the contravariant dual short exactness of `Hom(-,C)`).
 -/
+
+@[expose] public section
 
 open ClassFieldTheory ContinuousCohomology
 open CategoryTheory CategoryTheory.Limits

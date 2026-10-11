@@ -3,11 +3,13 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.Cup.CompatDeltaBothPosDiscSeamZeroReprAt
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.Cup.CompatPosDiscRepr
+public import CFT.RepresentationTheory.Homological.ContCohomology.Cup.CompatDeltaBothPosDiscSeamZeroReprAt
 
-import CFT.RepresentationTheory.Homological.ContCohomology.Cup.CompatPosLayerDatumBridge
+public import CFT.RepresentationTheory.Homological.ContCohomology.Cup.CompatPosDiscRepr
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.Cup.CompatPosLayerDatumBridge
 
 
 /-!
@@ -47,6 +49,8 @@ identity.
 Deliverable 2 (`…-4-3-1-2-2`) pushes this chain identity to the `tateCohomology`
 class two-term `= 0` identity in `Ĥ²(G ⧸ W, Rep.quotientToInvariants C W)`.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits MonoidalCategory
 

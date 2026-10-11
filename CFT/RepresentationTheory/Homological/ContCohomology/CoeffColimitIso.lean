@@ -3,11 +3,13 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.ModuleColimit
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.HSideColimit
+public import CFT.RepresentationTheory.Homological.ContCohomology.ModuleColimit
 
-import CFT.RepresentationTheory.Homological.ContCohomology.LayerCoefficients
+public import CFT.RepresentationTheory.Homological.ContCohomology.HSideColimit
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.LayerCoefficients
 
 
 /-!
@@ -56,6 +58,8 @@ induce on the two colimits is the **identity** of `A.V`, hence an isomorphism.
 `isColimitFixedModuleCocone` (`ModuleColimit.lean`) and the finality
 `restrictionIndexFunctor_final` (`HSideColimit.lean`).
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite Rep Representation
 

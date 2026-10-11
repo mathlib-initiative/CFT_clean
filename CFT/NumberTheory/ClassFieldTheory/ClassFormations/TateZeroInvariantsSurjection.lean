@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.TateProfiniteZeroInvLim
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.InvariantsCompact
+public import CFT.RepresentationTheory.Homological.ContCohomology.TateProfiniteZeroInvLim
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.InvariantsCompact
 
 
 /-!
@@ -73,6 +75,8 @@ condition (`ContinuousCohomology.UniversalNorms.lean`); `invariants_compactSpace
 -- blueprint.tex profinite-cohom:topology (ii)
 -- blueprint.tex cf:tate-les-lc
 -/
+
+@[expose] public section
 
 open CategoryTheory Rep Representation groupCohomology ContinuousCohomology
 
@@ -330,7 +334,7 @@ it agrees definitionally with the invariants carrier baked into
 `normFiltration A` and `universalNorms A`.  Writing `A.ρ.invariants` freshly at
 `k = ℤ` would instead synthesize `AddCommGroup.toIntModule`, triggering the
 well-known `Module ℤ ↑A` diamond. -/
-private noncomputable abbrev tateInvariants : @Submodule ℤ ↑A _ _ A.hV2 :=
+noncomputable abbrev tateInvariants : @Submodule ℤ ↑A _ _ A.hV2 :=
   @Representation.invariants ℤ _ ↑A _ _ _ A.hV2 A.ρ
 
 /-- The natural coset map `q₀ : A^G →+ varprojlim_V (A^G / B_V)` sending an

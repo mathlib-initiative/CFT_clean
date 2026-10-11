@@ -3,7 +3,9 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnake
+module
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnake
 
 
 /-!
@@ -61,6 +63,8 @@ of the residual column `mem_unResidualNorm_range_of_forall_mem_normImage`
 `layerNorm` (`UniversalNorms.lean`, `FlexibleFamilyResidual.lean`),
 `IsLevelCompact` (`LevelCompact.lean`).
 -/
+
+@[expose] public section
 
 open CategoryTheory Representation ContinuousCohomology TateCohomology
 

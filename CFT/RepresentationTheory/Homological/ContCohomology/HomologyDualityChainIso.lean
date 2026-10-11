@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.HomologyDualityTermIso
+module
 
-import CFT.Algebra.Homology.HomologyIsoSc
+public import CFT.RepresentationTheory.Homological.ContCohomology.HomologyDualityTermIso
+
+public import CFT.Algebra.Homology.HomologyIsoSc
 
 
 /-!
@@ -53,6 +55,8 @@ chain iso
 `HomologicalComplex.Hom.isoOfComponents` (Mathlib homological algebra).
 -/
 
+@[expose] public section
+
 open CategoryTheory
 
 namespace ContinuousCohomology
@@ -68,7 +72,7 @@ variable {k G : Type u} [CommRing k] [Group G] [Finite G] (A : Rep k G)
 -- the neighbouring modules. `private`: `HomologyRestrictionShapiroDesc` declares the same
 -- name in the same namespace, and the two meet in
 -- `HomologyRestrictionShapiroCoeffAlignmentDegOneNaturalityPush`.
-private noncomputable local instance instFintypeOfFiniteLocal (α : Type*) [Finite α] : Fintype α :=
+noncomputable local instance instFintypeOfFiniteLocal_RepresentationTheory_Homological_ContCohomology_HomologyDualityChainIso (α : Type*) [Finite α] : Fintype α :=
   Fintype.ofFinite α
 
 /-- The **degree-`(·+1)`-shifted truncation** of the inhomogeneous chain complex

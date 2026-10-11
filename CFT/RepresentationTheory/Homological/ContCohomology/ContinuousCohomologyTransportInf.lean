@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousCohomologyTransport
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.TopologicalModels
+public import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousCohomologyTransport
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.TopologicalModels
 
 
 /-!
@@ -54,6 +56,8 @@ NOT fold in any layer identifications (`continuousLayerTransportMap`,
 callers that combine this lemma with the finite bridge
 `forget_continuousCohomologyResNatIso_eq` at the finite quotient.
 -/
+
+@[expose] public section
 
 open CategoryTheory TopRep
 

@@ -1,11 +1,13 @@
 /-
 Cochain interface for the Tate connecting map in the positive range.
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.Tate
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.RestrictionHomologySequenceDelta
+public import CFT.RepresentationTheory.Homological.TateCohomology.Tate
 
-import Mathlib.Algebra.Homology.HomologySequenceLemmas
+public import CFT.RepresentationTheory.Homological.TateCohomology.RestrictionHomologySequenceDelta
+
+public import Mathlib.Algebra.Homology.HomologySequenceLemmas
 
 /-!
 # Comparison of the Tate connecting map with `groupCohomology.δ`
@@ -48,6 +50,8 @@ follows from:
 The proof of the underlying general restriction/`δ` compatibility lemma is
 deferred to `tate-nakayama-4-1-2-2-1-1-1`.
 -/
+
+@[expose] public section
 
 attribute [local instance] Fintype.ofFinite
 

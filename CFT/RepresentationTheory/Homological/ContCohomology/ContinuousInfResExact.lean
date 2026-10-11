@@ -3,53 +3,55 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInfResDiagram
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInfResMidColimit
+public import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInfResDiagram
 
-import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInfResUSideColimit
+public import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInfResMidColimit
 
-import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInfResUSideColimitConj
+public import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInfResUSideColimit
 
-import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInflationRestriction
+public import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInfResUSideColimitConj
 
-import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousRestriction
+public import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInflationRestriction
 
-import CFT.RepresentationTheory.Homological.ContCohomology.FiniteLayerResSquare
+public import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousRestriction
 
-import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousRestrictionConjugation
+public import CFT.RepresentationTheory.Homological.ContCohomology.FiniteLayerResSquare
 
-import CFT.RepresentationTheory.Homological.ContCohomology.ClosedSubgroupColimit
+public import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousRestrictionConjugation
 
-import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousLayerTransportRes
+public import CFT.RepresentationTheory.Homological.ContCohomology.ClosedSubgroupColimit
 
-import CFT.RepresentationTheory.Homological.ContCohomology.FiniteDiscreteComparison
+public import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousLayerTransportRes
 
-import CFT.RepresentationTheory.Homological.ContCohomology.LayerAgreement
+public import CFT.RepresentationTheory.Homological.ContCohomology.FiniteDiscreteComparison
 
-import CFT.RepresentationTheory.Homological.ContCohomology.FilteredColimitExact
+public import CFT.RepresentationTheory.Homological.ContCohomology.LayerAgreement
 
-import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousDimensionShift
+public import CFT.RepresentationTheory.Homological.ContCohomology.FilteredColimitExact
 
-import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousDimensionShiftIso
+public import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousDimensionShift
 
-import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousDimensionShiftLES
+public import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousDimensionShiftIso
 
-import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInvariantsShortExact
+public import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousDimensionShiftLES
 
-import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInfResContShiftLayerDeltaNat
+public import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInvariantsShortExact
 
-import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousChangeCompat
+public import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInfResContShiftLayerDeltaNat
 
-import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInfResRecColim
+public import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousChangeCompat
 
-import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInfResUSideConjDelta
+public import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInfResRecColim
 
-import CFT.RepresentationTheory.Homological.ContCohomology.LayerAgreementDelta
+public import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInfResUSideConjDelta
 
-import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInflationDelta
+public import CFT.RepresentationTheory.Homological.ContCohomology.LayerAgreementDelta
 
-import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
+public import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInflationDelta
+
+public import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
 
 /-!
 # Part 7: the continuous higher inflation–restriction exact sequence
@@ -110,6 +112,8 @@ finite layer.
 
 -- blueprint.tex foundations:inf-res (higher inflation–restriction, continuous form)
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Rep
 

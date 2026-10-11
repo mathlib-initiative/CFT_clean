@@ -3,20 +3,22 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.CoeffColimitIso
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.FilteredColimitExact
+public import CFT.RepresentationTheory.Homological.ContCohomology.CoeffColimitIso
 
-import CFT.RepresentationTheory.Homological.ContCohomology.LayerTransport
+public import CFT.RepresentationTheory.Homological.ContCohomology.FilteredColimitExact
 
-import CFT.RepresentationTheory.Homological.ContCohomology.LayerTransportCokerCoeff
+public import CFT.RepresentationTheory.Homological.ContCohomology.LayerTransport
 
-import CFT.RepresentationTheory.Homological.ContCohomology.LayerTransportNaturality
+public import CFT.RepresentationTheory.Homological.ContCohomology.LayerTransportCokerCoeff
 
-import CFT.RepresentationTheory.Homological.TateCohomology.ChangeCompat
+public import CFT.RepresentationTheory.Homological.ContCohomology.LayerTransportNaturality
 
-import Mathlib.CategoryTheory.Abelian.FunctorCategory
-import Mathlib.RepresentationTheory.Homological.GroupCohomology.LongExactSequence
+public import CFT.RepresentationTheory.Homological.TateCohomology.ChangeCompat
+
+public import Mathlib.CategoryTheory.Abelian.FunctorCategory
+public import Mathlib.RepresentationTheory.Homological.GroupCohomology.LongExactSequence
 
 /-!
 # Part 7: coefficient short exact sequence of `U`-systems and `colim_U coker_U = 0`
@@ -67,6 +69,8 @@ it is the zero morphism onto a zero object.
 `fixedModuleSystem`, `fixedModuleCocone`, `isColimitFixedModuleCocone`
 (`ModuleColimit.lean`); AB5 filtered-colimit exactness (`FilteredColimitExact.lean`).
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite Rep Representation
 

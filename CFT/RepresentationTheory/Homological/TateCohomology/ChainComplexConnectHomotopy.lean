@@ -3,12 +3,14 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.ChainComplexConnect
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.HomotopyEquivSingle
+public import CFT.RepresentationTheory.Homological.TateCohomology.ChainComplexConnect
 
-import Mathlib.Algebra.Homology.Homotopy
-import Mathlib.Algebra.Homology.Single
+public import CFT.RepresentationTheory.Homological.TateCohomology.HomotopyEquivSingle
+
+public import Mathlib.Algebra.Homology.Homotopy
+public import Mathlib.Algebra.Homology.Single
 
 /-!
 # Foundations: contractibility of a `ChainComplex.ConnectData` glued from two
@@ -38,6 +40,8 @@ contracting homotopy of `completeStandardComplex` (completeness fact 2 of
 `TateCohomology.CompleteResolution`); it must not mention `Rep`,
 `standardComplex`, or the norm.
 -/
+
+@[expose] public section
 
 universe v u
 

@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.FiniteLayerCompact
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.DeflationChainMapAssembly
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.FiniteLayerCompact
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.DeflationChainMapAssembly
 
 
 /-!
@@ -26,6 +28,8 @@ submodules of `CFT/Duality/FiniteLayerCompact.lean` (`finiteLayerCycles`,
 Faithful to blueprint `profinite-cohom:deflation` (deflation is a chain map
 degreewise).
 -/
+
+@[expose] public section
 
 open CategoryTheory ContinuousCohomology
 

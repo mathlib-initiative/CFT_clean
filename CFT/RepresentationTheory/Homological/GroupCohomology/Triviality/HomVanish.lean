@@ -3,18 +3,20 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology
+module
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Triviality.Basic
+public import CFT.RepresentationTheory.Homological.TateCohomology
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Triviality.FreeResolution
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Triviality.Basic
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Triviality.SubmoduleFree
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Triviality.FreeResolution
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Triviality.Step1
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Triviality.SubmoduleFree
 
-import Mathlib.GroupTheory.Sylow
-import Mathlib.CategoryTheory.Adjunction.Additive
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Triviality.Step1
+
+public import Mathlib.GroupTheory.Sylow
+public import Mathlib.CategoryTheory.Adjunction.Additive
 
 /-!
 # Triviality: the `H¹(G, Hom(A,R)) = 0` vanishing (Step 2 of `triviality:two-degree`)
@@ -36,6 +38,8 @@ These are split out of `groupCohomology.HomTensor` — which uses the *later*
 `freeResPi_postcomp_surjective` without an import cycle.  `HomTensor` re-imports
 this file and reuses these declarations.
 -/
+
+@[expose] public section
 
 open CategoryTheory MonoidalCategory Limits
 

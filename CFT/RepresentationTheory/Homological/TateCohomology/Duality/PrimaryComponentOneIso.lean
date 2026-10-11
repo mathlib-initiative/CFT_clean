@@ -3,18 +3,20 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.PrimaryComponent
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.TopologicalDual
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.PrimaryComponent
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.TargetDualIdentificationPos
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.TopologicalDual
 
-import Mathlib.Topology.Algebra.ContinuousMonoidHom
-import Mathlib.Topology.Algebra.Group.CompactOpen
-import Mathlib.Topology.CompactOpen
-import Mathlib.Algebra.Module.CharacterModule
-import Mathlib.GroupTheory.Finiteness
-import Mathlib.GroupTheory.FiniteAbelian.Basic
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.TargetDualIdentificationPos
+
+public import Mathlib.Topology.Algebra.ContinuousMonoidHom
+public import Mathlib.Topology.Algebra.Group.CompactOpen
+public import Mathlib.Topology.CompactOpen
+public import Mathlib.Algebra.Module.CharacterModule
+public import Mathlib.GroupTheory.Finiteness
+public import Mathlib.GroupTheory.FiniteAbelian.Basic
 
 /-!
 # Part 10: the `i = 1` `p`-primary iso `θ₁(p)`, split into its two conjuncts
@@ -65,6 +67,8 @@ strictly-smaller obligations.
   is discrete) : `TateCohomology.TargetDualIdentificationPos`.
 * `ContinuousAddEquiv` (`≃ₜ+`) : Mathlib.
 -/
+
+@[expose] public section
 
 open ClassFieldTheory ContinuousCohomology
 

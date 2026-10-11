@@ -3,24 +3,26 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.DiagonalHomEquivComp
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.DualStandardComplex
+public import CFT.RepresentationTheory.Homological.TateCohomology.DiagonalHomEquivComp
 
-import CFT.RepresentationTheory.Homological.TateCohomology.CompleteStandardComplex
+public import CFT.RepresentationTheory.Homological.TateCohomology.DualStandardComplex
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Tate
+public import CFT.RepresentationTheory.Homological.TateCohomology.CompleteStandardComplex
 
-import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolutionTateBridge
+public import CFT.RepresentationTheory.Homological.TateCohomology.Tate
 
-import CFT.RepresentationTheory.Homological.TateCohomology.DimensionShift
+public import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolutionTateBridge
 
-import CFT.RepresentationTheory.Homological.TateCohomology.DiagonalHomEquivComp
+public import CFT.RepresentationTheory.Homological.TateCohomology.DimensionShift
 
-import Mathlib.LinearAlgebra.Finsupp.LinearCombination
-import Mathlib.RepresentationTheory.Coinvariants
-import Mathlib.RepresentationTheory.Rep.Iso
-import Mathlib.RepresentationTheory.Homological.GroupHomology.Basic
+public import CFT.RepresentationTheory.Homological.TateCohomology.DiagonalHomEquivComp
+
+public import Mathlib.LinearAlgebra.Finsupp.LinearCombination
+public import Mathlib.RepresentationTheory.Coinvariants
+public import Mathlib.RepresentationTheory.Rep.Iso
+public import Mathlib.RepresentationTheory.Homological.GroupHomology.Basic
 
 /-!
 # Foundations: value-function model of negative-degree complete-resolution cochains
@@ -60,6 +62,8 @@ term as `TateCohomology.dualStandardComplexValueEquiv`.
     Rep.EquivariantValueFun A (Fin (n+1) → G)` — the value-function description of
   a negative-degree `-(n+1)` complete-resolution cochain.
 -/
+
+@[expose] public section
 
 attribute [local instance] Fintype.ofFinite
 

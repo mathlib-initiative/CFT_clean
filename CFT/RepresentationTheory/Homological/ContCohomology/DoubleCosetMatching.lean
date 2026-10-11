@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.DoubleCosetIndex
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.Deflation
+public import CFT.RepresentationTheory.Homological.ContCohomology.DoubleCosetIndex
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.Deflation
 
 
 /-!
@@ -50,6 +52,8 @@ index of `LHS_lin`.  This file proves the **per-double-coset** matching:
 the `hmem` sorry.
 -/
 
+@[expose] public section
+
 
 open CategoryTheory Rep Representation
 
@@ -60,7 +64,7 @@ universe u
 /-- Enumerations of the finite coset types (and the fibers of `corLayerRefine`) are supplied by
 `Fintype.ofFinite` (the named replacement of a file-level
 `attribute [local instance] Fintype.ofFinite`). -/
-private noncomputable local instance instFintypeOfFiniteDoubleCosetMatching (α : Type*)
+noncomputable local instance instFintypeOfFiniteDoubleCosetMatching (α : Type*)
     [Finite α] : Fintype α :=
   Fintype.ofFinite α
 

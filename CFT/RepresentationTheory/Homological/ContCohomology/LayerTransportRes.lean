@@ -3,7 +3,9 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.LayerTransport
+module
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.LayerTransport
 
 
 /-!
@@ -40,6 +42,8 @@ are both the fixed-submodule inclusion `A^U ↪ (res A)^{H∩U}`. Bifunctorialit
 `groupCohomology.map`/`map_comp` and the change-of-group helper `map_hom_congr`
 from `CFT/Foundations/ChangeOfGroup.lean`.
 -/
+
+@[expose] public section
 
 open CategoryTheory Rep Representation groupCohomology
 

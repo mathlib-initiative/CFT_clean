@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ResidualNakayamaTatePontryagin
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FiniteLayerHomTN
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ResidualNakayamaTatePontryagin
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FiniteLayerHomTN
 
 
 /-!
@@ -37,6 +39,8 @@ loses no coverage.
 `[Module.Finite ℤ A]` and `[Module.Free ℤ A]` are carried exactly.  Cycle-safe:
 `ClassFormations`-local, no `CFT/Duality/` import.  No new axioms.
 -/
+
+@[expose] public section
 
 open CategoryTheory Rep TateCohomology TateCohomology
 

@@ -3,15 +3,17 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.HSideColimit
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.Tate
+public import CFT.RepresentationTheory.Homological.ContCohomology.HSideColimit
 
-import CFT.RepresentationTheory.Homological.ContCohomology.TateCorestrictionLimit
+public import CFT.RepresentationTheory.Homological.ContCohomology.Tate
 
-import Mathlib.CategoryTheory.Limits.Final
-import Mathlib.CategoryTheory.Filtered.Final
-import Mathlib.CategoryTheory.ObjectProperty.FullSubcategory
+public import CFT.RepresentationTheory.Homological.ContCohomology.TateCorestrictionLimit
+
+public import Mathlib.CategoryTheory.Limits.Final
+public import Mathlib.CategoryTheory.Filtered.Final
+public import Mathlib.CategoryTheory.ObjectProperty.FullSubcategory
 
 /-!
 # Part 7: initiality of `{U ⊴ G : U ⊆ H}` and the deflation-limit reindexing
@@ -67,6 +69,8 @@ colimit-side cofinality of `HSideColimit.lean`:
 `Functor.Initial.isLimitWhiskerEquiv` (`Mathlib/CategoryTheory/Limits/Final.lean`).
 No deflation/transition piece is redefined.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Rep groupCohomology
 

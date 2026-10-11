@@ -3,17 +3,19 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.FiniteLayerCompact
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.DeflationChainMapNeg
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.FiniteLayerCompact
 
-import CFT.RepresentationTheory.Homological.ContCohomology.Deflation
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.DeflationChainMapNeg
 
-import CFT.RepresentationTheory.Homological.ContCohomology.CorestrictionLimit
+public import CFT.RepresentationTheory.Homological.ContCohomology.Deflation
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Corestriction
+public import CFT.RepresentationTheory.Homological.ContCohomology.CorestrictionLimit
 
-import CFT.RepresentationTheory.Homological.TateCohomology.ChangeOfGroup
+public import CFT.RepresentationTheory.Homological.TateCohomology.Corestriction
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.ChangeOfGroup
 
 
 /-!
@@ -55,6 +57,8 @@ which requires identifying `(Hom(A,C)^V)^{U/V}` with `Hom(A,C)^U` over `G/U`.
 
 No new `axiom`; `coeffM`, `tateComplex`, `deflation` are *not* redefined here.
 -/
+
+@[expose] public section
 
 open CategoryTheory Rep Representation
 open ContinuousCohomology TateCohomology

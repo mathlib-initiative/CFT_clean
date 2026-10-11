@@ -3,11 +3,13 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousDimensionShiftLES
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousRestriction
+public import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousDimensionShiftLES
 
-import CFT.RepresentationTheory.Homological.ContCohomology.ColimitBridge
+public import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousRestriction
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.ColimitBridge
 
 
 /-!
@@ -55,6 +57,8 @@ is `continuousRes B H n` by definition.
 
 -- blueprint.tex foundations:change-compat (Prop. 1.20) — continuous res ∘ δ = δ ∘ res
 -/
+
+@[expose] public section
 
 open CategoryTheory ContinuousCohomology ShortComplex Limits Rep
 

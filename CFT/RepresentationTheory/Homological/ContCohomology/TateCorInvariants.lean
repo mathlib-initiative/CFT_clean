@@ -3,13 +3,15 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.TateChangeOfGroup
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.TateCorGroupIso
+public import CFT.RepresentationTheory.Homological.TateCohomology.TateChangeOfGroup
 
-import CFT.RepresentationTheory.Homological.ContCohomology.CorestrictionLimit
+public import CFT.RepresentationTheory.Homological.TateCohomology.TateCorGroupIso
 
-import CFT.RepresentationTheory.Homological.ContCohomology.FiniteLayers
+public import CFT.RepresentationTheory.Homological.ContCohomology.CorestrictionLimit
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.FiniteLayers
 
 
 /-!
@@ -46,6 +48,8 @@ function `Q/N → B`, and its values then automatically lie in `B^N` (using
 `corLayerSubgroup` and the compatible-transversal bijection `corCosetEquiv`
 (`CorestrictionLimit.lean`); `Rep.quotientToInvariants` (`FiniteLayers.lean`).
 -/
+
+@[expose] public section
 
 open CategoryTheory Rep Representation TateCohomology
 

@@ -3,7 +3,9 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.HomologyGroupIso
+module
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.HomologyGroupIso
 
 
 /-!
@@ -41,6 +43,8 @@ faithful directions are proven here.
 blueprint.tex `profinite-cohom:functor-limit` (b) (group-relabel transport);
 built on Mathlib `groupHomology.H0Iso` / `H0π` / Functoriality.
 -/
+
+@[expose] public section
 
 open CategoryTheory Rep Representation groupHomology
 

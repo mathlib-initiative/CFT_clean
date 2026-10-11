@@ -8,10 +8,12 @@ Authors: CFT contributors
 -- anchored by the kept-[Fintype] Foundations bridges CompleteResolutionTateBridge{Zero,NegOne};
 -- migrating it to [Finite]+ofFinite breaks those defeq consumers in-session (machine-checked
 -- 2026, TateCohomologyZero->CompleteResolutionTateBridgeZero:93,185). Collected by -6-4/-10 sweep.
-import Mathlib.RepresentationTheory.Homological.TateCohomology.Basic
-import Mathlib.RepresentationTheory.Coinvariants
-import CFT.Algebra.Homology.ShortComplex.ModuleCat
-import CFT.RepresentationTheory.Homological.ContCohomology.Homology
+module
+
+public import Mathlib.RepresentationTheory.Homological.TateCohomology.Basic
+public import Mathlib.RepresentationTheory.Coinvariants
+public import CFT.Algebra.Homology.ShortComplex.ModuleCat
+public import CFT.RepresentationTheory.Homological.ContCohomology.Homology
 
 
 /-!
@@ -47,6 +49,8 @@ the coinvariants `A_G = A / I_G A`. The Tate complex in degree `(-1)` is built
 from exactly this norm map (`Rep.tateNorm`, `tateComplex_d_neg_one`), so `Θ⁻¹`
 is `ker(tateNorm)/im(d₁₀)` which matches `{}_{N_G}A / I_G A`.
 -/
+
+@[expose] public section
 
 open CategoryTheory groupHomology groupCohomology
 

@@ -3,15 +3,17 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESStatement
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESExactAPos
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESStatement
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESExactA'Zero
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESExactAPos
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESExactA''Unbounded
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESExactA'Zero
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESExactA'Unbounded
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESExactA''Unbounded
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESExactA'Unbounded
 
 
 /-!
@@ -62,6 +64,8 @@ proving exactness at every node is the substance deferred to
 
 Every proof is left `sorry -- proof: class-formations-6`.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
 open ContinuousCohomology

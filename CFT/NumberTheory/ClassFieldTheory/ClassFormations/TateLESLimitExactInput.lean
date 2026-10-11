@@ -3,11 +3,13 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNFlexibilityLimitCoeffMap
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNSurjectivityColumnCofinal
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNFlexibilityLimitCoeffMap
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNSurjectivityColumnLayerIso
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNSurjectivityColumnCofinal
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNSurjectivityColumnLayerIso
 
 
 /-!
@@ -62,6 +64,8 @@ follow-up children `class-formations-6-2-1-1-1` (finiteness) and
 -- blueprint.tex cf:tate-les-lc (i) (finite-layer middle-node input assembly)
 -- blueprint.tex foundations:tate-les (Thm. 1.12) (per-layer middle exactness)
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Representation ContinuousCohomology
   TateCohomology

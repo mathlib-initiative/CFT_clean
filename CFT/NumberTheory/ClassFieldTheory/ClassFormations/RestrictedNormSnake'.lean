@@ -3,11 +3,13 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RestrictedDeflationTransition
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.NormSnake
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RestrictedDeflationTransition
 
-import CFT.RepresentationTheory.Homological.ContCohomology.NormSnakeDeflation
+public import CFT.RepresentationTheory.Homological.ContCohomology.NormSnake
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.NormSnakeDeflation
 
 
 /-!
@@ -43,6 +45,8 @@ verbatim, keeping the `'` convention on the names; we do **not** reintroduce
 datum `D.shortExactVQ` (added to `CompatibleRestrictedSES'` by the prerequisite
 child `…-3-3-3-1`).
 -/
+
+@[expose] public section
 
 universe u
 

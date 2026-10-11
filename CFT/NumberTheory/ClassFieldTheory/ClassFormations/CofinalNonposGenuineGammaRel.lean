@@ -3,13 +3,15 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ResidualInflationHgamma
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.GenuineCSlotCollapse
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ResidualInflationHgamma
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RelativeInflation
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.GenuineCSlotCollapse
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ResidualTateSurjInflationTransport
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RelativeInflation
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ResidualTateSurjInflationTransport
 
 
 /-!
@@ -61,6 +63,8 @@ Source anchors: `blueprint.tex eq:finrec-infl-gamma`, `cf:nakayama-tate-profinit
 (i ≤ 0, deflation, canonical), `foundations:inf-res` (Prop. 1.29).
 -/
 
+@[expose] public section
+
 open CategoryTheory Rep groupCohomology
 open TateCohomology TateCohomology ClassFieldTheory
 open ContinuousCohomology (IsFixedBy)
@@ -71,7 +75,7 @@ namespace ClassFieldTheory
 -- locally via Fintype.ofFinite (proof-irrelevance defeq, Route-P idiom).
 /-- Mathlib's `tateCohomology` needs `Fintype`; the binders here are `[Finite _]`. Replaces
 port-source's file-level `attribute [local instance] Fintype.ofFinite` (rule 1). -/
-private noncomputable local instance instFintypeOfFiniteCofinalNonposGenuineGammaRel
+noncomputable local instance instFintypeOfFiniteCofinalNonposGenuineGammaRel
     (α : Type*) [Finite α] : Fintype α :=
   Fintype.ofFinite α
 

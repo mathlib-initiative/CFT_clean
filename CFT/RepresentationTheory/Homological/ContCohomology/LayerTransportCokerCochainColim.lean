@@ -3,12 +3,14 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import Mathlib.CategoryTheory.Limits.ConcreteCategory.WithAlgebraicStructures
-import CFT.RepresentationTheory.Homological.ContCohomology.LayerTransportCokerCoeff
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.USideCochainColimit
+public import Mathlib.CategoryTheory.Limits.ConcreteCategory.WithAlgebraicStructures
+public import CFT.RepresentationTheory.Homological.ContCohomology.LayerTransportCokerCoeff
 
-import CFT.RepresentationTheory.Homological.ContCohomology.LayerTransportTermKernel
+public import CFT.RepresentationTheory.Homological.ContCohomology.USideCochainColimit
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.LayerTransportTermKernel
 
 
 /-!
@@ -59,6 +61,8 @@ by part (a) `colim_coeffCoker_isZero`, `LayerTransportTermKernel.lean`), so
 `layerRangeMap_refl/_comp` (`LayerTransportSystems.lean`);
 `colim_coeffCoker_isZero` (`LayerTransportTermKernel.lean`).
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Rep groupCohomology
 

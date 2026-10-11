@@ -3,7 +3,9 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import Mathlib.RepresentationTheory.Rep.Basic
+module
+
+public import Mathlib.RepresentationTheory.Rep.Basic
 
 /-!
 # Duality — the derived coefficient module `Hom_ℤ(A,C)`
@@ -18,6 +20,8 @@ assembly `CFT/Duality/ProfiniteAssembly.lean` (`dual-3-2-3`) sits *above* the
 finite-layer chain yet *below* `TopologicalPairing`, so `homRep` — needed by both
 ends — must live at the bottom.
 -/
+
+@[expose] public section
 
 open CategoryTheory
 

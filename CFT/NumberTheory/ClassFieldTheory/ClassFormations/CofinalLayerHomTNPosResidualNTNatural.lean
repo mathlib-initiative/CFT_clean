@@ -3,21 +3,23 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNPosResidualASideMatch
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNPosResidualCoeffTransportFactor
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNPosResidualASideMatch
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNPosResidualNTReconSpec
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNPosResidualCoeffTransportFactor
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.InflationForwardMorphismNTNat
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNPosResidualNTReconSpec
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ResidualNTAsideTransport
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.InflationForwardMorphismNTNat
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ResidualInflationHgamma
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ResidualNTAsideTransport
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ResidualResClassInputs
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ResidualInflationHgamma
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ResidualNakayamaTatePontryagin
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ResidualResClassInputs
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ResidualNakayamaTatePontryagin
 
 
 /-!
@@ -71,6 +73,8 @@ carries only `hAU` and routes the C-side through the honest **forward morphism**
 
 `ClassFormations`-local (no `CFT/Duality/` import).  No new axioms.
 -/
+
+@[expose] public section
 
 open CategoryTheory Rep Opposite ContinuousCohomology
 open TateCohomology (IsClassModule IsFundamentalClass tateClassOfCocycle)
@@ -160,7 +164,7 @@ theorem cofinalHomSidePosLayerResidualNTEquiv_naturality
       Module.isTorsionFree_int_iff_isAddTorsionFree.mp
         (by convert (inferInstance : Module.IsTorsionFree ℤ A) using 2; exact Subsingleton.elim _ _)
     haveI hTFA : Module.IsTorsionFree ℤ ↑A :=
-      ⟨fun r hr x y h => zsmul_right_injective (by simpa [isRegular_iff_ne_zero] using hr)
+      ⟨fun r hr x y h => zsmul_right_injective (n := r) (by simpa [isRegular_iff_ne_zero] using hr)
         (by simpa only [← Int.cast_smul_eq_zsmul ℤ, Int.cast_id] using h)⟩
     -- the invariants submodule inherits torsion-freeness (scalar action computed in `A`)
     haveI : Module.IsTorsionFree ℤ (Rep.quotientToInvariants A (U.unop : Subgroup G)) :=

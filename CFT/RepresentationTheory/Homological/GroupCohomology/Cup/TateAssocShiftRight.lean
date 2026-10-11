@@ -3,7 +3,9 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.TateAssocSlotA
+module
+
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.TateAssocSlotA
 
 
 /-!
@@ -20,7 +22,9 @@ the first-slot shift-up transport `tateCup_shiftUp_delta_left`.
 blueprint.tex cup:tate (Prop. 2.13), cup:delta-both-tate (Prop. 2.20).
 -/
 
-open CategoryTheory CategoryTheory.Limits MonoidalCategory MonoidalClosed TensorProduct
+@[expose] public section
+
+open CategoryTheory CategoryTheory.Limits MonoidalCategory MonoidalClosed
 
 namespace groupCohomology
 
@@ -153,7 +157,9 @@ theorem isTateCupAssoc_shift_right_up_rhs (A B C : Rep k G) (p q r : ℤ) :
             TateCohomology.δ (shiftUpShortComplex_shortExact (A ⊗ (B ⊗ C))) (p + (q + r)) ≫
             eqToHom (by rw [show ((p + (q + r)) + 1 : ℤ) = p + (q + (r + 1)) by ring]; rfl) ≫
             (tateCohomologyFunctor (p + (q + (r + 1)))).map (α_ A B C).inv ≫
-            eqToHom (by rw [show (p + (q + (r + 1)) : ℤ) = (p + q) + (r + 1) by ring]))) := by
+            eqToHom (show (tateCohomologyFunctor (p + (q + (r + 1)))).obj ((A ⊗ B) ⊗ C)
+                = (tateCohomologyFunctor ((p + q) + (r + 1))).obj ((A ⊗ B) ⊗ C) by
+              rw [show (p + (q + (r + 1)) : ℤ) = (p + q) + (r + 1) by ring]))) := by
   -- Mirror the term-mode transport chain of `isTateCupAssoc_shift_mid_up_rhs`
   -- (`cup-12-5-3-1-3`), specialised to the slot-`C` (rightmost) shift: both cups now
   -- emit right-slot connecting maps (`tateCup_shiftUp_delta_right`), so the inner
@@ -1640,7 +1646,9 @@ theorem tateCup_assoc_shiftUp_step_mp_rhs (A B C : Rep k G) (p q r : ℤ) :
         TateCohomology.δ (shiftUpShortComplex_shortExact (A ⊗ (B ⊗ C))) (p + (q + r)) ≫
         eqToHom (by rw [show ((p + (q + r)) + 1 : ℤ) = (p + 1) + (q + r) by ring]; rfl) ≫
         (tateCohomologyFunctor ((p + 1) + (q + r))).map (α_ A B C).inv ≫
-        eqToHom (by rw [show ((p + 1) + (q + r) : ℤ) = ((p + 1) + q) + r by ring])) := by
+        eqToHom (show (tateCohomologyFunctor ((p + 1) + (q + r))).obj ((A ⊗ B) ⊗ C)
+            = (tateCohomologyFunctor (((p + 1) + q) + r)).obj ((A ⊗ B) ⊗ C) by
+          rw [show ((p + 1) + (q + r) : ℤ) = ((p + 1) + q) + r by ring])) := by
   -- Move `E` across `(α_ …).hom` via associator naturality (term-mode, so no motive
   -- type-check touches the `.X₁`/`.X₃` defeq junctions).
   have hnat :

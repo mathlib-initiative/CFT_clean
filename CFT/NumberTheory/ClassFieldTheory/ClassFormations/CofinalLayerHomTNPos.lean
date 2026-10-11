@@ -3,13 +3,15 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LayerHomTNPosPerU
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerNakayamaTatePontryagin
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LayerHomTNPosPerU
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.HomLayerReducedInflation
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerNakayamaTatePontryagin
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ReciprocityInflGamma
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.HomLayerReducedInflation
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ReciprocityInflGamma
 
 
 /-!
@@ -50,6 +52,8 @@ is assembled from:
 CONSTRAINTS.  Cycle-safe (`ClassFormations`-local, no `CFT/Duality/` import).  Carries
 `[Module.Finite ℤ A]`, `[Module.Free ℤ A]`.  No new axioms.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Rep Opposite ContinuousCohomology
 

@@ -3,9 +3,11 @@ Whole-group homology dimension shift: the coefficient-preserving iterated
 connecting map of the shiftDown short exact sequence and its base-degree
 injectivity.
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.DimensionShift
+module
 
-import Mathlib.RepresentationTheory.Homological.GroupHomology.LongExactSequence
+public import CFT.RepresentationTheory.Homological.TateCohomology.DimensionShift
+
+public import Mathlib.RepresentationTheory.Homological.GroupHomology.LongExactSequence
 
 /-!
 # Whole-group homology dimension shift `δ^p` over `G`
@@ -52,6 +54,8 @@ the cohomology `cancel_epi`.  See the module's `shiftDownIter_δ_G_mono`.
 -- blueprint.tex foundations:ind-acyclic (Prop. 1.10); foundations:dim-shift;
 --   profinite-cohom:functor-limit (b)
 -/
+
+@[expose] public section
 
 -- Route P (gate p15-finite-refactor-1-6-1): tier defs keep [Fintype]; supply it
 -- automatically from the [Finite] binders below at the tier boundary.

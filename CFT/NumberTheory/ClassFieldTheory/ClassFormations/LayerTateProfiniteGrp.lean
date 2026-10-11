@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LayerTateCompact
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ProfiniteInverseLimit
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LayerTateCompact
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ProfiniteInverseLimit
 
 
 /-!
@@ -35,6 +37,8 @@ the additive-to-multiplicative packaging `ClassFieldTheory.asProfiniteGrp`
 (`ProfiniteInverseLimit.lean`), which is exactly `ProfiniteGrp.of (Multiplicative ·)`
 built from the six additive topological-group instances.
 -/
+
+@[expose] public section
 
 open CategoryTheory ContinuousCohomology Representation
 

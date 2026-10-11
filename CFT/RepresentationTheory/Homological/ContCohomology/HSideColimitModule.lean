@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.HSideColimit
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.LayerTransportSystems
+public import CFT.RepresentationTheory.Homological.ContCohomology.HSideColimit
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.LayerTransportSystems
 
 
 /-!
@@ -42,6 +44,8 @@ purpose). Finality of the reindexing functor (`restrictionIndexFunctor_final`,
 `CategoryTheory.Functor.mapCoconeWhisker` commutes the `mapCocone`/`whisker`
 order so the resulting apex is `(forgetTopModuleCat k).obj (Hⁿ_cont(H, res A))`.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Rep
 

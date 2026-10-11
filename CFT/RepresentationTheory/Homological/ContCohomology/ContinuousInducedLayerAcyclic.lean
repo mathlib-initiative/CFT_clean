@@ -3,12 +3,14 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousDimensionShift
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Induced
+public import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousDimensionShift
 
-import Mathlib.Topology.LocallyConstant.Basic
-import Mathlib.Topology.Algebra.Group.Quotient
+public import CFT.RepresentationTheory.Homological.TateCohomology.Induced
+
+public import Mathlib.Topology.LocallyConstant.Basic
+public import Mathlib.Topology.Algebra.Group.Quotient
 
 /-!
 # Part 7: the layer middle term `(contInd A)^V` is finite-coinduced, hence `U/V`-acyclic
@@ -49,6 +51,8 @@ The only extra ingredient over the full-function analogue
 Acyclicity is then Shapiro/coinduced acyclicity
 (`TateCohomology.isZero_groupCohomology_res_of_isInduced`).
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits ContinuousMap
 open TateCohomology (ind IsInduced isZero_groupCohomology_res_of_isInduced)

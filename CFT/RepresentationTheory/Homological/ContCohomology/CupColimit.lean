@@ -3,15 +3,17 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.FiniteLayers
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.ModuleColimit
+public import CFT.RepresentationTheory.Homological.ContCohomology.FiniteLayers
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.Basic
+public import CFT.RepresentationTheory.Homological.ContCohomology.ModuleColimit
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.Cohomology
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.Basic
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.ChangeOfGroup
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.Cohomology
+
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.ChangeOfGroup
 
 
 /-!
@@ -57,6 +59,8 @@ body of theory beyond the layer-level coefficient map:
 `CFT/ProfiniteCohomology/FiniteLayers.lean`; the monoidal `⊗` and `tensor_ρ` /
 `tprod_apply` from `Mathlib/RepresentationTheory/Rep/Basic.lean`.
 -/
+
+@[expose] public section
 
 open CategoryTheory MonoidalCategory Rep Representation TensorProduct
 

@@ -3,11 +3,13 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RelativeHomTN
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FiniteNakayamaTatePontryagin
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RelativeHomTN
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RelativeTNFaithfulPontryagin
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FiniteNakayamaTatePontryagin
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RelativeTNFaithfulPontryagin
 
 
 /-!
@@ -32,6 +34,8 @@ What remains here are the honest reduction-step `MulEquiv` helpers
 `[Module.Free ℤ A]` and `[Module.Finite ℤ A]` are carried exactly; no new axioms.
 -/
 
+@[expose] public section
+
 open CategoryTheory Rep TateCohomology TateCohomology ContinuousCohomology
 
 namespace ClassFieldTheory
@@ -40,7 +44,7 @@ namespace ClassFieldTheory
 -- locally via Fintype.ofFinite (proof-irrelevance defeq, Route-P idiom).
 -- A named private local instance replaces port-source's file-level
 -- `attribute [local instance] Fintype.ofFinite` (PORT_STANDARD rule 1).
-private noncomputable local instance instFintypeOfFiniteRelativeHomTNPontryagin
+noncomputable local instance instFintypeOfFiniteRelativeHomTNPontryagin
     (α : Type*) [Finite α] :
     Fintype α :=
   Fintype.ofFinite α

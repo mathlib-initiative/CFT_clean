@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNPos
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.HomLayerReductionEquivNat
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNPos
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.HomLayerReductionEquivNat
 
 
 /-!
@@ -51,6 +53,8 @@ reuses the same two building blocks:
   reduced Hom-side transition `cofinalHomSidePosLayerReducedHomTransition` on the
   target.
 -/
+
+@[expose] public section
 
 open CategoryTheory Rep Opposite ContinuousCohomology
 open ContinuousCohomology (IsDiscrete IsFixedBy inflationMap)

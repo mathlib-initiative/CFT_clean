@@ -3,11 +3,13 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import Mathlib.GroupTheory.Torsion
-import Mathlib.GroupTheory.OrderOfElement
-import Mathlib.Data.ZMod.Basic
-import Mathlib.Data.Nat.Factorization.Basic
-import Mathlib.Data.Int.GCD
+module
+
+public import Mathlib.GroupTheory.Torsion
+public import Mathlib.GroupTheory.OrderOfElement
+public import Mathlib.Data.ZMod.Basic
+public import Mathlib.Data.Nat.Factorization.Basic
+public import Mathlib.Data.Int.GCD
 
 /-!
 # The `p`-primary transfer engine
@@ -31,6 +33,8 @@ We reuse Mathlib's `AddCommGroup.primaryComponent M p : AddSubgroup M`
 (`Mathlib/GroupTheory/Torsion.lean`) throughout; the `p`-primary part is never
 redefined here.
 -/
+
+@[expose] public section
 
 namespace TateCohomology
 

@@ -24,3 +24,6 @@ name = "CFT"
 # Build every module under CFT/, not only what CFT.lean imports: ported modules are reachable
 # through their part aggregators only at the end of the port, and the gate must check them.
 globs = ["CFT.+"]
+# Every CFT module uses the Lean module system (matching Mathlib master). Require it so Lake warns
+# on any non-module file imported into this library, and so downstream consumers must be modules too.
+requiresModuleSystem = true

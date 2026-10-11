@@ -3,7 +3,9 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.CompleteStandardComplex
+module
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.CompleteStandardComplex
 
 
 /-!
@@ -24,6 +26,8 @@ functor (`Rep.epi_iff_surjective`, `Rep.mono_iff_injective`):
 These two theorems discharge the `augmentation_epi` / `coaugmentation_mono`
 fields of `completeStandardResolution` (CompleteResolutionInstances.lean).
 -/
+
+@[expose] public section
 
 -- Route P (gate p15-finite-refactor-1-6-1): tier defs keep [Fintype]; supply it
 -- automatically from the [Finite] binders below at the tier boundary.

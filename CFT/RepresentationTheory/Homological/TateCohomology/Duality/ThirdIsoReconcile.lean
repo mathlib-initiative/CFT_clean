@@ -3,11 +3,13 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.DeflationChainMapNeg
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.TateGroupIso
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.DeflationChainMapNeg
 
-import CFT.RepresentationTheory.Homological.ContCohomology.Homology
+public import CFT.RepresentationTheory.Homological.TateCohomology.TateGroupIso
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.Homology
 
 
 /-!
@@ -51,6 +53,8 @@ and the bridge produces `groupHomology.map e.symm.toMonoidHom …`, i.e.
 Faithful to blueprint `foundations:inf` (Def. 1.15) and
 `profinite-cohom:deflation`.
 -/
+
+@[expose] public section
 
 open CategoryTheory Rep Representation
 open ContinuousCohomology TateCohomology

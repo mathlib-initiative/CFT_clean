@@ -3,11 +3,13 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.FiniteLayerCompact
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.ModifiedHomologyZero
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.FiniteLayerCompact
 
-import CFT.Algebra.Homology.ShortComplex.ModuleCat
+public import CFT.RepresentationTheory.Homological.ContCohomology.ModifiedHomologyZero
+
+public import CFT.Algebra.Homology.ShortComplex.ModuleCat
 
 /-!
 # Duality — single-complex presentation bridge at degree `i = -1`
@@ -40,13 +42,15 @@ degree `-2 → -1 → 0` `homologyIsoSc'` is the identity.
 Faithful to blueprint `profinite-cohom:homology-rk` / `dual:topological-pairing`.
 -/
 
+@[expose] public section
+
 open CategoryTheory ContinuousCohomology groupHomology
 
 namespace TateCohomology
 
 /-- Module-local `Fintype` from `Finite` (replaces the blanket
 `attribute [local instance] Fintype.ofFinite`; `TechDebt.md` rule-1 recipe). -/
-private noncomputable local instance instFintypeOfFinitePresentationBridgeNegOne (α : Type*)
+noncomputable local instance instFintypeOfFinitePresentationBridgeNegOne (α : Type*)
     [Finite α] : Fintype α :=
   Fintype.ofFinite α
 

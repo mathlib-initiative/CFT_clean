@@ -3,13 +3,15 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ProfinitePSylow
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.TateConnecting
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ProfinitePSylow
 
-import CFT.RepresentationTheory.Homological.ContCohomology.TateProfiniteZeroInvLim
+public import CFT.RepresentationTheory.Homological.ContCohomology.TateConnecting
 
-import CFT.RepresentationTheory.Homological.ContCohomology.TateFunctor
+public import CFT.RepresentationTheory.Homological.ContCohomology.TateProfiniteZeroInvLim
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.TateFunctor
 
 
 /-!
@@ -52,6 +54,8 @@ Then the concrete degree-`0` bridge chains this with the existing isos
 -- blueprint.tex profinite-cohom:topology (ii) (`Ĥ⁰(G,A)(p) ≅ A^G ⊗ ℤ_p`)
 -- blueprint.tex profinite-cohom:norm-padic-cofinal
 -/
+
+@[expose] public section
 
 open CategoryTheory
 open scoped TensorProduct
@@ -142,18 +146,18 @@ open ClassFieldTheory
 -- `@[implicit_reducible]`: a transparent wrapper — the known map `QuotientAddGroup.map (B_ l) (B_
 -- m) (AddMonoidHom.id B) _`.
 @[implicit_reducible]
-private noncomputable def bTrans {l m : Λ} (h : B_ l ≤ B_ m) :
+noncomputable def bTrans {l m : Λ} (h : B_ l ≤ B_ m) :
     (B ⧸ B_ l) →+ (B ⧸ B_ m) :=
   QuotientAddGroup.map (B_ l) (B_ m) (AddMonoidHom.id B)
     (by rw [AddSubgroup.comap_id]; exact h)
 
 omit [∀ l, Finite (B ⧸ B_ l)] in
-private theorem mem_invLim_iff' (f : ∀ l, B ⧸ B_ l) :
+theorem mem_invLim_iff' (f : ∀ l, B ⧸ B_ l) :
     f ∈ invLim B_ ↔ ∀ l m (h : B_ l ≤ B_ m), bTrans B_ h (f l) = f m :=
   Iff.rfl
 
 omit [Fact p.Prime] [∀ l, Finite (B ⧸ B_ l)] in
-private theorem mem_invLimPrimary_iff'
+theorem mem_invLimPrimary_iff'
     (g : ∀ l, ↥(AddCommGroup.primaryComponent (B ⧸ B_ l) p)) :
     g ∈ invLimPrimary B_ p
       ↔ ∀ l m (h : B_ l ≤ B_ m), bTrans B_ h (g l : B ⧸ B_ l) = (g m : B ⧸ B_ m) :=
@@ -163,7 +167,7 @@ variable {B_ p}
 
 omit [∀ l, Finite (B ⧸ B_ l)] in
 /-- Coercion of an `↥(invLim B_)` element commutes with `nsmul`, componentwise. -/
-private theorem invLim_coe_nsmul (Y : ↥(invLim B_)) (m : ℕ) (l : Λ) :
+theorem invLim_coe_nsmul (Y : ↥(invLim B_)) (m : ℕ) (l : Λ) :
     ((m • Y : ↥(invLim B_)) : ∀ l, B ⧸ B_ l) l = m • (Y : ∀ l, B ⧸ B_ l) l := by
   induction m with
   | zero => simp
@@ -200,7 +204,7 @@ omit [Fact p.Prime] [∀ l, Finite (B ⧸ B_ l)] in
 /-- Layerwise `m`-th roots of a compatible `p`-primary thread are compatible: for `m` coprime
 to `p`, if `bTrans (m • y_l) = m • y_{m'}` then `bTrans y_l = y_{m'}`, since `m•` is
 injective on `p`-primary elements (`nsmul_primary_eq_zero`). -/
-private theorem bTrans_eq_of_nsmul_eq (hp : p.Prime) {m : ℕ} (hpm : ¬ p ∣ m) {l m' : Λ}
+theorem bTrans_eq_of_nsmul_eq (hp : p.Prime) {m : ℕ} (hpm : ¬ p ∣ m) {l m' : Λ}
     (h : B_ l ≤ B_ m') (yl : ↥(AddCommGroup.primaryComponent (B ⧸ B_ l) p))
     (ym : ↥(AddCommGroup.primaryComponent (B ⧸ B_ m') p))
     (key : bTrans B_ h (m • (yl : B ⧸ B_ l)) = m • (ym : B ⧸ B_ m')) :
@@ -550,7 +554,7 @@ omit [TotallyDisconnectedSpace G] in
 -- invariants carrier `↥A.ρ.invariants` (over a general commutative ring `k`,
 -- which avoids the `k = ℤ` module diamond that appears when the invariants of a
 -- `Rep ℤ G` are named directly).
-private theorem exists_of_mem_normFiltration (A : Rep k G) (V : OpenNormalSubgroup G)
+theorem exists_of_mem_normFiltration (A : Rep k G) (V : OpenNormalSubgroup G)
     {w : ↥A.ρ.invariants} (hw : w ∈ normFiltration A V) :
     ∃ y, invariantsOfInvariantsAddHom A (V : Subgroup G)
         (tateNormToInvariants (Rep.quotientToInvariants A (V : Subgroup G)) y) = w := by
@@ -561,7 +565,7 @@ private theorem exists_of_mem_normFiltration (A : Rep k G) (V : OpenNormalSubgro
   exact ⟨y, rfl⟩
 
 omit [TotallyDisconnectedSpace G] in
-private theorem mem_normFiltration_of (B : Rep k G) (V : OpenNormalSubgroup G)
+theorem mem_normFiltration_of (B : Rep k G) (V : OpenNormalSubgroup G)
     (y' : (Rep.quotientToInvariants B (V : Subgroup G)).V) :
     invariantsOfInvariantsAddHom B (V : Subgroup G)
         (tateNormToInvariants (Rep.quotientToInvariants B (V : Subgroup G)) y')
@@ -945,7 +949,7 @@ theorem invLimPrimary_equiv_invLim_ker_naturality [Fact p.Prime]
 omit [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
 /-- The `p`-adic filtration `Q_{A^G} n = range ((p:ℤ)^n • ·)` is antitone: for
 `a ≤ b`, `Q_{A^G} b ≤ Q_{A^G} a` (since `p^b • x = p^a • (p^{b-a} • x)`). -/
-private theorem padicFiltration_antitone {a b : ℕ} (hab : a ≤ b) :
+theorem padicFiltration_antitone {a b : ℕ} (hab : a ≤ b) :
     AddMonoidHom.range ((smulAddHom ℤ A.ρ.invariants) ((p : ℤ) ^ b))
       ≤ AddMonoidHom.range ((smulAddHom ℤ A.ρ.invariants) ((p : ℤ) ^ a)) := by
   rintro _ ⟨x, rfl⟩

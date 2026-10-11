@@ -3,65 +3,67 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.AStationaryLeg
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.Axioms
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.AStationaryLeg
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.AStationaryLeg
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.Axioms
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.HomStationaryLeg
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.AStationaryLeg
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FiniteLayerDegOneTNPontryagin
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.HomStationaryLeg
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.InvMap
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FiniteLayerDegOneTNPontryagin
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LayerHomTNNatural
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.InvMap
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NakayamaTatePosColimitLeg
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LayerHomTNNatural
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NakayamaTateNonposLimitLeg
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NakayamaTatePosColimitLeg
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NakayamaTateNonposLimitLegConeLeg
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NakayamaTateNonposLimitLeg
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NakayamaTateProfiniteTarget
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NakayamaTateNonposLimitLegConeLeg
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.PontryaginColimitLimitGeneral
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NakayamaTateProfiniteTarget
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.PontryaginLimitColimit
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.PontryaginColimitLimitGeneral
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ReciprocityLayerData
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.PontryaginLimitColimit
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ReciprocityLayerProj
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ReciprocityLayerData
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ReciprocityInflationBridge
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ReciprocityLayerProj
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ReciprocityDomainBridge
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ReciprocityInflationBridge
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ReciprocityInflGamma
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ReciprocityDomainBridge
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ReciprocityRecNaturality
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ReciprocityInflGamma
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateProfiniteZeroIsoQuot
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ReciprocityRecNaturality
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UniversalNorms
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateProfiniteZeroIsoQuot
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UniversalNormLimits
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UniversalNorms
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.WholeGroupLayers
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UniversalNormLimits
 
-import CFT.NumberTheory.ClassFieldTheory.FiniteReciprocity.Reciprocity
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.WholeGroupLayers
 
-import CFT.NumberTheory.ClassFieldTheory.FiniteReciprocity.Inflation
+public import CFT.NumberTheory.ClassFieldTheory.FiniteReciprocity.Reciprocity
 
-import CFT.RepresentationTheory.Homological.ContCohomology.Abelianization
+public import CFT.NumberTheory.ClassFieldTheory.FiniteReciprocity.Inflation
 
-import CFT.RepresentationTheory.Homological.ContCohomology.FunctorLimit
+public import CFT.RepresentationTheory.Homological.ContCohomology.Abelianization
 
-import CFT.RepresentationTheory.Homological.ContCohomology.HMinusTwoAbelianization
+public import CFT.RepresentationTheory.Homological.ContCohomology.FunctorLimit
 
-import CFT.RepresentationTheory.Homological.ContCohomology.HTwoProfiniteZ
+public import CFT.RepresentationTheory.Homological.ContCohomology.HMinusTwoAbelianization
 
-import CFT.RepresentationTheory.Homological.ContCohomology.TateFunctor
+public import CFT.RepresentationTheory.Homological.ContCohomology.HTwoProfiniteZ
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.TateFunctor
 
 
 /-!
@@ -118,6 +120,8 @@ map is treated additively (`Additive (·)ᵃᵇ`), matching the finite-layer map
 codomain is `Additive (Abelianization (G/U))`; multiplicatively it is
 `Additive.toMul ∘ rec : C^G → Gᵃᵇ`.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Rep groupCohomology
 open ContinuousCohomology.profiniteAbelianization

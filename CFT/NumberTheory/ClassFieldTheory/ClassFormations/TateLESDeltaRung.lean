@@ -3,15 +3,17 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESFiveLemmaPackage
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.Cup.Compat
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESFiveLemmaPackage
 
-import CFT.RepresentationTheory.Homological.ContCohomology.Cup.TatePosDeltaReconcile
+public import CFT.RepresentationTheory.Homological.ContCohomology.Cup.Compat
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.TopologicalDual
+public import CFT.RepresentationTheory.Homological.ContCohomology.Cup.TatePosDeltaReconcile
 
-import CFT.RepresentationTheory.Homological.ContCohomology.TatePositiveExact
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.TopologicalDual
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.TatePositiveExact
 
 
 /-!
@@ -70,6 +72,8 @@ finiteness of the mapped terms, and the connecting-map trivializing subgroup —
 carried exactly.  No hypothesis is weakened, dropped, or added beyond the compat
 node's (plus the discreteness of `SA` used by the ladder's `tateProfiniteδPosDisc`
 and the θ-corner incarnation data). -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
 open ContinuousCohomology Representation

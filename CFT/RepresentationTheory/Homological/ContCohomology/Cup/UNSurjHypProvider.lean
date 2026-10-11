@@ -3,13 +3,15 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.Cup.HomLayerFinGen
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNSurjectivityColumn
+public import CFT.RepresentationTheory.Homological.ContCohomology.Cup.HomLayerFinGen
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNNonposRecon
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNSurjectivityColumn
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.TateAssocShiftRight
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNNonposRecon
+
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.TateAssocShiftRight
 
 
 /-!
@@ -59,6 +61,8 @@ torsion).
 * `pre_app_hom_apply` (`CofinalLayerHomTNNonposRecon`) — `MonoidalClosed.pre` acts by
   precomposition on internal-hom vectors.
 -/
+
+@[expose] public section
 
 open CategoryTheory MonoidalClosed Representation
 open ContinuousCohomology ClassFieldTheory TateCohomology

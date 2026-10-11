@@ -3,13 +3,15 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.ShapiroHomologyIsoOpCancelUp
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.CompleteStandardHomologyIsoGroupHomology
+public import CFT.RepresentationTheory.Homological.TateCohomology.ShapiroHomologyIsoOpCancelUp
 
-import CFT.RepresentationTheory.Homological.TateCohomology.TateGroupIso
+public import CFT.RepresentationTheory.Homological.TateCohomology.CompleteStandardHomologyIsoGroupHomology
 
-import CFT.RepresentationTheory.Homological.TateCohomology.HomologyRestrictionShapiroStandardBridge
+public import CFT.RepresentationTheory.Homological.TateCohomology.TateGroupIso
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.HomologyRestrictionShapiroStandardBridge
 
 
 /-!
@@ -63,6 +65,8 @@ deg `-2`) duality **on the restricted resolution**, tracked in the child task.
 -- blueprint.tex foundations:restr-complete (Lemma 1.19), foundations:shapiro (Prop. 1.13),
 -- foundations:tate-def (Def. 1.11)
 -/
+
+@[expose] public section
 
 attribute [local instance] Fintype.ofFinite
 

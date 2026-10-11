@@ -3,7 +3,9 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NormImageChainsTermLimit
+module
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NormImageChainsTermLimit
 
 
 /-!
@@ -47,6 +49,8 @@ chain-term limit's universal property.
 `HomologicalComplex.iCycles`, `cyclesMap_i`, `liftCycles`, `liftCycles_i`,
 `iCycles_d`, `Mono (iCycles)`; `HomologicalComplex.Hom.comm`.
 -/
+
+@[expose] public section
 
 open CategoryTheory Representation ContinuousCohomology
 open scoped Finsupp
@@ -190,7 +194,7 @@ variable (U : OpenNormalSubgroup G) [Finite (G ⧸ U.toSubgroup)] (n : ℕ)
 /-- The degree of the target of the differential out of `Cₙ` in the chain complex
 `inhomogeneousChains` (a `ChainComplex`, `ComplexShape.down ℕ`): `m = n - 1`
 (and `m = 0` for `n = 0`). -/
-private noncomputable abbrev cycM (n : ℕ) : ℕ := (ComplexShape.down ℕ).next n
+noncomputable abbrev cycM (n : ℕ) : ℕ := (ComplexShape.down ℕ).next n
 
 /-- The chain-term cone (degree `n`) obtained from a cone `s` over the cycle
 diagram by post-composing every leg with the kernel inclusion `iCycles`

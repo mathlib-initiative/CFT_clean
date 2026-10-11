@@ -3,7 +3,9 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ResidualNormImageHomologyCompact
+module
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ResidualNormImageHomologyCompact
 
 
 /-!
@@ -45,6 +47,8 @@ side (where closedness is derived from `IsLevelCompact` via
 closedness only as this hypothesis, so it is genuine (not a strengthening beyond
 the blueprint, whose flexibility setting assumes `A(W)` are closed submodules).
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Representation ContinuousCohomology TateCohomology
 

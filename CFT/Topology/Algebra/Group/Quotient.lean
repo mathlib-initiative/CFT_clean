@@ -3,8 +3,10 @@ Copyright (c) 2026 Richard Hill. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Richard Hill, CFT contributors
 -/
-import Mathlib.Topology.Algebra.ContinuousMonoidHom
-import Mathlib.Topology.Algebra.Group.Quotient
+module
+
+public import Mathlib.Topology.Algebra.ContinuousMonoidHom
+public import Mathlib.Topology.Algebra.Group.Quotient
 
 /-!
 # For Mathlib: the quotient map as a continuous monoid homomorphism
@@ -16,6 +18,8 @@ see `TechDebt.md` Part III §C12).  `QuotientTopGroup.map`, the continuous twin 
 
 **Delete this file when the bump containing the PR lands.**
 -/
+
+@[expose] public section
 
 namespace QuotientGroup
 

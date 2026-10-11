@@ -3,11 +3,13 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.HomLayerCoeffReduction
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.InflationRestrictionGroupChange
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.HomLayerCoeffReduction
 
-import CFT.RepresentationTheory.Homological.TateCohomology.TateGroupIso
+public import CFT.RepresentationTheory.Homological.TateCohomology.InflationRestrictionGroupChange
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.TateGroupIso
 
 
 /-!
@@ -54,6 +56,8 @@ coefficients `C : Rep ℤ G`, and open normal subgroups `U, K, W_U, W_K` with
   inflation, so the square child (`class-formations-8-3-1-1-1-1-4-1-1-2`) can
   reduce cleanly to `TateCohomology.inf_change_of_group` at ordinary level.
 -/
+
+@[expose] public section
 
 open CategoryTheory Rep
 

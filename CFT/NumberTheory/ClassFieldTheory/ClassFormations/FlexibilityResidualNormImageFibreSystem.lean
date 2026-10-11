@@ -3,14 +3,16 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import Mathlib.CategoryTheory.Filtered.Basic
-import Mathlib.CategoryTheory.Category.Preorder
-import Mathlib.CategoryTheory.Limits.Cones
-import Mathlib.Algebra.Category.ModuleCat.Limits
-import Mathlib.Order.LatticeIntervals
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FlexibilityUNCarrierBridge
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NormImageHomologyFibreSystem
+public import Mathlib.CategoryTheory.Filtered.Basic
+public import Mathlib.CategoryTheory.Category.Preorder
+public import Mathlib.CategoryTheory.Limits.Cones
+public import Mathlib.Algebra.Category.ModuleCat.Limits
+public import Mathlib.Order.LatticeIntervals
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FlexibilityUNCarrierBridge
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NormImageHomologyFibreSystem
 
 
 /-!
@@ -56,6 +58,8 @@ inclusions `residualNormImageTowerIncl` (`N_{U/W} A(W) ↪ N_{U/V} A(V)` for
 `groupHomology.map`, `groupHomology.map_id`, `groupHomology.map_id_comp`; mirrors
 `NormImageHomologyFibreSystem.lean` / `exists_limit_lift_over_class`.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Representation ContinuousCohomology TateCohomology
 

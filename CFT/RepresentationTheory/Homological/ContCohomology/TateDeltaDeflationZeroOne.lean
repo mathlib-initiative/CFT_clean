@@ -3,11 +3,13 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.TateDeltaDeflationNegOne
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.FiniteLayers
+public import CFT.RepresentationTheory.Homological.ContCohomology.TateDeltaDeflationNegOne
 
-import CFT.RepresentationTheory.Homological.ContCohomology.DeflationH0Seam
+public import CFT.RepresentationTheory.Homological.ContCohomology.FiniteLayers
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.DeflationH0Seam
 
 
 /-!
@@ -43,6 +45,8 @@ This module supplies:
 This is `profinite-cohom-tatedelta-deg01-square`.
 -/
 
+@[expose] public section
+
 universe u
 
 open CategoryTheory Rep Representation CategoryTheory.Limits
@@ -58,7 +62,7 @@ section TateDeltaDeflationZeroOne
 -- A named `local instance` is `instanceReducible`, so it unfolds at `.implicit` transparency and
 -- the statements below stay defeq-interchangeable with the `Fintype.ofFinite _` spelling used by
 -- the neighbouring modules (same idiom as `TateDeltaDeflationNegOne.lean`).
-private noncomputable local instance instFintypeOfFiniteTateDeltaDeflZeroOne (α : Type*)
+noncomputable local instance instFintypeOfFiniteTateDeltaDeflZeroOne (α : Type*)
     [Finite α] : Fintype α :=
   Fintype.ofFinite α
 

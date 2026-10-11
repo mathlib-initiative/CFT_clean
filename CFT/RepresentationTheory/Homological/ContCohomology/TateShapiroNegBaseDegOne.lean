@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.HomologyRestrictionShapiroDegOneKernel
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.TateShapiroNegDesc
+public import CFT.RepresentationTheory.Homological.ContCohomology.HomologyRestrictionShapiroDegOneKernel
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.TateShapiroNegDesc
 
 
 /-!
@@ -40,13 +42,15 @@ rewriting is needed beyond applying the kernel.
 -- blueprint.tex foundations:shapiro (Prop. 1.13), foundations:tate-def (Def. 1.11)
 -/
 
+@[expose] public section
+
 open CategoryTheory TateCohomology
 
 namespace ContinuousCohomology
 
 -- Named replacement for `attribute [local instance] Fintype.ofFinite` (port standard rule 1):
 -- `tateSh` and `tateNegIsoHomology` bind `[Fintype G]`, the statement only `[Finite G]`.
-private noncomputable local instance instFintypeOfFiniteTateShapiroNegBaseDegOne (α : Type*)
+noncomputable local instance instFintypeOfFiniteTateShapiroNegBaseDegOne (α : Type*)
     [Finite α] : Fintype α :=
   Fintype.ofFinite α
 

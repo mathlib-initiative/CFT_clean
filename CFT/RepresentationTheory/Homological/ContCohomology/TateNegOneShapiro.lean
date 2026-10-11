@@ -8,11 +8,13 @@ Authors: CFT contributors
 -- anchored by the kept-[Fintype] Foundations bridges CompleteResolutionTateBridge{Zero,NegOne};
 -- migrating it to [Finite]+ofFinite breaks those defeq consumers in-session (machine-checked
 -- 2026, TateCohomologyZero->CompleteResolutionTateBridgeZero:93,185). Collected by -6-4/-10 sweep.
-import CFT.RepresentationTheory.Homological.ContCohomology.ModifiedHomologyZero
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.TateChangeOfGroup
+public import CFT.RepresentationTheory.Homological.ContCohomology.ModifiedHomologyZero
 
-import Mathlib.RepresentationTheory.Coinduced
+public import CFT.RepresentationTheory.Homological.TateCohomology.TateChangeOfGroup
+
+public import Mathlib.RepresentationTheory.Coinduced
 
 /-!
 # Degree-`(-1)` Tate-Shapiro / coinduction norm-kernel map
@@ -55,6 +57,8 @@ the bridge lemma required by `profinite-cohom-18-5-2-1-1-3-1-1`
   and presentation identities from modules that import this one).
   -- blueprint.tex foundations:tate-cor-res (Prop. 1.20) — degree-(-1) Tate-Shapiro
 -/
+
+@[expose] public section
 
 open CategoryTheory Rep Representation groupCohomology groupHomology
 open TateCohomology

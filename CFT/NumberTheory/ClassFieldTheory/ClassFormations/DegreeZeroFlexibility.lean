@@ -3,21 +3,23 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESDefs
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RestrictedDeflation
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESDefs
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RestrictedDeflationTransition
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RestrictedDeflation
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UniversalNorms
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RestrictedDeflationTransition
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UniversalNormLimits
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UniversalNorms
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UniversalNormColumns
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UniversalNormLimits
 
-import CFT.RepresentationTheory.Homological.ContCohomology.Tate
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UniversalNormColumns
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateProfiniteZeroIsoQuot
+public import CFT.RepresentationTheory.Homological.ContCohomology.Tate
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateProfiniteZeroIsoQuot
 
 
 /-!
@@ -79,6 +81,8 @@ column model `layerTateZero` / `tateZeroTransition` (`UniversalNormColumns` /
 `UniversalNormLimits`), and `Submodule.mapQ` for the quotient transitions,
 mirroring `tateZeroTransition` verbatim on the submodule family `A(U) ⊆ A^U`.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
 open ContinuousCohomology

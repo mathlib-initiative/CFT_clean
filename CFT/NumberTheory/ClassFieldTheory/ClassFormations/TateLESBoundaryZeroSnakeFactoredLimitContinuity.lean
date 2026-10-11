@@ -3,15 +3,17 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnakeTargetTopology
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnakeSourceTopology
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnakeTargetTopology
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnakeDeltaContinuity
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnakeSourceTopology
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNFlexibilityLimitTopology
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnakeDeltaContinuity
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNSurjectivityColumnCofinal
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNFlexibilityLimitTopology
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNSurjectivityColumnCofinal
 
 
 /-!
@@ -82,6 +84,8 @@ cofinality Leg 3) are strictly smaller, self-contained continuity facts.
 `unNormImageSurjProperty_ι_initial`; the cofinality leg pattern
 `tateδLESNeg_leg3_continuous` (`TateLESBoundaryNegContinuity.lean`).
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Representation ContinuousCohomology
   TateCohomology

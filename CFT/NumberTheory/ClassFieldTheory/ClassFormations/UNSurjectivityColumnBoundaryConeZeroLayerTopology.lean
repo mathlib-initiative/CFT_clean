@@ -3,15 +3,17 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNSurjectivityColumnBoundaryConeZero
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNResidualFaithfulLayerCompact
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNSurjectivityColumnBoundaryConeZero
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNResidualInvariantsCompact
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNResidualFaithfulLayerCompact
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DegreeZeroFlexibilityResidualCompact
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNResidualInvariantsCompact
 
-import CFT.Algebra.Homology.ShortComplex.ModuleCat
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DegreeZeroFlexibilityResidualCompact
+
+public import CFT.Algebra.Homology.ShortComplex.ModuleCat
 
 /-!
 # Part 9: the degree-`0` flexibility-layer topology on `layerTateZeroSub`
@@ -77,6 +79,8 @@ No new axioms; `lake build` must succeed.
 `normSubmodule_map_ofEq`, `groupCohomology.cochainsIso₀`/`comp_d₀₁_eq`,
 `Submodule.isQuotientMap_mkQ`, `Submodule.t3_quotient_of_isClosed`.
 -/
+
+@[expose] public section
 
 open CategoryTheory ContinuousCohomology Representation
 

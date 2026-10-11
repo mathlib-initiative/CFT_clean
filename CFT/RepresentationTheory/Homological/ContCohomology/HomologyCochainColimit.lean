@@ -2,7 +2,9 @@
 Copyright (c) 2026 CFT project. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.FunctorLimit
+module
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.FunctorLimit
 
 
 /-!
@@ -22,6 +24,8 @@ Combining the two, this file passes the chain-level colimit through homology: th
 image of `finiteLayerCochainCocone M` under the degree-`n` homology functor is
 again a colimit cocone, i.e. `varinjlim_U Hⁿ(C^•(G ⧸ U, M^U)) ≅ Hⁿ(C^•(G, M))`.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
 

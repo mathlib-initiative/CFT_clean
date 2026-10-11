@@ -3,34 +3,36 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.LayerShortExact
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.TateLayerDeltaSquare
+public import CFT.RepresentationTheory.Homological.ContCohomology.LayerShortExact
 
-import CFT.RepresentationTheory.Homological.ContCohomology.TateProfiniteNormMult
+public import CFT.RepresentationTheory.Homological.ContCohomology.TateLayerDeltaSquare
 
-import CFT.RepresentationTheory.Homological.ContCohomology.PadicKrull
+public import CFT.RepresentationTheory.Homological.ContCohomology.TateProfiniteNormMult
 
-import CFT.RepresentationTheory.Homological.ContCohomology.TateDeltaDeflationNegOne
+public import CFT.RepresentationTheory.Homological.ContCohomology.PadicKrull
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Tate
+public import CFT.RepresentationTheory.Homological.ContCohomology.TateDeltaDeflationNegOne
 
-import CFT.RepresentationTheory.Homological.TateCohomology.ChangeCompat
+public import CFT.RepresentationTheory.Homological.TateCohomology.Tate
 
-import CFT.RepresentationTheory.Homological.TateCohomology.InflationRestriction
+public import CFT.RepresentationTheory.Homological.TateCohomology.ChangeCompat
 
-import Mathlib.CategoryTheory.Limits.Final
-import Mathlib.Algebra.Category.ModuleCat.ChangeOfRings
-import Mathlib.NumberTheory.Padics.PadicIntegers
-import Mathlib.RepresentationTheory.Homological.GroupCohomology.LongExactSequence
-import Mathlib.Algebra.Category.ModuleCat.Descent
-import Mathlib.RingTheory.RingHom.Flat
-import Mathlib.RingTheory.Flat.TorsionFree
-import Mathlib.RingTheory.TensorProduct.Finite
-import Mathlib.CategoryTheory.Abelian.Exact
+public import CFT.RepresentationTheory.Homological.TateCohomology.InflationRestriction
+
+public import Mathlib.CategoryTheory.Limits.Final
+public import Mathlib.Algebra.Category.ModuleCat.ChangeOfRings
+public import Mathlib.NumberTheory.Padics.PadicIntegers
+public import Mathlib.RepresentationTheory.Homological.GroupCohomology.LongExactSequence
+public import Mathlib.Algebra.Category.ModuleCat.Descent
+public import Mathlib.RingTheory.RingHom.Flat
+public import Mathlib.RingTheory.Flat.TorsionFree
+public import Mathlib.RingTheory.TensorProduct.Finite
+public import Mathlib.CategoryTheory.Abelian.Exact
 -- BUMP (bump-final-green-16): E.8 family — `IsColimit.eq_iff'` lives here and the module is no
 -- longer re-exported through CFT's import closure at `b0df0c4b`.
-import Mathlib.CategoryTheory.Limits.ConcreteCategory.Filtered
+public import Mathlib.CategoryTheory.Limits.ConcreteCategory.Filtered
 
 /-!
 # Part 7: the negative/integral profinite Tate connecting map `δ` (`i ≤ -1`)
@@ -78,6 +80,8 @@ restricted natural transformation) is proved in
 `tateProfiniteConnectingNatTrans` (closing `profinite-cohom-5-2-1-1`) from the
 deflation and compatible-pair δ-compatibilities.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Rep TateCohomology
 open scoped ChangeOfRings

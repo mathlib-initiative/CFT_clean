@@ -3,13 +3,15 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNPosResidualNTRecon
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.FiniteLayers
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNPosResidualNTRecon
 
-import CFT.RepresentationTheory.Homological.ContCohomology.LayerShortExact
+public import CFT.RepresentationTheory.Homological.ContCohomology.FiniteLayers
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FiniteNakayamaTatePontryaginNatDefl
+public import CFT.RepresentationTheory.Homological.ContCohomology.LayerShortExact
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FiniteNakayamaTatePontryaginNatDefl
 
 
 /-!
@@ -69,6 +71,8 @@ Deliverable (B) (`IsFundamentalClass` cocycle-transport reconciliation) of task
 `-3-2-1` is filed as the child `-3-2-1-1`.
 -/
 
+@[expose] public section
+
 open CategoryTheory CategoryTheory.Limits MonoidalCategory groupCohomology Rep
 open TateCohomology TateCohomology ClassFieldTheory ContinuousCohomology
 
@@ -79,7 +83,7 @@ namespace ClassFieldTheory
 -- Finite refactor (p15-finite-refactor-1-1-1, FACT-1): uniform Fintype.ofFinite
 -- A named private local instance replaces port-source's file-level
 -- `attribute [local instance] Fintype.ofFinite` (PORT_STANDARD rule 1).
-private noncomputable local instance instFintypeOfFiniteNakayamaTateNonposResidualNTRecon
+noncomputable local instance instFintypeOfFiniteNakayamaTateNonposResidualNTRecon
     (α : Type*) [Finite α] :
     Fintype α :=
   Fintype.ofFinite α

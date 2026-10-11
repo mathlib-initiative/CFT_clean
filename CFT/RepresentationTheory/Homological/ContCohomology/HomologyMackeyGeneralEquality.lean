@@ -3,14 +3,16 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.HomologyMackeyBaseEquality
+module
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.HomologyMackeyBaseEquality
 
 -- `HomologyMackeySides` was de-entangled from `CorLayerCoeffTransport` (it now imports
 -- `TransportTailNormalForm`); this file uses `corLayerCoeff_homology_transport_tail`
 -- (and siblings) directly, so it must import `CorLayerCoeffTransport` explicitly rather
 -- than relying on the (removed) transitive edge.  Acyclic: `CorLayerCoeffTransport`
 -- does not import this module.
-import CFT.RepresentationTheory.Homological.ContCohomology.CorLayerCoeffTransport
+public import CFT.RepresentationTheory.Homological.ContCohomology.CorLayerCoeffTransport
 
 
 /-!
@@ -83,6 +85,8 @@ identity (all such collapses are refuted — parent chain notes, sessions 12–1
 -- blueprint.tex profinite-cohom:functor-limit (b) (general-`n` Mackey side equality)
 -/
 
+@[expose] public section
+
 open CategoryTheory Rep TateCohomology
 
 namespace ContinuousCohomology
@@ -94,7 +98,7 @@ universe u
 -- letI Fintype.ofFinite instances remain compatible).  The source's file-level
 -- `attribute [local instance] Fintype.ofFinite` is forbidden by the port standard (rule 1);
 -- this named `local instance` replaces it.
-private noncomputable local instance instFintypeOfFiniteHomologyMackeyGeneralEquality (α : Type*)
+noncomputable local instance instFintypeOfFiniteHomologyMackeyGeneralEquality (α : Type*)
     [Finite α] : Fintype α :=
   Fintype.ofFinite α
 

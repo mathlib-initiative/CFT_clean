@@ -8,13 +8,15 @@ Authors: CFT contributors
 -- anchored by the kept-[Fintype] Foundations bridges CompleteResolutionTateBridge{Zero,NegOne};
 -- migrating it to [Finite]+ofFinite breaks those defeq consumers in-session (machine-checked
 -- 2026, TateCohomologyZero->CompleteResolutionTateBridgeZero:93,185). Collected by -6-4/-10 sweep.
-import CFT.RepresentationTheory.Homological.ContCohomology.TateCohomologyZeroCoind
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.TateNegOneShapiro
+public import CFT.RepresentationTheory.Homological.ContCohomology.TateCohomologyZeroCoind
 
-import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolutionRestrictedLift
+public import CFT.RepresentationTheory.Homological.ContCohomology.TateNegOneShapiro
 
-import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolutionTateBridgeNegOne
+public import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolutionRestrictedLift
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolutionTateBridgeNegOne
 
 
 /-!
@@ -22,6 +24,8 @@ import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolutionTat
 
 Scratch/crux module (see task `profinite-cohom-18-5-2-1-1-3-1-1-2-1-1-2-2`).
 -/
+
+@[expose] public section
 
 universe u
 

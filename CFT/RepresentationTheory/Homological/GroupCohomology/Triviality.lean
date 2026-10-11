@@ -3,35 +3,37 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.GroupCohomology.Triviality.Basic
+module
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Triviality.TwoOutOfThreeGeneral
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Triviality.Basic
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Triviality.Sylow
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Triviality.TwoOutOfThreeGeneral
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Triviality.PElementary
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Triviality.Sylow
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Triviality.SubmoduleFreePID
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Triviality.PElementary
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Triviality.SubmoduleFree
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Triviality.SubmoduleFreePID
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Triviality.TorTorsion
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Triviality.SubmoduleFree
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Triviality.FreeResolution
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Triviality.TorTorsion
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Triviality.IhomInvariants
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Triviality.FreeResolution
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Triviality.Step1
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Triviality.IhomInvariants
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Triviality.HomVanish
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Triviality.Step1
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Triviality.Criterion
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Triviality.HomVanish
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Triviality.CriterionGeneral
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Triviality.Criterion
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Triviality.HomTensor
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Triviality.CriterionGeneral
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Triviality.HomTensorTor
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Triviality.HomTensor
+
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Triviality.HomTensorTor
 
 
 /-!
@@ -40,3 +42,5 @@ import CFT.RepresentationTheory.Homological.GroupCohomology.Triviality.HomTensor
 Aggregates the modules of the CFT `Triviality` part (blueprint
 `sec:triviality`): cohomological triviality of `G`-modules.
 -/
+
+@[expose] public section

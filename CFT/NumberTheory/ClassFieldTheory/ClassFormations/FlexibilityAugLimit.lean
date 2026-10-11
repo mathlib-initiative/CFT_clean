@@ -3,7 +3,9 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESDefs
+module
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESDefs
 
 
 /-!
@@ -36,6 +38,8 @@ augSub_le_normKer}` and `FlexibleFamily.{sub, residualRep, residualRep_ρ_coe}`.
 The augmentation submodule is `Representation.Coinvariants.ker` of the residual
 representation, exactly as `augSub` uses it for `A^U`.
 -/
+
+@[expose] public section
 
 open Representation ContinuousCohomology
 

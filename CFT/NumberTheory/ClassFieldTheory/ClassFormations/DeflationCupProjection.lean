@@ -3,19 +3,21 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FiniteNakayamaTatePontryaginNat
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateSurjInflationDelta
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FiniteNakayamaTatePontryaginNat
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.FunctorialTate
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateSurjInflationDelta
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.TateExplicit
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.FunctorialTate
 
-import CFT.NumberTheory.ClassFieldTheory.FiniteReciprocity.Inflation
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.TateExplicit
 
-import CFT.NumberTheory.ClassFieldTheory.FiniteReciprocity.NaturalityGroupIso
+public import CFT.NumberTheory.ClassFieldTheory.FiniteReciprocity.Inflation
 
-import CFT.RepresentationTheory.Homological.ContCohomology.Cup.Basic
+public import CFT.NumberTheory.ClassFieldTheory.FiniteReciprocity.NaturalityGroupIso
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.Cup.Basic
 
 
 /-!
@@ -60,6 +62,8 @@ Source anchors: `blueprint.tex eq:finrec-infl-cup`, `rem:finrec-inflation-lean`,
 `prop:finrec-inflation`, `foundations:inf-res` (Prop. 1.29).
 -/
 
+@[expose] public section
+
 open CategoryTheory MonoidalCategory groupCohomology
 open TateCohomology TateCohomology ClassFieldTheory ContinuousCohomology groupCohomology
 
@@ -69,7 +73,7 @@ namespace ClassFieldTheory
 -- file-level `attribute [local instance] Fintype.ofFinite`, which the port standard (rule 1)
 -- forbids. A named local instance is `instanceReducible`, so statements stay defeq-interchangeable
 -- with the `Fintype.ofFinite _` spelling of the neighbouring modules.
-private noncomputable local instance instFintypeOfFiniteDeflationCupProjection
+noncomputable local instance instFintypeOfFiniteDeflationCupProjection
     (α : Type*) [Finite α] : Fintype α :=
   Fintype.ofFinite α
 

@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.ConcreteLayerTransitionContinuous
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.FiniteLayerCompatSquare
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.ConcreteLayerTransitionContinuous
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.FiniteLayerCompatSquare
 
 
 /-!
@@ -37,6 +39,8 @@ blueprint `dual:topological-pairing`(a) / `profinite-cohom:deflation`.  This is
 the reusable statement consumed by `dual-3-2-3` to build the cofiltered
 `ProfiniteGrp` diagram.
 -/
+
+@[expose] public section
 
 open CategoryTheory Rep ContinuousCohomology ClassFieldTheory
 

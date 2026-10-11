@@ -3,13 +3,15 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.TopologicalDual
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.PrimaryComponent
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.TopologicalDual
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.TopologicalIsoPackaging
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.PrimaryComponent
 
-import Mathlib.Topology.Algebra.Group.CompactOpen
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.TopologicalIsoPackaging
+
+public import Mathlib.Topology.Algebra.Group.CompactOpen
 
 /-!
 # Part 10: `p`-primary topological-iso packaging for `θᵢ`, `i ≤ 0` (`dual:abstract` (ii))
@@ -62,6 +64,8 @@ The algebraic (five-lemma) half is `dual-5-1-3`; the parent `dual-5-1` glues the
   `TateCohomology.PrimaryComponent` / `ClassFieldTheory.ProfinitePSylow`.
 * `ContinuousAddMonoidHom.compLeft` / `.comp` : Mathlib.
 -/
+
+@[expose] public section
 
 open ClassFieldTheory ContinuousCohomology
 open CategoryTheory CategoryTheory.Limits

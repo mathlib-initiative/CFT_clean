@@ -3,12 +3,14 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import Mathlib.CategoryTheory.Filtered.Basic
-import Mathlib.CategoryTheory.Category.Preorder
-import Mathlib.CategoryTheory.Limits.Cones
-import Mathlib.Algebra.Category.ModuleCat.Limits
-import Mathlib.Order.LatticeIntervals
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.GeneralDegreeNormKernelThread
+module
+
+public import Mathlib.CategoryTheory.Filtered.Basic
+public import Mathlib.CategoryTheory.Category.Preorder
+public import Mathlib.CategoryTheory.Limits.Cones
+public import Mathlib.Algebra.Category.ModuleCat.Limits
+public import Mathlib.Order.LatticeIntervals
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.GeneralDegreeNormKernelThread
 
 
 /-!
@@ -47,6 +49,8 @@ the topological fibre `TopCat`).
 `groupHomology.map_id_comp`; `Set.Iic.semilatticeInf`/`Set.Iic.orderTop`; the
 range-side pattern in `UNFibreSystem.lean`.
 -/
+
+@[expose] public section
 
 open CategoryTheory Representation ContinuousCohomology
 

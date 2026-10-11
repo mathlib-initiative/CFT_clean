@@ -3,7 +3,9 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.Cup.LayerEvalPairingBridgeTorsion
+module
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.Cup.LayerEvalPairingBridgeTorsion
 
 
 /-!
@@ -50,6 +52,8 @@ them. **No** freeness is assumed on the torsion end `SA.X₃`.
 blueprint.tex prop:profinite-cup-compat (ii), prop:profinite-cup-compat-divisible-neg,
 cup:delta-both-tate (b), rem:profinite-cup-fingen (freeness on A, A', never A'')
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits MonoidalCategory MonoidalClosed
 open TateCohomology (homRep)

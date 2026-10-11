@@ -3,13 +3,15 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.RestrictedFree
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Corestriction
+public import CFT.RepresentationTheory.Homological.TateCohomology.RestrictedFree
 
-import Mathlib.RepresentationTheory.Homological.Resolution
-import Mathlib.RepresentationTheory.Homological.GroupCohomology.Shapiro
-import Mathlib.Algebra.Homology.Additive
+public import CFT.RepresentationTheory.Homological.TateCohomology.Corestriction
+
+public import Mathlib.RepresentationTheory.Homological.Resolution
+public import Mathlib.RepresentationTheory.Homological.GroupCohomology.Shapiro
+public import Mathlib.Algebra.Homology.Additive
 
 /-!
 # Foundations: the section-dependent coset comparison chain map `corBarTau` on bar resolutions
@@ -48,6 +50,8 @@ abstract `ProjectiveResolution.lift`, and it is the substrate the assembly task
 * `TateCohomology.corArgs'` / `corArgs'_succ` / `corArgs'_contractNth`
   (`Corestriction.lean`) — the running-coset `H`-tuple for a general section.
 -/
+
+@[expose] public section
 
 open CategoryTheory Finsupp Rep QuotientGroup
 

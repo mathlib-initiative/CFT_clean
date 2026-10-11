@@ -3,15 +3,17 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.ShapiroThetaStdPresentation
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.ShapiroNaturalityCore
+public import CFT.RepresentationTheory.Homological.TateCohomology.ShapiroThetaStdPresentation
 
-import CFT.RepresentationTheory.Homological.TateCohomology.ShapiroStdChangeOfGroup
+public import CFT.RepresentationTheory.Homological.TateCohomology.ShapiroNaturalityCore
 
-import CFT.RepresentationTheory.Homological.TateCohomology.ShapiroRestrictedHomConnectData
+public import CFT.RepresentationTheory.Homological.TateCohomology.ShapiroStdChangeOfGroup
 
-import CFT.RepresentationTheory.Homological.TateCohomology.ExtResolutionComparison
+public import CFT.RepresentationTheory.Homological.TateCohomology.ShapiroRestrictedHomConnectData
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.ExtResolutionComparison
 
 
 /-!
@@ -55,6 +57,8 @@ same `(isoStandardComplex k ↥H).hom ≫ barCmp H`.  Applying `homologyMap`
 bookkeeping is threaded in term mode to avoid the cross-shape
 `homologyMap_comp` elaboration wall on the RHS op boundary.
 -/
+
+@[expose] public section
 
 open CategoryTheory Opposite Rep
 

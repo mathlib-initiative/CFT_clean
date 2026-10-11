@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.FiniteLayers
+module
 
-import Mathlib.Topology.Algebra.ClopenNhdofOne
+public import CFT.RepresentationTheory.Homological.ContCohomology.FiniteLayers
+
+public import Mathlib.Topology.Algebra.ClopenNhdofOne
 
 /-!
 # Module-level analogue of `profinite-cohom:colim`: `A = varinjlim_U A^U`
@@ -37,6 +39,8 @@ inclusions `A^U ↪ A^V` (`V ≤ U`) as transition maps and the inclusions
 Reuses `IsDiscrete`, `Rep.quotientToInvariants`, `invariants_comp_subtype_mono` from
 `FiniteLayers.lean`.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite Rep Representation
 

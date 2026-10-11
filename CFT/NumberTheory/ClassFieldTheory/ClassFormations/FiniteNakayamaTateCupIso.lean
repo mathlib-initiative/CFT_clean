@@ -3,7 +3,9 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.Nakayama.Theorem
+module
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.Nakayama.Theorem
 
 
 /-!
@@ -52,6 +54,8 @@ removed; the file now states the blueprint-faithful `ℤ`-free case, which reduc
 `dual-5-3-1-1-6-1-1-2-3-2-4-2-2-3-1-4-2-2-2-2-1-1-2-4-1-1-1-2-4-6-1` for the full
 refutation and correction record.
 -/
+
+@[expose] public section
 
 open CategoryTheory MonoidalCategory TateCohomology groupCohomology
 open TateCohomology

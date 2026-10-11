@@ -4,11 +4,13 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
 -- Route-P-justified [Fintype] residual: see gate p15-finite-refactor-1-2-gate (2026-07-25).
-import CFT.RepresentationTheory.Homological.TateCohomology.CorestrictionBar
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.CorestrictionTransfer
+public import CFT.RepresentationTheory.Homological.TateCohomology.CorestrictionBar
 
-import CFT.RepresentationTheory.Homological.TateCohomology.ShapiroGlue
+public import CFT.RepresentationTheory.Homological.TateCohomology.CorestrictionTransfer
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.ShapiroGlue
 
 
 /-!
@@ -57,6 +59,8 @@ against the running-coset `corArgs'` tuples is deferred to the proof child.
 * `ChainComplex.linearYonedaObj`, `HomologicalComplex.unopFunctor`,
   `groupCohomology.inhomogeneousCochainsIso` (Mathlib).
 -/
+
+@[expose] public section
 
 open CategoryTheory Opposite QuotientGroup
 

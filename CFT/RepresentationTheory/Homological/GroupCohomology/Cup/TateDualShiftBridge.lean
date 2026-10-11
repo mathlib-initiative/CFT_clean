@@ -3,7 +3,9 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.TateAssocShiftRight
+module
+
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.TateAssocShiftRight
 
 
 /-!
@@ -21,6 +23,8 @@ declarations are moved verbatim — identical mathematical content, only the mod
 boundary changes.  It depends only on `dualSC` (from `TateAssocShiftRight`) and
 the `TateCohomology` dimension-shift/induced material.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits MonoidalCategory MonoidalClosed TensorProduct
 

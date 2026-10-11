@@ -3,11 +3,13 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.LayerTransportNaturality
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.LayerTransportTermKernel
+public import CFT.RepresentationTheory.Homological.ContCohomology.LayerTransportNaturality
 
-import CFT.RepresentationTheory.Homological.ContCohomology.LayerTransportCokerCochainColim
+public import CFT.RepresentationTheory.Homological.ContCohomology.LayerTransportTermKernel
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.LayerTransportCokerCochainColim
 
 
 /-!
@@ -60,6 +62,8 @@ The substance is deferred to `triviality-2-3-2-2-4-2-1-1`, which carries out the
 coefficient-colimit route above (reusing the coefficient colimit-iso
 `triviality-2-3-2-2-4-2-2-1`).
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Rep
 

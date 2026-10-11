@@ -3,10 +3,12 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.CochainComplex
+module
 
-import Mathlib.RepresentationTheory.Homological.GroupCohomology.Functoriality
-import Mathlib.RepresentationTheory.Coinvariants
+public import CFT.RepresentationTheory.Homological.TateCohomology.CochainComplex
+
+public import Mathlib.RepresentationTheory.Homological.GroupCohomology.Functoriality
+public import Mathlib.RepresentationTheory.Coinvariants
 
 /-!
 # Foundations: change-of-group maps — restriction and inflation
@@ -44,6 +46,8 @@ Per `skeleton.md` both nodes are `reuse` over
 We do **not** re-define these maps; we expose a thin, well-namespaced API with the
 blueprint's transitivity statements.
 -/
+
+@[expose] public section
 
 open CategoryTheory Rep Representation
 

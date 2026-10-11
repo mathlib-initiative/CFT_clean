@@ -3,11 +3,13 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.HomologyRestriction
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.HomologyRestrictionBaseTransferSum
+public import CFT.RepresentationTheory.Homological.ContCohomology.HomologyRestriction
 
-import CFT.RepresentationTheory.Homological.TateCohomology.DoubleCoset
+public import CFT.RepresentationTheory.Homological.ContCohomology.HomologyRestrictionBaseTransferSum
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.DoubleCoset
 
 
 /-!
@@ -61,6 +63,8 @@ module `A` never changes (coefficient-preserving).
 -- blueprint.tex profinite-cohom:functor-limit (b); foundations:double-coset (Prop.);
 -- foundations:cor-res (Cor. 1.21)
 -/
+
+@[expose] public section
 
 open CategoryTheory Rep Representation TateCohomology
 
@@ -134,7 +138,7 @@ section Finite
 -- enumerations are supplied locally via Fintype.ofFinite (Route-P idiom); the
 -- proof-internal haveI Fintype.ofFinite instances remain compatible.
 -- Named replacement for `attribute [local instance] Fintype.ofFinite` (port standard rule 1).
-private noncomputable local instance instFintypeOfFiniteLocal (α : Type*) [Finite α] : Fintype α :=
+noncomputable local instance instFintypeOfFiniteLocal_RepresentationTheory_Homological_ContCohomology_HomologyDoubleCoset (α : Type*) [Finite α] : Fintype α :=
   Fintype.ofFinite α
 variable [Finite G]
 
@@ -185,7 +189,8 @@ noncomputable def dcTermHomology (U H : Subgroup G) (A : Rep.{u} k G) (σ : G) (
     -- (2) homology conjugation `σ_* : Hₙ(Kσ) → Hₙ(Lσ)` (via `conjSubgroup_Ksub`)
     (conjHomology A (Ksub U H σ) σ n ≫ eqToHom (by rw [conjSubgroup_Ksub])) ≫
     -- (3) homology functorial map `Hₙ(Lσ) → Hₙ(U)` along `Lσ ↪ U`
-    groupHomology.map (Subgroup.inclusion (Lsub_le_U U H σ))
+    groupHomology.map (A := Rep.res (Lsub U H σ).subtype A)
+        (Subgroup.inclusion (Lsub_le_U U H σ))
       (eqToHom (by
         rw [show Rep.res (Subgroup.inclusion (Lsub_le_U U H σ)) (Rep.res U.subtype A)
               = Rep.res (U.subtype.comp (Subgroup.inclusion (Lsub_le_U U H σ))) A from rfl,

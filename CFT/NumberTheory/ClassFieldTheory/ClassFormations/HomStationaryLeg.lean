@@ -3,15 +3,17 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FiniteLayerHomTN
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.Colimit
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FiniteLayerHomTN
 
-import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInfResMidColimit
+public import CFT.RepresentationTheory.Homological.ContCohomology.Colimit
 
-import CFT.RepresentationTheory.Homological.ContCohomology.Tate
+public import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInfResMidColimit
 
-import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInflationRestriction
+public import CFT.RepresentationTheory.Homological.ContCohomology.Tate
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInflationRestriction
 
 
 /-!
@@ -52,6 +54,8 @@ inverse packages `tateProfinite (Hom(A,C)) 1` as the finite layer
   proved by machine-checked glue from `homColimitLegIso` and `tateProfinite_of_pos`.
 -/
 
+@[expose] public section
+
 open CategoryTheory CategoryTheory.Limits Rep
 
 namespace ClassFieldTheory
@@ -61,14 +65,14 @@ namespace ClassFieldTheory
 -- `local instance` is `instanceReducible`, so the statements stay defeq-interchangeable with the
 -- `Fintype.ofFinite _` spelling (TechDebt.md Part III, "Replacing `attribute [local instance]
 -- Fintype.ofFinite`").
-private noncomputable local instance instFintypeOfFiniteHomStationaryLeg (α : Type*) [Finite α] :
+noncomputable local instance instFintypeOfFiniteHomStationaryLeg (α : Type*) [Finite α] :
     Fintype α :=
   Fintype.ofFinite α
 
 -- `Rep ℤ H` has finite biproducts (derived from finite products), needed for the
 -- `⨁`-decomposition of `Hom(A', C')` below.  A named `local instance` instead of the source's
 -- file-level `attribute [local instance]` (rule 1); `HasFiniteBiproducts` is a `Prop` class.
-private local instance instHasFiniteBiproductsRepHomStationaryLeg {k H : Type} [Ring k]
+local instance instHasFiniteBiproductsRepHomStationaryLeg {k H : Type} [Ring k]
     [Group H] : HasFiniteBiproducts (Rep.{0} k H) :=
   HasFiniteBiproducts.of_hasFiniteProducts
 

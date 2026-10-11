@@ -3,14 +3,16 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import Mathlib.NumberTheory.Padics.PadicIntegers
-import Mathlib.LinearAlgebra.TensorProduct.Basic
-import Mathlib.RingTheory.Flat.TorsionFree
-import Mathlib.RingTheory.Int.Basic
-import Mathlib.NumberTheory.Padics.RingHoms
-import CFT.RepresentationTheory.Homological.ContCohomology.PadicUnitAbsorption
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ProfinitePSylow
+public import Mathlib.NumberTheory.Padics.PadicIntegers
+public import Mathlib.LinearAlgebra.TensorProduct.Basic
+public import Mathlib.RingTheory.Flat.TorsionFree
+public import Mathlib.RingTheory.Int.Basic
+public import Mathlib.NumberTheory.Padics.RingHoms
+public import CFT.RepresentationTheory.Homological.ContCohomology.PadicUnitAbsorption
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ProfinitePSylow
 
 
 /-!
@@ -40,6 +42,8 @@ positive-degree torsion `p`-part identifications elsewhere in the duality layer.
   `φ : X →ₗ[ℤ] Y`: the equivalence intertwines `LinearMap.lTensor ℤ_[p] φ` with
   `primaryComponentMap φ.toAddMonoidHom p`.
 -/
+
+@[expose] public section
 
 -- blueprint.tex profinite-cohom:topology (X ⊗ ℤ_p ≅ X(p) for torsion X)
 -- blueprint.tex cf:tate-les-lc (p-primary component functor on torsion groups)

@@ -3,17 +3,19 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.DeflationLayerPreservation
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.DeflNegHomologyMap
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.DeflationLayerPreservation
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.DeflationCompatPairBridge
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.DeflNegHomologyMap
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.TateNegHomologyIsoSc
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.DeflationCompatPairBridge
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.ThirdIsoReconcile
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.TateNegHomologyIsoSc
 
-import CFT.RepresentationTheory.Homological.ContCohomology.HomologyDualityChainIso
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.ThirdIsoReconcile
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.HomologyDualityChainIso
 
 
 /-!
@@ -60,6 +62,8 @@ this presentation iso and is handled separately; see the follow-up child task
 Faithful to blueprint `profinite-cohom:homology-duality` /
 `profinite-cohom:deflation-chain`.
 -/
+
+@[expose] public section
 
 open CategoryTheory ContinuousCohomology TateCohomology Rep
 

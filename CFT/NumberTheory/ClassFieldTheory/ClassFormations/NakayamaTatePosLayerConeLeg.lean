@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NakayamaTatePosColimitLeg
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.PontryaginColimitLimitGeneral
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NakayamaTatePosColimitLeg
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.PontryaginColimitLimitGeneral
 
 
 /-!
@@ -47,6 +49,8 @@ the colimit).  This is the pos analogue of the nonpos cone-leg laws
 (`val_homTateProfiniteGrpCofinalLimitIso_hom` / `limitπ_homTateContinuousAddEquiv`);
 it is pure colimit bookkeeping, no new mathematics.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite
 open ContinuousCohomology

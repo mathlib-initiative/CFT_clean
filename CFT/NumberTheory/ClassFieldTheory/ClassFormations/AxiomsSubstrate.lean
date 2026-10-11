@@ -3,16 +3,18 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.FiniteLayers
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.ChangeOfGroup
+public import CFT.RepresentationTheory.Homological.ContCohomology.FiniteLayers
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Corestriction
+public import CFT.RepresentationTheory.Homological.TateCohomology.ChangeOfGroup
 
-import CFT.RepresentationTheory.Homological.TateCohomology.ChangeCompat
+public import CFT.RepresentationTheory.Homological.TateCohomology.Corestriction
 
-import Mathlib.Algebra.Group.Subgroup.ZPowers.Lemmas
-import Mathlib.GroupTheory.QuotientGroup.Basic
+public import CFT.RepresentationTheory.Homological.TateCohomology.ChangeCompat
+
+public import Mathlib.Algebra.Group.Subgroup.ZPowers.Lemmas
+public import Mathlib.GroupTheory.QuotientGroup.Basic
 
 /-!
 # Part 9: open-subgroup-layer substrate for the class-formation axioms
@@ -50,6 +52,8 @@ maps over the finite quotients and are built in the follow-up task
 `class-formations-3-1-1`; they are intentionally **not** stubbed here (a fake
 map is worse than an honest gap).
 -/
+
+@[expose] public section
 
 open CategoryTheory Rep Representation groupCohomology
 open ContinuousCohomology (inflationMap)

@@ -3,21 +3,23 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundary
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateProfiniteTopologyLC
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundary
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNFlexibilityLimitTopology
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateProfiniteTopologyLC
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNResidualFaithfulLayerCompact
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNFlexibilityLimitTopology
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNSurjectivityColumnBoundaryConeContinuity
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNResidualFaithfulLayerCompact
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FlexibilityLayerCompact
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNSurjectivityColumnBoundaryConeContinuity
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FlexibilityProjectionNaturality
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FlexibilityLayerCompact
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.WholeLayerCompact
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FlexibilityProjectionNaturality
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.WholeLayerCompact
 
 
 /-!
@@ -69,6 +71,8 @@ obligation.
 `flexLayerTopology`, `flexibility`, `tateProfiniteTopologyLC`, `tateδLESNeg_eq`,
 `unNormImageSurjProperty_ι_initial`.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Representation ContinuousCohomology
   TateCohomology

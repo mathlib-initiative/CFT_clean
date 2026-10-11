@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNSurjectivityColumnCofinal
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNDegreeZeroFlexibility
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNSurjectivityColumnCofinal
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNDegreeZeroFlexibility
 
 
 /-!
@@ -34,6 +36,8 @@ subcategory `unNormImageSurjProperty` and its initiality
 `flexibilityLimitZeroπ` (`UNDegreeZeroFlexibility.lean`),
 `CategoryTheory.Functor.Initial.limitIso`, `CategoryTheory.Limits.limit.pre_π`.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Representation ContinuousCohomology
 

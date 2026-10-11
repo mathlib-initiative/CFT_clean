@@ -3,11 +3,13 @@ Restricted whole-group homology dimension shift: the coefficient-preserving
 iterated connecting map of the *restriction to a subgroup* of the shiftDown short
 exact sequence, and its base-degree injectivity.
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.DimensionShift
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Induced
+public import CFT.RepresentationTheory.Homological.TateCohomology.DimensionShift
 
-import Mathlib.RepresentationTheory.Homological.GroupHomology.LongExactSequence
+public import CFT.RepresentationTheory.Homological.TateCohomology.Induced
+
+public import Mathlib.RepresentationTheory.Homological.GroupHomology.LongExactSequence
 
 /-!
 # Restricted homology dimension shift `δ^p` over a subgroup `H ≤ G`
@@ -48,6 +50,8 @@ Mackey reduction closes by `cancel_mono` of the restricted source `δ`.
 -- blueprint.tex foundations:ind-acyclic (Prop. 1.10); foundations:dim-shift;
 --   foundations:cor-res (Cor. 1.21)
 -/
+
+@[expose] public section
 
 open CategoryTheory Limits
 

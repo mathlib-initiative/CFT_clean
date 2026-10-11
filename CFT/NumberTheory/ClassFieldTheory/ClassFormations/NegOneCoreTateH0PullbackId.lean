@@ -3,13 +3,15 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNSurjectivityColumn
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNSurjectivityColumnLayerIso
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNSurjectivityColumn
 
-import CFT.RepresentationTheory.Homological.TateCohomology.TateConnectingReprNeg
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNSurjectivityColumnLayerIso
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.TateExplicit
+public import CFT.RepresentationTheory.Homological.TateCohomology.TateConnectingReprNeg
+
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.TateExplicit
 
 
 
@@ -55,6 +57,8 @@ negative-seam connecting representative (`TateConnectingReprNeg`), and the abstr
 Tate representative API (`groupCohomology.TateExplicit`).
 -/
 
+@[expose] public section
+
 open CategoryTheory CategoryTheory.Limits Representation
 
 namespace ClassFieldTheory
@@ -63,7 +67,7 @@ namespace ClassFieldTheory
 -- file-level `attribute [local instance] Fintype.ofFinite`, which the port standard (rule 1)
 -- forbids. A named `local instance` is `instanceReducible`, so the statements stay
 -- defeq-interchangeable with the `Fintype.ofFinite _` spelling of the neighbouring modules.
-private noncomputable local instance instFintypeOfFiniteNegOneCoreTateH0PullbackId (α : Type*)
+noncomputable local instance instFintypeOfFiniteNegOneCoreTateH0PullbackId (α : Type*)
     [Finite α] : Fintype α :=
   Fintype.ofFinite α
 

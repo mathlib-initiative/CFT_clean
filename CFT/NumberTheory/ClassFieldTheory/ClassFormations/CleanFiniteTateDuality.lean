@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FiniteNakayamaTatePontryagin
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Nakayama.Duality
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FiniteNakayamaTatePontryagin
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.Nakayama.Duality
 
 
 /-!
@@ -47,6 +49,8 @@ axioms are introduced.  This module lives in the `ClassFormations` part and
 imports no `CFT/Duality/` module (cycle discipline).
 -/
 
+@[expose] public section
+
 open CategoryTheory MonoidalCategory TateCohomology
 open TateCohomology ClassFieldTheory ContinuousCohomology
 
@@ -56,7 +60,7 @@ namespace ClassFieldTheory
 -- `attribute [local instance] Fintype.ofFinite`, which the port standard (rule 1) forbids. A
 -- named `local instance` is `instanceReducible`, so the statements stay defeq-interchangeable
 -- with the `Fintype.ofFinite _` spelling of the neighbouring modules.
-private noncomputable local instance instFintypeOfFiniteCleanFiniteTateDuality
+noncomputable local instance instFintypeOfFiniteCleanFiniteTateDuality
     (α : Type*) [Finite α] : Fintype α :=
   Fintype.ofFinite α
 

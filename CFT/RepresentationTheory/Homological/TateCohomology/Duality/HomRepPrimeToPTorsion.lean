@@ -3,13 +3,15 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.HomRep
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.PrimeToPTorsion
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.HomRep
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.TopologicalPairing
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.PrimeToPTorsion
 
-import Mathlib.LinearAlgebra.LeftExact
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.TopologicalPairing
+
+public import Mathlib.LinearAlgebra.LeftExact
 
 /-!
 # Part 10: coefficient-side algebra of the `A ⧸ T_{p'}` reduction
@@ -64,6 +66,8 @@ Discreteness of internal homs reuses `TateCohomology.isDiscrete_homRep`
 (`CFT/Duality/TopologicalPairing.lean`).  The `T_{p'}` data is imported from
 `CFT/Duality/PrimeToPTorsion.lean`.
 -/
+
+@[expose] public section
 
 open CategoryTheory Rep Representation ContinuousCohomology
 

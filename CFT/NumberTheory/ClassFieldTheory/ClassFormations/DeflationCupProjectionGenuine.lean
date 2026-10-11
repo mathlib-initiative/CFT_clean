@@ -3,11 +3,13 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DeflationCupProjection
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RelativeInflation
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DeflationCupProjection
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DeflationCupProjectionGenuinePairingBridge
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RelativeInflation
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DeflationCupProjectionGenuinePairingBridge
 
 
 /-!
@@ -77,6 +79,8 @@ Source anchors: `blueprint.tex eq:finrec-infl-cup`, `rem:finrec-inflation-lean`,
 `tn:nakayama-tate` (dual form), `cf:inv-map` (ii).
 -/
 
+@[expose] public section
+
 open CategoryTheory CategoryTheory.Limits MonoidalCategory groupCohomology
 open TateCohomology TateCohomology ClassFieldTheory ContinuousCohomology groupCohomology
 
@@ -88,7 +92,7 @@ namespace ClassFieldTheory
 -- forbids; a named `local instance` is `instanceReducible`, so it unfolds at `.implicit`
 -- transparency (TechDebt.md Part II §21, "Replacing `attribute [local instance]
 -- Fintype.ofFinite`").
-private noncomputable local instance instFintypeOfFiniteDeflationCupProjectionGenuine
+noncomputable local instance instFintypeOfFiniteDeflationCupProjectionGenuine
     (α : Type*) [Finite α] : Fintype α :=
   Fintype.ofFinite α
 

@@ -3,15 +3,17 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.GeneralBijectivityPosPrimary
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.PosFunctorialitySquares
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.GeneralBijectivityPosPrimary
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.EvalCupModuleCompatPosSwapped
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.PosFunctorialitySquares
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.HomRepPPartIsoDisc
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.EvalCupModuleCompatPosSwapped
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.PrimeToPTorsionPPartIsoProf
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.HomRepPPartIsoDisc
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.PrimeToPTorsionPPartIsoProf
 
 
 /-!
@@ -62,6 +64,8 @@ Faithful to `blueprint.tex` `dual:ii-content` Step 3 (opening move) at pos degre
 Fully general in `A` (no torsion hypothesis) — this is the device that lets the
 general-`A` theorem be proved via the `p`-power-torsion `A ⧸ T_{p'}` case.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
 open ClassFieldTheory ContinuousCohomology

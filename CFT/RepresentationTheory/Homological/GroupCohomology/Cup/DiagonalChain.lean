@@ -3,37 +3,39 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.Diagonal
+module
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.DiagonalComposite
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.Diagonal
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.DiagonalChainPlusMinus
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.DiagonalComposite
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.DiagonalChainPlusMinusBoundary
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.DiagonalChainPlusMinus
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.DiagonalNegPos
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.DiagonalChainPlusMinusBoundary
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.DiagonalNegNeg
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.DiagonalNegPos
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.DiagonalMinusPlusBoundary
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.DiagonalNegNeg
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.DiagonalMixedRHS
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.DiagonalMinusPlusBoundary
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.DiagonalMixedLHS
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.DiagonalMixedRHS
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.DiagonalMixedCancel
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.DiagonalMixedLHS
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.DiagonalMixedBridge
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.DiagonalMixedCancel
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.DiagonalCornerBridge
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.DiagonalMixedBridge
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.DiagonalCornerBridgeRHS1
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.DiagonalCornerBridge
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.DiagonalNegEdgeBridge
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.DiagonalCornerBridgeRHS1
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.DiagonalMixedAW
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.DiagonalNegEdgeBridge
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.DiagonalMixedCancelMinusPlus
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.DiagonalMixedAW
+
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.DiagonalMixedCancelMinusPlus
 
 
 /-!
@@ -65,6 +67,8 @@ directly. This module changes no proof content — only file location; every
 * `groupCohomology.diagonalφ_chain` — the assembled chain identity for all `p, q ∈ ℤ`.
 * `groupCohomology.exists_diagonalApprox` — existence of a `DiagonalApprox`.
 -/
+
+@[expose] public section
 
 open CategoryTheory MonoidalCategory
 
@@ -1487,8 +1491,14 @@ private theorem diagonalφ_chain_neg_edge (p q : ℤ) (hp : p ≤ -1) (hq : q �
   -- RHS term 2 (back insertion, sign `(-1)^{i+1} = -(-1)^i`).
   rw [Fin.sum_univ_succ]
   refine congr_arg₂ (· + ·) ?_ ?_
-  · exact negEdge_lead_frame k H n c _ _ _ _ _ (by omega)
-  · exact negEdge_tail_frame k H n c _ _ _ _
+  · exact negEdge_lead_frame k H n c
+      (by rw [show (-1 + Int.negSucc (n + 1) + 1 : ℤ) = Int.negSucc (n + 1) by ring,
+          termEntries_negSucc]; omega)
+      _ (by simp [termEntries_negSucc]) _ _ (by omega)
+  · exact negEdge_tail_frame k H n c
+      (by rw [show (-1 + Int.negSucc (n + 1) + 1 : ℤ) = Int.negSucc (n + 1) by ring,
+          termEntries_negSucc]; omega)
+      _ (by simp [termEntries_negSucc]) _
 
 /-- **Codomain tensor-transport bridge.**  Strips a `(eqToHom ⊗ₘ eqToHom)`
 codomain relabel off a tensor of two `termIso`-basis singles, relabelling both
@@ -6959,12 +6969,12 @@ theorem diagonalφ_negPos_seam_matching (p q : ℤ) (hp : p ≤ -2) (hq : 0 ≤ 
     (X).d (p + q + 1) (p + q) ≫ reindexDiag k H (by omega) (by omega) (by omega)
         (phiNegPos k H q.toNat (-(p + q)).toNat)
       = (eqToHom (by rw [show (p + q + 1 : ℤ) = (p + 1) + q by ring]) ≫
-            reindexDiag k H (by omega) (by omega) (by omega)
+            reindexDiag (A' := (p + 1) + q) k H (by omega) (by omega) (by omega)
               (phiMinusPlus k H ((p + 1) + q).toNat (-(p + 1)).toNat (by omega)))
           ≫ MonoidalCategory.tensorHom ((X).d (p + 1) p) (𝟙 ((X).X q))
         + (Int.negOnePow p : ℤ) •
           ((eqToHom (by rw [show (p + q + 1 : ℤ) = p + (q + 1) by ring]) ≫
-              reindexDiag k H (by omega) (by omega) (by omega)
+              reindexDiag (A' := p + (q + 1)) k H (by omega) (by omega) (by omega)
                 (phiMinusPlus k H (p + (q + 1)).toNat (-p).toNat (by omega)))
             ≫ MonoidalCategory.tensorHom (𝟙 ((X).X p)) ((X).d (q + 1) q)) := by
   -- Reduce the morphism equality to evaluation on a permutation basis single

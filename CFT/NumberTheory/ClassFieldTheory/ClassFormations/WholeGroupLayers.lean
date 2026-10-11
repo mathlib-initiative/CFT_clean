@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.Axioms
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.FiniteLayers
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.Axioms
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.FiniteLayers
 
 
 /-!
@@ -46,6 +48,8 @@ coefficient identification `C^V (over ⊤) ≅ C^V` (identity on underlying vect
   the inflation square of `cf:inv-map`(i):
   `inv_{G/W} ∘ inf = incl ∘ inv_{G/V}`.
 -/
+
+@[expose] public section
 
 open CategoryTheory Rep Representation groupCohomology
 open ContinuousCohomology (inflationMap canonicalInf finiteLayerSystem)

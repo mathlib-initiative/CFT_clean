@@ -3,7 +3,9 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FiniteLayerHomTN
+module
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FiniteLayerHomTN
 
 
 /-!
@@ -33,6 +35,8 @@ generic finite-coefficient Tate finiteness
 whole difficulty of the parent comes from the non-f.g. coefficient `D`, which is
 absent here.
 -/
+
+@[expose] public section
 
 open CategoryTheory Rep TateCohomology
 

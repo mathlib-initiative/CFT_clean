@@ -3,15 +3,17 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.MixedTargetColimitIso
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.HSideColimitModule
+public import CFT.RepresentationTheory.Homological.ContCohomology.MixedTargetColimitIso
 
-import CFT.RepresentationTheory.Homological.ContCohomology.LayerTransportColimitIso
+public import CFT.RepresentationTheory.Homological.ContCohomology.HSideColimitModule
 
-import CFT.RepresentationTheory.Homological.ContCohomology.UContCochainLayerColim
+public import CFT.RepresentationTheory.Homological.ContCohomology.LayerTransportColimitIso
 
-import CFT.RepresentationTheory.Homological.ContCohomology.ColimitReflect
+public import CFT.RepresentationTheory.Homological.ContCohomology.UContCochainLayerColim
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.ColimitReflect
 
 
 /-!
@@ -58,6 +60,8 @@ one in the colimit because `colim_V A^V = A = colim_V A^{Gₚ∩V}` (`A` discret
 `⋂_V GₚV = Gₚ` (`Gₚ` closed) — exactly what `layerTransport_colimMap_isIso`
 already proves.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Rep ContinuousCohomology TateCohomology
 

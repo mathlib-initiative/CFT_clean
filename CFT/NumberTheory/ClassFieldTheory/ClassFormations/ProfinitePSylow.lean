@@ -3,16 +3,18 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import Mathlib.GroupTheory.Torsion
-import Mathlib.Algebra.Group.Hom.Basic
-import Mathlib.Algebra.Exact.Basic
-import Mathlib.Data.Nat.Factorization.Basic
-import Mathlib.Data.Int.GCD
-import Mathlib.Algebra.Module.Torsion.Basic
-import Mathlib.RingTheory.Coprime.Basic
-import Mathlib.RingTheory.Int.Basic
-import Mathlib.Topology.Algebra.Group.Basic
-import Mathlib.Topology.Compactness.Compact
+module
+
+public import Mathlib.GroupTheory.Torsion
+public import Mathlib.Algebra.Group.Hom.Basic
+public import Mathlib.Algebra.Exact.Basic
+public import Mathlib.Data.Nat.Factorization.Basic
+public import Mathlib.Data.Int.GCD
+public import Mathlib.Algebra.Module.Torsion.Basic
+public import Mathlib.RingTheory.Coprime.Basic
+public import Mathlib.RingTheory.Int.Basic
+public import Mathlib.Topology.Algebra.Group.Basic
+public import Mathlib.Topology.Compactness.Compact
 
 /-!
 # The `p`-Sylow subgroup `X(p)` of an abelian profinite group
@@ -58,6 +60,8 @@ unit so `m • ℤ_p = ℤ_p`).
 * multiplication-by-`m` endomorphism : `nsmulAddMonoidHom` (Mathlib).
 * discrete `p`-primary component : `AddCommGroup.primaryComponent` (Mathlib).
 -/
+
+@[expose] public section
 
 namespace ClassFieldTheory
 

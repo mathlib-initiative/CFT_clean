@@ -16,7 +16,13 @@ jobs:
   build:
     name: Build
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    # A cold, whole-tree build of the ported source is a Mathlib-scale job. Incremental
+    # PRs reuse the lake cache and finish fast, but a change that dirties every module
+    # (e.g. the @[expose] module-system baseline, PR #42) forces a from-scratch rebuild
+    # of all ~5260 CFT jobs, which measured ~135-140 min and was cancelled at the old
+    # 120-min cap (5127/5260 built, no errors). 240 leaves margin for runner variance;
+    # GitHub's hard job ceiling is 6 h, so this stays well inside it.
+    timeout-minutes: 240
     steps:
       - name: Checkout
         uses: actions/checkout@v7

@@ -11,7 +11,7 @@ tracker, and it is generated.
 | **III. Log** | what we actually did — every campaign, every failure | *append-only*, newest last |
 | **IV. Mathlib TODOs** | the Mathlib changes this repo wants: the exact change, where it goes, what it retires here | *curated* — update an entry when its PR opens or lands; live status is in `roadmap.json` |
 
-Last updated: **2026-10-10** (Lean `v4.35.0-rc3`, Mathlib `8de4fb7272`; latest entries: module-system mechanical baseline (§C25; its new traps D–F in Part II §8), slab 20 closed (§P20; its lessons sharpened into Part I §3, Part II §8, §13, §15, §20), slab 19 closed (§P19; its lessons sharpened into Part II §8, §13, §16, §20), slab 18 closed (§P18, §F45; its lessons sharpened into Part II §8, §16, §20), slab 17 closed (§P17, §F44; its lessons sharpened into Part II §8, §20, §21, §22), slab 16 closed (§P16, §F43; its lessons sharpened into Part II §8, §20, §21, §F40), slab 15 closed (§P15; its lessons sharpened into Part I §3, §9, Part II §8, §10, §12, §13, §15, §20, §F42), slab 14 closed (§P14, §F42; its lessons sharpened into Part I §3, §4, Part II §8, §13, §20, §21), slab 13 closed (§P13, §F41; its lessons sharpened into Part II §8, §12, §13, §17, §20, §21), idle-slot debt reduction (§F40, Edison), slab 12 closed (§P12, §F39; its lessons sharpened into Part I §9, Part II §8, §10, §13, §16, §20, §21), slab 11 closed (§P11; its lessons sharpened into Part II §8, §10, §20, §21), the sorry campaign
+Last updated: **2026-10-11** (Lean `v4.35.0-rc3`, Mathlib `8de4fb7272`; latest entries: post-port debt sweep opens (§G1: `HomologyBarResolutionBridge`, first manual upstream-prep debt PR, hard debt 7→6 via one proof restructure + remainder annotated; its lever sharpened into Part II §8, §13), module-system mechanical baseline (§C25; its new traps D–F in Part II §8), slab 20 closed (§P20; its lessons sharpened into Part I §3, Part II §8, §13, §15, §20), slab 19 closed (§P19; its lessons sharpened into Part II §8, §13, §16, §20), slab 18 closed (§P18, §F45; its lessons sharpened into Part II §8, §16, §20), slab 17 closed (§P17, §F44; its lessons sharpened into Part II §8, §20, §21, §22), slab 16 closed (§P16, §F43; its lessons sharpened into Part II §8, §20, §21, §F40), slab 15 closed (§P15; its lessons sharpened into Part I §3, §9, Part II §8, §10, §12, §13, §15, §20, §F42), slab 14 closed (§P14, §F42; its lessons sharpened into Part I §3, §4, Part II §8, §13, §20, §21), slab 13 closed (§P13, §F41; its lessons sharpened into Part II §8, §12, §13, §17, §20, §21), idle-slot debt reduction (§F40, Edison), slab 12 closed (§P12, §F39; its lessons sharpened into Part I §9, Part II §8, §10, §13, §16, §20, §21), slab 11 closed (§P11; its lessons sharpened into Part II §8, §10, §20, §21), the sorry campaign
 (§C24: all four licensed sorries proved; Part II §22, §20; Part IV M45–M48), the sorry gate (§D),
 §F33, slab 10 closed (§P10; its lessons sharpened into Part I §3, Part II §8, §13, §17, §20, §21), slab 9 closed (§P9, §F37; its lessons sharpened into Part I §9, Part II §8, §12, §13, §16, §20, §21), slab 8 closed (§P8, §F36; its lessons sharpened into Part II §8, §12, §20, §21), slab 7 closed (§P7; its lessons sharpened into Part II §8, §13, §16, §20, §21), slab 6 closed (§P6, §F35; its lessons sharpened into Part I §4, Part II §8, §12, §13, §20, §21), slab 5 closed (§P5, §F34; its lessons sharpened into Part II §8, §13, §20, §21), slab 4 closed
 (§P4; its lessons sharpened into Part I §6A.6, Part II §8, §10, §12, §13, §20, §21), slab 3 closed
@@ -6909,6 +6909,66 @@ merged into `main` with a merge commit, so `port/cft` stays an ancestor. Slab 1 
 
   Both are elaboration-order workarounds the deferred narrowing layer retires; the regenerated dashboard
   counts all three rewrites.
+
+---
+
+## G. Post-port debt sweep — manual upstream-prep PRs (2026-10-11 →)
+
+The port is finished and merged (`main`); the tree is in the upstream-ready reshape. So §F40's "debt
+reduction in the port's **idle slots**" framing is retired — there are no idle port slots. Clearing the
+`backward.isDefEq.respectTransparency` flags, `erw`, and `maxHeartbeats` *is* the upstream-ready goal
+(Mathlib will not accept them), so debt reduction is now **first-class, critical-path work**.
+
+**Delivery (Edison, confirmed 2026-10-11):** targeted **manual** debt PRs, top-down by the ranked debt
+table, one coherent module-group per PR; `dashboard/` + `TechDebt.md` move with each PR. NOT a swarm, NOT
+slab-riding (§F40's slab-bundling is retired post-port). Honest reductions only, strictly per §F40's
+"what counts / what is hiding"; `change` soft-debt must not rise; `sigdiff` must print `rule 5 OK`. Per-PR
+gate (Edison): `lake build` green **+** census `0 sorries, 0 axioms` **+** `sigdiff rule 5 OK` **+** Mathlib
+linters (`warnings` rule 5 + `global-options` rule 1). Completeness bar: reduce every honestly-reducible
+site, annotate the load-bearing remainder (expect e.g. 6→5, not 6→0).
+
+**Measured baseline on `origin/main` @ `6dbe28c60` (2026-10-11):** hard debt = **790 sites / 289 modules**
+(583 `respectTransparency` + 161 `erw` + 46 `maxHeartbeats`); soft `change` = 1262. Ranked targets after
+the pilot: `TateCohomology/Tate.lean` (46), Cup/Compat (38), `HomologyRestrictionShapiroDesc` (31),
+`TateCohomology/InflationRestriction` (24).
+
+**Cross-cutting finding — annotation orphaning from the #40 reshape.** The reshape renamed modules
+(`CFT.ProfiniteCohomology.*` → `CFT.RepresentationTheory.Homological.ContCohomology.*`) but their
+`occurrences` annotations kept the old module path, so the dashboard counted their flags as *unannotated*
+and their measured `needs` lists sat inert in the flat legacy section. Each debt PR re-homes its module's
+entries to the live path; a tree-wide `remap_annotations.py`-style pass would clear the rest in one shot
+(candidate follow-up).
+
+### G1. `HomologyBarResolutionBridge` — hard debt 7→6, one proof restructure, remainder annotated (PR #43, 2026-10-11)
+
+- **Why this module first.** Deliberately small (6 flags + 1 `erw`), to validate the post-port manual-PR
+  pipeline end-to-end before the 46-site `Tate.lean`. Base = `25fd7691d` (the #42 merge).
+- **Measured before → after** (base vs working tree, this module): `respectTransparency` **6 → 5**;
+  `erw` 1 → 1; `change` 4 → 4; `maxHeartbeats` 0 → 0. Net: **one hard site retired, nothing hidden, soft
+  debt flat.**
+- **The one honest reduction was a proof *restructure*, not a flag removal.** `H0Iso_hom_eq_groupHomologyIso`
+  was `rw [groupHomologyIso_barResolution_hom, H0Iso_hom_eq]` — the trailing `rw` closed the goal by the
+  tactic's terminal auto-`rfl`, which only succeeds with the flag relaxing transparency across the
+  Action/Rep `.hom` diamond. Rewriting it as `rw [groupHomologyIso_barResolution_hom]; exact H0Iso_hom_eq A`
+  makes the close a **syntactic** `exact` that needs no defeq, so the flag is no longer load-bearing and was
+  deleted. A mechanical "deadtest" (blank the marker, keep the proof) **cannot** find this — the proof shape
+  has to change. **Rule:** before writing `upstream` on a `respectTransparency` flag guarding a `rw`-chain
+  that ends in auto-`rfl`, try turning the terminal `rw` into an explicit `exact <lemma>`; if the residual is
+  a named lemma at the goal's spelling, the flag drops for free. (Sharpened into Part II §8, §13.)
+- **The other 5 flags are load-bearing upstream diamonds — kept and annotated.** Re-confirmed per-flag
+  (removing each breaks the *existing* proof at a specific line): `groupHomologyIso_barResolution_hom` (simp
+  normal-form lemmas do not fire on Rep `.hom` projections at strict transparency), `..._inv` (the `← cancel_epi`
+  type carries `barResolution.complex` vs `barComplex`), `groupHomologyIso_hom_comp_aug₀` (inner `≪≫` +
+  `coinvariantsTensorObj` defeq), `diagonalSuccIsoFree_inv_hval` (the `linearize` carrier `erw` step — the
+  surviving `erw` is the documented minimal bridge, §10), `aug₀_barResolution_eq_aug₀_bar` (twice-crossed
+  `Coinvariants` diamond). Each got an `occurrences` annotation on the **live** module path, `cause: upstream`,
+  naming the exact diamond, the upstream `@[simp]`/reducible seam that would retire it, and the reduction
+  tried. Re-homed from the orphaned `CFT.ProfiniteCohomology.*` legacy entries (reusing their measured `needs`).
+- **Dashboard:** this module now reads **0 unannotated** (10 occurrences: 5 flags annotated `upstream`, 1
+  `erw` + 4 `change` auto-annotated); tree-wide unannotated 593 → **588**.
+- **Gate (final tree):** `Build completed successfully (5260 jobs)`; census `total 0 sorries, 0 axioms`;
+  `sigdiff rule 5 OK: statements preserved in 1 file(s)`; `warnings rule 5 OK: 0 warnings`; `global-options
+  rule 1 OK`.
 
 ---
 

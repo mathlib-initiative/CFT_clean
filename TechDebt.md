@@ -11,7 +11,7 @@ tracker, and it is generated.
 | **III. Log** | what we actually did — every campaign, every failure | *append-only*, newest last |
 | **IV. Mathlib TODOs** | the Mathlib changes this repo wants: the exact change, where it goes, what it retires here | *curated* — update an entry when its PR opens or lands; live status is in `roadmap.json` |
 
-Last updated: **2026-10-11** (Lean `v4.35.0-rc3`, Mathlib `8de4fb7272`; latest entries: post-port debt sweep opens (§G1: `HomologyBarResolutionBridge`, first manual upstream-prep debt PR — **ledger-only**: no honest reduction (one `rw→exact` candidate was *hiding*, caught by the `with_reducible` test), all 6 flags annotated + re-homed, tree-wide unannotated 594→588; the hiding-trap honesty test sharpened into §F40 and Part II §8), module-system mechanical baseline (§C25; its new traps D–F in Part II §8), slab 20 closed (§P20; its lessons sharpened into Part I §3, Part II §8, §13, §15, §20), slab 19 closed (§P19; its lessons sharpened into Part II §8, §13, §16, §20), slab 18 closed (§P18, §F45; its lessons sharpened into Part II §8, §16, §20), slab 17 closed (§P17, §F44; its lessons sharpened into Part II §8, §20, §21, §22), slab 16 closed (§P16, §F43; its lessons sharpened into Part II §8, §20, §21, §F40), slab 15 closed (§P15; its lessons sharpened into Part I §3, §9, Part II §8, §10, §12, §13, §15, §20, §F42), slab 14 closed (§P14, §F42; its lessons sharpened into Part I §3, §4, Part II §8, §13, §20, §21), slab 13 closed (§P13, §F41; its lessons sharpened into Part II §8, §12, §13, §17, §20, §21), idle-slot debt reduction (§F40, Edison), slab 12 closed (§P12, §F39; its lessons sharpened into Part I §9, Part II §8, §10, §13, §16, §20, §21), slab 11 closed (§P11; its lessons sharpened into Part II §8, §10, §20, §21), the sorry campaign
+Last updated: **2026-10-13** (Lean `v4.35.0-rc3`, Mathlib `8de4fb7272`; latest entries: post-port debt sweep (§G2: `Cup/Compat` — the sweep's first honest reduction, one *dead* `respectTransparency` flag on `profiniteCup_compat_cor` deleted (proof byte-identical), then two follow-up commits pruned two dead `inferInstance` `have`s + stale porting comments, and five more non-load-bearing bindings (three anonymous `.Normal` pins + two unused `set … with` names), all build-tested and re-verified HONEST, no count change, tree-wide respectTransparency 576→575 / total-strict 1006→1005, correcting a 2026-10-04 `cause: construction` over-annotation that claimed "the marker stays"; §G1: `HomologyBarResolutionBridge`, first manual upstream-prep debt PR — **ledger-only**: no honest reduction (one `rw→exact` candidate was *hiding*, caught by the `with_reducible` test), all 6 flags annotated + re-homed, tree-wide unannotated 594→588; the hiding-trap honesty test sharpened into §F40 and Part II §8), module-system mechanical baseline (§C25; its new traps D–F in Part II §8), slab 20 closed (§P20; its lessons sharpened into Part I §3, Part II §8, §13, §15, §20), slab 19 closed (§P19; its lessons sharpened into Part II §8, §13, §16, §20), slab 18 closed (§P18, §F45; its lessons sharpened into Part II §8, §16, §20), slab 17 closed (§P17, §F44; its lessons sharpened into Part II §8, §20, §21, §22), slab 16 closed (§P16, §F43; its lessons sharpened into Part II §8, §20, §21, §F40), slab 15 closed (§P15; its lessons sharpened into Part I §3, §9, Part II §8, §10, §12, §13, §15, §20, §F42), slab 14 closed (§P14, §F42; its lessons sharpened into Part I §3, §4, Part II §8, §13, §20, §21), slab 13 closed (§P13, §F41; its lessons sharpened into Part II §8, §12, §13, §17, §20, §21), idle-slot debt reduction (§F40, Edison), slab 12 closed (§P12, §F39; its lessons sharpened into Part I §9, Part II §8, §10, §13, §16, §20, §21), slab 11 closed (§P11; its lessons sharpened into Part II §8, §10, §20, §21), the sorry campaign
 (§C24: all four licensed sorries proved; Part II §22, §20; Part IV M45–M48), the sorry gate (§D),
 §F33, slab 10 closed (§P10; its lessons sharpened into Part I §3, Part II §8, §13, §17, §20, §21), slab 9 closed (§P9, §F37; its lessons sharpened into Part I §9, Part II §8, §12, §13, §16, §20, §21), slab 8 closed (§P8, §F36; its lessons sharpened into Part II §8, §12, §20, §21), slab 7 closed (§P7; its lessons sharpened into Part II §8, §13, §16, §20, §21), slab 6 closed (§P6, §F35; its lessons sharpened into Part I §4, Part II §8, §12, §13, §20, §21), slab 5 closed (§P5, §F34; its lessons sharpened into Part II §8, §13, §20, §21), slab 4 closed
 (§P4; its lessons sharpened into Part I §6A.6, Part II §8, §10, §12, §13, §20, §21), slab 3 closed
@@ -7025,6 +7025,85 @@ entries to the live path; a tree-wide `remap_annotations.py`-style pass would cl
 - **Pilot verdict.** The pipeline works — but the pilot's lesson is a *method*, not a count: the module was
   chosen as "easy debt" and turned out to be six genuine upstream diamonds. The next targets should be sized
   by *where an honest reducible seam plausibly exists*, not by raw site count.
+
+### G2. `Cup/Compat` — first honest reduction: one *dead* `respectTransparency` flag deleted (2026-10-13)
+
+- **Why / what.** The sweep's first *honest hard-debt reduction* (contrast §G1, which was ledger-only). Base =
+  `origin/main` @ `9ceab2e7a` (the #43 merge). Target chosen from a reducibility-ranked seam scan
+  (`scan_flag_seams.py`) over the Compat flags: the one site whose flag is **dead** — removable with the proof
+  byte-identical, elaborating at **default** transparency.
+- **The reduction.** `profiniteCup_compat_cor`'s `set_option backward.isDefEq.respectTransparency false in` (and its
+  now-false annotation comment) deleted; the proof body is **byte-for-byte identical** (`git numstat` 0 insertions /
+  5 deletions). **Measured before → after** (this module): base-variant `respectTransparency` **17 → 16**. Tree-wide:
+  `respectTransparency` 576 → **575**, total (strict) 1006 → **1005**, medium 414 → **413**; `change` soft
+  **unchanged** (1696); census stays `0 sorries, 0 axioms`.
+- **Why it is not hiding — the safest class.** This is a pure **deadtest** reduction: the *only* change is deleting a
+  `set_option … in` line. With **zero proof edits** there is no alternative mechanism into which a defeq crossing
+  could be relocated, so the §G1 `rw→exact` flag-in-disguise is **structurally impossible** here. The flag was
+  over-cautious: `respectTransparency false` relaxes defeq transparency, but the proof's `rw`-tail closes at default
+  transparency on its own.
+- **Verification (triangulated — not a lone green build):**
+  - **Ground truth:** `lake build CFT.…Cup.Compat` → *Build completed successfully* (4357 jobs) with the flag gone.
+    This is the authoritative test — it uses the real file's `omit … in` binders, which the restate harness may not
+    reproduce.
+  - **Documented gate:** `check_debt_honesty.py --base origin/main --head HEAD` → **HONEST**, exit 0 (*"the base
+    proof closes WITHOUT the flag (flag was dead)"*).
+  - **Strictness anchor:** the same gate re-run on §G1's hiding (`25fd7691d..0d03779b6`) still reports **HIDING**,
+    exit 1 — the gate is strict, not rubber-stamping the reduction.
+- **Stricter-review findings (two, both recorded):**
+  1. **The prior annotation was wrong.** This flag carried a `cause: construction` annotation (2026-10-04,
+     `port-profinitecup-l46-1`) whose note concluded *"the marker stays"* — it predicted a load-bearing finite-layer
+     defeq boundary. The empirical deadtest + build + gate prove the flag was dead; annotation removed, the
+     over-caution is the correction. A tree-wide `sweep_set_options.py run` pass would surface more such dead
+     `construction` flags (candidate follow-up).
+  2. **The scanner's deadtest conflates the two flag variants.** `scan_flag_seams.py` keys `flags_by_decl` on the
+     shared prefix `respectTransparency` but its deadtest removes only the **base** `respectTransparency false`. For a
+     decl whose source flag is the `.types` variant it spuriously adds-then-removes a base flag that was never there →
+     a **false DEAD**. Of Compat's 3 scan-reported DEAD, only `profiniteCup_compat_cor` sits under a base flag;
+     `groupCohomology_map_comp_tateCast` and `tateProfiniteι_comp_δPos` are `.types`-flagged false DEADs and were
+     **not** taken. (Scanner caveat logged; the real gate on the in-tree diff is unaffected — it probes the actual
+     removed marker.)
+- **Follow-up (same decl, same PR branch, commit `084653d76`) — review asked "can the proof be simplified? are the
+  comments necessary?".** Two further cleanups, applied *after* the flag removal:
+  1. **Simplification.** Deleted two unused `have : … := inferInstance` bindings (`IsTopologicalGroup H`,
+     `TotallyDisconnectedSpace H`). They are plain `have`s (not `haveI`), and the first is immediately shadowed, so
+     neither enters typeclass resolution; the module builds green (4357 jobs) without them. Removing unused hypotheses
+     cannot relocate a defeq crossing.
+  2. **Comment restructure.** Removed porting-era meta that documents *our refactor history*, not the math — the
+     "Length (~140 lines) … Not circular" justification block, and the "Finite refactor (FACT-1)" /
+     "p15-finite-refactor-6-2-1" pin-saga blocks — and **one block that was actively wrong**: it prescribed closing
+     with `convert` + `Subsingleton.elim` and cited an `hVfin` pin, both already deleted, while the live terminal
+     tactic is `exact (reassoc_of% hsq) …`. A reader trusting that comment would have been sent down a dead path.
+     Kept the `/-- … -/` API doc and the genuine strategy markers (`split1` / `core` / `=== LHS/RHS ===` / cofinal /
+     `hfact`). Net on the decl: diff vs base is now **4 insertions / 49 deletions**, and **every insertion is a
+     comment line** (zero code added).
+  - **Honesty re-established empirically.** The proof is **no longer byte-identical**, so §G2's "byte-identical ⇒
+    hiding impossible" argument above no longer covers this commit. Re-checked: `check_debt_honesty.py --base
+    origin/main --head HEAD` → **HONEST**, exit 0; full-tree `lake build` → *Build completed successfully* (5260
+    jobs); census `0 sorries, 0 axioms`; the strictness anchor still reports **HIDING** on §G1 (`25fd7691d..0d03779b6`).
+    The structural reason hiding is *still* impossible: HEAD carries **no** transparency-relaxing mechanism (the only
+    flag was deleted and none added — all diff additions are comments), so there is nothing at relaxed transparency to
+    hide a crossing behind. "No relaxation present" replaces "byte-identical" as the argument.
+  - **No debt-count change** from this follow-up: dead `have`s and comments are not tracked markers, so the §G2 counts
+    above (`respectTransparency` 575, total-strict 1005) stand unchanged; dashboard untouched.
+  - **Second follow-up (2026-10-13, commit `beeecb7b8`), answering the review question "do we really need that many
+    haves?".** Empirically build-tested and removed **five** more non-load-bearing bindings from
+    `profiniteCup_compat_cor`:
+    - three anonymous `have : (·).Normal := ·.isNormal'` (core `U`, cofinal `U` and `W`): `this` is never named, and
+      the global instance `TateProfiniteZeroInvLim.lean:207` `(V : OpenNormalSubgroup G) : (V : Subgroup G).Normal :=
+      V.isNormal'` supplies the same defeq-aligned instance, so the `reassoc_of%`/`exact` chains close without the
+      local pins. (The `ResCupCompat.lean:1401` pin precedent predicted these *might* be load-bearing; the build-test
+      showed they are not — in this proof the global instance is in scope and aligned.)
+    - two unused `with hVdef` / `with hWdef` equation names on `set` (never referenced; `set` keeps substitution
+      without them).
+    Net on the decl vs base is now **6 insertions / 54 deletions** (every insertion still a comment line). Re-verified:
+    module `lake build` 4357 jobs green; `check_debt_honesty.py --base origin/main --head HEAD` → **HONEST**, exit 0;
+    full-tree build 5260 jobs; census `0 sorries, 0 axioms`. Removing unused bindings adds no transparency-relaxing
+    mechanism, so the "no relaxation present" argument still holds. Still **no debt-count change** (no tracked marker
+    touched); dashboard untouched. **Finding:** of ~20 bindings in this proof, only these 5 were removable — the rest
+    are structural (`split1`/`hm'`/`hq'`/`core`/`hcup`/`hsq`/`W₀`/`hfact` etc. are all referenced). So "too many haves"
+    did not hold up here; the obviously-dead ones (the two `inferInstance` `have`s of the first follow-up + these 5)
+    are now gone, and the remainder carry the proof.
 
 ---
 

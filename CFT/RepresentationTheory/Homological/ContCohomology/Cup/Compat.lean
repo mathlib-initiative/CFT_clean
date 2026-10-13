@@ -765,8 +765,7 @@ theorem profiniteCup_compat_cor (C : Rep k G) (φ : A ⊗ B ⟶ C)
           (MonoidalCategory.tensorHom (tateProfiniteCor A H hH i)
               (𝟙 (tateProfinite B m)) ≫ pairing) := by
     intro U hUH
-    have : (U : Subgroup G).Normal := U.isNormal'
-    set V : OpenNormalSubgroup H := restrictionONS H U with hVdef
+    set V : OpenNormalSubgroup H := restrictionONS H U
     -- `(V : Subgroup H) = U.subgroupOf H` by `rfl` (`restrictionONS_toSubgroup`), so the
     -- `H`-side layer data below matches the goal's `U`-indexed quotient up to defeq.
     have hpH := hpairingH V
@@ -833,14 +832,12 @@ theorem profiniteCup_compat_cor (C : Rep k G) (φ : A ⊗ B ⟶ C)
   obtain ⟨W₀, hW₀H⟩ :=
     ProfiniteGrp.exist_openNormalSubgroup_sub_open_nhds_of_one hH H.one_mem
   have hW₀le : (W₀ : Subgroup G) ≤ H := fun x hx => hW₀H hx
-  set W : OpenNormalSubgroup G := W₀ ⊓ U with hWdef
+  set W : OpenNormalSubgroup G := W₀ ⊓ U
   have hWU : W ≤ U := inf_le_right
   have hWW₀ : W ≤ W₀ := inf_le_left
   have hWH : (W : Subgroup G) ≤ H :=
     le_trans (by exact_mod_cast hWW₀) hW₀le
   have hWUsub : (W : Subgroup G) ≤ (U : Subgroup G) := by exact_mod_cast hWU
-  have : (U : Subgroup G).Normal := U.isNormal'
-  have : (W : Subgroup G).Normal := W.isNormal'
   -- Factor the level-`U` coprojection through the level-`W` one via the
   -- `groupCohomology`-typed inflation transition `inflationMap` (definitionally the
   -- `finiteLayerSystem` transition, but with a matching domain type).

@@ -11,7 +11,7 @@ tracker, and it is generated.
 | **III. Log** | what we actually did — every campaign, every failure | *append-only*, newest last |
 | **IV. Mathlib TODOs** | the Mathlib changes this repo wants: the exact change, where it goes, what it retires here | *curated* — update an entry when its PR opens or lands; live status is in `roadmap.json` |
 
-Last updated: **2026-10-13** (Lean `v4.35.0-rc3`, Mathlib `8de4fb7272`; latest entries: post-port debt sweep opens (§G1: `HomologyBarResolutionBridge`, first manual upstream-prep debt PR — **ledger-only**: no honest reduction (one `rw→exact` candidate was *hiding*, caught by the `with_reducible` test), all 6 flags annotated + re-homed, tree-wide unannotated 594→588; the hiding-trap honesty test sharpened into §F40 and Part II §8; §G2: `Cup/Compat` (PR #44, first honest reduction — one dead flag deleted); §G3: `ShortComplex/ModuleCat` (first bottom-up Level-0 target — **ledger-only, ZERO reductions**: the byte-identical flag deletion was *hiding* (the flag is a no-op redundant with a default-transparency `exact`; removing it under-reports a site that still crosses a default-only `.H` plain-`def` diamond — `with_reducible`/`with_implicit`/rw-merge all fail), caught by Edison's "only remove when mergeable into `rw`" rule and reverted; both flags re-homed load-bearing, `set_options` stays 771; the honesty gate was hardened (byte-identical short-circuit fixed + transparency-floor reporting) — it now reports HIDING/floor=default here)), module-system mechanical baseline (§C25; its new traps D–F in Part II §8), slab 20 closed (§P20; its lessons sharpened into Part I §3, Part II §8, §13, §15, §20), slab 19 closed (§P19; its lessons sharpened into Part II §8, §13, §16, §20), slab 18 closed (§P18, §F45; its lessons sharpened into Part II §8, §16, §20), slab 17 closed (§P17, §F44; its lessons sharpened into Part II §8, §20, §21, §22), slab 16 closed (§P16, §F43; its lessons sharpened into Part II §8, §20, §21, §F40), slab 15 closed (§P15; its lessons sharpened into Part I §3, §9, Part II §8, §10, §12, §13, §15, §20, §F42), slab 14 closed (§P14, §F42; its lessons sharpened into Part I §3, §4, Part II §8, §13, §20, §21), slab 13 closed (§P13, §F41; its lessons sharpened into Part II §8, §12, §13, §17, §20, §21), idle-slot debt reduction (§F40, Edison), slab 12 closed (§P12, §F39; its lessons sharpened into Part I §9, Part II §8, §10, §13, §16, §20, §21), slab 11 closed (§P11; its lessons sharpened into Part II §8, §10, §20, §21), the sorry campaign
+Last updated: **2026-10-13** (Lean `v4.35.0-rc3`, Mathlib `8de4fb7272`; latest entries: post-port debt sweep opens (§G1: `HomologyBarResolutionBridge`, first manual upstream-prep debt PR — **ledger-only**: no honest reduction (one `rw→exact` candidate was *hiding*, caught by the `with_reducible` test), all 6 flags annotated + re-homed, tree-wide unannotated 594→588; the hiding-trap honesty test sharpened into §F40 and Part II §8; §G2: `Cup/Compat` (PR #44, first honest reduction — one dead flag deleted); §G3: `ShortComplex/ModuleCat` (first bottom-up Level-0 target — **genuine 2-flag reduction** via Edison's `attribute [local implicit_reducible] moduleCatLeftHomologyData in` seam: both `respectTransparency` flags retired by folding the terminal lemma into `rw` under a local Lean-stdlib transparency attribute strictly weaker than the flag; gate-confirmed 2 HONEST/floor=reducible+implicit-seam; `respectTransparency` 576→574, `set_options` 771→769. Two earlier drafts were reversed first — a byte-identical deletion that was *hiding*, then a "clean-removal impossible" verdict that had missed the `implicit_reducible` rung)), module-system mechanical baseline (§C25; its new traps D–F in Part II §8), slab 20 closed (§P20; its lessons sharpened into Part I §3, Part II §8, §13, §15, §20), slab 19 closed (§P19; its lessons sharpened into Part II §8, §13, §16, §20), slab 18 closed (§P18, §F45; its lessons sharpened into Part II §8, §16, §20), slab 17 closed (§P17, §F44; its lessons sharpened into Part II §8, §20, §21, §22), slab 16 closed (§P16, §F43; its lessons sharpened into Part II §8, §20, §21, §F40), slab 15 closed (§P15; its lessons sharpened into Part I §3, §9, Part II §8, §10, §12, §13, §15, §20, §F42), slab 14 closed (§P14, §F42; its lessons sharpened into Part I §3, §4, Part II §8, §13, §20, §21), slab 13 closed (§P13, §F41; its lessons sharpened into Part II §8, §12, §13, §17, §20, §21), idle-slot debt reduction (§F40, Edison), slab 12 closed (§P12, §F39; its lessons sharpened into Part I §9, Part II §8, §10, §13, §16, §20, §21), slab 11 closed (§P11; its lessons sharpened into Part II §8, §10, §20, §21), the sorry campaign
 (§C24: all four licensed sorries proved; Part II §22, §20; Part IV M45–M48), the sorry gate (§D),
 §F33, slab 10 closed (§P10; its lessons sharpened into Part I §3, Part II §8, §13, §17, §20, §21), slab 9 closed (§P9, §F37; its lessons sharpened into Part I §9, Part II §8, §12, §13, §16, §20, §21), slab 8 closed (§P8, §F36; its lessons sharpened into Part II §8, §12, §20, §21), slab 7 closed (§P7; its lessons sharpened into Part II §8, §13, §16, §20, §21), slab 6 closed (§P6, §F35; its lessons sharpened into Part I §4, Part II §8, §12, §13, §20, §21), slab 5 closed (§P5, §F34; its lessons sharpened into Part II §8, §13, §20, §21), slab 4 closed
 (§P4; its lessons sharpened into Part I §6A.6, Part II §8, §10, §12, §13, §20, §21), slab 3 closed
@@ -6002,9 +6002,13 @@ it judged and try the cure your own annotation names (slab-9 report §5, §7 ite
   `.H` projection that neither `with_reducible` nor `with_implicit` unfolds). **Deleting such a flag under-reports a site
   whose crossing survives at default — the same offence as the `rw→exact` split, with no edit to point at.** So the honesty
   bar is **the flag-free proof closing at `with_reducible`** (Edison 2026-10-13: *"only remove it when it could be merged
-  into `rw`"*), applied to *every* removal including byte-identical ones — not "it still builds." The honest retirement is an
-  upstream reducible seam (a `@[simp]` carrier-identity `rfl`-lemma) that lets the residual close at reducible; absent that,
-  the flag stays as the honest marker. The mechanical gate (`check_debt_honesty.py`) now enforces exactly this and reports
+  into `rw`"*), applied to *every* removal including byte-identical ones — not "it still builds." The honest retirement is a
+  seam that lets the residual close at reducible: either an upstream `@[simp]` carrier-identity `rfl`-lemma, **or — the one
+  that actually retired §G3's two flags — tagging the blocking plain-`def` carrier `attribute [local implicit_reducible]
+  <def> in` (a Lean-stdlib attribute: implicit transparency on one named def for one decl, strictly weaker than the global
+  flag) and folding the terminal lemma into the `rw` chain.** Try the `implicit_reducible` seam before concluding a site is
+  irreducibly default — an `exact`/`rw`-only search skips that rung. Absent any such seam, the flag stays as the honest
+  marker. The mechanical gate (`check_debt_honesty.py`) now enforces exactly this and reports
   each site's transparency **floor** (reducible ⇒ HONEST, default ⇒ HIDING) rather than trusting a byte-identical build. The two
   mechanical sweeps (§C6, §C19) already removed every flag the compiler did not
   insist on, so every remaining site is load-bearing: a debt task is proof and definition work under the per-definition
@@ -7036,14 +7040,18 @@ entries to the live path; a tree-wide `remap_annotations.py`-style pass would cl
   chosen as "easy debt" and turned out to be six genuine upstream diamonds. The next targets should be sized
   by *where an honest reducible seam plausibly exists*, not by raw site count.
 
-### G3. `ShortComplex/ModuleCat` — first bottom-up Level-0 target; **ledger-only, ZERO reductions**: the one candidate was HIDING (caught by Edison's rw-merge rule), both flags re-homed load-bearing, and the honesty gate hardened (PR for `debt/shortcomplex-modulecat`, 2026-10-13)
+### G3. `ShortComplex/ModuleCat` — first bottom-up Level-0 target; **GENUINE 2-flag reduction** via a declared `[local implicit_reducible]` seam (Edison's fix): both `respectTransparency` flags retired by merging the terminal lemma into `rw` under a local Lean-stdlib transparency attribute — gate-confirmed HONEST, `respectTransparency` 576→574 (PR for `debt/shortcomplex-modulecat`, 2026-10-13)
 
-> **This entry was rewritten 2026-10-13 after a reversal.** An earlier draft (commit `f42e52ad5`) claimed "one
-> honest Level-0 reduction — a dead flag deleted." That was **wrong**, and the two commits that made it
-> (`dbe6255ef` the flag deletion, `eeb15a46f`/`f42e52ad5` the ledger) were reverted by correction commits on this
-> same branch. Edison's rule — *"only remove it when it could be merged into `rw`"* — exposed the error, and a
-> transparency matrix + the (now-fixed) honesty gate confirmed it. The record below is the corrected account; the
-> false claim is preserved only in the branch history, not in any count.
+> **This entry was rewritten TWICE on 2026-10-13.** (1) An early draft (commit `f42e52ad5`) claimed "one honest
+> Level-0 reduction — a dead flag deleted"; that was **hiding** (byte-identical deletion over a surviving
+> default-only crossing) and was reverted. (2) A second draft then concluded the flag was **"clean-removal
+> impossible — statement-intrinsic default typing, ships as-is"** after a 6-family adversarial workflow. **That was
+> also wrong**: the workflow never tried an `attribute [local implicit_reducible]` seam. Edison supplied the actual
+> fix — tag `moduleCatLeftHomologyData` `[local implicit_reducible]` (a **Lean-stdlib** transparency attribute) for
+> the one declaration and fold the terminal lemma into the `rw` chain — which retires **both** flags honestly. The
+> record below is the corrected, final account. Both earlier wrong claims survive only in branch history, never in a
+> count. Lesson carried forward: "no reducible fix exists" is not provable by *failing to find one*; the seam ladder
+> has a rung (`implicit_reducible`) between `reducible` and `default` that an `exact`/`rw`-only search skips.
 
 - **Why this module — the ordering pivot (Edison, 2026-10-13).** §G2 (`Cup/Compat`, PR #44) was a *poor start*:
   it sits at dependency **level 18**, atop much unreduced debt. Edison: "that is really not a good place to start
@@ -7053,12 +7061,15 @@ entries to the live path; a tree-wide `remap_annotations.py`-style pass would cl
   *not* a free root-cause cascade. **Within-level pick = seam-scan yield** (Edison: "seam-scan L0 first, pick by
   yield"): all 16 Level-0 modules scanned with `scan_flag_seams.py`; `ShortComplex/ModuleCat` won (2 scan-DEAD
   flags, blast 973). Base = `9ceab2e7a` (`origin/main`; `ModuleCat.lean` untouched by #42/#43).
-- **Outcome: ledger-only, zero hard-debt reductions (as in §G1).** `ModuleCat.lean` ends **byte-identical to
-  base** — both flags restored. The candidate was the `set_option backward.isDefEq.respectTransparency false in`
-  above `homologyMap_comp_moduleCatHomologyIso_hom`. Its proof is
-  `rw [← moduleCatLeftHomologyMapData_φH, moduleCatHomologyIso, moduleCatHomologyIso]; exact
-  (moduleCatLeftHomologyMapData φ).homologyMap_comm`. Deleting the flag leaves a **byte-identical** proof that
-  still builds — so a naïve deadtest passes. **But that is HIDING, not a reduction**, and the flag was restored.
+- **Outcome: a genuine 2-flag reduction.** Both flags on this module are retired honestly:
+  `backward.isDefEq.respectTransparency false` on `homologyMap_comp_moduleCatHomologyIso_hom` **and** its sibling
+  `backward.isDefEq.respectTransparency.types false` on `moduleCatHomologyIso_hom_homologyMap_mkQ`. Each is replaced
+  by **one** declaration-scoped `attribute [local implicit_reducible] moduleCatLeftHomologyData in` (same def both
+  times). For the first lemma the terminal `exact (moduleCatLeftHomologyMapData φ).homologyMap_comm` is **folded
+  into the `rw` chain** as its last rewrite `LeftHomologyMapData.homologyMap_comm`; for the second the existing `rw`
+  chain is unchanged under the seam. `respectTransparency` 576→574, total `set_options` 771→769. **Getting here took
+  two reversed drafts** — a byte-identical deletion (hiding) and a "clean-removal impossible" conclusion — both
+  described below for the record, because the path to the honest fix is the lesson.
 - **Why it is HIDING — Edison's rw-merge rule + the transparency matrix (2026-10-13).** Edison: *"apply it and
   investigate the implicit failure, only remove it when it could be merged into `rw`."* The transparency matrix
   settles it (in-repo builds; "merge" = fold the terminal lemma back into the `rw` chain, a flag-free pure-`rw`
@@ -7090,43 +7101,83 @@ entries to the live path; a tree-wide `remap_annotations.py`-style pass would cl
   def. So `with_implicit`/`with_reducible` cannot close it and it is **not mergeable into `rw`** (rw matches and
   closes at reducible). This is *why* the flag is load-bearing for upstream-cleanliness: the site genuinely leans
   on a default-only crossing.
-- **The genuine fix (identified, NOT done — a design decision for Edison).** The honest way to retire this flag is
-  an **upstream reducible seam** that lets the carrier reduce syntactically — e.g. a `@[simp] lemma
-  moduleCatLeftHomologyData_H : (moduleCatLeftHomologyData S).H = ModuleCat.of (…) := rfl`, then `rw` it so the
-  residual closes at reducible. That introduces new API into a file staged for a Mathlib PR, so it is **surfaced
-  to Edison, not applied unilaterally** ([[opinion-before-acting]]). Until such a seam lands, Edison's rule keeps
-  the flag.
-- **Both flags re-homed, both load-bearing.** `moduleCatHomologyIso_hom_homologyMap_mkQ` carries the `.types`
-  variant `backward.isDefEq.respectTransparency.types false` — removing it reds the build (confirmed), a genuine
-  **scanner false-DEAD** (`scan_flag_seams.py` strips only the base variant, never `.types`; **second recording**,
-  first §G2). Both flags' annotations were orphaned on the pre-reshape `CFT.ForMathlib.…ModuleCat` path; both are
-  re-homed onto the live `occurrences` path, `cause: upstream`, with the matrix/floor evidence above.
-- **Honesty gate — the bug that caused the false "win", now fixed (2026-10-13).** `check_debt_honesty.py` had a
-  **byte-identical short-circuit**: its variant B ran the *base proof at default transparency* and, on a PASS,
-  returned HONEST ("flag was dead") **without ever running the `with_reducible` test** — so a flag redundant with a
-  default-transparency terminal `exact` was blessed. Fix: the honesty bar is now a **reducible** close — for a
-  terminal bare `exact <named>` the gate requires `with_reducible exact` to pass (floor=reducible ⇒ HONEST; floor=
-  default ⇒ **HIDING**); a flag-free default build is trusted only for reducible-native (`rw`/`simp`) terminals;
-  everything else ⇒ NEEDS-MANUAL. The gate also **reports the transparency floor** beside every verdict (Edison's
-  "apply it"). Re-run on the removal: `check_debt_honesty.py --base 9ceab2e7a` → **HIDING, floor = default**,
-  exit 1 — matching the matrix. On the reverted (flag-restored) tree: *"no removed debt markers — nothing to
-  verify."*
-- **Verification.** `lake build CFT.Algebra.Homology.ShortComplex.ModuleCat` → green with both flags present
-  (= base); the matrix builds above are the ground truth for each variant; `sorry_check.py --list` →
-  `total 0 sorries, 0 axioms`.
-- **Dashboard + ledger moved with the PR** (counts vs `origin/main` = `9ceab2e7a`). **No reduction:**
-  `respectTransparency` stays **576**, total `set_options` stays **771**. Pure ledger hygiene: both ModuleCat flags
-  re-homed to `occurrences` → tree-wide unannotated **588 → 586**, `occurrences` **231 → 233**; this module (level
-  0) now reads **0 unannotated** (both of its 2 flags annotated). `change`/`erw`/census unchanged.
-- **Deferred (tracked, not in this PR).** The honesty gate `dashboard/tools/check_debt_honesty.py` (now with the
-  byte-identical fix + floor reporting) and the seam scanner `dashboard/tools/scan_flag_seams.py` are still
-  **local-only** (untracked). Committing the gate **and** hardening the scanner to deadtest each decl's *actual*
-  flag variant (base vs `.types`) belong in a **dedicated tooling PR**. The transparency-floor reporting Edison
-  asked for is implemented; what remains deferred is *committing* the tool.
-- **Lesson.** Deadtest-green (byte-identical, still builds) is **not** honesty: a `backward.*` flag can be a no-op
-  redundant with a default-transparency `exact`, and deleting it under-reports a site that still crosses a
-  default-only diamond. The honest bar is a **reducible** close (Edison's "mergeable into `rw`"); the mechanical
-  gate now enforces it. See [[verify-debt-reduction-before-claiming]].
+- **The genuine fix — DONE (Edison's `[local implicit_reducible]` seam).** The matrix above fails because the only
+  rungs it tries are `reducible`, `implicit` (on an `exact`), and the full `rw`-merge at `reducible`. Edison's fix
+  supplies the missing rung: tag the *definition* whose `.H`/`.K` carriers block the match —
+  `attribute [local implicit_reducible] moduleCatLeftHomologyData in` — so that `moduleCatLeftHomologyData.H`
+  (and `.K`) unfold at **implicit** transparency *for that one declaration*, and then the terminal lemma folds into
+  the `rw`:
+
+  ```
+  attribute [local implicit_reducible] moduleCatLeftHomologyData in
+  @[reassoc]
+  lemma homologyMap_comp_moduleCatHomologyIso_hom : … := by
+    rw [← moduleCatLeftHomologyMapData_φH, moduleCatHomologyIso, moduleCatHomologyIso,
+      LeftHomologyMapData.homologyMap_comm]
+  ```
+
+  With the seam the `rw`-merge row flips **FAIL → PASS**: the chain's final rewrite now matches and closes, with no
+  `set_option` and no trailing `exact`. Why this is **honest, not a relabel**:
+  - `implicit_reducible` is a **Lean standard-library** attribute (used across `Std.Data.*`, `Std.Time`, `Std.Do`,
+    `Std.Sat.AIG`, and Mathlib's `PFunctor`), not a CFT invention and not a Mathlib-rejected `backward.*` flag. It
+    is the forward-compatible, upstream-accepted way to grant extra unfolding.
+  - It is **strictly weaker** than the flag it replaces. `backward.isDefEq.respectTransparency false` is a *global*
+    isDefEq override that relaxes the whole elaboration to default; `[local implicit_reducible] <def>` grants only
+    **implicit** transparency (reducible + instances) on **one named def** for **one declaration**. It therefore
+    *cannot* mask a default-only crossing — if the site genuinely needed `default`, the seam would still fail. It
+    closing proves the only obstruction was the reducibility-gated `.H`/`.K` unfold, exactly the node the `pp.all`
+    probe isolated.
+  - The assist is **visible and scoped** (a declarative attribute on the exact def, decl-local via `in`), which is
+    the shape upstream wants — versus a hidden default crossing buried in an `exact`.
+  - **Honesty caveat, not papered over:** this does *not* close at bare `reducible`; it needs the seam, i.e. it
+    closes at *reducible+implicit given one declared `implicit_reducible` def*. That is still above the strictest
+    bar but far below the flag's global default override, and it is declared in the source for any reviewer to see.
+  One seam on `moduleCatLeftHomologyData` retires **both** flags, because both lemmas are blocked by the same
+  `.H`/`.K` carrier of that one def. (This supersedes the earlier "6-family workflow proved clean removal
+  impossible" note: that search tried `rw`/`simp`/`conv`/`▸`/`convert`/`cancel_epi`/`ext` and an upstream
+  `@[simp] rfl` bridge lemma, but never an `implicit_reducible` tag on the carrier def — the one thing that works.)
+- **The `.types` sibling was a scanner false-DEAD, now also retired by the same seam.**
+  `moduleCatHomologyIso_hom_homologyMap_mkQ` carried `backward.isDefEq.respectTransparency.types false`; removing it
+  *alone* reds the build (confirmed — a genuine **scanner false-DEAD**; `scan_flag_seams.py` strips only the base
+  variant, never `.types`; **second recording**, first §G2). But the *same* `[local implicit_reducible]
+  moduleCatLeftHomologyData in` seam makes its existing `rw` chain close flag-free — so it is retired honestly too,
+  not kept. Both flags' annotations (previously orphaned on the pre-reshape `CFT.ForMathlib.…ModuleCat` path) are
+  therefore **deleted from `occurrences`** (the markers no longer exist), not re-homed.
+- **Honesty gate — confirms both sites HONEST (2026-10-13).** `check_debt_honesty.py --base 9ceab2e7a --head HEAD`
+  on the sealed branch → **2 HONEST, exit 0**, each with floor *"reducible (+ local implicit seam)"* and the reason:
+  the flag-free proof closes with a reducible-native `rw` terminal **given the declared
+  `attribute [local implicit_reducible] moduleCatLeftHomologyData in`**. The gate was first hardened earlier the
+  same day (the bug that had blessed the draft-1 deletion): a **byte-identical short-circuit** where variant B ran
+  the base proof at *default* and returned HONEST without the `with_reducible` test — fixed so the bar is a
+  **reducible** close and every verdict **reports the transparency floor**. Two further fixes made it read this PR
+  correctly: (i) it now carries HEAD's declaration-scoped prefix (`set_option … in` **and** `attribute […] in`)
+  into the restated snippet, so the seam is present when it probes; (ii) its `terminal_tac` now rejoins a
+  **line-wrapped** `rw [...]` terminal (the first lemma's `rw` spans two lines) instead of reading the continuation
+  line as the terminal — without this it falsely routed a genuine `rw` close to NEEDS-MANUAL. Regression controls
+  after these fixes still separate honest from hiding: the **draft-1 deletion** (`9ceab2e7a..f42e52ad5`) →
+  **HIDING/floor=default** (bare `exact`), and **§G2/#44** (`…Cup/Compat`, reducible-native `rw [core W hWH]`) →
+  **HONEST/floor=reducible**.
+- **Verification.** `lake build CFT.Algebra.Homology.ShortComplex.ModuleCat` → **green, zero warnings** with both
+  flags gone and both seams in place (1593 jobs); the transparency matrix above is the per-variant ground truth;
+  `sorry_check.py --list` → `total 0 sorries, 0 axioms`.
+- **Dashboard + ledger moved with the PR** (counts vs `origin/main` = `9ceab2e7a`). **Genuine reduction:**
+  `respectTransparency` **576 → 574**, total `set_options` **771 → 769** (both flags decl-scoped `… in`, so
+  file-level stays 0). The two ModuleCat occurrence entries are **deleted** (the markers no longer exist):
+  `occurrences` **233 → 231**; tree-wide `unannotated` steady at **586** (an annotated flag and its annotation
+  disappear together). The two replacement `attribute [local implicit_reducible] … in` lines add **zero** census —
+  `generate.py`'s `SET_OPTION_RE` matches only lines beginning `set_option`, and `attribute … in` is skipped as a
+  decl prefix (generate.py:205) — so the reduction is real, not a relabel. `change`/`erw`/sorry unchanged.
+- **Deferred (tracked, not in this PR).** The honesty gate `dashboard/tools/check_debt_honesty.py` (with the
+  byte-identical fix, floor reporting, decl-prefix carry, and the multi-line-terminal fix) and the seam scanner
+  `dashboard/tools/scan_flag_seams.py` are still **local-only** (untracked). Committing the gate **and** hardening
+  the scanner to deadtest each decl's *actual* flag variant (base vs `.types`) belong in a **dedicated tooling PR**.
+- **Lessons.** (1) A green build after deleting a `backward.*` flag is not honesty — the draft-1 byte-identical
+  deletion under-reported a default-only crossing relocated into an `exact`; the honest bar is a **reducible** close
+  (Edison's "mergeable into `rw`"), now gate-enforced. (2) *"No reducible fix exists"* cannot be concluded from a
+  search that failed to find one: the draft-2 "impossible" verdict missed the `implicit_reducible` rung between
+  `reducible` and `default`. For a flag blocked by a plain-`def` carrier (`.H`/`.K`/…), **try tagging that def
+  `[local implicit_reducible]` and folding the terminal lemma into `rw`** before declaring the site irreducibly
+  default — it is a reusable honest seam for the whole sweep. See [[verify-debt-reduction-before-claiming]].
 
 ---
 

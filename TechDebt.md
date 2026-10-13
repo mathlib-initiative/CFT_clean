@@ -7050,6 +7050,30 @@ entries to the live path; a tree-wide `remap_annotations.py`-style pass would cl
   deleted flag was also replaced: the old text justified the (dead) flag; the new text explains the live
   `rw [moduleCatHomologyIso, moduleCatHomologyIso]` unfolding that makes the carriers agree at default
   transparency.
+- **Why the flag was dead, and why the residual needs *default* transparency — investigated, not assumed**
+  (Edison's challenge, 2026-10-13: *"if `with_implicit` / `with_reducible exact` fails, should we investigate why
+  instead of blindly removing the `set_option` and calling it a 'win'?"* — the right instinct; here is the why).
+  **(1) Dead from birth, not obsoleted by a later refactor.** `git show e25331924` (the commit that *created* the
+  lemma, task `port-profinitecohomology-l01-6-1-1-1`) already carries the flag stapled above a proof body
+  **byte-identical** to today's (`rw [… moduleCatHomologyIso, moduleCatHomologyIso]; exact …homologyMap_comm`); no
+  commit ever touched the flag between birth and its deletion here. So it was **cargo-culted over-caution** — the
+  author added the `backward.*` flag defensively *and* wrote a proof that never needed it. "Dead always" is a
+  stronger honesty verdict than the deadtest's "dead now." **(2) The residual closes only at default transparency,
+  and that is ordinary upstreamable Lean — characterized, not hand-waved.** `with_reducible exact` and
+  `with_implicit exact` both **fail**; only the bare (default-transparency) `exact` closes. A `set_option pp.all
+  true` probe isolates the **single** differing node: after the `rw`s the goal spells the homology object
+  **concretely** as `ModuleCat.of (ker S.g ⧸ range S.moduleCatToCycles)`, while `(moduleCatLeftHomologyMapData φ).homologyMap_comm`
+  spells the **same** object **abstractly** as `(moduleCatLeftHomologyData S).H`. They are equal *by the definition*
+  of `moduleCatLeftHomologyData` (whose `H` field literally is that `ModuleCat.of (ker ⧸ range)`); closing the gap
+  unfolds a plain, non-`@[reducible]` Mathlib-style `def` and its `.H` projection — which live at **default**
+  transparency. This is precisely **why the removed flag was moot**: `backward.isDefEq.respectTransparency` toggles
+  whether `isDefEq` respects the *ambient* transparency, and the ambient transparency of a bare `exact` is already
+  default, so the flag had nothing to act on. A default-transparency `exact` through a `def` is **upstreamable
+  Lean** (Mathlib discharges such defeqs routinely — it is *not* the `backward.*` flag Mathlib rejects), so the win
+  — deleting that flag — stands, now **understood** rather than merely green. *Optional future hardening (recorded,
+  not required, not done here):* route the final step through the structure's API / a `@[reducible]` carrier
+  identity so a hypothetical upstream `@[irreducible] moduleCatLeftHomologyData` could not break it — upstream
+  refinement, never a reason to restore the flag.
 - **The surviving flag IS load-bearing — the scanner's second flag was a FALSE DEAD.** The module's other flag,
   `set_option backward.isDefEq.respectTransparency.types false in` above `moduleCatHomologyIso_hom_homologyMap_mkQ`,
   is the `.types` variant. `scan_flag_seams.py` reported it **DEAD**, but that verdict is wrong: the scanner's
@@ -7084,7 +7108,13 @@ entries to the live path; a tree-wide `remap_annotations.py`-style pass would cl
   seam scanner `dashboard/tools/scan_flag_seams.py` are still **local-only** (untracked on every branch; PR #44
   references the gate by path without committing it). Committing the gate **and** hardening the scanner to
   deadtest each decl's *actual* flag variant (base vs `.types`) belong in a **dedicated tooling PR** — bundling
-  a buggy scanner into a reduction PR would muddy it.
+  a buggy scanner into a reduction PR would muddy it. **Proposed enhancement for that same PR (pending Edison's
+  call — it changes what "a win" reports):** have `check_debt_honesty.py` also print the **transparency floor** of
+  each residual proof (the lowest `with_X` level at which the terminal step still closes) beside the HONEST/HIDING
+  verdict — so a reduction records as *"HONEST, floor = default (plain-`def` defeq)"* rather than a bare "win,"
+  making "is a green deadtest too shallow a bar?" answerable per-site from the ledger. Floor = default is fine for
+  a genuinely dead `backward.*` flag (as here); floor **= reducible** on a *restructured* proof would be the
+  HIDING smell the §G1 `rw→exact` trap warns about.
 
 ---
 

@@ -3960,6 +3960,18 @@
    "tried": "Proof RESTRUCTURE `rw […]; exact H0Iso_hom_eq A` drops the flag and builds — but it is HIDING, not a reduction: `with_reducible exact` fails, so the `exact` crosses the identical diamond at default transparency (an untracked mechanism) rather than eliminating it; and it cannot be merged into a flag-free `rw`. Reverted. An honest reduction needs the upstream reducible junction above.",
    "task": "debt-homology-bar-resolution-bridge-1",
    "date": "2026-10-11"
+  },
+  "CFT.Algebra.Homology.ShortComplex.ModuleCat::backward.isDefEq.respectTransparency.types=false::moduleCatHomologyIso_hom_homologyMap_mkQ": {
+   "cause": "upstream",
+   "needs": [
+    "CategoryTheory.ShortComplex.moduleCatLeftHomologyData",
+    "Submodule.subtype",
+    "Submodule.mkQ",
+    "Function.Injective"
+   ],
+   "note": "Re-homed from CFT.ForMathlib.Algebra.Homology.ShortComplex.ModuleCat after the upstream-layout reshape; load-bearing RE-CONFIRMED 2026-10-13 (debt sweep §G3). Removing the flag fails the module build at ground truth (`lake build CFT.Algebra.Homology.ShortComplex.ModuleCat` red: every `rw` of the proof fails to find its pattern). NOTE: scan_flag_seams.py reported this decl DEAD, but that is a FALSE DEAD — the scanner deadtests only the base `respectTransparency` variant, not the `.types` variant this decl carries; the real honesty gate rejected it. The single public copy of the concrete `Z/B` description of `homologyMap` (task port-classformations-l17-2-1), replacing nine private copies (WholeLayerCompact, DeflationTermCompact, DeflationLayerNegOne, RestrictedDeflationNeg, DeflationChainsTerm, UNSurjectivityColumnBoundaryConeZeroLayerTopology, FlexibilityLayerCompact (π form), Duality/PresentationBridgeNegOne, Duality/ConcreteLayerTransition), whose per-copy annotations are removed with the declarations. The seam is in the statement itself: `Submodule.Quotient.mk z : ker ⧸ range` is fed to `moduleCatHomologyIso.inv`, whose domain is `moduleCatLeftHomologyData.H`, and `moduleCatCyclesIso.inv` is applied to `z : ker S.g` (domain `moduleCatLeftHomologyData.K`); these carriers agree only after unfolding Mathlib's plain `def` `ShortComplex.moduleCatLeftHomologyData`. Removal tried: without the flag every `rw` of the proof fails ('Did not find an occurrence of the pattern … (moduleCatCyclesIso ?S).inv', and on `moduleCatCyclesIso_inv_π` 'pattern ?f (?g ?x)'); a proof through the ForMathlib square `homologyMap_comp_moduleCatHomologyIso_hom` fails too ('simp made no progress … not type-correct under the implicit transparency level: ModuleCat.ofHom (moduleCatHomologyMap φ) … expected … moduleCatLeftHomologyData.H'). The companion `moduleCatHomologyIso_hom_homologyMap_π` (classes through `moduleCatLeftHomologyData.π`) is derived from it without any flag. No CFT definition involved.",
+   "task": "debt-shortcomplex-modulecat-1",
+   "date": "2026-10-13"
   }
  },
  "migration_note": "2026-08-17 scoping conversion: all file-level flags converted to scoped; 377 annotations derived from file-level ones, 92 resolved keys pruned.; 2026-10-10 upstream-ready reshape: occurrences remapped across 1258 module renames (55b899244->reshaped tree)",
@@ -4766,16 +4778,6 @@
   "mathlib": "HomologicalComplex.shortComplexFunctor' / HomologicalComplex.cyclesIsoSc'_hom_iCycles",
   "note": "Staged-for-Mathlib lemma (task port-profinitecohomology-l01-6-1-1). `(K.sc' i j k).X₂` and `K.X j` agree only after unfolding Mathlib's `HomologicalComplex.shortComplexFunctor'`; Mathlib's own sibling lemmas in Mathlib/Algebra/Homology/ShortComplex/HomologicalComplex.lean (`cyclesIsoSc'_hom_iCycles`, `pOpcycles_opcyclesIsoSc'_inv`, …) carry the same `set_option … in` for the same reason. No CFT definition involved.",
   "evidence": ".lake/zc-seams.json: the only failing theorem of the module, `needs` = [HomologicalComplex.shortComplexFunctor']; without the marker the final `simp [cyclesMap_i]` / `rw [cyclesIsoSc'_hom_iCycles_assoc]` fails ('Did not find an occurrence … not type-correct under the implicit transparency level').",
-  "task": "port-profinitecohomology-l01-6-1-1"
- },
- "CFT.ForMathlib.Algebra.Homology.ShortComplex.ModuleCat::backward.isDefEq.respectTransparency=false::homologyMap_comp_moduleCatHomologyIso_hom": {
-  "cause": "upstream",
-  "needs": [
-   "CategoryTheory.ShortComplex.moduleCatLeftHomologyData"
-  ],
-  "mathlib": "CategoryTheory.ShortComplex.moduleCatLeftHomologyData / CategoryTheory.ShortComplex.moduleCatLeftHomologyData_descH_hom",
-  "note": "Staged-for-Mathlib lemma (task port-profinitecohomology-l01-6-1-1, revision 1). The statement composes `S.moduleCatHomologyIso.hom` (target `S.moduleCatLeftHomologyData.H`) with `ModuleCat.ofHom (moduleCatHomologyMap φ)` (source `↧(ker ⧸ range)`); these objects agree only by unfolding Mathlib's plain `def` `ShortComplex.moduleCatLeftHomologyData` (seamcheck ARG error on `ModuleCat.ofHom (moduleCatHomologyMap φ)`). Mathlib's own `moduleCatLeftHomologyData_descH_hom`/`_liftK_hom` are stated at the same mixed types. No CFT definition involved.",
-  "evidence": ".lake/fm-seams.json: declared, needs [CategoryTheory.ShortComplex.moduleCatLeftHomologyData] only.",
   "task": "port-profinitecohomology-l01-6-1-1"
  },
  "CFT.ProfiniteCohomology.TateCohomologyZero::backward.isDefEq.respectTransparency=false::homologyMap_normShortComplexZero_comp_presentation": {
@@ -6403,18 +6405,6 @@
    "HomologicalComplex.comp"
   ],
   "note": "Load-bearing set Mathlib-only (seamcheck, task port-classformations-l15-3). `tateComplexIsoOfCompatiblePair e φ = relabelTateIso e B ≪≫ (tateComplexFunctor k H₁).mapIso φ` composes an iso between `tateComplex _` objects with one between `(tateComplexFunctor k H₁).obj _` objects; the `≪≫` only typechecks after unfolding Mathlib's `tateComplexFunctor`. Without the flag `simp only [transportTateIso, tateComplexIsoOfCompatiblePair, Iso.trans_inv, …]` leaves the goal untouched and `rw [Iso.trans_inv]` fails (`Did not find an occurrence of the pattern (?α ≪≫ ?β).inv`; target not type-correct at `implicit`). Fix upstream: `tateComplexFunctor_obj` reducible (or `tateComplexFunctor` an `abbrev` over `tateComplex`)."
- },
- "CFT.ForMathlib.Algebra.Homology.ShortComplex.ModuleCat::backward.isDefEq.respectTransparency.types=false::moduleCatHomologyIso_hom_homologyMap_mkQ": {
-  "cause": "upstream",
-  "needs": [
-   "CategoryTheory.ShortComplex.moduleCatLeftHomologyData",
-   "Submodule.subtype",
-   "Submodule.mkQ",
-   "Function.Injective"
-  ],
-  "note": "The single public copy of the concrete `Z/B` description of `homologyMap` (task port-classformations-l17-2-1), replacing nine private copies (WholeLayerCompact, DeflationTermCompact, DeflationLayerNegOne, RestrictedDeflationNeg, DeflationChainsTerm, UNSurjectivityColumnBoundaryConeZeroLayerTopology, FlexibilityLayerCompact (π form), Duality/PresentationBridgeNegOne, Duality/ConcreteLayerTransition), whose per-copy annotations are removed with the declarations. The seam is in the statement itself: `Submodule.Quotient.mk z : ker ⧸ range` is fed to `moduleCatHomologyIso.inv`, whose domain is `moduleCatLeftHomologyData.H`, and `moduleCatCyclesIso.inv` is applied to `z : ker S.g` (domain `moduleCatLeftHomologyData.K`); these carriers agree only after unfolding Mathlib's plain `def` `ShortComplex.moduleCatLeftHomologyData`. Removal tried: without the flag every `rw` of the proof fails ('Did not find an occurrence of the pattern … (moduleCatCyclesIso ?S).inv', and on `moduleCatCyclesIso_inv_π` 'pattern ?f (?g ?x)'); a proof through the ForMathlib square `homologyMap_comp_moduleCatHomologyIso_hom` fails too ('simp made no progress … not type-correct under the implicit transparency level: ModuleCat.ofHom (moduleCatHomologyMap φ) … expected … moduleCatLeftHomologyData.H'). The companion `moduleCatHomologyIso_hom_homologyMap_π` (classes through `moduleCatLeftHomologyData.π`) is derived from it without any flag. No CFT definition involved.",
-  "task": "port-classformations-l17-2-1",
-  "date": "2026-10-02"
  },
  "CFT.ProfiniteCohomology.HomologyRestrictionShapiroCoeffAlignmentDegOne::backward.isDefEq.respectTransparency.types=false::indCoind_coeff_alignment_pos_deg_one": {
   "cause": "upstream",

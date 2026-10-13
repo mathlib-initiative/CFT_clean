@@ -11,7 +11,7 @@ tracker, and it is generated.
 | **III. Log** | what we actually did — every campaign, every failure | *append-only*, newest last |
 | **IV. Mathlib TODOs** | the Mathlib changes this repo wants: the exact change, where it goes, what it retires here | *curated* — update an entry when its PR opens or lands; live status is in `roadmap.json` |
 
-Last updated: **2026-10-11** (Lean `v4.35.0-rc3`, Mathlib `8de4fb7272`; latest entries: post-port debt sweep opens (§G1: `HomologyBarResolutionBridge`, first manual upstream-prep debt PR — **ledger-only**: no honest reduction (one `rw→exact` candidate was *hiding*, caught by the `with_reducible` test), all 6 flags annotated + re-homed, tree-wide unannotated 594→588; the hiding-trap honesty test sharpened into §F40 and Part II §8), module-system mechanical baseline (§C25; its new traps D–F in Part II §8), slab 20 closed (§P20; its lessons sharpened into Part I §3, Part II §8, §13, §15, §20), slab 19 closed (§P19; its lessons sharpened into Part II §8, §13, §16, §20), slab 18 closed (§P18, §F45; its lessons sharpened into Part II §8, §16, §20), slab 17 closed (§P17, §F44; its lessons sharpened into Part II §8, §20, §21, §22), slab 16 closed (§P16, §F43; its lessons sharpened into Part II §8, §20, §21, §F40), slab 15 closed (§P15; its lessons sharpened into Part I §3, §9, Part II §8, §10, §12, §13, §15, §20, §F42), slab 14 closed (§P14, §F42; its lessons sharpened into Part I §3, §4, Part II §8, §13, §20, §21), slab 13 closed (§P13, §F41; its lessons sharpened into Part II §8, §12, §13, §17, §20, §21), idle-slot debt reduction (§F40, Edison), slab 12 closed (§P12, §F39; its lessons sharpened into Part I §9, Part II §8, §10, §13, §16, §20, §21), slab 11 closed (§P11; its lessons sharpened into Part II §8, §10, §20, §21), the sorry campaign
+Last updated: **2026-10-13** (Lean `v4.35.0-rc3`, Mathlib `8de4fb7272`; latest entries: post-port debt sweep opens (§G1: `HomologyBarResolutionBridge`, first manual upstream-prep debt PR — **ledger-only**: no honest reduction (one `rw→exact` candidate was *hiding*, caught by the `with_reducible` test), all 6 flags annotated + re-homed, tree-wide unannotated 594→588; the hiding-trap honesty test sharpened into §F40 and Part II §8; §G2: `Cup/Compat` (PR #44, first honest reduction — one dead flag deleted); §G3: `ShortComplex/ModuleCat` (first **bottom-up Level-0** honest reduction — one dead `respectTransparency` flag deleted proof-byte-identical, the module's `.types` flag confirmed load-bearing + re-homed, tree `set_options` 771→770; `scan_flag_seams.py`'s `.types` false-DEAD recorded as ordering-only — validate each candidate with the real gate)), module-system mechanical baseline (§C25; its new traps D–F in Part II §8), slab 20 closed (§P20; its lessons sharpened into Part I §3, Part II §8, §13, §15, §20), slab 19 closed (§P19; its lessons sharpened into Part II §8, §13, §16, §20), slab 18 closed (§P18, §F45; its lessons sharpened into Part II §8, §16, §20), slab 17 closed (§P17, §F44; its lessons sharpened into Part II §8, §20, §21, §22), slab 16 closed (§P16, §F43; its lessons sharpened into Part II §8, §20, §21, §F40), slab 15 closed (§P15; its lessons sharpened into Part I §3, §9, Part II §8, §10, §12, §13, §15, §20, §F42), slab 14 closed (§P14, §F42; its lessons sharpened into Part I §3, §4, Part II §8, §13, §20, §21), slab 13 closed (§P13, §F41; its lessons sharpened into Part II §8, §12, §13, §17, §20, §21), idle-slot debt reduction (§F40, Edison), slab 12 closed (§P12, §F39; its lessons sharpened into Part I §9, Part II §8, §10, §13, §16, §20, §21), slab 11 closed (§P11; its lessons sharpened into Part II §8, §10, §20, §21), the sorry campaign
 (§C24: all four licensed sorries proved; Part II §22, §20; Part IV M45–M48), the sorry gate (§D),
 §F33, slab 10 closed (§P10; its lessons sharpened into Part I §3, Part II §8, §13, §17, §20, §21), slab 9 closed (§P9, §F37; its lessons sharpened into Part I §9, Part II §8, §12, §13, §16, §20, §21), slab 8 closed (§P8, §F36; its lessons sharpened into Part II §8, §12, §20, §21), slab 7 closed (§P7; its lessons sharpened into Part II §8, §13, §16, §20, §21), slab 6 closed (§P6, §F35; its lessons sharpened into Part I §4, Part II §8, §12, §13, §20, §21), slab 5 closed (§P5, §F34; its lessons sharpened into Part II §8, §13, §20, §21), slab 4 closed
 (§P4; its lessons sharpened into Part I §6A.6, Part II §8, §10, §12, §13, §20, §21), slab 3 closed
@@ -7025,6 +7025,66 @@ entries to the live path; a tree-wide `remap_annotations.py`-style pass would cl
 - **Pilot verdict.** The pipeline works — but the pilot's lesson is a *method*, not a count: the module was
   chosen as "easy debt" and turned out to be six genuine upstream diamonds. The next targets should be sized
   by *where an honest reducible seam plausibly exists*, not by raw site count.
+
+### G3. `ShortComplex/ModuleCat` — first **bottom-up Level-0** honest reduction: 1 dead flag deleted, 1 `.types` flag confirmed load-bearing + re-homed (PR for `debt/shortcomplex-modulecat`, 2026-10-13)
+
+- **Why this module — the ordering pivot (Edison, 2026-10-13).** §G2 (`Cup/Compat`, PR #44) was a valid
+  standalone honest reduction but a *poor start*: it sits at dependency **level 18**, atop much unreduced debt.
+  Edison: "that is really not a good place to start because it depends on so much debt already — can we follow
+  the levels on the dashboard?" So the sweep pivots to **bottom-up by dependency level** (`SUMMARY.md` →
+  "Fix order — set_option debt, bottom-up by dependency level", from `generate.py compute_graph()`). The honest
+  justification is **classification finality** (a reduction judged on a clean base never needs re-judging) +
+  **Mathlib submission order**, *not* a free root-cause cascade (adversarial check: only ~11% of
+  `respectTransparency` flags are at L0; `erw`/`change` do not propagate). **Within-level pick = seam-scan
+  yield, not raw count** (Edison: "seam-scan L0 first, pick by yield"): all 16 Level-0 modules were scanned
+  with `scan_flag_seams.py`; `ShortComplex/ModuleCat` won (2 scan-DEAD flags, blast 973). Base = `9ceab2e7a`
+  (`origin/main` — the merged #42 baseline **and** the merged #43/§G1 pilot; `ModuleCat.lean` is untouched by
+  either, so the dead-flag verdict is identical to `25fd7691d`).
+- **Outcome: one honest hard-debt reduction.** The `set_option backward.isDefEq.respectTransparency false in`
+  above `homologyMap_comp_moduleCatHomologyIso_hom` was **dead** — the proof
+  (`rw [← moduleCatLeftHomologyMapData_φH, moduleCatHomologyIso, moduleCatHomologyIso]; exact
+  (moduleCatLeftHomologyMapData φ).homologyMap_comm`) closes **without** it. Deleted; **proof body
+  byte-identical** in the removal commit, so (as in §G2) no compensating edit exists into which a defeq crossing
+  could be relocated — hiding is structurally impossible, not merely untested. **Measured before → after** (this
+  module): `respectTransparency` **2 → 1**; `erw`/`change`/`maxHeartbeats` unchanged. The comment above the
+  deleted flag was also replaced: the old text justified the (dead) flag; the new text explains the live
+  `rw [moduleCatHomologyIso, moduleCatHomologyIso]` unfolding that makes the carriers agree at default
+  transparency.
+- **The surviving flag IS load-bearing — the scanner's second flag was a FALSE DEAD.** The module's other flag,
+  `set_option backward.isDefEq.respectTransparency.types false in` above `moduleCatHomologyIso_hom_homologyMap_mkQ`,
+  is the `.types` variant. `scan_flag_seams.py` reported it **DEAD**, but that verdict is wrong: the scanner's
+  deadtest strips only the **base** `respectTransparency false`, never the `.types` variant, so any `.types`-flagged
+  decl yields a false DEAD. Ground-truth check: removing this flag turns the module build **red** (every `rw` of
+  the proof fails to find its pattern). Kept, and re-homed. **This is the second recording of the scanner caveat
+  (first: §G2 / PR #44, where it false-DEAD'd two `.types`-flagged Compat decls).** The scanner's DEAD verdict is
+  therefore **ordering-only**; every candidate must be validated with the real honesty gate before it is taken —
+  exactly the "pick by yield, then validate each" discipline Edison chose, which here correctly reduced a
+  "2 DEAD" module to **1** genuine reduction.
+- **Honesty gate (the reduction survives §F40).** `check_debt_honesty.py --base 9ceab2e7a --head HEAD` →
+  **HONEST**, exit 0 (base proof closes without the deleted flag ⇒ dead ⇒ honest). The `.lean` carries **no**
+  transparency-relaxing mechanism at HEAD beyond the one surviving (annotated, load-bearing) `.types` flag, and
+  that flag was present at base too — so there is nothing *new* at relaxed transparency to hide a crossing behind.
+- **Verification (triangulated — not a lone green build).**
+  - module: `lake build CFT.Algebra.Homology.ShortComplex.ModuleCat` → green (1593 jobs), both the flag and its
+    stale comment gone;
+  - load-bearing counter-check: the same build with the `.types` flag removed → **red** (confirms it is kept
+    honestly, not out of caution);
+  - honesty gate: HONEST / exit 0 (above);
+  - full tree + census: `lake build` → green (5260 jobs); `sorry_check.py --list` → `total 0 sorries, 0 axioms`.
+- **Dashboard + ledger moved with the PR** (counts vs `origin/main` = `9ceab2e7a`). `respectTransparency`
+  **576 → 575**; total `set_options` **771 → 770**; tree-wide unannotated **588 → 586** (−1 the deleted flag,
+  −1 the re-homed `.types` flag); `occurrences` 231 → **232**; this module (level 0) now reads **0 unannotated**
+  (flags 2 → 1). `annotations.json`: the dead base flag's stale
+  flat-legacy entry (which still claimed "load-bearing") was **removed**; the surviving `.types` flag's legacy
+  entry was **re-homed** from `CFT.ForMathlib.Algebra.Homology.ShortComplex.ModuleCat` onto the live
+  `occurrences` path `CFT.Algebra.Homology.ShortComplex.ModuleCat::…respectTransparency.types=false::moduleCatHomologyIso_hom_homologyMap_mkQ`,
+  `cause: upstream`, note augmented with the 2026-10-13 re-confirmation and the scanner false-DEAD finding
+  (reusing its measured `needs` and removal-tried evidence).
+- **Deferred (tracked, not in this PR).** The honesty gate `dashboard/tools/check_debt_honesty.py` and the
+  seam scanner `dashboard/tools/scan_flag_seams.py` are still **local-only** (untracked on every branch; PR #44
+  references the gate by path without committing it). Committing the gate **and** hardening the scanner to
+  deadtest each decl's *actual* flag variant (base vs `.types`) belong in a **dedicated tooling PR** — bundling
+  a buggy scanner into a reduction PR would muddy it.
 
 ---
 

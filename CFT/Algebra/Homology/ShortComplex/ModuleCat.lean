@@ -100,8 +100,10 @@ lemma moduleCatLeftHomologyMapData_φH :
   rfl
 
 -- The statement composes `moduleCatHomologyIso.hom` (target `moduleCatLeftHomologyData.H`) with a
--- morphism out of `ker ⧸ range`; the explicit `rw [moduleCatHomologyIso, moduleCatHomologyIso]`
--- below unfolds Mathlib's `moduleCatLeftHomologyData` so the carriers agree at default transparency.
+-- morphism out of `ker ⧸ range`; these agree only by unfolding Mathlib's
+-- `moduleCatLeftHomologyData` (`cause: upstream`, as for Mathlib's own
+-- `moduleCatLeftHomologyData_descH_hom`).
+set_option backward.isDefEq.respectTransparency false in
 /-- `homologyMap φ` in the explicit module presentation `moduleCatHomologyIso`. -/
 @[reassoc]
 lemma homologyMap_comp_moduleCatHomologyIso_hom :

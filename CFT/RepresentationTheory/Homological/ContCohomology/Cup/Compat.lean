@@ -732,14 +732,6 @@ apply the restricted pairing `pairingH`, then corestrict to `G`
 (`tateProfiniteCor` on the first factor) and applying the `G`-pairing. The
 corestriction `tateProfiniteCor` is taken over the cofinal system of open normal
 `U ◁ G` with `U ⊆ H`. -/
--- blueprint.tex prop:profinite-cup-compat (iii) (projection formula for cor; q = i+m ≥ 1)
--- Length (~140 lines): the projection formula is checked after precomposing with every
--- level-`U` coprojection (`core`, ~100 lines), then descended. `core` threads the corestriction
--- peels (`tateProfiniteι_comp_tateProfiniteCorPos`, `tateProfiniteCorNonpos_comp_tateProfiniteπ`)
--- through both pairing characterizations and the finite-layer projection formula; each step is one
--- rewrite with its object bookkeeping, so the length is intrinsic to the two-sided peel. The
--- construction cost is `tateProfiniteCor`'s two-branch definition (nonpositive / positive), which
--- forces separate peels on each factor. Not circular.
 theorem profiniteCup_compat_cor (C : Rep k G) (φ : A ⊗ B ⟶ C)
     (H : Subgroup G) [CompactSpace H] [Finite (G ⧸ H)] (hH : IsOpen (H : Set G))
     (i m : ℤ) (hi : i ≤ 0) (hm : 1 ≤ m) (hq : 1 ≤ i + m)
@@ -759,8 +751,6 @@ theorem profiniteCup_compat_cor (C : Rep k G) (φ : A ⊗ B ⟶ C)
         = MonoidalCategory.tensorHom f (𝟙 Z) ≫ MonoidalCategory.tensorHom (𝟙 Y) g := by
     intro X Y Z W f g
     rw [MonoidalCategory.tensorHom_comp_tensorHom, Category.comp_id, Category.id_comp]
-  have : IsTopologicalGroup H := inferInstance
-  have : TotallyDisconnectedSpace H := inferInstance
   have hm' : ¬ m ≤ 0 := by omega
   have hq' : ¬ (i + m) ≤ 0 := by omega
   -- **Per-layer core** (valid for open normal `U ⊆ H`): the projection-formula
@@ -777,17 +767,8 @@ theorem profiniteCup_compat_cor (C : Rep k G) (φ : A ⊗ B ⟶ C)
     intro U hUH
     have : (U : Subgroup G).Normal := U.isNormal'
     set V : OpenNormalSubgroup H := restrictionONS H U with hVdef
-    -- Pin the `H ⧸ U.subgroupOf H` finite-quotient instance to the SAME one the
-    -- goal carries (via `tateProfiniteπ (res A) i hi V`'s codomain), namely
-    -- `instFintypeQuotientOpenNormal V`.  `(V : Subgroup H) = U.subgroupOf H` by
-    -- `rfl` (`restrictionONS_toSubgroup`), so this ascription is defeq; declaring
-    -- it as a local instance makes `profiniteLayerCup_cor_proj` (hence `hsq`) pick
-    -- the identical `Fintype`, so the final square matches the goal syntactically.
-    -- Finite refactor (FACT-1): the former `hVfin`/`hCLfin` `letI` pins forced
-    -- non-canonical `Fintype` constructions to make `hsq`'s `layerCor` match the goal.
-    -- With the uniform `Fintype.ofFinite` local instance both the goal and
-    -- `profiniteLayerCup_cor_proj` synthesise the SAME ambient quotient `Fintype`, so
-    -- the pins are removed and the square matches directly.
+    -- `(V : Subgroup H) = U.subgroupOf H` by `rfl` (`restrictionONS_toSubgroup`), so the
+    -- `H`-side layer data below matches the goal's `U`-indexed quotient up to defeq.
     have hpH := hpairingH V
     have hpG := hpairing U
     -- H-side per-layer cup coincides with `resLayerCup` (same coefficient data,
@@ -821,18 +802,9 @@ theorem profiniteCup_compat_cor (C : Rep k G) (φ : A ⊗ B ⟶ C)
       split1 (tateProfiniteπ (Rep.res H.subtype A) i hi V)
         (layerRes B H (U : Subgroup G) m.toNat), Category.assoc]
     -- Projection-formula square, restated in the `V`/functor-object forms produced
-    -- by the `H`-side pairing characterization (defeq to the `U ∩ H` statement).
-    -- Finite refactor (FACT-1): the former explicit type ascription pinned the
-    -- `layerCor` finiteness instance to the local `hCLfin` `letI`; with uniform
-    -- `Fintype.ofFinite` the lemma's own instances already match the goal up to defeq,
-    -- so we take `hsq` at the lemma's type and let `reassoc_of%`/`exact` bridge defeq.
+    -- by the `H`-side pairing characterization (defeq to the `U ∩ H` statement);
+    -- `reassoc_of%`/`exact` bridge the residual defeq below.
     have hsq := profiniteLayerCup_cor_proj A B C φ H U hUH i m hm hq
-    -- Finite refactor (p15-finite-refactor-6-2-1): `layerCor` now takes a `[Finite …]`
-    -- (Prop) finiteness hypothesis on the layer coset space, obtaining its enumeration
-    -- via `Fintype.ofFinite`. Both `hsq`'s `layerCor` leg and the goal's now carry
-    -- proof-irrelevance-defeq `Finite` instances (no rival subsingleton `Fintype`s), so
-    -- the former `rw [show corLayerFintype … = inferInstance from Subsingleton.elim]`
-    -- alignment is unnecessary and removed; `exact` below bridges the residual defeq.
     -- === RHS ===
     rw [← Category.assoc (MonoidalCategory.tensorHom (𝟙 (tateProfinite (Rep.res H.subtype A) i))
           (tateProfiniteι B m hm' U)),
@@ -852,18 +824,6 @@ theorem profiniteCup_compat_cor (C : Rep k G) (φ : A ⊗ B ⟶ C)
     -- crosses the residual `V`-vs-`U ∩ H` / functor-object defeq junction that
     -- `rw` cannot.
     congr 1
-    -- Remaining: apply the projection-formula square `hsq` (in scope) postcomposed
-    -- with `ι C U`, i.e. `(reassoc_of% hsq) (tateProfiniteι C (i + m) hq' U)` up to
-    -- `Category.assoc`.  With `hVfin` above pinning the `Fintype (H ⧸ U.subgroupOf H)`
-    -- instance to the goal's `instFintypeQuotientOpenNormal V`, the `V`-vs-`subgroupOf`
-    -- objects now coincide and `hsq` applies directly.
-    -- Finite refactor (FACT-1 / S14): with the pins removed the goal's `layerCor`
-    -- leg bakes `corLayerFintype` while `hsq` bakes the synthesized
-    -- `instFintypeQuotientSubgroup_cFT_19`; these are rival subsingleton `Fintype`
-    -- instances on the same finite quotient (not the single `ofFinite` term FACT-1
-    -- assumes), so `exact` cannot bridge them. Align via `convert` + `Subsingleton.elim`
-    -- (the established pattern in this file), letting defeq close the `V`-vs-`subgroupOf`
-    -- object junction and proof-irrelevance the `hq'` leg.
     exact (reassoc_of% hsq) (tateProfiniteι C (i + m) hq' U)
   -- **Cofinal reduction.** The level-`U` coprojections on `B` are jointly epic;
   -- for a general `U`, refine to an open normal `W = W₀ ⊓ U ⊆ H` (with `W₀ ⊆ H`

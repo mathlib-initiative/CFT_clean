@@ -177,9 +177,6 @@ end
 
 section Augmentation
 
--- Mathlib scopes the same option to `Rep.barComplex.d_comp_diagonalSuccIsoFree_inv_eq`, whose
--- `have H` block the `hgen` step below ports at `m = 0`.
-set_option backward.isDefEq.respectTransparency false in
 /-- **Degree-0 augmentation on the bar resolution (general coefficient).** The augmentation
 `(barResolution k G').π.f 0` sends the bar generator `single x (single g r)` to `r : k`
 (the counit `∑ nᵢgᵢ ↦ ∑ nᵢ`, here a single term with coefficient `r`).  Both the running
@@ -210,12 +207,7 @@ theorem barResolution_π_f_zero_single {G : Type u} [Group G]
             = MonoidAlgebra.single g 1 ⊗ₜ[k] MonoidAlgebra.single x r :=
         Representation.leftRegularTensorTrivialIsoFree_symm_apply_single_single x g r
       rw [step1]
-      simp only [mkIso_inv, Representation.linearizeOfMulActionIso, Representation.Equiv.mk_symm,
-        LinearEquiv.refl_symm, ConcreteCategory.hom_ofHom, Action.tensorObj_V,
-        Functor.mapIso_inv, tensor_V, tensor_ρ, Iso.symm_inv, Functor.Monoidal.μIso_hom, μ_hom,
-        MonoidalCategory.tensorIso_inv, Representation.linearizeTrivialIso, hom_tensorHom,
-        Representation.IntertwiningMap.tensor_apply, Representation.Equiv.coe_toIntertwiningMap,
-        Representation.Equiv.mk_apply, LinearEquiv.refl_apply]
+      simp only [Action.tensorObj_V, tensor_V, tensor_ρ]
       have key₁ := Representation.linearizeMap_single (k := k)
         (Action.diagonalSuccIsoTensorTrivial G 0).inv (g, x) ((1 : k) * r)
       have key₂ := Representation.LinearizeMonoidal.μ_apply_single_single (k := k)

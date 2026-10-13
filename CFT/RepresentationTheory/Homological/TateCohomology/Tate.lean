@@ -340,7 +340,14 @@ lemma tateAlpha0_norm_subtype :
       (chainsIso₀ A).hom ≫ ModuleCat.ofHom (Representation.norm A.ρ) := by
   rw [tateAlpha0, Category.assoc, normMk_subtype]
 
-set_option backward.isDefEq.respectTransparency false in
+-- `[local implicit_reducible]` seam, replacing a `respectTransparency false` flag (§G5, honest):
+-- the `tateSC0.X₁ ≡ (inhomogeneousChains).X 0` defeq crosses `shortComplexFunctor'` (already
+-- `implicit_reducible` upstream, temporary) + the `ConnectData` dispatch (propose upstream).
+-- Floor: reducible + local implicit seam (gate-verified).
+attribute [local implicit_reducible]
+    HomologicalComplex.shortComplexFunctor'
+    CochainComplex.ConnectData.cochainComplex
+    CochainComplex.ConnectData.X in
 lemma tateW0 :
     kernel.lift (tateSC0 A).g (tateSC0 A).f (tateSC0 A).zero ≫ (tateKer0Iso A).hom =
       (Iso.refl _).hom ≫ (tateAlpha0 A ≫ normCoinvariantsToInvariants A) := by
@@ -558,7 +565,12 @@ lemma tateAlpha0Norm_naturality {A B : Rep k G} (φ : A ⟶ B) :
 
 -- blueprint.tex foundations:tate-def (Def. 1.11): naturality of the SC0 `cokernel.mapIso`
 -- factor (factor 3) of `tateCohomologyIsoNormQuotient`.
-set_option backward.isDefEq.respectTransparency false in
+-- Same `[local implicit_reducible]` seam as `tateW0` (§G5): the SC0 defeq crosses
+-- `shortComplexFunctor'` (temporary, upstream) + `ConnectData` dispatch. Floor: reducible + seam.
+attribute [local implicit_reducible]
+    HomologicalComplex.shortComplexFunctor'
+    CochainComplex.ConnectData.cochainComplex
+    CochainComplex.ConnectData.X in
 /-- **Naturality of the `cokernel.mapIso` factor.** The iso
 `cokernel (kernel.lift (tateSC0).g (tateSC0).f _) ≅ cokernel (tateAlpha0 ≫ N)`
 built from `tateKer0Iso`/`tateW0` intertwines the `cokernel.map` induced by the

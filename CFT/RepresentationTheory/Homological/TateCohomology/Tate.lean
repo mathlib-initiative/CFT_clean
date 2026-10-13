@@ -1252,6 +1252,8 @@ lemma tateCohomologyIsoNormQuotient_hom_naturality {A B : Rep k G} (φ : A ⟶ B
 
 -- blueprint.tex foundations:tate-def (Def. 1.11): naturality of the seam quotient
 -- `tateH0ToTateZero` (foundations-16-1-4-1-4).
+-- GENUINE-DEFAULT flag (§G5): `rw`-keying on `homologyMap (tateComplex.map φ) 0` needs default;
+-- an `implicit_reducible` seam over-unfolds `ConnectData` and breaks the rw patterns. Keep.
 set_option backward.isDefEq.respectTransparency false in
 /-- **Naturality of `tateH0ToTateZero`.** The tying-sequence surjection
 `H⁰(G,A) → Ĥ⁰(G,A)` is natural in `A`: for `φ : A ⟶ B` in `Rep k G`,
@@ -1667,6 +1669,9 @@ lemma homologyπ_H0Iso_tateKer0Iso_inv_kernelι (A : Rep k G) :
     Category.comp_id]
 
 -- blueprint.tex foundations:tate-les (Thm. 1.12): seam square v₀₁ (homology↔opcycles at 0).
+-- GENUINE-DEFAULT flag (§G5): the `(by rfl : …)` bridges `(cochainsFunctor k G).obj A ≡`
+-- `inhomogeneousCochains A` (functor-.obj defeq) across several steps — needs default, not a
+-- reducible seam. Manual seamcheck deferred. Keep.
 set_option backward.isDefEq.respectTransparency false in
 /-- **Per-object `comm₀₁` seam square.** At each representation `A`, the tying
 surjection `tateH0ToTateZero A : H⁰ ↠ Ĥ⁰` followed by the Tate-side homology→opcycles

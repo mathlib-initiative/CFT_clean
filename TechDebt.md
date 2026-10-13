@@ -11,7 +11,7 @@ tracker, and it is generated.
 | **III. Log** | what we actually did — every campaign, every failure | *append-only*, newest last |
 | **IV. Mathlib TODOs** | the Mathlib changes this repo wants: the exact change, where it goes, what it retires here | *curated* — update an entry when its PR opens or lands; live status is in `roadmap.json` |
 
-Last updated: **2026-10-11** (Lean `v4.35.0-rc3`, Mathlib `8de4fb7272`; latest entries: post-port debt sweep opens (§G1: `HomologyBarResolutionBridge`, first manual upstream-prep debt PR — **ledger-only**: no honest reduction (one `rw→exact` candidate was *hiding*, caught by the `with_reducible` test), all 6 flags annotated + re-homed, tree-wide unannotated 594→588; the hiding-trap honesty test sharpened into §F40 and Part II §8), module-system mechanical baseline (§C25; its new traps D–F in Part II §8), slab 20 closed (§P20; its lessons sharpened into Part I §3, Part II §8, §13, §15, §20), slab 19 closed (§P19; its lessons sharpened into Part II §8, §13, §16, §20), slab 18 closed (§P18, §F45; its lessons sharpened into Part II §8, §16, §20), slab 17 closed (§P17, §F44; its lessons sharpened into Part II §8, §20, §21, §22), slab 16 closed (§P16, §F43; its lessons sharpened into Part II §8, §20, §21, §F40), slab 15 closed (§P15; its lessons sharpened into Part I §3, §9, Part II §8, §10, §12, §13, §15, §20, §F42), slab 14 closed (§P14, §F42; its lessons sharpened into Part I §3, §4, Part II §8, §13, §20, §21), slab 13 closed (§P13, §F41; its lessons sharpened into Part II §8, §12, §13, §17, §20, §21), idle-slot debt reduction (§F40, Edison), slab 12 closed (§P12, §F39; its lessons sharpened into Part I §9, Part II §8, §10, §13, §16, §20, §21), slab 11 closed (§P11; its lessons sharpened into Part II §8, §10, §20, §21), the sorry campaign
+Last updated: **2026-10-13** (Lean `v4.35.0-rc3`, Mathlib `8de4fb7272`; latest entries: post-port debt sweep (§G2: `Cup/Compat` — the sweep's first honest reduction, one *dead* `respectTransparency` flag on `profiniteCup_compat_cor` deleted (proof byte-identical), tree-wide respectTransparency 576→575 / total-strict 1006→1005, correcting a 2026-10-04 `cause: construction` over-annotation that claimed "the marker stays"; §G1: `HomologyBarResolutionBridge`, first manual upstream-prep debt PR — **ledger-only**: no honest reduction (one `rw→exact` candidate was *hiding*, caught by the `with_reducible` test), all 6 flags annotated + re-homed, tree-wide unannotated 594→588; the hiding-trap honesty test sharpened into §F40 and Part II §8), module-system mechanical baseline (§C25; its new traps D–F in Part II §8), slab 20 closed (§P20; its lessons sharpened into Part I §3, Part II §8, §13, §15, §20), slab 19 closed (§P19; its lessons sharpened into Part II §8, §13, §16, §20), slab 18 closed (§P18, §F45; its lessons sharpened into Part II §8, §16, §20), slab 17 closed (§P17, §F44; its lessons sharpened into Part II §8, §20, §21, §22), slab 16 closed (§P16, §F43; its lessons sharpened into Part II §8, §20, §21, §F40), slab 15 closed (§P15; its lessons sharpened into Part I §3, §9, Part II §8, §10, §12, §13, §15, §20, §F42), slab 14 closed (§P14, §F42; its lessons sharpened into Part I §3, §4, Part II §8, §13, §20, §21), slab 13 closed (§P13, §F41; its lessons sharpened into Part II §8, §12, §13, §17, §20, §21), idle-slot debt reduction (§F40, Edison), slab 12 closed (§P12, §F39; its lessons sharpened into Part I §9, Part II §8, §10, §13, §16, §20, §21), slab 11 closed (§P11; its lessons sharpened into Part II §8, §10, §20, §21), the sorry campaign
 (§C24: all four licensed sorries proved; Part II §22, §20; Part IV M45–M48), the sorry gate (§D),
 §F33, slab 10 closed (§P10; its lessons sharpened into Part I §3, Part II §8, §13, §17, §20, §21), slab 9 closed (§P9, §F37; its lessons sharpened into Part I §9, Part II §8, §12, §13, §16, §20, §21), slab 8 closed (§P8, §F36; its lessons sharpened into Part II §8, §12, §20, §21), slab 7 closed (§P7; its lessons sharpened into Part II §8, §13, §16, §20, §21), slab 6 closed (§P6, §F35; its lessons sharpened into Part I §4, Part II §8, §12, §13, §20, §21), slab 5 closed (§P5, §F34; its lessons sharpened into Part II §8, §13, §20, §21), slab 4 closed
 (§P4; its lessons sharpened into Part I §6A.6, Part II §8, §10, §12, §13, §20, §21), slab 3 closed
@@ -7025,6 +7025,44 @@ entries to the live path; a tree-wide `remap_annotations.py`-style pass would cl
 - **Pilot verdict.** The pipeline works — but the pilot's lesson is a *method*, not a count: the module was
   chosen as "easy debt" and turned out to be six genuine upstream diamonds. The next targets should be sized
   by *where an honest reducible seam plausibly exists*, not by raw site count.
+
+### G2. `Cup/Compat` — first honest reduction: one *dead* `respectTransparency` flag deleted (2026-10-13)
+
+- **Why / what.** The sweep's first *honest hard-debt reduction* (contrast §G1, which was ledger-only). Base =
+  `origin/main` @ `9ceab2e7a` (the #43 merge). Target chosen from a reducibility-ranked seam scan
+  (`scan_flag_seams.py`) over the Compat flags: the one site whose flag is **dead** — removable with the proof
+  byte-identical, elaborating at **default** transparency.
+- **The reduction.** `profiniteCup_compat_cor`'s `set_option backward.isDefEq.respectTransparency false in` (and its
+  now-false annotation comment) deleted; the proof body is **byte-for-byte identical** (`git numstat` 0 insertions /
+  5 deletions). **Measured before → after** (this module): base-variant `respectTransparency` **17 → 16**. Tree-wide:
+  `respectTransparency` 576 → **575**, total (strict) 1006 → **1005**, medium 414 → **413**; `change` soft
+  **unchanged** (1696); census stays `0 sorries, 0 axioms`.
+- **Why it is not hiding — the safest class.** This is a pure **deadtest** reduction: the *only* change is deleting a
+  `set_option … in` line. With **zero proof edits** there is no alternative mechanism into which a defeq crossing
+  could be relocated, so the §G1 `rw→exact` flag-in-disguise is **structurally impossible** here. The flag was
+  over-cautious: `respectTransparency false` relaxes defeq transparency, but the proof's `rw`-tail closes at default
+  transparency on its own.
+- **Verification (triangulated — not a lone green build):**
+  - **Ground truth:** `lake build CFT.…Cup.Compat` → *Build completed successfully* (4357 jobs) with the flag gone.
+    This is the authoritative test — it uses the real file's `omit … in` binders, which the restate harness may not
+    reproduce.
+  - **Documented gate:** `check_debt_honesty.py --base origin/main --head HEAD` → **HONEST**, exit 0 (*"the base
+    proof closes WITHOUT the flag (flag was dead)"*).
+  - **Strictness anchor:** the same gate re-run on §G1's hiding (`25fd7691d..0d03779b6`) still reports **HIDING**,
+    exit 1 — the gate is strict, not rubber-stamping the reduction.
+- **Stricter-review findings (two, both recorded):**
+  1. **The prior annotation was wrong.** This flag carried a `cause: construction` annotation (2026-10-04,
+     `port-profinitecup-l46-1`) whose note concluded *"the marker stays"* — it predicted a load-bearing finite-layer
+     defeq boundary. The empirical deadtest + build + gate prove the flag was dead; annotation removed, the
+     over-caution is the correction. A tree-wide `sweep_set_options.py run` pass would surface more such dead
+     `construction` flags (candidate follow-up).
+  2. **The scanner's deadtest conflates the two flag variants.** `scan_flag_seams.py` keys `flags_by_decl` on the
+     shared prefix `respectTransparency` but its deadtest removes only the **base** `respectTransparency false`. For a
+     decl whose source flag is the `.types` variant it spuriously adds-then-removes a base flag that was never there →
+     a **false DEAD**. Of Compat's 3 scan-reported DEAD, only `profiniteCup_compat_cor` sits under a base flag;
+     `groupCohomology_map_comp_tateCast` and `tateProfiniteι_comp_δPos` are `.types`-flagged false DEADs and were
+     **not** taken. (Scanner caveat logged; the real gate on the in-tree diff is unaffected — it probes the actual
+     removed marker.)
 
 ---
 

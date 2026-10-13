@@ -40,10 +40,11 @@ variable {C : Type*} [Category C] [HasZeroMorphisms C] {ι : Type*}
   (hk : c.next j = k)
   [K.HasHomology j] [L.HasHomology j] [(K.sc' i j k).HasHomology] [(L.sc' i j k).HasHomology]
 
--- The marker is Mathlib's own convention for this API: `cyclesIsoSc'_hom_iCycles` and its
--- siblings in `Mathlib/Algebra/Homology/ShortComplex/HomologicalComplex.lean` carry the same
--- option, because `(K.sc' i j k).X₂` and `K.X j` agree only at default transparency.
-set_option backward.isDefEq.respectTransparency false in
+-- `(K.sc' i j k).X₂` and `K.X j` agree only after unfolding the plain `@[simps] def`
+-- `shortComplexFunctor'` (its `.obj`/`.map` projections are the sole reducibility gate). Instead
+-- of the global `respectTransparency false` override (upstream Mathlib still uses it for this API),
+-- grant that one def implicit transparency, decl-locally — the honest, scoped rung.
+attribute [local implicit_reducible] HomologicalComplex.shortComplexFunctor' in
 /-- Naturality of `homologyIsoSc'`, for a single chain map. -/
 @[reassoc]
 lemma homologyIsoSc'_hom_naturality (φ : K ⟶ L) :

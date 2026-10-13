@@ -40,8 +40,6 @@ up this module by import.
 
 @[expose] public section
 
-attribute [local instance] Fintype.ofFinite
-
 namespace TateCohomology
 
 universe u
@@ -167,6 +165,7 @@ theorem coindIso_zero_eq_homologyMap_coindBarShapiroCochainMap {H : Subgroup G}
     simp only [coindBarShapiroCochainMap, HomologicalComplex.homologyMap_comp]
   rw [hinv, hbar, hsplit]
 
+attribute [local instance] Fintype.ofFinite in
 set_option backward.isDefEq.respectTransparency false in
 /-- **Explicit degree-`0` evaluation of the coinduced Tate transport `κ`**
 (`foundations:tate-cor-res`, Prop. 1.20; `foundations:restr-complete`, Lemma 1.19).
@@ -248,6 +247,7 @@ theorem tateCoindStd_transport_hom_f_zero_single [DecidableEq G] {H : Subgroup G
   erw [hval]
   simp [Representation.coind]
 
+attribute [local instance] Fintype.ofFinite in
 /-- **Value-at-`default` of the coinduced Tate transport `κ` at degree `0`**
 (`foundations:tate-cor-res`, Prop. 1.20).  Consequence of
 `tateCoindStd_transport_hom_f_zero_single` combined with the general degree-`0`
@@ -682,6 +682,7 @@ theorem tateCohomologyCoindIso_zero_opcyclesSeam [DecidableEq G] {H : Subgroup G
   have hseam := tateCoindStd_barShapiro_opcyclesSeam (H := H) B
   rw [hseam, reassoc_of% hnat]
 
+attribute [local instance] Fintype.ofFinite in
 set_option backward.isDefEq.respectTransparency false in
 /-- **Degree-`0` Tate–Shapiro / coinduced-bridge compatibility of the tying
 surjection** (`foundations:tate-cor-res`, Prop. 1.20; `foundations:restr-complete`,
@@ -729,6 +730,7 @@ theorem tateH0ToTateZero_comp_tateCohomologyCoindIso_zero {H : Subgroup G} [Fini
   -- Residual: the pure opcycles/degree-`0` seam commutation.
   exact tateCohomologyCoindIso_zero_opcyclesSeam B
 
+attribute [local instance] Fintype.ofFinite in
 set_option backward.isDefEq.respectTransparency false in
 /-- **Chain-level restriction bridge / naturality lemma** (`foundations:tate-cor-res`,
 Prop. 1.20).  The reusable naturality statement that discharges
@@ -822,6 +824,7 @@ theorem tateRes_comp_iso_hom (A : Rep k G) (H : Subgroup G) [Finite ↥H]
   rw [tateRes, Category.assoc]
   exact tateRes_iso_bridge A H n
 
+attribute [local instance] Fintype.ofFinite in
 -- The comparison isomorphisms `Ĥⁿ ≅ Hⁿ` and `Coind`-Shapiro live over the defeq
 -- boundaries `homology (restrictedTateComplex) ↔ tateCohomology (Coind (Res A))` and
 -- `groupCohomology X n ↔ (groupCohomology.functor k G n).obj X`, which make the final
@@ -906,6 +909,7 @@ theorem tateCor_iso_bridge (A : Rep k G) (H : Subgroup G) [Finite ↥H]
   rw [hmap, hiso]
   exact key
 
+attribute [local instance] Fintype.ofFinite in
 set_option backward.isDefEq.respectTransparency false in
 /-- **Agreement of Tate corestriction with ordinary corestriction for `n ≥ 1`**
 (`foundations:tate-cor-res`, Prop. 1.20).  For `n ≥ 1` the Tate `cor^H_G`

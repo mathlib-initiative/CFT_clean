@@ -72,7 +72,6 @@ Shapiro reindex `res K.subtype (free k G β) ≅ free k ↥K …` and applies
 -- Route P (gate p15-finite-refactor-1-2-gate): tier defs keep [Fintype]; supply it
 -- automatically from the [Finite] binders below at the tier boundary
 -- (Fintype.ofFinite; proof-irrelevance defeq).
-attribute [local instance] Fintype.ofFinite
 
 open CategoryTheory Opposite Rep MonoidalCategory Finsupp Representation
 
@@ -83,6 +82,7 @@ namespace TateCohomology
 variable {k G : Type u} [CommRing k] [Group G]
 variable (K : Subgroup G) [Finite ↥K] [DecidableEq ↥K]
 
+attribute [local instance] Fintype.ofFinite in
 /-- **Per-term finite self-duality pairing (linear form).**  The `k`-module of
 `⊗`-coinvariants `(B ⊗ k[K^n])_K = (B ⊗ Rep.free k ↥K (Fin n → ↥K))_K` is
 `k`-linearly equivalent to the `H`-Hom out of the negative complete-standard
@@ -107,6 +107,7 @@ noncomputable def completeStandardTermHomTensorDualityIso (B : Rep k ↥K) (n : 
       ModuleCat.of k ((dualStandardComplex k ↥K).X n ⟶ B) :=
   (completeStandardTermHomTensorDualityEquiv K B n).toModuleIso
 
+attribute [local instance] Fintype.ofFinite in
 /-- **Generator lemma.**  On the ⊗-coinvariants generator
 `⟦x ⊗ single i (single g r)⟧`, the per-term self-duality pairing sends it to the
 inverse Tate-duality transport of the chains generator

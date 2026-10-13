@@ -45,8 +45,6 @@ extension to all `n ∈ ℤ` (`foundations:tate-cor-res`).
 
 @[expose] public section
 
-attribute [local instance] Fintype.ofFinite
-
 open CategoryTheory CategoryTheory.Limits groupCohomology
 
 namespace TateCohomology
@@ -58,6 +56,7 @@ section Subsingleton
 variable {k G : Type u} [CommRing k] [Group G] [Finite G] [Subsingleton G]
 variable (A : Rep k G)
 
+attribute [local instance] Fintype.ofFinite in
 /-- For a trivial (subsingleton) acting group the norm `N_G = ∑_{g∈G} ρ g` is the
 identity, since `G = {1}` and `ρ 1 = id`. -/
 -- blueprint.tex foundations:annihilation (Prop. 1.15): "take U = 1", `N = 𝟙`.
@@ -73,6 +72,7 @@ local instance : Epi (normCoinvariantsToInvariants A) := by
   refine fun y ↦ ⟨Representation.Coinvariants.mk A.ρ (y : A), ?_⟩
   simpa [Subtype.ext_iff, normCoinvariantsToInvariants] using norm_apply_self A y
 
+attribute [local instance] Fintype.ofFinite in
 /-- For a subsingleton group the concrete norm `A_G → Aᴳ` is injective: on
 coinvariant classes it acts as `N_G = id`, so `[x] ↦ 0` forces `x = 0`. -/
 local instance : Mono (normCoinvariantsToInvariants A) := by
@@ -96,6 +96,7 @@ instance : Epi (tateH0Norm A) := by unfold tateH0Norm; infer_instance
 
 instance : Mono (tateH0Norm A) := by unfold tateH0Norm; infer_instance
 
+attribute [local instance] Fintype.ofFinite in
 /-- **Vanishing of Tate cohomology for the trivial group.** If the acting group
 `G` is trivial (subsingleton) then `Ĥⁿ(G, A) = 0` for every `n ∈ ℤ`.
 
@@ -129,6 +130,7 @@ section Finite
 
 variable {k G : Type u} [CommRing k] [Group G] [Finite G]
 
+attribute [local instance] Fintype.ofFinite in
 /-- **Annihilation by the index** (finite `G`). If a subgroup `U ⊆ G` has
 `Ĥⁿ(U, A) = 0`, then multiplication by the index `[G:U]` is zero on `Ĥⁿ(G, A)`.
 
@@ -152,8 +154,8 @@ section
 -- `Fintype.ofFinite` needs priority here: the `⊥` subgroup argument has a competing
 -- global `Fintype` instance, and Mathlib's Tate API binds `[Fintype G]` where this
 -- file binds `[Finite G]`. Same precedent as `TateChangeOfGroup.lean:569`.
-attribute [local instance 10000] Fintype.ofFinite
 
+attribute [local instance 10000] Fintype.ofFinite in
 /-- **`#G` annihilates Tate cohomology** (finite `G`): the order of `G`
 annihilates `Ĥⁿ(G, A)` for every `n ∈ ℤ`. This is the special case `U = ⊥` of
 `index_smul_tateCohomology`, since `[G : ⊥] = #G` and `Ĥⁿ(1, A) = 0`. -/
@@ -168,6 +170,7 @@ theorem card_smul_tateCohomology (A : Rep k G) (n : ℤ) (x : tateCohomology A n
 
 end
 
+attribute [local instance] Fintype.ofFinite in
 /-- **Higher cohomology is torsion** (finite `G`): every element of the ordinary
 group cohomology `Hⁿ(G, A)` in degree `n ≥ 1` is annihilated by a positive
 integer (namely `#G`). The `[Finite G]` hypothesis (finite `G`) is carried for
@@ -226,6 +229,7 @@ private theorem bijective_nsmul_of_prime_factors (A : Rep k G) :
       rw [hcomp]
       exact hbp.comp hbq
 
+attribute [local instance] Fintype.ofFinite in
 /-- **Vanishing for prime-to-order coefficients** (finite `G`). If multiplication
 by `p` is an automorphism of `A` for every prime `p ∣ #G`, then `Ĥⁱ(G, A) = 0`
 for all `i ∈ ℤ`.
@@ -283,6 +287,7 @@ section
 
 variable {R G : Type u} [CommRing R] [Group G] [Finite G]
 
+attribute [local instance] Fintype.ofFinite in
 /-- Each term of the Tate complex is Noetherian over `R` when the coefficients `A`
 are: the nonnegative terms are `((Fin m → G) → A)` (a finite product of copies of
 `A`, `G` being finite) and the negative terms are `((Fin m → G) →₀ A)` (finitely
@@ -294,6 +299,7 @@ private lemma isNoetherian_tateComplex_X (A : Rep R G) [IsNoetherian R A] :
     haveI := isNoetherian_of_linearEquiv (Finsupp.linearEquivFunOnFinite R A (Fin m → G)).symm
     inferInstanceAs (IsNoetherian R ((Fin m → G) →₀ A))
 
+attribute [local instance] Fintype.ofFinite in
 /-- **Tate cohomology of Noetherian coefficients is Noetherian** (finite `G`). If `A`
 is a Noetherian `R`-module, then so is `Ĥⁿ(G, A)` for every `n ∈ ℤ`; in particular
 `Ĥⁿ(G, A)` is finitely generated when `R` is a Noetherian ring and `A` is finitely
@@ -311,6 +317,7 @@ theorem isNoetherian_tateCohomology (A : Rep R G) [IsNoetherian R A] (n : ℤ) :
   exact isNoetherian_of_surjective ((tateComplex A).homologyπ n).hom
     (LinearMap.range_eq_top.2 ((ModuleCat.epi_iff_surjective _).1 inferInstance))
 
+attribute [local instance] Fintype.ofFinite in
 /-- **Finiteness of Tate cohomology** (finite `G`, Noetherian coefficients, finite
 `R ⧸ (#G)`). `Ĥⁿ(G, A)` is a Noetherian, hence finitely generated, `R`-module
 (`isNoetherian_tateCohomology`) annihilated by `#G` (`card_smul_tateCohomology`), so
@@ -330,6 +337,7 @@ theorem finite_tateCohomology_of_finite_quotient [Finite (R ⧸ Ideal.span {(Nat
 
 end
 
+attribute [local instance] Fintype.ofFinite in
 /-- **Finiteness of Tate cohomology over `ℤ`** (finite `G`, finitely generated
 coefficients): the case `R = ℤ` of `finite_tateCohomology_of_finite_quotient`, as
 `ℤ` is Noetherian and `ℤ ⧸ (#G) ≃ ZMod #G` is finite.

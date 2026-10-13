@@ -69,8 +69,6 @@ transports are visibly the same resolution-independence map.  Consumer task
 
 @[expose] public section
 
-attribute [local instance] Fintype.ofFinite
-
 open CategoryTheory TateCohomology
 
 -- Relocation note (task profinite-cohom-relocate-restricted-std-duality-to-foundations):

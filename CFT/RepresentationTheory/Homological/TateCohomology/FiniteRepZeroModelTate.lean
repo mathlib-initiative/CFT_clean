@@ -47,7 +47,6 @@ Deliverables B (Tate) + C (Tate) + final bundle of
 
 -- Route P (gate p15-finite-refactor-1-6-1): tier defs keep [Fintype]; supply it
 -- automatically from the [Finite] binders below at the tier boundary.
-attribute [local instance] Fintype.ofFinite
 -- `tateComplex` is assembled with `CochainComplex.ConnectData`; unfolding it at implicit
 -- transparency lets its `Int.negSucc`-indexed differentials meet the chain-level ones.
 attribute [local implicit_reducible] CochainComplex.ConnectData.cochainComplex
@@ -68,16 +67,19 @@ variable (H : Subgroup Γ)
 -- `Fintype` instances on the subgroup carriers.  (Cf. `instFintypeSubgroup` in
 -- `CompleteResolutionComparisonExplicit.lean`.)
 noncomputable local instance instFintypeSubgroupTate : Fintype ↥H := Fintype.ofFinite _
+attribute [local instance] Fintype.ofFinite in
 noncomputable local instance instFintypeModelSubgroupTate :
     Fintype ↥(modelSubgroup H) := Fintype.ofFinite _
 
 /-! ### The chain-half `LinearEquiv` -/
 
+attribute [local instance] Fintype.ofFinite in
 /-- The domain reindexing `(Fin n → ↥H) ≃ (Fin n → ↥H₀)`, applying the subgroup
 isomorphism `e.subgroupMap` in each coordinate. -/
 noncomputable abbrev chainReindex (n : ℕ) : (Fin n → ↥H) ≃ (Fin n → ↥(modelSubgroup H)) :=
   Equiv.piCongrRight fun _ => ((modelGroupEquiv Γ).subgroupMap H).toEquiv
 
+attribute [local instance] Fintype.ofFinite in
 /-- The chain-half carrier `AddEquiv`: reindex the `Finsupp` domain along
 `e.subgroupMap` and transport values along `(Shrink.linearEquiv A).symm`. -/
 noncomputable def chainCarrierEquiv (n : ℕ) :
@@ -87,6 +89,7 @@ noncomputable def chainCarrierEquiv (n : ℕ) :
     (Finsupp.mapRange.addEquiv
       (show A.V ≃+ (ModelRep A).V from (Shrink.linearEquiv.{0} ℤ A.V).symm.toAddEquiv))
 
+attribute [local instance] Fintype.ofFinite in
 lemma chainCarrierEquiv_single (n : ℕ) (g : Fin n → ↥H) (a : A.V) :
     chainCarrierEquiv A H n (Finsupp.single g a)
       = Finsupp.single (fun t => ((modelGroupEquiv Γ).subgroupMap H) (g t))
@@ -95,6 +98,7 @@ lemma chainCarrierEquiv_single (n : ℕ) (g : Fin n → ↥H) (a : A.V) :
     Finsupp.equivMapDomain_single, Finsupp.mapRange.addEquiv_apply, Finsupp.mapRange_single]
   rfl
 
+attribute [local instance] Fintype.ofFinite in
 /-- **Deliverable B (Tate, chain half).**  The degreewise `ℤ`-`LinearEquiv` on the
 chain half, between the scalar-restricted inhomogeneous chains of
 `Rep.res H.subtype A` and the inhomogeneous chains of the model.  Every additive
@@ -109,12 +113,14 @@ noncomputable def chainEquiv (n : ℕ) :
         (inhomogeneousChains (Rep.res (modelSubgroup H).subtype (ModelRep A))).X n :=
   (chainCarrierEquiv A H n).toIntLinearEquiv
 
+attribute [local instance] Fintype.ofFinite in
 lemma chainEquiv_single (n : ℕ) (g : Fin n → ↥H) (a : A.V) :
     chainEquiv A H n (Finsupp.single g a)
       = Finsupp.single (fun t => ((modelGroupEquiv Γ).subgroupMap H) (g t))
           ((Shrink.linearEquiv.{0} ℤ A.V).symm a) :=
   chainCarrierEquiv_single A H n g a
 
+attribute [local instance] Fintype.ofFinite in
 /-- The action of the restricted model representation on the chain carrier, in
 applied form (same content as `res_ModelRep_ρ_apply`, restated for readability). -/
 lemma res_ModelRep_ρ_apply' (g₀ : ↥(modelSubgroup H)) (z : Shrink.{0} A.V) :
@@ -124,6 +130,7 @@ lemma res_ModelRep_ρ_apply' (g₀ : ↥(modelSubgroup H)) (z : Shrink.{0} A.V) 
             ((Shrink.linearEquiv.{0} ℤ A.V) z)) :=
   res_ModelRep_ρ_apply A H g₀ z
 
+attribute [local instance] Fintype.ofFinite in
 /-- Raw commutation of the chain reindex `AddEquiv` (`chainCarrierEquiv`, whose
 coercion agrees with `chainEquiv`) with the inhomogeneous-chain differential
 `inhomogeneousChains.d`.  Stated on the bare carriers to avoid the
@@ -165,6 +172,7 @@ lemma chainCarrierEquiv_comm_d (n : ℕ)
 
 /-! ### The norm-seam commutation -/
 
+attribute [local instance] Fintype.ofFinite in
 /-- The pointwise norm-reindexing identity underlying the seam commutation:
 `φ.symm (norm_src a) = norm_mod (φ.symm a)`, where the norm `∑_σ σ • a` reindexes
 over `↥H₀` back to `↥H` along `e.subgroupMap : ↥H ≃* ↥H₀`. -/
@@ -185,6 +193,7 @@ lemma norm_comm (a : A.V) :
   rw [MulEquiv.toEquiv_eq_coe, MulEquiv.coe_toEquiv, MulEquiv.coe_subgroupMap_apply,
     MulEquiv.apply_symm_apply, Subgroup.subtype_apply]
 
+attribute [local instance] Fintype.ofFinite in
 /-- `cochainEquiv_apply` with the argument at the unrestricted carrier
 `(inhomogeneousCochains (Rep.res H.subtype A)).X n` (the codomain spelling of
 `Rep.tateNorm`), so that it rewrites goals whose argument is not displayed through
@@ -196,6 +205,7 @@ lemma cochainEquiv_apply_of_X (n : ℕ) (f : (inhomogeneousCochains (Rep.res H.s
         (g₀ t)) :=
   cochainEquiv_apply A H n f g₀
 
+attribute [local instance] Fintype.ofFinite in
 /-- Commutation of the reindex `LinearEquiv`s with the Tate norm seam
 `Rep.tateNorm` (the connecting differential of the Tate complex at `-1 → 0`). -/
 lemma tateNorm_comm (x : (inhomogeneousChains (Rep.res H.subtype A)).X 0) :
@@ -216,6 +226,7 @@ lemma tateNorm_comm (x : (inhomogeneousChains (Rep.res H.subtype A)).X 0) :
 
 /-! ### The Tate-complex `LinearEquiv` -/
 
+attribute [local instance] Fintype.ofFinite in
 /-- **Deliverable B (Tate).**  The degreewise `ℤ`-`LinearEquiv` between the
 scalar-restricted Tate complex of `Rep.res H.subtype A` and the Tate complex of
 the model, gluing `chainEquiv` (degrees `< 0`) and `cochainEquiv` (degrees `≥ 0`)
@@ -229,6 +240,7 @@ noncomputable def tateEquiv (i : ℤ) :
   | Int.ofNat n => cochainEquiv A H n
   | Int.negSucc n => chainEquiv A H n
 
+attribute [local instance] Fintype.ofFinite in
 /-- `tateEquiv` in nonnegative degrees is `cochainEquiv`. -/
 lemma tateEquiv_ofNat_apply (n : ℕ)
     (x : (((ModuleCat.restrictScalars (algebraMap ℤ k)).mapHomologicalComplex
@@ -261,6 +273,7 @@ lemma tateComplex_d_negSucc_add_one {R G : Type u} [CommRing R] [Group G] [Finty
   change (tateComplex M).d (-((m : ℤ) + 2)) (-((m : ℤ) + 1)) = _
   simp only [tateComplex_d_neg, ChainComplex.of_d]
 
+attribute [local instance] Fintype.ofFinite in
 /-- **Deliverable C (Tate).**  Two-way `IsZero` transfer of Tate cohomology across
 the Type-0 `ℤ`-model, for every subgroup `H ≤ Γ` and degree `n : ℤ`. -/
 theorem isZero_tateCohomology_model_iff (n : ℤ) :
@@ -308,11 +321,13 @@ theorem isZero_tateCohomology_model_iff (n : ℤ) :
 
 /-! ### The subgroup order-isomorphism and the bundled model object -/
 
+attribute [local instance] Fintype.ofFinite in
 /-- The order isomorphism `Subgroup Γ ≃o Subgroup Γ₀` induced by the model group
 isomorphism `e`, sending `H ↦ H.map e = modelSubgroup H`. -/
 noncomputable abbrev modelSubgroupOrderIso : Subgroup Γ ≃o Subgroup (Shrink.{0} Γ) :=
   MulEquiv.mapSubgroup (modelGroupEquiv Γ)
 
+attribute [local instance] Fintype.ofFinite in
 lemma modelSubgroupOrderIso_apply (H : Subgroup Γ) :
     modelSubgroupOrderIso (Γ := Γ) H = modelSubgroup H := rfl
 
@@ -324,9 +339,11 @@ variable {k Γ : Type u} [CommRing k] [Group Γ] [Finite Γ] (A : Rep k Γ) [Sma
 
 noncomputable local instance instFintypeSubgroupTate' (H : Subgroup Γ) : Fintype ↥H :=
   Fintype.ofFinite _
+attribute [local instance] Fintype.ofFinite in
 noncomputable local instance instFintypeModelSubgroupTate' (H : Subgroup Γ) :
     Fintype ↥(modelSubgroup H) := Fintype.ofFinite _
 
+attribute [local instance] Fintype.ofFinite in
 /-- **Final bundle.**  The Type-0 `ℤ`-model of a finite `A : Rep k Γ` (its group is
 `Γ₀ = Shrink.{0} Γ` with `e = modelGroupEquiv Γ : Γ ≃* Γ₀` and
 `A₀ = ModelRep A : Rep ℤ Γ₀`) packaged with the subgroup order-isomorphism
@@ -346,6 +363,7 @@ structure ModelTransfer where
     IsZero (tateCohomology (Rep.res H.subtype A) n)
       ↔ IsZero (tateCohomology (Rep.res (modelSubgroup H).subtype (ModelRep A)) n)
 
+attribute [local instance] Fintype.ofFinite in
 /-- The canonical `ModelTransfer` object built from the Type-0 model
 `Shrink.{0} Γ`, `modelGroupEquiv Γ`, `ModelRep A`, assembling all the transfer
 results of this module. -/

@@ -57,8 +57,6 @@ displayed in the task description.
 
 @[expose] public section
 
-attribute [local instance] Fintype.ofFinite
-
 open CategoryTheory Rep Representation
 
 namespace TateCohomology
@@ -614,6 +612,7 @@ theorem resCoindYonedaIso_coindRelabelIso_relabelComponent (P : Rep k G₂) (Q :
   rw [natβ, hcrux]
   rfl
 
+attribute [local instance] Fintype.ofFinite in
 set_option backward.isDefEq.respectTransparency false in
 /-- **First-factor chain square of the coind Tate/restricted-Hom bridge under
 group relabeling.**  The group-relabel Tate chain iso induced by the compatible
@@ -734,7 +733,7 @@ theorem restrictedHomComplexRelabelIso_factor [DecidableEq G₁] [DecidableEq G�
 -- (`Subgroup.instFintypeSubtypeMemOfDecidablePred`), else `tateComplex (Rep.res H₂.subtype B)`
 -- synthesizes two non-defeq (data) Fintype terms across the transport splice. Section-scoped.
 section
-attribute [local instance 10000] Fintype.ofFinite
+attribute [local instance 10000] Fintype.ofFinite in
 set_option backward.isDefEq.respectTransparency false in
 -- The many cross-shape (`up ℤ` / `(down ℤ).symm`) defeq checks in the three-factor
 -- transport splice are expensive; raise the heartbeat limit for this assembly.

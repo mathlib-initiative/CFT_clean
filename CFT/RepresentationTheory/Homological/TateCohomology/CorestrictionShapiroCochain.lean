@@ -56,8 +56,6 @@ Blueprint: `foundations:tate-cor-res` (Prop. 1.20).
 
 @[expose] public section
 
-attribute [local instance] Fintype.ofFinite
-
 open CategoryTheory Finsupp groupCohomology Rep Representation
 
 namespace TateCohomology
@@ -112,6 +110,7 @@ theorem shapiroCochainIso_inv_f_hom_apply_apply (A : Rep k G) (H : Subgroup G) (
   rw [mul_one] at h
   exact h
 
+attribute [local instance] Fintype.ofFinite in
 /-- **Strict degreewise pointwise value of `M1` — left-coset form**
 (`foundations:tate-cor-res`, Prop. 1.20).
 
@@ -174,6 +173,7 @@ theorem coindResShapiroCochain_summand_congr (A : Rep k G) (H : Subgroup G) (n :
     ← Module.End.mul_apply, ← map_mul]
   simp
 
+attribute [local instance] Fintype.ofFinite in
 /-- **Strict degreewise pointwise value of `M1` — right-coset (`corRep`) form**
 (`foundations:tate-cor-res`, Prop. 1.20).
 

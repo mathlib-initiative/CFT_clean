@@ -40,8 +40,6 @@ This is the exact analog of `tateComplexStandardHomIso_hom_homologyMap_reindex`
 
 @[expose] public section
 
-attribute [local instance] Fintype.ofFinite
-
 open CategoryTheory Rep Opposite
 
 namespace TateCohomology

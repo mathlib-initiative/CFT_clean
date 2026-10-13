@@ -50,8 +50,6 @@ Blueprint references: `foundations:dim-shift`, `foundations:tate-def`,
 
 @[expose] public section
 
-attribute [local instance] Fintype.ofFinite
-
 open CategoryTheory CategoryTheory.Limits groupCohomology
 
 namespace TateCohomology
@@ -62,6 +60,7 @@ section General
 
 variable {k G : Type u} [CommRing k] [Group G] [Finite G]
 
+attribute [local instance] Fintype.ofFinite in
 /-- **Reformulation of the negative-seam square as a description of `tateNegSeamBottom`.**
 Prepending `(tateCohomologyNegOneIso S.X₃).inv` to
 `tateCohomologyNegOneIso_comp_tateNegSeamBottom` exhibits the composite
@@ -86,6 +85,7 @@ section ShiftDown
 
 variable {k G : Type u} [CommRing k] [Group G] [Finite G]
 
+attribute [local instance] Fintype.ofFinite in
 /-- **Negative-seam δ-iso transport for the down-shift SES.**
 The `(-1) → 0` seam identifies the Tate connecting isomorphism of
 `shiftDownShortComplex A` (`0 → A₋₁ → Ind_G(A) → A → 0`), read through the
@@ -116,6 +116,7 @@ section QZMod
 
 variable {G : Type} [Group G] [Finite G]
 
+attribute [local instance] Fintype.ofFinite in
 /-- **Negative-seam δ-iso transport for the down-shift SES of `ℚ/ℤ = QZMod`.**
 The target-module specialisation of `tateNegOneIso_tateδ_shiftDown` at
 `A = QZMod`, needed for the target side of the evaluation-cup transport
@@ -134,6 +135,7 @@ section SeamInversion
 
 variable {k : Type} [CommRing k] {G : Type} [Group G] [Finite G]
 
+attribute [local instance] Fintype.ofFinite in
 /-- **Explicit degree-`(-1)` Tate class of an element `a : A.V` with `N_G a = 0`.**
 Packages the concrete degree-`(-1)` homology class of the Tate complex represented
 by the `0`-chain `(chainsIso₀ A).inv a` (a cycle exactly because `N_G a = 0`,
@@ -153,6 +155,7 @@ noncomputable def tateNegOneClass (A : Rep k G) (a : A.V)
               ModuleCat.hom_inv_apply, ha, map_zero]
           exact LinearMap.mem_ker.mpr h⟩))
 
+attribute [local instance] Fintype.ofFinite in
 /-- Unfolding lemma for `tateNegOneClass`: the explicit homology class it packages (the API
 consumers use instead of unfolding the definition). -/
 lemma tateNegOneClass_eq (A : Rep k G) (a : A.V) (ha : Representation.norm A.ρ a = 0) :
@@ -168,6 +171,7 @@ lemma tateNegOneClass_eq (A : Rep k G) (a : A.V) (ha : Representation.norm A.ρ 
               exact LinearMap.mem_ker.mpr h⟩)) :=
   rfl
 
+attribute [local instance] Fintype.ofFinite in
 /-- **Seam-inversion for the down-shift SES at degree `-1`** (cup/`ā` half of the
 second-slot transport, `tate-nakayama-…-2-1-1`).
 

@@ -80,8 +80,6 @@ seam by the residual assembly rather than here.
 
 @[expose] public section
 
-attribute [local instance] Fintype.ofFinite
-
 open CategoryTheory Rep Opposite
 
 namespace TateCohomology
@@ -90,6 +88,7 @@ universe u
 
 variable {k G : Type u} [CommRing k] [Group G] [Finite G]
 
+attribute [local instance] Fintype.ofFinite in
 /-- **The coefficient-transport leg of `Theta`.**  The `reshapeMap rfl` relabel
 (onto `ComplexShape.up ℤ`) of the `(down ℤ).symm` transport of the coefficient
 natural iso `resCoindYonedaIso B` along the complete standard resolution — the

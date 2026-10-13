@@ -71,7 +71,6 @@ universe u
 -- Route P (p15-finite-refactor-1): hypothesis-binder [Fintype G]->[Finite G];
 -- the enumeration required by the Tate/cohomology APIs is supplied locally via
 -- Fintype.ofFinite (proof-irrelevance defeq).
-attribute [local instance] Fintype.ofFinite
 
 variable (G : Type) [Group G] [Finite G]
 
@@ -149,6 +148,7 @@ omit [Finite G] in
 lemma qSES_shortExact : (qSES G).ShortExact :=
   qSESModule_shortExact.map_of_exact (Rep.trivialFunctor ℤ G)
 
+attribute [local instance] Fintype.ofFinite in
 /-- **Vanishing `Hⁿ(G, ℚ) = 0` for `n ≥ 1`** (finite `G`). Since `ℚ` is uniquely
 divisible, multiplication by any prime `p` is bijective on the trivial module
 `ℚ`, so `Ĥⁱ(G, ℚ) = 0` for all `i` (`foundations:prime-to-order-vanish`);
@@ -183,6 +183,7 @@ theorem isZero_groupCohomology_trivial_rat_two :
     IsZero (groupCohomology (Rep.trivial ℤ G ℚ) 2) :=
   isZero_groupCohomology_trivial_rat G 2
 
+attribute [local instance] Fintype.ofFinite in
 /-- **`foundations:H-2-ab`, first clause (finite `G`).** `Ĥ⁻²(G, ℤ) ≅ Gᵃᵇ`.
 
 The target `Gᵃᵇ = G/[G,G]` is `Additive (Abelianization G)` viewed as a

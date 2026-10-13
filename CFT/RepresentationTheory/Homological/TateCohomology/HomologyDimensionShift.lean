@@ -59,7 +59,6 @@ the cohomology `cancel_epi`.  See the module's `shiftDownIter_δ_G_mono`.
 
 -- Route P (gate p15-finite-refactor-1-6-1): tier defs keep [Fintype]; supply it
 -- automatically from the [Finite] binders below at the tier boundary.
-attribute [local instance] Fintype.ofFinite
 
 open CategoryTheory Limits
 

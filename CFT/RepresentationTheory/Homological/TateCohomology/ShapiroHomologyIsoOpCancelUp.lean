@@ -84,7 +84,6 @@ parent glue task `foundations-10-2-5-2-1-1-1-1-1-1-2`.
 -- Route P (gate p15-finite-refactor-1-2-gate): tier defs keep [Fintype]; supply it
 -- automatically from the [Finite] binders below at the tier boundary
 -- (Fintype.ofFinite; proof-irrelevance defeq).
-attribute [local instance] Fintype.ofFinite
 
 open CategoryTheory
 
@@ -175,6 +174,7 @@ theorem homologyIsoOp_restricted_std_hom_eq_homologyMap_up (B : Rep k ↥H) (n :
   rw [homologyIsoOp_restricted_std_eq_homologyMap_barCmpLift]
   exact (HomologicalComplex.homologyMap_reshapeMap_downSymm_up _ n).symm
 
+attribute [local instance] Fintype.ofFinite in
 /-- **The coind Tate/restricted-Hom iso, as a genuine `up ℤ` chain map with a
 folded `reshape rfl` codomain.**
 
@@ -202,6 +202,7 @@ noncomputable def tateComplexCoindHomComplexMapUp (B : Rep k ↥H) :
   comm' i j hij := (tateComplexCoindHomIso B).hom.comm' i j hij
 
 omit [Finite ↥H] [DecidableEq ↥H] in
+attribute [local instance] Fintype.ofFinite in
 /-- **WALL-2 handle: the coind leading factor in folded `up ℤ` form.**
 
 The wrapped coind leading factor `(homologyMapIso (tateComplexCoindHomIso B)

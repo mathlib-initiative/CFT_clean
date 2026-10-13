@@ -63,8 +63,6 @@ child tasks `foundations-13-1-1/2/3` via `sorry -- proof:` placeholders.
 
 @[expose] public section
 
-attribute [local instance] Fintype.ofFinite
-
 open scoped Pointwise
 open CategoryTheory
 
@@ -736,6 +734,7 @@ theorem isProSylow_conjugate (H K : ClosedSubgroup G)
   exact toSubgroup_eq_of_layerImage ⟨_, hclosed⟩ K hlayer
 
 omit [T2Space G] [Fact (Nat.Prime p)] in
+attribute [local instance] Fintype.ofFinite in
 /-- **The coefficient-trace order `m = [V : Gₚ ∩ V]` is prime to `p`**
 (`foundations:res-sylow`, res-sylow bridge crux (a-i)).
 
@@ -854,6 +853,7 @@ variable (A : Rep.{u} k G) (p : ℕ) [Fact p.Prime]
 
 omit [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G] [T2Space G]
   [TotallyDisconnectedSpace G] in
+attribute [local instance] Fintype.ofFinite in
 /-- Pointwise form of the index identity `cor ∘ res = [G : H]` for an open
 subgroup `H`, as a statement about the underlying additive maps: applying `res`
 and then `cor` to a cohomology class multiplies it by the finite index. -/
@@ -867,6 +867,7 @@ theorem cor_res_apply_of_open (H : Subgroup G) [Finite (G ⧸ H)] (n : ℕ)
 
 omit [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G] [T2Space G]
   [TotallyDisconnectedSpace G] in
+attribute [local instance] Fintype.ofFinite in
 /-- **`foundations:res-sylow`, open case — restriction is injective on the
 `p`-part.** For a profinite group `G`, discrete `G`-module `A`, and an *open*
 subgroup `H ⊆ G` whose index `[G : H]` is prime to `p`, restriction
@@ -889,6 +890,7 @@ theorem res_injOn_primaryComponent_of_open (H : Subgroup G) [Finite (G ⧸ H)]
 
 omit [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G] [T2Space G]
   [TotallyDisconnectedSpace G] in
+attribute [local instance] Fintype.ofFinite in
 /-- **`foundations:res-sylow`, open case — corestriction is onto the `p`-part.**
 For a profinite group `G`, discrete `G`-module `A`, and an *open* subgroup
 `H ⊆ G` whose index `[G : H]` is prime to `p`, corestriction
@@ -927,6 +929,7 @@ variable {k : Type u} {G : Type u} [CommRing k] [Group G] [Finite G]
 variable (A : Rep k G) (H : Subgroup G) [Finite ↥H]
 variable (p : ℕ) [Fact p.Prime]
 
+attribute [local instance] Fintype.ofFinite in
 -- blueprint.tex foundations:res-sylow (Prop)
 /-- **`cor ∘ res = [G:H]` at the level of underlying additive maps** on
 `Ĥⁿ(G,A)`.  This is `tateCor_comp_tateRes` (foundations-10-2) evaluated on
@@ -939,6 +942,7 @@ theorem tateCor_tateRes_apply (n : ℤ) (x : _root_.tateCohomology A n) :
     (tateCor_comp_tateRes A H n)
   simpa using h
 
+attribute [local instance] Fintype.ofFinite in
 -- blueprint.tex foundations:res-sylow (Prop)
 /-- **Restriction is injective on the `p`-part (finite `G`, Tate range).**
 For finite `G` and `[G:H]` prime to `p`, the Tate restriction `res^G_H` is
@@ -950,6 +954,7 @@ theorem tateRes_injective_on_primaryComponent (hp : ¬ p ∣ H.index) (n : ℤ) 
     (tateRes A H n).hom.toAddMonoidHom (tateCor A H n).hom.toAddMonoidHom
     (tateCor_tateRes_apply A H n) hp
 
+attribute [local instance] Fintype.ofFinite in
 -- blueprint.tex foundations:res-sylow (Prop)
 /-- **Corestriction is onto the `p`-part (finite `G`, Tate range).**
 For finite `G` and `[G:H]` prime to `p`, every element of the `p`-primary part
@@ -979,6 +984,7 @@ open CategoryTheory CategoryTheory.Limits TateCohomology
 
 variable {k G : Type u} [CommRing k] [Group G] [Finite G]
 
+attribute [local instance] Fintype.ofFinite in
 -- blueprint.tex foundations:sylow-vanish (Cor)
 /-- **Sylow-vanishing criterion (finite `G`).**  For a finite group `G`, a
 discrete `G`-module `A` and any `n ∈ ℤ`: if the Tate cohomology `Ĥⁿ(G_p, A)`

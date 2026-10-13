@@ -64,7 +64,6 @@ mathlib `groupHomology.inhomogeneousChainsIso` / `Coinvariants` API.  It does
 -- Route P (gate p15-finite-refactor-1-2-gate): tier defs keep [Fintype]; supply it
 -- automatically from the [Finite] binders below at the tier boundary
 -- (Fintype.ofFinite; proof-irrelevance defeq).
-attribute [local instance] Fintype.ofFinite
 
 open CategoryTheory MonoidalCategory Rep
 
@@ -75,6 +74,7 @@ namespace TateCohomology
 variable {k G : Type u} [CommRing k] [Group G]
 variable {K : Subgroup G} [Finite ↥K] [DecidableEq ↥K]
 
+attribute [local instance] Fintype.ofFinite in
 /-- **Chain-level finite tensor–Hom self-duality of the (co)standard resolutions.**
 For a finite subgroup `K ≤ G` and `B : Rep k ↥K`, the tensor-coinvariants complex
 `(B ⊗ standardResolution)_K = (barComplex k ↥K).coinvariantsTensorObj B` is

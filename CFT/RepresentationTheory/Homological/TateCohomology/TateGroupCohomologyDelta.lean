@@ -53,8 +53,6 @@ deferred to `tate-nakayama-4-1-2-2-1-1-1`.
 
 @[expose] public section
 
-attribute [local instance] Fintype.ofFinite
-
 open CategoryTheory CategoryTheory.Limits groupCohomology
 
 namespace TateCohomology
@@ -95,6 +93,7 @@ lemma connectData_restrictionMap_map_comp_restrictionGEIso
     eqToIso.hom, eqToIso.inv, Category.assoc]
   rfl
 
+attribute [local instance] Fintype.ofFinite in
 /-- Naturality of `CochainComplex.ConnectData.restrictionGEIso` for the Tate complex:
 the restriction (to degrees `≥ 0`) of the Tate chain map `tateComplex.map φ` is identified,
 through `restrictionGEIso`, with the cochain map `cochainsMap` on inhomogeneous cochains.
@@ -134,6 +133,7 @@ lemma restrictionHomologyIso_congr
   rw [← cancel_mono (K.iCycles j'), HomologicalComplex.restrictionCyclesIso_hom_iCycles,
     HomologicalComplex.restrictionCyclesIso_hom_iCycles]
 
+attribute [local instance] Fintype.ofFinite in
 /-- **Cochain interface for `TateCohomology.δ` in the positive range** (`Ĥⁿ → Ĥⁿ⁺¹`, `n ≥ 1`).
 
 The Tate connecting homomorphism `TateCohomology.δ hS n` agrees, through the positive-degree

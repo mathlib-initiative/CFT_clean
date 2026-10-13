@@ -43,8 +43,6 @@ linear map of `φ.hom`.
 
 @[expose] public section
 
-attribute [local instance] Fintype.ofFinite
-
 open CategoryTheory Rep Representation groupCohomology groupHomology
 open TateCohomology
 
@@ -56,6 +54,7 @@ section GeneralGroup
 
 variable {k : Type u} [CommRing k] {G : Type u} [Group G] [Finite G]
 
+attribute [local instance] Fintype.ofFinite in
 /-- The augmentation quotient submodule `(I_G A).comap {}_{N_G}A` equals the
 boundary submodule `range (moduleCatToCycles)` of `normShortComplex A`.  This is
 the defining equality behind `modifiedHomologyZeroIsoNormShortComplexH`; naming it
@@ -96,6 +95,7 @@ lemma compatible_hom_coinvariantsKer_le (e : H₁ ≃* H₂) {A : Rep k H₁} {B
   rw [heq]
   exact Representation.Coinvariants.sub_mem_ker g (φ.hom.hom.toLinearMap y)
 
+attribute [local instance] Fintype.ofFinite in
 /-- **The norm-kernel map induced by a compatible pair `(e, φ)`.**  For a group
 isomorphism `e : H₁ ≃* H₂`, `A : Rep k H₁`, `B : Rep k H₂`, and a compatible
 coefficient iso `φ : Rep.res e B ≅ A`, the underlying linear map of `φ.hom` sends
@@ -114,11 +114,13 @@ noncomputable def compatibleNormKerMap (e : H₁ ≃* H₂) {A : Rep k H₁}
       rw [LinearMap.mem_ker, ← compatible_hom_norm]
       simp only [Submodule.subtype_apply, hx, map_zero])
 
+attribute [local instance] Fintype.ofFinite in
 @[simp]
 lemma compatibleNormKerMap_coe (e : H₁ ≃* H₂) {A : Rep k H₁} {B : Rep k H₂}
     (φ : Rep.res e.toMonoidHom B ≅ A) (x : normKer B) :
     (compatibleNormKerMap e φ x : A.V) = φ.hom.hom (x : B.V) := rfl
 
+attribute [local instance] Fintype.ofFinite in
 /-- **`Submodule.mapQ` well-definedness for the degree-`(-1)` bridge.**  The
 norm-kernel map `compatibleNormKerMap e φ` carries the augmentation part
 `(I_{H₂}B).comap {}_{N}B` into `(I_{H₁}A).comap {}_{N}A`, so it descends to the
@@ -154,6 +156,7 @@ lemma tateComplexIsoOfCompatiblePair_hom_f_negOne (e : H₁ ≃* H₂) {A : Rep 
   rw [hf]
   exact groupHomology.chainsMap_f_0_comp_chainsIso₀ e.symm.toMonoidHom _
 
+attribute [local instance] Fintype.ofFinite in
 /-- **Degree-`(-1)` naturality bridge (conjugated `mapQ` form).**  For a group
 isomorphism `e : H₁ ≃* H₂`, `A : Rep k H₁`, `B : Rep k H₂`, and a compatible
 coefficient iso `φ : Rep.res e B ≅ A`, the degree-`(-1)` compatible-pair Tate map

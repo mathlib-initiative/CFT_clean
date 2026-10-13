@@ -75,7 +75,6 @@ the `Yᵐ`:
 
 -- Route P (gate p15-finite-refactor-1-6-1): tier defs keep [Fintype]; supply it
 -- automatically from the [Finite] binders below at the tier boundary.
-attribute [local instance] Fintype.ofFinite
 
 open CategoryTheory ShortComplex CategoryTheory.Limits
 
@@ -5074,6 +5073,7 @@ in each term, nothing more.
 
 variable [Finite G]
 
+attribute [local instance] Fintype.ofFinite in
 /-- A **complete acyclic resolution** of a `G`-module `A` for finite `G`: the datum
 of a doubly infinite exact complex `⋯ → Y⁻¹ → Y⁰ → Y¹ → ⋯` of `G`-modules, each
 term `Ĥⁿ(G, Yᵐ)`-acyclic (fixed-`G` Tate-acyclicity), together with an
@@ -5200,6 +5200,7 @@ noncomputable def kernelZeroIso : R.kernelObj 0 ≅ A :=
   haveI := R.aug_mono
   IsLimit.conePointUniqueUpToIso (kernelIsKernel (R.Y.d 0 1)) R.aug_exact.fIsKernel
 
+attribute [local instance] Fintype.ofFinite in
 /-- The single-step **dimension-shift isomorphism**
 `Ĥⁿ(G, Kᵐ⁺¹) ≅ Ĥⁿ⁺¹(G, Kᵐ)`, realised by the Tate connecting map
 `TateCohomology.δ (R.seamSES_shortExact m) n` of the seam short exact sequence
@@ -5406,6 +5407,7 @@ theorem imageSubobject_map_seamCorestriction_eq_norm (n : ℤ) :
           (groupCohomology.H0Iso (R.kernelObj (n - 1 + 1))).hom) :=
   R.imageSubobject_map_seamCorestriction_eq_norm' (n - 1)
 
+attribute [local instance] Fintype.ofFinite in
 /-- **Norm gluing** (crux of the finite-`G` variant of
 `foundations:acyclic-resolution`, blueprint.tex `\label{foundations:acyclic-resolution}`,
 via the norm of `foundations:tate-def`). The cokernel of the `G`-invariants of the
@@ -5444,6 +5446,7 @@ noncomputable def fixedPointsHomologyIsoNorm (n : ℤ) :
       (show n - 1 + 1 = n by ring)) ≪≫
     (tateCohomologyIsoNormQuotient (R.kernelObj n)).symm
 
+attribute [local instance] Fintype.ofFinite in
 /-- **Identification of the fixed-point cohomology with a Tate group of a kernel
 object.** For each `n : ℤ`, the `n`-th cohomology of the invariants complex
 `(Y•)ᴳ` is isomorphic to the degree-`0` Tate group of the cycle object `Kⁿ`:
@@ -5460,6 +5463,7 @@ noncomputable def fixedPointsHomologyIso (n : ℤ) :
   -- (foundations-8-2-1-3-1-2), per foundations-8-2-1-3-1-3.
   R.fixedPointsHomologyIsoCokernel n ≪≫ R.fixedPointsHomologyIsoNorm n
 
+attribute [local instance] Fintype.ofFinite in
 /-- **Nonnegative dimension-shift chain.** Iterating the single-step Tate
 dimension-shift isomorphism `R.shiftIso` upward: for `i : ℕ` and `d : ℤ`,
 `Ĥ^d(G, K^i) ≅ Ĥ^{d+i}(G, K^0)`. -/
@@ -5473,6 +5477,7 @@ noncomputable def chainUp (R : CompleteAcyclicResolution A) :
         R.shiftIso (i : ℤ) d ≪≫ chainUp R i (d + 1) ≪≫
         eqToIso (by first | rfl | (congr 1; first | rfl | (first | omega)))
 
+attribute [local instance] Fintype.ofFinite in
 /-- **Nonpositive dimension-shift chain.** Iterating the single-step Tate
 dimension-shift isomorphism `R.shiftIso` downward: for `i : ℕ` and `d : ℤ`,
 `Ĥ^d(G, K^{-i}) ≅ Ĥ^{d-i}(G, K^0)`. -/
@@ -5491,6 +5496,7 @@ noncomputable def chainDown (R : CompleteAcyclicResolution A) :
         chainDown R i (d - 1) ≪≫
         eqToIso (by first | rfl | (congr 1; first | rfl | (first | omega)))
 
+attribute [local instance] Fintype.ofFinite in
 /-- **Two-sided dimension-shift chain (base point `K^0`).** For every integer
 `n`, the degree-`0` Tate group of the cycle object `Kⁿ` is isomorphic to the
 `n`-th Tate group of `K⁰`: `Ĥ⁰(G, Kⁿ) ≅ Ĥⁿ(G, K⁰)`. Obtained by casing `n` into
@@ -5511,6 +5517,7 @@ noncomputable def kernelZeroChainIso (n : ℤ) :
         chainDown R (i + 1) 0 ≪≫
         eqToIso (by first | rfl)
 
+attribute [local instance] Fintype.ofFinite in
 /-- **Two-sided dimension-shift chain.** Composing the single-step Tate
 dimension-shift isomorphisms `R.shiftIso` and the seam identification
 `R.kernelZeroIso : K⁰ ≅ A`, the `n`-th Tate group of `A` is isomorphic to the
@@ -5523,6 +5530,7 @@ noncomputable def tateKernelChainIso (n : ℤ) :
 
 end CompleteAcyclicResolution
 
+attribute [local instance] Fintype.ofFinite in
 /-- **Tate cohomology from a complete acyclic resolution (finite `G`).** For a
 finite group `G` and a complete acyclic resolution `⋯ → Y⁻¹ → Y⁰ → Y¹ → ⋯` of a
 `G`-module `A` (each term fixed-`G` Tate-acyclic, `A = im(Y⁻¹ → Y⁰)`), there is a

@@ -7835,18 +7835,6 @@
   "task": "port-profinitecup-l46-1",
   "date": "2026-10-04"
  },
- "CFT.ProfiniteCup.Compat::backward.isDefEq.respectTransparency=false::profiniteCup_compat_cor": {
-  "cause": "construction",
-  "needs": [
-   "CFT.ProfiniteCohomology.tensorCoeff",
-   "CFT.ProfiniteCohomology.tateProfinite",
-   "CFT.Cup.tateCup",
-   "CFT.ProfiniteCup.resLayerPairing"
-  ],
-  "note": "Declared seam (seamcheck row captured=false). The proof crosses the finite-layer defeq boundary (`Rep.quotientToInvariants X W` vs the layer-SES objects `(S.map (quotientToInvariantsFunctor W)).Xⱼ`, `tateProfinite` vs its colimit/limit presentations, comparison isos `Ĥ = H` with `toNat` degree casts). The `CFT` definitions it names all carry verdicts: `tensorCoeff` api-lemma (port-profinitecohomology-l22-1); `tateProfinite` api-lemma (port-profinitecohomology-l32-1); `tateCup` difficult (port-cup-l22-1-1-1: `Exists.choose`); `resLayerPairing` api-lemma (port-profinitecup-l29-1). The wrappers this port could tag (`IsProfiniteCupPairing`, `IsProfiniteEvalCupPairing`, `resCupPairing`, `resLayerCup`, `tateInflationMapH1`, `tateProfiniteδNeg`) were tagged and left every `needs` set; what remains is not a wrapper (`tateCup` is an `Exists.choose`, `tensorCoeff`/`resLayerPairing` are tactic-bodied composites with carrier API, `tateProfinite`/`tateProfiniteδ` are branch definitions with branch API), so the marker stays.",
-  "task": "port-profinitecup-l46-1",
-  "date": "2026-10-04"
- },
  "CFT.ProfiniteCup.Compat::backward.isDefEq.respectTransparency=false::profiniteCup_delta_both_neg_pos": {
   "cause": "construction",
   "needs": [

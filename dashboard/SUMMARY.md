@@ -1,6 +1,6 @@
 # Technical debt — live summary
 
-Generated **2026-10-13** at `6a2b6a219` · interactive dashboard: `dashboard/index.html` in your checkout (self-contained — just open it in a browser) · playbook, ledger & log: [`TechDebt.md`](../TechDebt.md)
+Generated **2026-10-13** at `aba2ca779` · interactive dashboard: `dashboard/index.html` in your checkout (self-contained — just open it in a browser) · playbook, ledger & log: [`TechDebt.md`](../TechDebt.md)
 
 > This file is regenerated together with the dashboard (`python3 dashboard/generate.py`); GitHub renders it for everyone with read access.
 
@@ -9,16 +9,16 @@ Generated **2026-10-13** at `6a2b6a219` · interactive dashboard: `dashboard/ind
 | class | open | files |
 |---|---:|---:|
 | change *(soft)* | 1696 | 428 |
-| respectTransparency | 574 | 244 |
+| respectTransparency | 573 | 244 |
 | erw | 235 | 55 |
 | linter | 143 | 63 |
 | maxHeartbeats | 34 | 25 |
 | maxRecDepth | 15 | 13 |
 | synth maxHeartbeats | 2 | 2 |
 | other | 1 | 1 |
-| **total (strict)** | **1004** | **319** |
+| **total (strict)** | **1003** | **319** |
 
-Severity: 413 medium · 591 low · 1696 soft
+Severity: 412 medium · 591 low · 1696 soft
 
 *soft = recommended cleanup, not strict debt (`change` restates a goal up to defeq); excluded from the strict total.*
 

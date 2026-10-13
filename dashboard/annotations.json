@@ -1539,21 +1539,6 @@
     "CFT.Foundations.GroupHomologyIsoComparison"
    ]
   },
-  "CFT.RepresentationTheory.Homological.TateCohomology.CorestrictionBar::backward.isDefEq.respectTransparency=false::barResolution_π_f_zero_single": {
-   "cause": "upstream",
-   "needs": [
-    "Rep.diagonalSuccIsoFree",
-    "Rep.barComplex.d_comp_diagonalSuccIsoFree_inv_eq",
-    "Rep.leftRegularTensorTrivialIsoFree",
-    "Rep.standardComplex.ε",
-    "HomologicalComplex.single",
-    "Rep.barResolution"
-   ],
-   "reason": "Load-bearing set Mathlib-only (seamcheck 2026-10-04, needs_ours = [], 189 Mathlib constants: Rep.barResolution, Rep.standardComplex.ε/εToSingle₀, Action.diagonalSuccIsoTensorTrivial, Representation.leftRegularTensorTrivialIsoFree, Representation.linearizeMap, Representation.LinearizeMonoidal.μ, HomologicalComplex.single, …). Two Mathlib seams: (1) the statement `((barResolution k G).π.f 0).hom (single x (single g r)) = r` is itself ill-typed at `.implicit` (the codomain carrier `((single₀ _).obj (trivial k G k)).X 0` is `k` only by unfolding `HomologicalComplex.single`), so every rewrite on the goal needs the option; (2) `hgen` ports at n = 0 the in-proof `have H` of Mathlib's `Rep.barComplex.d_comp_diagonalSuccIsoFree_inv_eq`, which Mathlib proves under this same scoped option plus two `unif_hint`s (Resolution.lean:357-360). Removal test (task port-debt-foundations-corestrictionbar-1): without the flag the module still compiles, but 16 of the 18 arguments of the second `simp only` in `hgen` become unused (mkIso_inv, Representation.linearizeOfMulActionIso, Representation.Equiv.mk_symm, μ_hom, hom_tensorHom, Representation.IntertwiningMap.tensor_apply, …) — the terminal `exact` then closes the whole computation by defeq, i.e. the seam would be hidden, not removed. Kept.",
-   "fix": "Upstream: single-generator `@[simp]` read-offs for `Rep.diagonalSuccIsoFree.inv` and `Rep.standardComplex.ε` (Mathlib lacks both; it carries the same flag on the parallel lemma) and a reducible `_X` read-off for `Rep.barResolution`/`ChainComplex.single₀`; then `hgen` becomes a simp chain and the flag can go.",
-   "task": "port-debt-foundations-corestrictionbar-1",
-   "date": "2026-10-04"
-  },
   "CFT.RepresentationTheory.Homological.TateCohomology.CorestrictionTransfer::linter.unusedSectionVars=false::include": {
    "cause": "linter-suppression",
    "reason": "The suppression covers `corTransversalSectionLin_intertwine`, which deliberately does `include hrep in` although the proof never uses `hrep` — the docstring says it is kept only so the bundled `corTransversalSection` and its downstream identifications share a uniform section interface. The linter would (correctly) flag the included-but-unused section variable, so it was silenced instead of fixed.",
@@ -2500,18 +2485,6 @@
    ],
    "note": "derived-from-file-level"
   },
-  "CFT.RepresentationTheory.Homological.TateCohomology.CorestrictionBar::backward.isDefEq.respectTransparency=false::corBarComponent_zero_comp_π": {
-   "cause": "upstream",
-   "needs": [
-    "Rep.barResolution",
-    "HomologicalComplex.single",
-    "Representation.trivial"
-   ],
-   "reason": "Statement-level Mathlib seam (seamcheck 2026-10-04: needs = [Rep.barResolution, Representation.trivial, HomologicalComplex.single], needs_ours = []; before this task needs_ours = [CFT.Foundations.corArgs'] via the bare `hz : corArgs' rep hrep 0 q a = Fin.elim0 := rfl`, now deleted — `barResolution_π_f_zero_single` holds for every `x : Fin 0 → G`). The statement composes `corBarComponent H rep hrep 0 : … ⟶ free k H (Fin 0 → H)` with `(barResolution k H).π.f 0 : (barResolution k H).complex.X 0 ⟶ …` (equal only by unfolding Mathlib's plain `Rep.barResolution`), and equates it with `(resFunctor H.subtype).map ((barResolution k G).π.f 0)`, whose codomain `res ((single₀ _).obj (trivial k G k)).X 0` is the `H`-augmentation target only by unfolding `HomologicalComplex.single`/`Representation.trivial`. Removal test: without the flag the first `rw [Rep.hom_comp]` fails (`The target expression is not type-correct under the implicit transparency level … Application type mismatch: (barResolution k ↥H).π.f 0 has type (barResolution k ↥H).complex.X 0 ⟶ … but is expected to have type (free k ↥H (Fin 0 → ↥H)).Hom …`); `simp only` cannot fire either. Both former `erw [barResolution_π_f_zero_single]` are now plain `rw` through the goal-spelling read-offs `barResolution_π_f_zero_free_single` / `barResolution_π_f_zero_res_single`.",
-   "fix": "Upstream: a reducible `Rep.barResolution_complex`/`_X` read-off (or `barResolution` as `abbrev`) and a reducible `ChainComplex.single₀_obj_X_zero`; then the statement typechecks at `.implicit` and the flag can go.",
-   "task": "port-debt-foundations-corestrictionbar-1",
-   "date": "2026-10-04"
-  },
   "CFT.RepresentationTheory.Homological.TateCohomology.CorestrictionResolution::backward.isDefEq.respectTransparency=false::standardAug_naturality": {
    "cause": "monoidalgebra-refactor",
    "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `standardAug_naturality` needs it. Bump-added file-level flag; the boundary-crossing heart is `isInduced_ihom_standardX`, which builds the k-module identification `Hom_k(k[G^{m+1}], A) ≅ Map(G^{m+1}, A)` as a `Finsupp.llift`/`MonoidAlgebra.coeffLinearEquiv` sandwich with several `change` steps that read `MonoidAlgebra.single (pk σ w) 1` as a `Finsupp.single` free-basis element — defeqs the MonoidAlgebra structure refactor made strict-transparency-opaque. The rest of the file (corNorm naturality, the δ machinery) is category-level and mostly transparency-neutral, with the expensive parts separately budgeted by scoped maxHeartbeats.",
@@ -2769,10 +2742,6 @@
   "CFT.RepresentationTheory.Homological.TateCohomology.ShapiroGlueHomology::backward.isDefEq.respectTransparency=false::barResolution_homologyπ_comp_groupHomologyIso_inv_H0Iso": {
    "cause": "upstream",
    "reason": "Refreshed 2026-10-03 (task port-debt-foundations-shapirogluehomology-1): flag measured load-bearing (its removal needs a default-transparency term repair, which §C18 rejects); Mathlib-only load-bearing set — see the top-level annotation `CFT.Foundations.ShapiroGlueHomology::upstream::barResolution_homologyπ_comp_groupHomologyIso_inv_H0Iso` for the seam, the measurements and the upstream fix."
-  },
-  "CFT.RepresentationTheory.Homological.TateCohomology.ShapiroGlueHomology::backward.isDefEq.respectTransparency=false::groupHomologyIso_inv_eq_barResolution": {
-   "cause": "upstream",
-   "reason": "Refreshed 2026-10-03 (task port-debt-foundations-shapirogluehomology-1): flag measured load-bearing (its removal needs a default-transparency term repair, which §C18 rejects); Mathlib-only load-bearing set — see the top-level annotation `CFT.Foundations.ShapiroGlueHomology::upstream::groupHomologyIso_inv_eq_barResolution` for the seam, the measurements and the upstream fix."
   },
   "CFT.RepresentationTheory.Homological.TateCohomology.ShapiroIndIsoFold::backward.isDefEq.respectTransparency=false::indIso_hom_eq_homologyMap_chainsTensor_factors": {
    "cause": "transparency-drift",
@@ -4757,16 +4726,6 @@
   "note": "Marker added by this task (the source had none; the seam was hidden). The negative-degree branch goes through the rfl API lemma `tateComplexIsoLinearYoneda_hom_f_negSucc`, so `tateComplexIsoLinearYoneda` no longer appears in the checker's minimal `needs` (.lake/seams7.json: only `CFT.Cup.homCochainComplexMap`). The nonnegative-degree branch evaluates elementwise on `g : (tateComplex A).X (Int.ofNat n)`, whose carrier is `(Fin n → G) → A` only through Mathlib's `CochainComplex.ConnectData.X` (first failing step: NOT-A-PI `((tateComplex A).X (Int.ofNat n)).1`), and `homCochainComplexMap_f_hom_apply` is stated on the `homCochainComplex` carrier, so the postcomposition by `fA` is read across the two carriers. Verdict: dashboard/definitions/CFT.Cup.homCochainComplexMap.json (api-lemma).",
   "task": "port-cup-l08-1",
   "date": "2026-09-30"
- },
- "CFT.ForMathlib.Algebra.Homology.ShortComplex.HomologicalComplex::backward.isDefEq.respectTransparency=false::homologyIsoSc'_hom_naturality": {
-  "cause": "upstream",
-  "needs": [
-   "HomologicalComplex.shortComplexFunctor'"
-  ],
-  "mathlib": "HomologicalComplex.shortComplexFunctor' / HomologicalComplex.cyclesIsoSc'_hom_iCycles",
-  "note": "Staged-for-Mathlib lemma (task port-profinitecohomology-l01-6-1-1). `(K.sc' i j k).X₂` and `K.X j` agree only after unfolding Mathlib's `HomologicalComplex.shortComplexFunctor'`; Mathlib's own sibling lemmas in Mathlib/Algebra/Homology/ShortComplex/HomologicalComplex.lean (`cyclesIsoSc'_hom_iCycles`, `pOpcycles_opcyclesIsoSc'_inv`, …) carry the same `set_option … in` for the same reason. No CFT definition involved.",
-  "evidence": ".lake/zc-seams.json: the only failing theorem of the module, `needs` = [HomologicalComplex.shortComplexFunctor']; without the marker the final `simp [cyclesMap_i]` / `rw [cyclesIsoSc'_hom_iCycles_assoc]` fails ('Did not find an occurrence … not type-correct under the implicit transparency level').",
-  "task": "port-profinitecohomology-l01-6-1-1"
  },
  "CFT.ProfiniteCohomology.TateCohomologyZero::backward.isDefEq.respectTransparency=false::homologyMap_normShortComplexZero_comp_presentation": {
   "cause": "upstream",
@@ -11601,18 +11560,6 @@
   "task": "port-debt-foundations-shapirogluehomology-1",
   "date": "2026-10-03"
  },
- "CFT.Foundations.ShapiroGlueHomology::upstream::groupHomologyIso_inv_eq_barResolution": {
-  "cause": "upstream",
-  "needs": [
-   "HomologicalComplex.homologyFunctor",
-   "groupHomologyIso",
-   "Rep.Tor",
-   "HomologicalComplex.single"
-  ],
-  "note": "Flag KEPT and annotated (task port-debt-foundations-shapirogluehomology-1; flag measured load-bearing, Mathlib-only load-bearing set per seamcheck, needs_ours = []). The occurrence `…::backward.isDefEq.respectTransparency=false::groupHomologyIso_inv_eq_barResolution` points here. Flag off, the only failure is `(by simpa using comm)` for the `comm` hypothesis of `ProjectiveResolution.isoLeftDerivedObj_hom_naturality` at `f = 𝟙`: it is `φ.f 0 ≫ Q.π.f 0 = P.π.f 0 ≫ 𝟙 (Rep.trivial k H k)` where `P.π.f 0` lands in `((ChainComplex.single₀ _).obj (Rep.trivial k H k)).X 0` (Mathlib plain `HomologicalComplex.single`). The replacement `comm.trans (Category.comp_id _).symm` FAILS the absorber test (`set_option backward.isDefEq.respectTransparency true in with_implicit exact …`: 'Type mismatch … P.π.f 0 ≫ 𝟙 (((ChainComplex.single₀ (Rep k H)).obj (Rep.trivial k H k)).X 0)' vs the expected `𝟙 (Rep.trivial k H k)`), so the flag stays. `torIso` vs `isoLeftDerivedObj`/`(Tor k H n).obj A` also unfolds `Rep.Tor`/`homologyFunctor`. Upstream: an `isoLeftDerivedObj_hom_naturality` variant for `f = 𝟙` (or with `comm` stated via `singleObjXSelf`), reducible `Rep.Tor`; roadmap L (#32840).",
-  "task": "port-debt-foundations-shapirogluehomology-1",
-  "date": "2026-10-03"
- },
  "CFT.Foundations.ShapiroGlueHomology::upstream::homologyπ_comp_groupHomologyIso_inv_H0Iso": {
   "cause": "upstream",
   "needs": [
@@ -11994,33 +11941,6 @@
   ],
   "note": "RELOCATED, not reduced (transparency): the `set_option backward.isDefEq.respectTransparency false in` was removed in task port-debt-foundations-dualstandardcomplexdifferential-1; the proof is now `rw [← ihomPrecomp_eq_app]; exact ihomPrecomp_hom i X φ` (tagged wrapper + its API lemma, no `change`/`show`). The row still fails the `.implicit` re-check on Mathlib-only constants (seamcheck needs_ours = []): the port-source statement ascribes `φ : (ihom A).obj X` to `A.V →ₗ[k] X.V`, which only typechecks after unfolding Mathlib's `CategoryTheory.ihom` to `Rep.ihom` (the `MonoidalClosed (Rep k H)` instance's internal-hom carrier). Statement-intrinsic.",
   "task": "port-debt-foundations-dualstandardcomplexdifferential-1",
-  "date": "2026-10-04"
- },
- "CFT.Foundations.CorestrictionBar::backward.isDefEq.respectTransparency=false::barResolution_π_f_zero_single": {
-  "cause": "upstream",
-  "needs": [
-   "Rep.diagonalSuccIsoFree",
-   "Rep.barComplex.d_comp_diagonalSuccIsoFree_inv_eq",
-   "Rep.leftRegularTensorTrivialIsoFree",
-   "Rep.standardComplex.ε",
-   "HomologicalComplex.single",
-   "Rep.barResolution"
-  ],
-  "reason": "Load-bearing set Mathlib-only (seamcheck 2026-10-04, needs_ours = [], 189 Mathlib constants: Rep.barResolution, Rep.standardComplex.ε/εToSingle₀, Action.diagonalSuccIsoTensorTrivial, Representation.leftRegularTensorTrivialIsoFree, Representation.linearizeMap, Representation.LinearizeMonoidal.μ, HomologicalComplex.single, …). Two Mathlib seams: (1) the statement `((barResolution k G).π.f 0).hom (single x (single g r)) = r` is itself ill-typed at `.implicit` (the codomain carrier `((single₀ _).obj (trivial k G k)).X 0` is `k` only by unfolding `HomologicalComplex.single`), so every rewrite on the goal needs the option; (2) `hgen` ports at n = 0 the in-proof `have H` of Mathlib's `Rep.barComplex.d_comp_diagonalSuccIsoFree_inv_eq`, which Mathlib proves under this same scoped option plus two `unif_hint`s (Resolution.lean:357-360). Removal test (task port-debt-foundations-corestrictionbar-1): without the flag the module still compiles, but 16 of the 18 arguments of the second `simp only` in `hgen` become unused (mkIso_inv, Representation.linearizeOfMulActionIso, Representation.Equiv.mk_symm, μ_hom, hom_tensorHom, Representation.IntertwiningMap.tensor_apply, …) — the terminal `exact` then closes the whole computation by defeq, i.e. the seam would be hidden, not removed. Kept.",
-  "fix": "Upstream: single-generator `@[simp]` read-offs for `Rep.diagonalSuccIsoFree.inv` and `Rep.standardComplex.ε` (Mathlib lacks both; it carries the same flag on the parallel lemma) and a reducible `_X` read-off for `Rep.barResolution`/`ChainComplex.single₀`; then `hgen` becomes a simp chain and the flag can go.",
-  "task": "port-debt-foundations-corestrictionbar-1",
-  "date": "2026-10-04"
- },
- "CFT.Foundations.CorestrictionBar::backward.isDefEq.respectTransparency=false::corBarComponent_zero_comp_π": {
-  "cause": "upstream",
-  "needs": [
-   "Rep.barResolution",
-   "HomologicalComplex.single",
-   "Representation.trivial"
-  ],
-  "reason": "Statement-level Mathlib seam (seamcheck 2026-10-04: needs = [Rep.barResolution, Representation.trivial, HomologicalComplex.single], needs_ours = []; before this task needs_ours = [CFT.Foundations.corArgs'] via the bare `hz : corArgs' rep hrep 0 q a = Fin.elim0 := rfl`, now deleted — `barResolution_π_f_zero_single` holds for every `x : Fin 0 → G`). The statement composes `corBarComponent H rep hrep 0 : … ⟶ free k H (Fin 0 → H)` with `(barResolution k H).π.f 0 : (barResolution k H).complex.X 0 ⟶ …` (equal only by unfolding Mathlib's plain `Rep.barResolution`), and equates it with `(resFunctor H.subtype).map ((barResolution k G).π.f 0)`, whose codomain `res ((single₀ _).obj (trivial k G k)).X 0` is the `H`-augmentation target only by unfolding `HomologicalComplex.single`/`Representation.trivial`. Removal test: without the flag the first `rw [Rep.hom_comp]` fails (`The target expression is not type-correct under the implicit transparency level … Application type mismatch: (barResolution k ↥H).π.f 0 has type (barResolution k ↥H).complex.X 0 ⟶ … but is expected to have type (free k ↥H (Fin 0 → ↥H)).Hom …`); `simp only` cannot fire either. Both former `erw [barResolution_π_f_zero_single]` are now plain `rw` through the goal-spelling read-offs `barResolution_π_f_zero_free_single` / `barResolution_π_f_zero_res_single`.",
-  "fix": "Upstream: a reducible `Rep.barResolution_complex`/`_X` read-off (or `barResolution` as `abbrev`) and a reducible `ChainComplex.single₀_obj_X_zero`; then the statement typechecks at `.implicit` and the flag can go.",
-  "task": "port-debt-foundations-corestrictionbar-1",
   "date": "2026-10-04"
  },
  "CFT.Foundations.CompleteStandardComplexContractible::backward.isDefEq.respectTransparency=false::completeCoseam_eq_standardAug": {

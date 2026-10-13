@@ -1,6 +1,6 @@
 # Technical debt — live summary
 
-Generated **2026-10-13** at `aba2ca779` · interactive dashboard: `dashboard/index.html` in your checkout (self-contained — just open it in a browser) · playbook, ledger & log: [`TechDebt.md`](../TechDebt.md)
+Generated **2026-10-13** at `3553a4175` · interactive dashboard: `dashboard/index.html` in your checkout (self-contained — just open it in a browser) · playbook, ledger & log: [`TechDebt.md`](../TechDebt.md)
 
 > This file is regenerated together with the dashboard (`python3 dashboard/generate.py`); GitHub renders it for everyone with read access.
 
@@ -9,16 +9,16 @@ Generated **2026-10-13** at `aba2ca779` · interactive dashboard: `dashboard/ind
 | class | open | files |
 |---|---:|---:|
 | change *(soft)* | 1696 | 428 |
-| respectTransparency | 573 | 244 |
+| respectTransparency | 569 | 242 |
 | erw | 235 | 55 |
 | linter | 143 | 63 |
 | maxHeartbeats | 34 | 25 |
 | maxRecDepth | 15 | 13 |
 | synth maxHeartbeats | 2 | 2 |
 | other | 1 | 1 |
-| **total (strict)** | **1003** | **319** |
+| **total (strict)** | **999** | **317** |
 
-Severity: 412 medium · 591 low · 1696 soft
+Severity: 408 medium · 591 low · 1696 soft
 
 *soft = recommended cleanup, not strict debt (`change` restates a goal up to defeq); excluded from the strict total.*
 
@@ -158,13 +158,11 @@ Level 0 imports no debt-carrying file; fix those first (blast = transitive impor
 |---:|---|---:|---:|---|
 | 0 | `RepresentationTheory.Homological.TateCohomology.Tate` | 46 | 1063 | — |
 | 0 | `RepresentationTheory.Homological.TateCohomology.StandardResolution` | 7 | 1059 | — |
-| 0 | `RepresentationTheory.Homological.TateCohomology.CorestrictionBar` | 4 | 987 | — |
-| 0 | `Algebra.Homology.ShortComplex.HomologicalComplex` | 1 | 972 | — |
 | 0 | `RepresentationTheory.Homological.ContCohomology.TateCohomologyZero` | 3 | 970 | — |
 | 0 | `RepresentationTheory.Homological.TateCohomology.DiagonalHomEquivComp` | 5 | 968 | — |
 | 0 | `RepresentationTheory.Homological.ContCohomology.ModifiedHomologyZero` | 2 | 915 | — |
 | 0 | `RepresentationTheory.Homological.TateCohomology.GroupHomologyIsoComparison` | 1 | 618 | — |
-| 0 | `RepresentationTheory.Homological.TateCohomology.ShapiroGlueHomology` | 4 | 612 | — |
+| 0 | `RepresentationTheory.Homological.TateCohomology.ShapiroGlueHomology` | 3 | 612 | — |
 | 0 | `RepresentationTheory.Homological.TateCohomology.ShapiroIndIsoFold` | 1 | 603 | — |
 | 0 | `RepresentationTheory.Homological.TateCohomology.HomologyGroupIsoBase` | 2 | 597 | — |
 | 0 | `RepresentationTheory.Homological.TateCohomology.TotalComplexAssembly` | 41 | 577 | — |
@@ -181,8 +179,10 @@ Level 0 imports no debt-carrying file; fix those first (blast = transitive impor
 | 1 | `RepresentationTheory.Homological.TateCohomology.GroupHomologyIsoChangeOfResolution` | 1 | 603 | ShapiroGlueHomology |
 | 1 | `RepresentationTheory.Homological.GroupCohomology.Cup.DiagonalDifferential` | 5 | 597 | StandardResolution |
 | 1 | `RepresentationTheory.Homological.GroupCohomology.Cup.DiagonalDifferentialPos` | 1 | 595 | StandardResolution |
+| 1 | `RepresentationTheory.Homological.TateCohomology.TateConnectingReprNeg` | 10 | 589 | Tate |
+| 1 | `RepresentationTheory.Homological.TateCohomology.DualStandardComplexRelabelIso` | 7 | 588 | StandardResolution |
 
-…and 531 more modules (see the dashboard).
+…and 530 more modules (see the dashboard).
 
 `–` = no dependency level: the module carries no core `set_option` flag (its debt is `erw`, `change` or linter suppressions only), which does not propagate through imports.
 

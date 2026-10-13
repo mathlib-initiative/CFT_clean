@@ -11,7 +11,7 @@ tracker, and it is generated.
 | **III. Log** | what we actually did — every campaign, every failure | *append-only*, newest last |
 | **IV. Mathlib TODOs** | the Mathlib changes this repo wants: the exact change, where it goes, what it retires here | *curated* — update an entry when its PR opens or lands; live status is in `roadmap.json` |
 
-Last updated: **2026-10-13** (Lean `v4.35.0-rc3`, Mathlib `8de4fb7272`; latest entries: post-port debt sweep opens (§G1: `HomologyBarResolutionBridge`, first manual upstream-prep debt PR — **ledger-only**: no honest reduction (one `rw→exact` candidate was *hiding*, caught by the `with_reducible` test), all 6 flags annotated + re-homed, tree-wide unannotated 594→588; the hiding-trap honesty test sharpened into §F40 and Part II §8; §G2: `Cup/Compat` (PR #44, first honest reduction — one dead flag deleted); §G3: `ShortComplex/ModuleCat` (first bottom-up Level-0 target — **genuine 2-flag reduction** via Edison's `attribute [local implicit_reducible] moduleCatLeftHomologyData in` seam: both `respectTransparency` flags retired by folding the terminal lemma into `rw` under a local Lean-stdlib transparency attribute strictly weaker than the flag; gate-confirmed 2 HONEST/floor=reducible+implicit-seam; stacking on §G2/#44, `respectTransparency` 575→573, `set_options` 770→768 (merged tree). Two earlier drafts were reversed first — a byte-identical deletion that was *hiding*, then a "clean-removal impossible" verdict that had missed the `implicit_reducible` rung)), module-system mechanical baseline (§C25; its new traps D–F in Part II §8), slab 20 closed (§P20; its lessons sharpened into Part I §3, Part II §8, §13, §15, §20), slab 19 closed (§P19; its lessons sharpened into Part II §8, §13, §16, §20), slab 18 closed (§P18, §F45; its lessons sharpened into Part II §8, §16, §20), slab 17 closed (§P17, §F44; its lessons sharpened into Part II §8, §20, §21, §22), slab 16 closed (§P16, §F43; its lessons sharpened into Part II §8, §20, §21, §F40), slab 15 closed (§P15; its lessons sharpened into Part I §3, §9, Part II §8, §10, §12, §13, §15, §20, §F42), slab 14 closed (§P14, §F42; its lessons sharpened into Part I §3, §4, Part II §8, §13, §20, §21), slab 13 closed (§P13, §F41; its lessons sharpened into Part II §8, §12, §13, §17, §20, §21), idle-slot debt reduction (§F40, Edison), slab 12 closed (§P12, §F39; its lessons sharpened into Part I §9, Part II §8, §10, §13, §16, §20, §21), slab 11 closed (§P11; its lessons sharpened into Part II §8, §10, §20, §21), the sorry campaign
+Last updated: **2026-10-13** (Lean `v4.35.0-rc3`, Mathlib `8de4fb7272`; latest entries: post-port debt sweep opens (§G1: `HomologyBarResolutionBridge`, first manual upstream-prep debt PR — **ledger-only**: no honest reduction (one `rw→exact` candidate was *hiding*, caught by the `with_reducible` test), all 6 flags annotated + re-homed, tree-wide unannotated 594→588; the hiding-trap honesty test sharpened into §F40 and Part II §8; §G2: `Cup/Compat` (PR #44, first honest reduction — one dead flag deleted); §G3: `ShortComplex/ModuleCat` (first bottom-up Level-0 target — **genuine 2-flag reduction** via Edison's `attribute [local implicit_reducible] moduleCatLeftHomologyData in` seam: both `respectTransparency` flags retired by folding the terminal lemma into `rw` under a local Lean-stdlib transparency attribute strictly weaker than the flag; gate-confirmed 2 HONEST/floor=reducible+implicit-seam; stacking on §G2/#44, `respectTransparency` 575→573, `set_options` 770→768 (merged tree). Two earlier drafts were reversed first — a byte-identical deletion that was *hiding*, then a "clean-removal impossible" verdict that had missed the `implicit_reducible` rung); §G4: three more Level-0 modules (`HomologicalComplex`, `CorestrictionBar`, `ShapiroGlueHomology`) — the seam **generalizes**: 3 more seams + 1 dead flag across 4 distinct carriers, 4 gate-confirmed HONEST, `respectTransparency` 573→569, `set_options` 768→764 (branch `debt/g4-l0-seams`, HELD for review)), module-system mechanical baseline (§C25; its new traps D–F in Part II §8), slab 20 closed (§P20; its lessons sharpened into Part I §3, Part II §8, §13, §15, §20), slab 19 closed (§P19; its lessons sharpened into Part II §8, §13, §16, §20), slab 18 closed (§P18, §F45; its lessons sharpened into Part II §8, §16, §20), slab 17 closed (§P17, §F44; its lessons sharpened into Part II §8, §20, §21, §22), slab 16 closed (§P16, §F43; its lessons sharpened into Part II §8, §20, §21, §F40), slab 15 closed (§P15; its lessons sharpened into Part I §3, §9, Part II §8, §10, §12, §13, §15, §20, §F42), slab 14 closed (§P14, §F42; its lessons sharpened into Part I §3, §4, Part II §8, §13, §20, §21), slab 13 closed (§P13, §F41; its lessons sharpened into Part II §8, §12, §13, §17, §20, §21), idle-slot debt reduction (§F40, Edison), slab 12 closed (§P12, §F39; its lessons sharpened into Part I §9, Part II §8, §10, §13, §16, §20, §21), slab 11 closed (§P11; its lessons sharpened into Part II §8, §10, §20, §21), the sorry campaign
 (§C24: all four licensed sorries proved; Part II §22, §20; Part IV M45–M48), the sorry gate (§D),
 §F33, slab 10 closed (§P10; its lessons sharpened into Part I §3, Part II §8, §13, §17, §20, §21), slab 9 closed (§P9, §F37; its lessons sharpened into Part I §9, Part II §8, §12, §13, §16, §20, §21), slab 8 closed (§P8, §F36; its lessons sharpened into Part II §8, §12, §20, §21), slab 7 closed (§P7; its lessons sharpened into Part II §8, §13, §16, §20, §21), slab 6 closed (§P6, §F35; its lessons sharpened into Part I §4, Part II §8, §12, §13, §20, §21), slab 5 closed (§P5, §F34; its lessons sharpened into Part II §8, §13, §20, §21), slab 4 closed
 (§P4; its lessons sharpened into Part I §6A.6, Part II §8, §10, §12, §13, §20, §21), slab 3 closed
@@ -7263,6 +7263,89 @@ entries to the live path; a tree-wide `remap_annotations.py`-style pass would cl
   `reducible` and `default`. For a flag blocked by a plain-`def` carrier (`.H`/`.K`/…), **try tagging that def
   `[local implicit_reducible]` and folding the terminal lemma into `rw`** before declaring the site irreducibly
   default — it is a reusable honest seam for the whole sweep. See [[verify-debt-reduction-before-claiming]].
+
+### G4. Three more Level-0 modules — the `[local implicit_reducible]` seam **generalizes**: 3 seams + 1 dead flag across 3 modules / 4 carriers, all gate-confirmed HONEST, `respectTransparency` 573→569 (branch `debt/g4-l0-seams`, HELD for review, 2026-10-13)
+
+- **Why these modules — continuing bottom-up Level-0 (§G3's ordering pivot).** After §G3 retired
+  `ShortComplex/ModuleCat`, the next Level-0 `respectTransparency` seams by `scan_flag_seams.py` yield:
+  `Algebra.Homology.ShortComplex.HomologicalComplex` (1 flag), `TateCohomology.CorestrictionBar` (2),
+  `TateCohomology.ShapiroGlueHomology` (3, one targeted). All are Level-0 (`SUMMARY.md` fix-order), so retiring
+  them is forward progress with no dependency on unreduced debt above.
+- **Outcome: 4 honest reductions, 3 modules, 4 distinct carriers.** The §G3 fix is **not a one-off** — the same
+  `attribute [local implicit_reducible] <plain-def-carrier> in <decl>` + fold-terminal-into-`rw` pattern retires
+  three more flags, and a fourth was a genuinely dead flag:
+  1. `HomologicalComplex::homologyIsoSc'_hom_naturality` — seam on `HomologicalComplex.shortComplexFunctor'` (the
+     `@[simps] def` whose `.obj`/`.map` projections gate `(K.sc' i j k).X₂ ≡ K.X j`); terminal `simp` closes
+     reducible-native under the seam.
+  2. `CorestrictionBar::barResolution_π_f_zero_single` — **genuinely DEAD flag, plain deletion** (no seam): the
+     proof closes reducible-native once the inner `hgen` `simp only` is trimmed 19→3 args
+     (`[Action.tensorObj_V, tensor_V, tensor_ρ]`) — the other 16 fired *only* under the flag's default transparency
+     and became `unusedSimpArgs` warnings after removal, so trimming them is part of the honest reduction.
+  3. `CorestrictionBar::corBarComponent_zero_comp_π` — seam on `Rep.barResolution` (the statement typechecks only
+     by unfolding that plain def: `(barResolution k H).complex.X 0 ≡ free k H (Fin 0 → H)`, and
+     `res (trivial k G k) ≡ trivial k H k`); terminal `rw` chain closes reducible-native under the seam.
+  4. `ShapiroGlueHomology::groupHomologyIso_inv_eq_barResolution` — seam on `HomologicalComplex.single`; the
+     **load-bearing use is an interior `(by simpa using comm)`**, not the main terminal, and its obstruction is a
+     `Decidable (0 = 0)`-instance `if`-reduction inside `single₀_obj_zero`, not a plain name-unfold (next bullet).
+     (Its two sibling flags at the top of the file — on `groupHomologyIso_barResolution_hom` and
+     `barResolution_homologyπ_comp_groupHomologyIso_inv_H0Iso` — are untouched: separate `erw`/`torIso`-cancel
+     crossings, not this carrier.)
+- **Two new rungs the §G3 case didn't exercise.** (i) **The "+instances" half does real work.** `implicit`
+  transparency = reducible **+ instances**; candidate 4's obstruction is a `Decidable`-instance `if 0 = 0`
+  reduction inside `HomologicalComplex.single`'s structure field (the `rfl` of `single₀_obj_zero`), which a
+  bare-`reducible` seam could not close but the implicit (instance-aware) seam does — so the seam retires a
+  *broader* class than plain-def name-unfolds. (ii) **The load-bearing use can be an interior tactic.** The
+  decl-local `attribute […] in` covers the whole declaration including interior blocks, so a `(by simpa …)` buried
+  mid-proof is grantable, not just the final terminal.
+- **Carrier-tracing gotcha (cost two first-attempt failures).** `@[reducible]`/`abbrev` defs **cannot** take
+  `[local implicit_reducible]` (error: "already `[reducible]` … expected") *and* are not the gate anyway (they
+  already unfold) — trace to the **semireducible plain `def`** they delegate to: `ChainComplex.single₀` / `single₀`
+  (abbrevs) → `HomologicalComplex.single`. (`Rep.diagonal` is likewise reducible — see §G5.)
+- **Minimize the seam empirically.** `seamcheck`'s kernel `needs` set **over-reports** for the elaborator:
+  candidate 3 measured a 3-def need (`Rep.barResolution`, `HomologicalComplex.single`, `Representation.trivial`)
+  but **one** def (`Rep.barResolution`) sufficed on build. Smaller seam + one line is also what the gate can carry.
+- **Honesty gate — 4 HONEST, exit 0 (2026-10-13).** `check_debt_honesty.py --base 6d0abde7a --head 3553a4175 -v`
+  → **4 HONEST, 0 not-HONEST**, each floor reducible-native: `barResolution_π_f_zero_single` closes with a
+  reducible `simp` **with no seam** (genuinely dead); the other three close with a reducible `simp`/`rw` terminal
+  **given one declared `attribute [local implicit_reducible] … in`** (`shortComplexFunctor'`, `Rep.barResolution`,
+  `HomologicalComplex.single` respectively). Each seam is strictly weaker than the global `respectTransparency
+  false` default override — it grants only implicit transparency on one named def for one decl, so it **cannot
+  mask a default-only crossing**; the close proves the sole obstruction was that reducibility-gated unfold/instance
+  step. (Gate-harness note: its single-decl restate carries a **single-line** `attribute […] in` prefix but not a
+  multi-line one — candidate 3's first 3-def two-line form false-BLOCKED on a green build until minimized to one
+  line; multi-line carry is deferred gate tooling.)
+- **Verification.** Each module builds green (`CorestrictionBar` 2432 jobs; the `hgen` `unusedSimpArgs` warnings are
+  now gone after the 19→3 trim); **full-tree build green, 5260 jobs, 0 errors** (no downstream breakage from the
+  Level-0 edits); `sorry_check.py --list` → `total 0 sorries, 0 axioms`.
+- **Dashboard + ledger moved with the PR** (`generate.py`-authoritative). **Genuine reduction, −4 flags:**
+  `respectTransparency` **573 → 569**, total `set_options` **768 → 764**, strict total **1003 → 999**,
+  medium-severity **412 → 408** (all four flags decl-scoped `… in`, so file-level stays 0). **Exact attribution,
+  zero drift:** a whole-tree `git grep` of the flag string cross-checks **611 → 607 (−4)**, and the per-file diff
+  moves **only** the three touched files — `HomologicalComplex` 1→0, `CorestrictionBar` 2→0, `ShapiroGlueHomology`
+  3→2 — no other file in the tree changes its count; the only other SUMMARY rows that move are the totals/severity
+  that follow from −4 (every other class — `change`, `erw`, `linter`, `maxHeartbeats`, … — is byte-identical).
+  `annotations.json`: the **3 live `occurrences`** entries for the retired flags are removed (the overlay
+  `generate.py` reads, 231→228), plus **4 stale flat-legacy** entries on the pre-reshape `Foundations.*`/
+  `ForMathlib.*` paths (top-level `::` keys 1031→1027) whose "flag KEPT/load-bearing" notes are now false — zero
+  count effect (generate.py reads only `occurrences`), pure hygiene. The four replacement
+  `attribute [local implicit_reducible] … in` lines add **zero** census (generate.py's `SET_OPTION_RE` matches only
+  lines beginning `set_option`; `attribute … in` is skipped as a decl prefix).
+- **Deferred (tracked, not in this PR).** (1) The honesty gate `check_debt_honesty.py` and seam scanner
+  `scan_flag_seams.py` remain **local-only** (untracked); committing them + the multi-line-attribute carry fix
+  belong in the dedicated tooling PR (§G3 deferral, still open). (2) **§G5 candidates (next bottom-up Level-0
+  pass):** `Tate::{cokernelMapIso_tateSC0_naturality, tateH0ToTateZero_comp_homologyι, tateH0ToTateZero_naturality,
+  tateW0}`, `DiagonalHomEquivComp::diagonalSuccIsoFree_hom_hom_single`. **SKIP**
+  `HomLayerFinGenRep::layerHomFixedRepIso_compat_apply` — its terminal is a DEAD `exact`-tail (the §G1 hiding
+  trap), keep the flag. `DiagonalHomEquivComp::diagonalSuccIsoFree_hom_hom_single` was attempted this round and
+  **reverted**: its carrier `Rep.diagonal` is `[reducible]` (not the gate) and the proof crosses multiple
+  flag-dependent `erw` diamonds — genuinely multi-obstruction, deferred to §G5 under bounded effort.
+- **Lessons.** (1) §G3's seam **generalizes** — proven across 4 carriers in one pass; it is the sweep's default
+  first move on any `respectTransparency` flag blocked by a plain-def carrier or a Decidable-instance reduction,
+  tried **before** any "irreducibly default" verdict. (2) A **DEAD** flag (deletion compiles) still earns the
+  reducible-close check and may carry collateral (candidate 2's 16 default-only `simp` args): deletion alone is not
+  the reduction; trimming the args it was masking is. (3) Trace `abbrev`/`@[reducible]` carriers to their
+  semireducible plain `def` before tagging. See [[implicit-reducible-honest-seam]],
+  [[verify-debt-reduction-before-claiming]].
 
 ---
 

@@ -165,12 +165,12 @@ theorem nkNegOneCochain_comp_d (A : Rep k H) (a : A)
         ≫ nkNegOneCochain A a = 0 := by
   set g := (Rep.ofMulActionValueEquiv A (Fin (0 + 1) → H)).symm (nkNegOneValueFun A a) with hg
   -- Reduces to `norm ≫ g = 0`.
-  have hnorm : Rep.norm (Rep.ofMulAction k H (Fin (0 + 1) → H)) ≫ g = 0 := by
+  have hnorm : (Rep.norm (Rep.ofMulAction k H (Fin (0 + 1) → H))).asHom ≫ g = 0 := by
     apply Rep.hom_ext
     apply Representation.IntertwiningMap.toLinearMap_injective
     refine MonoidAlgebra.lhom_ext' fun c => LinearMap.ext_ring ?_
     -- Evaluate the composite on the permutation generator `single c 1`.
-    change g.hom ((Rep.norm (Rep.ofMulAction k H (Fin (0 + 1) → H))).hom
+    change g.hom ((Rep.norm (Rep.ofMulAction k H (Fin (0 + 1) → H))).asHom.hom
         (MonoidAlgebra.single c (1 : k))) = 0
     -- The norm expands to a sum of translated generators.
     rw [Rep.norm_apply]

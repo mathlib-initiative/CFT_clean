@@ -12,6 +12,7 @@ public import CFT.RepresentationTheory.Homological.ContCohomology.DiscreteContin
 public import Mathlib.Topology.ContinuousMap.Algebra
 public import Mathlib.Topology.Algebra.Group.Basic
 public import Mathlib.Topology.Algebra.ClopenNhdofOne
+public import Mathlib.Topology.Separation.Connected
 public import Mathlib.RepresentationTheory.Rep.Iso
 public import Mathlib.CategoryTheory.Action.Limits
 public import Mathlib.CategoryTheory.Abelian.Basic

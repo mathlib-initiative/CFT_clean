@@ -55,7 +55,7 @@ variable {G : Type}
 
 /-- **Invariants of a finite free `ℤ`-representation are free.**  `M^N` is finitely
 generated (`module_finite_fixedRep`) and torsion-free (the scalar action is computed in
-`M`), hence free.  Over `M.hV2`: Mathlib's `IsAddTorsionFree → IsTorsionFree ℤ` route is
+`M`), hence free.  Over `M.hV2`: Mathlib's `HasUniqueDiv → IsTorsionFree ℤ` route is
 over `AddCommGroup.toIntModule`, hence the `convert`.  Extracted from the proof of
 `cofinalNonposLayerResidualNTEquiv_naturality` (same argument as the private
 `module_free_fixedRep` of `CofinalLayerHomTNPosResidualNTNatural`). -/
@@ -63,8 +63,8 @@ private lemma module_free_fixedRep_nonpos {Γ : Type} [Group Γ] (M : Rep ℤ Γ
     [Module.Finite ℤ M] [Module.Free ℤ M] (N : Subgroup Γ) [N.Normal] :
     Module.Free ℤ (Rep.quotientToInvariants M N) := by
   have : Module.Finite ℤ (Rep.quotientToInvariants M N) := module_finite_fixedRep M N
-  have hATF : IsAddTorsionFree ↑M :=
-    Module.isTorsionFree_int_iff_isAddTorsionFree.mp
+  have hATF : HasUniqueDiv ↑M :=
+    Module.isTorsionFree_int_iff_hasUniqueDiv.mp
       (by convert (inferInstance : Module.IsTorsionFree ℤ M) using 2; exact Subsingleton.elim _ _)
   have hTFM : Module.IsTorsionFree ℤ ↑M :=
     ⟨fun r hr x y h => zsmul_right_injective (n := r) (by simpa [isRegular_iff_ne_zero] using hr)
@@ -189,11 +189,11 @@ theorem cofinalNonposLayerResidualNTEquiv_naturality (i : ℤ) (hi : i ≤ 0)
         (hAnoethV.noetherian (@Representation.invariants ℤ _ ↑A _ _ _ A.hV2
           (A.ρ.comp (W.obj : Subgroup G).subtype))) using 2
       first | rfl | exact Subsingleton.elim _ _
-    -- `isTorsionFree_int_iff_isAddTorsionFree` and Mathlib's `IsAddTorsionFree → IsTorsionFree ℤ`
+    -- `isTorsionFree_int_iff_isAddTorsionFree` and Mathlib's `HasUniqueDiv → IsTorsionFree ℤ`
     -- instance are over `AddCommGroup.toIntModule`; the hypotheses are over `A.hV2` (the default
     -- since Mathlib #44219).
-    haveI hATF : IsAddTorsionFree ↑A :=
-      Module.isTorsionFree_int_iff_isAddTorsionFree.mp
+    haveI hATF : HasUniqueDiv ↑A :=
+      Module.isTorsionFree_int_iff_hasUniqueDiv.mp
         (by
           convert (inferInstance : Module.IsTorsionFree ℤ A) using 2
           exact Subsingleton.elim _ _)

@@ -251,7 +251,7 @@ theorem muHom_hom_toLinearMap :
 `N = ∑_g ρ(g)` on `ℤ[G]`. -/
 theorem range_muHom_eq_range_norm :
     LinearMap.range (muHom (G := G)).hom.toLinearMap
-      = LinearMap.range (Rep.norm (Rep.leftRegular ℤ G)).hom.toLinearMap := by
+      = LinearMap.range (Rep.norm (Rep.leftRegular ℤ G)).asHom.hom.toLinearMap := by
   rw [muHom_hom_toLinearMap]
   apply le_antisymm
   · rintro x ⟨a, rfl⟩

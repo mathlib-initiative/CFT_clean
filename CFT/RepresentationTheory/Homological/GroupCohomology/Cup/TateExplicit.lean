@@ -1333,7 +1333,6 @@ theorem iCycles_tateNegOneHomCycle_hom_gen [DecidableEq G] (C : Rep k G) (E : C)
           (((tateComplex C).cyclesIsoSc' (-2) (-1) 0 (by simp) (by simp)).inv.hom v)
         = ((tateComplex C).sc' (-2) (-1) 0).iCycles.hom v := fun v => by
     rw [← ModuleCat.comp_apply, HomologicalComplex.cyclesIsoSc'_inv_iCycles]
-    rfl
   have hB : ((tateComplex C).iCycles (-1)).hom (tateNegOneTateCycle C E hv)
       = (groupHomology.chainsIso₀ C).inv.hom E := by
     rw [tateNegOneTateCycle, e1, ShortComplex.moduleCatCyclesIso_inv_iCycles_apply]

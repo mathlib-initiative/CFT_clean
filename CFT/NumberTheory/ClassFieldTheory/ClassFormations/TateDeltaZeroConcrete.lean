@@ -769,7 +769,8 @@ theorem layerInfl_seamLayerClass_norm_eq_zero
     (U : OpenNormalSubgroup G) (m : A.V)
     (hmU : m ∈ invariants (A.ρ.comp (U : Subgroup G).subtype))
     (hfix : ∀ g : G, A''.ρ g (j.hom m) = j.hom m)
-    (hval : j.hom m = ((Rep.norm (Rep.quotientToInvariants A'' (U₀ : Subgroup G))).hom a'').val) :
+    (hval : j.hom m
+      = ((Rep.norm (Rep.quotientToInvariants A'' (U₀ : Subgroup G))).asHom.hom a'').val) :
     (layerInfl A' U) (seamLayerClass i j hexact hmono U m hmU hfix) = 0 := by
   -- lift `a''.val` to `a ∈ A^{U₀}` (`j` surjective; `A` fixed by `U₀`)
   obtain ⟨a, ha⟩ := hepi a''.val
@@ -781,9 +782,9 @@ theorem layerInfl_seamLayerClass_norm_eq_zero
         = j.hom v.val := fun _ => rfl
   -- the `G`-fixed norm lift `m₀ = N_{G/U₀} a`
   set m₀ : A.V :=
-    ((Rep.norm (Rep.quotientToInvariants A (U₀ : Subgroup G))).hom ⟨a, haInv⟩).val with hm₀
+    ((Rep.norm (Rep.quotientToInvariants A (U₀ : Subgroup G))).asHom.hom ⟨a, haInv⟩).val with hm₀
   have hm₀Inv : m₀ ∈ invariants (A.ρ.comp (U₀ : Subgroup G).subtype) :=
-    ((Rep.norm (Rep.quotientToInvariants A (U₀ : Subgroup G))).hom ⟨a, haInv⟩).2
+    ((Rep.norm (Rep.quotientToInvariants A (U₀ : Subgroup G))).asHom.hom ⟨a, haInv⟩).2
   have hm₀G : ∀ g : G, A.ρ g m₀ = m₀ := fun g =>
     congrArg Subtype.val
       (Representation.self_norm_apply (Rep.quotientToInvariants A (U₀ : Subgroup G)).ρ

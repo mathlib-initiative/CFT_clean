@@ -247,8 +247,8 @@ short exact sequence `(‡)`.
 lemma mulByP_mono [Module.Free ℤ M.V] (hp : p ≠ 0) : Mono (mulByP M p) := by
   -- `isTorsionFree_int_iff_isAddTorsionFree` is over `AddCommGroup.toIntModule`; `M.V` is
   -- torsion-free over `M.hV2` (from `Module.Free`); the two `ℤ`-module structures agree.
-  have : IsAddTorsionFree M.V :=
-    Module.isTorsionFree_int_iff_isAddTorsionFree.mp
+  have : HasUniqueDiv M.V :=
+    Module.isTorsionFree_int_iff_hasUniqueDiv.mp
       (by
         convert (inferInstance : Module.IsTorsionFree ℤ M.V) using 2
         exact Subsingleton.elim _ _)
@@ -256,7 +256,7 @@ lemma mulByP_mono [Module.Free ℤ M.V] (hp : p ≠ 0) : Mono (mulByP M p) := by
   intro x y hxy
   simp only [mulByP_hom_apply] at hxy
   rw [Nat.cast_smul_eq_nsmul, Nat.cast_smul_eq_nsmul] at hxy
-  exact IsAddTorsionFree.nsmul_right_injective hp hxy
+  exact nsmul_right_injective hp hxy
 
 omit [Finite G] in
 /-- **The mult-by-`p` short exact sequence `(‡)`** `0 → M →ᵖ M → M/pM → 0` for a

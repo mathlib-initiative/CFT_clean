@@ -264,11 +264,11 @@ private theorem finite_free_quotientToInvariants {Γ : Type} [Group Γ] (A : Rep
       (@Representation.invariants ℤ _ ↑A _ _ _ A.hV2
         (A.ρ.comp V.subtype))).mpr hFG using 2
     exact Subsingleton.elim _ _
-  -- `isTorsionFree_int_iff_isAddTorsionFree` and Mathlib's `IsAddTorsionFree → IsTorsionFree ℤ`
+  -- `isTorsionFree_int_iff_isAddTorsionFree` and Mathlib's `HasUniqueDiv → IsTorsionFree ℤ`
   -- instance are over `AddCommGroup.toIntModule`; the hypotheses are over `A.hV2` (the default
   -- since Mathlib #44219).
-  have hATF : IsAddTorsionFree ↑A :=
-    Module.isTorsionFree_int_iff_isAddTorsionFree.mp
+  have hATF : HasUniqueDiv ↑A :=
+    Module.isTorsionFree_int_iff_hasUniqueDiv.mp
       (by
         convert (inferInstance : Module.IsTorsionFree ℤ A) using 2
         exact Subsingleton.elim _ _)

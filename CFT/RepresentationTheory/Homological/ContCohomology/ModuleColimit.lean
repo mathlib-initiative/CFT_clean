@@ -8,6 +8,7 @@ module
 public import CFT.RepresentationTheory.Homological.ContCohomology.FiniteLayers
 
 public import Mathlib.Topology.Algebra.ClopenNhdofOne
+public import Mathlib.Topology.Separation.Connected
 
 /-!
 # Module-level analogue of `profinite-cohom:colim`: `A = varinjlim_U A^U`

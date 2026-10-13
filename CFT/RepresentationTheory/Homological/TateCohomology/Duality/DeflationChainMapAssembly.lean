@@ -166,8 +166,8 @@ level; it is the mathematical heart of the `-1 → 0` seam kernel-preservation
 -- * Strategy? Sound and non-circular.
 -- blueprint.tex profinite-cohom:deflation (iii) — coefficient norm-tower N_{G/U}∘N_{U/V} = N_{G/V}
 theorem deflCoeffNeg_norm_mapsTo_ker (y : (Rep.quotientToInvariants (homRep A C) V).V)
-    (hy : (Rep.norm (Rep.quotientToInvariants (homRep A C) V)).hom y = 0) :
-    (Rep.norm (Rep.quotientToInvariants (homRep A C) U)).hom
+    (hy : (Rep.norm (Rep.quotientToInvariants (homRep A C) V)).asHom.hom y = 0) :
+    (Rep.norm (Rep.quotientToInvariants (homRep A C) U)).asHom.hom
       ((deflCoeffNeg A C hVU).hom y) = 0 := by
   have : Fintype (quotOfQuot V U) := Fintype.ofFinite _
   let : Module ℤ (↑(Rep.quotientToInvariants (homRep A C) V)) :=
@@ -300,7 +300,7 @@ theorem deflNegTermMap_seam_mapsTo_ker
   set y := (groupHomology.chainsIso₀ (Rep.quotientToInvariants (homRep A C) V)).hom x with hy
   -- The hypothesis `tateNorm x = 0` says the `G/V`-norm of `y` vanishes
   -- (via `tateNorm_cochains` and the iso `cochainsIso₀`).
-  have hV0 : (Rep.norm (Rep.quotientToInvariants (homRep A C) V)).hom y = 0 := by
+  have hV0 : (Rep.norm (Rep.quotientToInvariants (homRep A C) V)).asHom.hom y = 0 := by
     have h1 := congrArg (fun m => m x) (TateCohomology.tateNorm_cochains
       (Rep.quotientToInvariants (homRep A C) V))
     rw [ModuleCat.comp_apply, ModuleCat.comp_apply, hx, map_zero, ModuleCat.ofHom_apply] at h1

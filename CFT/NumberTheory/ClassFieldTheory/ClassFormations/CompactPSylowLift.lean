@@ -9,6 +9,7 @@ public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ProfinitePSylow
 
 public import Mathlib.Topology.Algebra.OpenSubgroup
 public import Mathlib.Topology.Algebra.ClopenNhdofOne
+public import Mathlib.Topology.Separation.Connected
 
 /-!
 # Compact-abelian `p`-Sylow lifting through a continuous additive map

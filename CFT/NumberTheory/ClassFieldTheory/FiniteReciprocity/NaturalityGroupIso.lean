@@ -139,8 +139,8 @@ lemma tateH0Norm_naturality_groupIso :
   -- representation's own `ℤ`-module instance, avoiding the diamond).
   -- Underlying norms `∑_{h∈G₂} ρ(h)` (transported) and `∑_{g∈G₁} ρ(e g)` (restricted)
   -- agree by the bijective reindexing `Equiv.sum_comp e`.
-  have hres : (Rep.resFunctor e.toMonoidHom).map (Rep.norm C₂)
-      = Rep.norm (Rep.res e.toMonoidHom C₂) := by
+  have hres : (Rep.resFunctor e.toMonoidHom).map (Rep.norm C₂).asHom
+      = (Rep.norm (Rep.res e.toMonoidHom C₂)).asHom := by
     -- Pin the canonical `ℤ`-module on the restricted carrier (`.hV2`) so the
     -- `LinearMap` extensionality below does not silently pick up the
     -- `AddCommGroup.toIntModule` diamond.
@@ -154,8 +154,8 @@ lemma tateH0Norm_naturality_groupIso :
     exact (Equiv.sum_comp e.toEquiv (fun h => C₂.ρ h)).symm
   -- …so the square is the same-group naturality of `Rep.norm` for the `G₁`-hom
   -- `φ.hom : C₁ ⟶ Res_e C₂`.
-  have hrep : φ.hom ≫ (Rep.resFunctor e.toMonoidHom).map (Rep.norm C₂)
-      = Rep.norm C₁ ≫ φ.hom := by
+  have hrep : φ.hom ≫ (Rep.resFunctor e.toMonoidHom).map (Rep.norm C₂).asHom
+      = (Rep.norm C₁).asHom ≫ φ.hom := by
     rw [hres]; exact Rep.norm_comm φ.hom
   exact congrArg Rep.Hom.toModuleCatHom hrep
 

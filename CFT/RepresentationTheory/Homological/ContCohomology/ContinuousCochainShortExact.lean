@@ -18,6 +18,18 @@ public import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInva
 public import Mathlib.Algebra.Homology.ShortComplex.ShortExact
 public import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
 
+-- `preservesFiniteLimits_of_preservesKernels` (used only in the `I_preservesFiniteLimits`
+-- proof body) is no longer re-exported transitively after Mathlib PR #43918 demoted the
+-- `public import` of `LimitsOfProductsAndEqualizers` in `LeftExact.lean`; import it directly.
+import Mathlib.CategoryTheory.Preadditive.LeftExact
+-- The `PreservesFiniteLimits` instances for `HomologicalComplex.eval`
+-- (`HomologicalComplexLimits`) and `Functor.mapHomologicalComplex`
+-- (`HomologicalComplexAbelian`, which `public import`s the former) — needed in the
+-- `forgottenContCochainFunctor_preservesFiniteLimits` proof body — lost transitive
+-- public visibility after Mathlib PR #43918/#44512 demoted the `public import` of
+-- `Limits.Shapes.FiniteLimits` in `HomologicalComplexLimits.lean`; import directly.
+import Mathlib.Algebra.Homology.HomologicalComplexAbelian
+
 /-!
 # Degreewise short-exactness of the forgotten continuous homogeneous cochains
 

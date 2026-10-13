@@ -41,10 +41,10 @@ variable {C : Type*} [Category C] [HasZeroMorphisms C] {ι : Type*}
   [K.HasHomology j] [L.HasHomology j] [(K.sc' i j k).HasHomology] [(L.sc' i j k).HasHomology]
 
 -- `(K.sc' i j k).X₂` and `K.X j` agree only after unfolding the plain `@[simps] def`
--- `shortComplexFunctor'` (its `.obj`/`.map` projections are the sole reducibility gate). Instead
--- of the global `respectTransparency false` override (upstream Mathlib still uses it for this API),
--- grant that one def implicit transparency, decl-locally — the honest, scoped rung.
-attribute [local implicit_reducible] HomologicalComplex.shortComplexFunctor' in
+-- `shortComplexFunctor'` (its `.obj`/`.map` projections are the sole reducibility gate).
+-- Mathlib v4.35.0 ships `shortComplexFunctor'` as `@[simps, implicit_reducible]`, so the former
+-- decl-local `attribute [local implicit_reducible] … in` seam (load-bearing on v4.35.0-rc3) is now
+-- redundant: those projections unfold natively.
 /-- Naturality of `homologyIsoSc'`, for a single chain map. -/
 @[reassoc]
 lemma homologyIsoSc'_hom_naturality (φ : K ⟶ L) :

@@ -82,7 +82,7 @@ complex transported along `chainsIso₀`/`cochainsIso₀`/`cochainsIso₁` (see
 `tateComplexScZeroIso`). -/
 -- blueprint.tex profinite-cohom:deflation (ii) (Ĥ⁰ slice: A^G / N_G A)
 noncomputable def normShortComplexZero (A : Rep k G) : ShortComplex (ModuleCat k) :=
-  ShortComplex.mk A.norm.toModuleCatHom (d₀₁ A) (Rep.norm_comp_d_eq_zero A)
+  ShortComplex.mk A.norm.asHom.toModuleCatHom (d₀₁ A) (Rep.norm_comp_d_eq_zero A)
 
 /-- The degree-`0` short complex of the Tate complex,
 `(tateComplex A).sc' (-1) 0 1`, is isomorphic to `normShortComplexZero A` via
@@ -92,7 +92,7 @@ noncomputable def tateComplexScZeroIso (A : Rep k G) :
     (tateComplex A).sc' (-1) 0 1 ≅ normShortComplexZero A :=
   ShortComplex.isoMk (chainsIso₀ A) (cochainsIso₀ A) (cochainsIso₁ A)
     (by
-      change (chainsIso₀ A).hom ≫ A.norm.toModuleCatHom
+      change (chainsIso₀ A).hom ≫ A.norm.asHom.toModuleCatHom
         = Rep.tateNorm A ≫ (cochainsIso₀ A).hom
       simp [Rep.tateNorm])
     (by

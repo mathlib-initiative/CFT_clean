@@ -722,11 +722,6 @@ variable [TopologicalSpace k] [DiscreteTopology k]
 -- blueprint.tex prop:profinite-cup-compat (iii) (res is a cup homomorphism; q = i+m ≥ 1)
 
 omit [TopologicalSpace k] [DiscreteTopology k] in
--- `respectTransparency false`: the H-side layer cup `hcup` identifies
--- `profiniteLayerCup (res A) (res B) (res C) (resCupPairing …) V` with `resLayerCup … H U`
--- definitionally, through the tactic-bodied `resLayerPairing` (api-lemma verdict) and
--- `V = restrictionONS H U` vs `U.subgroupOf H`; the ours-blocked check confirms the seam.
-set_option backward.isDefEq.respectTransparency false in
 /-- **`prop:profinite-cup-compat` (iii), projection formula** — for an OPEN
 subgroup `H ≤ G`, `cor(ξ̄ ∪ res ȳ) = cor ξ̄ ∪ ȳ` for `ξ̄ ∈ Ĥⁱ(H, A)`,
 `ȳ ∈ Hᵐ(G, B)` (`q = i + m ≥ 1`).

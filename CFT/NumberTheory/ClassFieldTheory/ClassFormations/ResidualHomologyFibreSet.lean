@@ -66,7 +66,7 @@ is `x`.  Pins `x` via the meet `V ⊓ U`, needing no global underlying value.  T
 residual analogue of `homologyFibreSet` (`HomologyFibreSet.lean`). -/
 -- blueprint.tex cf:flexibility (i ≤ -2)
 -- blueprint.tex cf:universal-norms-lc
-def residualHomologyFibreSet (F : FlexibleFamily A) {U : OpenNormalSubgroup G}
+noncomputable def residualHomologyFibreSet (F : FlexibleFamily A) {U : OpenNormalSubgroup G}
     {n : ℕ} [NeZero n] (x : groupHomology (F.residualRep U) n)
     (V : OpenNormalSubgroup G) :
     Set (groupHomology (F.residualRep V) n) :=

@@ -157,11 +157,11 @@ theorem cofinalHomSidePosLayerResidualNTEquiv_naturality
     haveI : Module.Finite ℤ (Rep.quotientToInvariants A (K.unop : Subgroup G)) := by
       -- `module_finite_fixedRep` is stated for `Rep k G`, hence over `AddCommGroup.toIntModule`
       convert module_finite_fixedRep A _ using 2
-    -- `isTorsionFree_int_iff_isAddTorsionFree` and Mathlib's `IsAddTorsionFree → IsTorsionFree ℤ`
+    -- `isTorsionFree_int_iff_isAddTorsionFree` and Mathlib's `HasUniqueDiv → IsTorsionFree ℤ`
     -- instance are over `AddCommGroup.toIntModule`; the hypotheses are over `A.hV2` (the default
     -- since Mathlib #44219).
-    haveI hATF : IsAddTorsionFree ↑A :=
-      Module.isTorsionFree_int_iff_isAddTorsionFree.mp
+    haveI hATF : HasUniqueDiv ↑A :=
+      Module.isTorsionFree_int_iff_hasUniqueDiv.mp
         (by convert (inferInstance : Module.IsTorsionFree ℤ A) using 2; exact Subsingleton.elim _ _)
     haveI hTFA : Module.IsTorsionFree ℤ ↑A :=
       ⟨fun r hr x y h => zsmul_right_injective (n := r) (by simpa [isRegular_iff_ne_zero] using hr)

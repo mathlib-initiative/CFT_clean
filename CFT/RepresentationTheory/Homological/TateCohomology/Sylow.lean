@@ -15,6 +15,7 @@ public import CFT.RepresentationTheory.Homological.TateCohomology.Annihilation
 
 public import Mathlib.Topology.Algebra.OpenSubgroup
 public import Mathlib.Topology.Algebra.Group.ClosedSubgroup
+public import Mathlib.Topology.Separation.Connected
 public import Mathlib.GroupTheory.PGroup
 public import Mathlib.GroupTheory.Sylow
 public import Mathlib.CategoryTheory.CofilteredSystem

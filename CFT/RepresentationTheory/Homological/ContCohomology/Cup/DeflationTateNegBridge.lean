@@ -291,6 +291,12 @@ theorem homNormTruncClass_groupHomology (m : ℕ) [DecidableEq G]
       slice_lhs 3 4 => erw [ShortComplex.cyclesMap_i]
       slice_lhs 2 3 => erw [HomologicalComplex.cyclesIsoSc'_hom_iCycles]
       slice_lhs 1 2 => rw [HomologicalComplex.cyclesMap_i]
+      -- Mathlib v4.35.0 made `HomologicalComplex.sc'` (`shortComplexFunctor'`) reducible, so
+      -- `ShortComplex.cyclesMap_i` now leaves the short-complex iso's middle component
+      -- `(shiftedSc'Iso A m).hom.τ₂` trailing.  It is `eqToHom` between the definitionally-equal
+      -- objects `(shiftedInhomogeneousChains A).X (m+1)` and `(inhomogeneousChains A).X (m+2)`
+      -- (`shiftedInhomogeneousChains_X`), hence the identity; absorb it.
+      rw [Category.assoc, show (shiftedSc'Iso A m).hom.τ₂ = 𝟙 _ from rfl, Category.comp_id]
     apply (ModuleCat.mono_iff_injective (groupHomology.iCycles A (m + 2))).1 inferInstance
     rw [iCycles_reduceCycle]
     -- underlying chain of `w c`

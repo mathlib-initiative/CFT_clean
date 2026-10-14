@@ -431,7 +431,7 @@ private lemma coaug_dualXIso_one (Γ : Type u) [Group Γ] [Finite Γ] [Decidable
   have key : (completeSeam k Γ ≫ (dualStandardComplex_xIso k Γ 0).hom).hom.toLinearMap
         (MonoidAlgebra.single (fun _ => (1 : Γ)) (1 : k))
       = ((Rep.standardComplex.xIso k Γ 0).hom
-          ≫ Rep.norm (Rep.ofMulAction k Γ (Fin 1 → Γ))).hom.toLinearMap
+          ≫ (Rep.norm (Rep.ofMulAction k Γ (Fin 1 → Γ))).asHom).hom.toLinearMap
           (MonoidAlgebra.single (fun _ => (1 : Γ)) (1 : k)) := by
     rw [completeSeam_comp_dualXIso_eq_norm]
   simp only [completeSeam, Rep.hom_comp, Representation.IntertwiningMap.comp_toLinearMap,

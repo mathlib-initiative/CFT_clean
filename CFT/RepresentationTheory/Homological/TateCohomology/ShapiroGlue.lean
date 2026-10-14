@@ -10,6 +10,7 @@ public import Mathlib.RepresentationTheory.Homological.GroupCohomology.Functoria
 public import Mathlib.RepresentationTheory.Homological.GroupCohomology.LowDegree
 public import Mathlib.RepresentationTheory.Homological.GroupCohomology.LongExactSequence
 public import Mathlib.Algebra.Homology.HomologySequenceLemmas
+public import Mathlib.Algebra.Homology.HomologicalComplexAbelian
 public import CFT.RepresentationTheory.Homological.TateCohomology.Induced
 
 public import CFT.RepresentationTheory.Homological.TateCohomology.ChangeOfGroup
@@ -82,9 +83,9 @@ universe u
 
 variable {k G : Type u} [CommRing k] [Group G]
 
-attribute [local implicit_reducible] ChainComplex.linearYonedaObj
-  HomologicalComplex.op HomologicalComplex.unop linearYoneda HomologicalComplex.unopFunctor
-  HomologicalComplex.opFunctor
+-- `HomologicalComplex.op`/`.unop`/`.opFunctor`/`.unopFunctor` are `@[implicit_reducible]` natively
+-- in Mathlib v4.35.0, so only the two CFT-local carriers still need the decl-local seam.
+attribute [local implicit_reducible] ChainComplex.linearYonedaObj linearYoneda
 
 lemma HomologicalComplex.unop_op {V : Type*} [Category V] [Preadditive V]
     {ι : Type*} {c : ComplexShape ι} [CategoryWithHomology V]

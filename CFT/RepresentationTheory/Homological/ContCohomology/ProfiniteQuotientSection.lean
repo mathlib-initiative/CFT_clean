@@ -10,6 +10,7 @@ public import Mathlib.Topology.Algebra.ClopenNhdofOne
 public import Mathlib.Topology.ContinuousMap.Basic
 public import Mathlib.Topology.Homeomorph.Lemmas
 public import Mathlib.Topology.Separation.Hausdorff
+public import Mathlib.Topology.Separation.Connected
 public import Mathlib.GroupTheory.Coset.Basic
 public import Mathlib.Order.Disjointed
 

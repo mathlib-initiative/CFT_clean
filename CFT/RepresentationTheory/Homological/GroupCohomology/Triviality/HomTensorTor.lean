@@ -130,9 +130,9 @@ theorem epi_presCounit (A : Rep.{0} ℤ G) : Epi (presCounit A) := by
   -- BUMP (B.1): inner layer of `Rep.free` is `ℤ[G]`.
   refine ⟨Finsupp.single a (MonoidAlgebra.single 1 1), ?_⟩
   -- `freeLift A.ρ id` sends the generator `single a (single 1 1)` to `a`.
-  -- Pin the `Module ℤ`-instance to `A.hV2` to avoid the `toIntModule` diamond.
-  refine (@Representation.freeLift_single_single G _ A.V _ ℤ _ A.hV2 A.ρ A.V a 1 1
-    (fun a => a)).trans ?_
+  -- Pinning `σ := A.ρ` fixes the `Module ℤ A.V` instance to `A.hV2` (baked into `A.ρ`'s type),
+  -- avoiding the `toIntModule` diamond without the brittle fully-explicit `@`-application.
+  refine (Representation.freeLift_single_single (σ := A.ρ) a 1 1 (fun a => a)).trans ?_
   rw [map_one]
   exact @one_smul ℤ A.V _ (@Module.toDistribMulAction ℤ A.V _ _ A.hV2).toMulAction _
 

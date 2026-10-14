@@ -730,7 +730,7 @@ theorem tateComplexIsoLinearYoneda.comm_seam (A : Rep k G) :
   refine Rep.hom_ext (Representation.IntertwiningMap.ext
     (MonoidAlgebra.lhom_ext' fun (c : Fin 1 → G) => LinearMap.ext_ring ?_))
   change ((Rep.diagonalHomEquiv k G 0 A).symm F).hom
-      ((Rep.ofMulAction k G (Fin 1 → G)).norm.hom (MonoidAlgebra.single c (1 : k)))
+      ((Rep.ofMulAction k G (Fin 1 → G)).norm.asHom.hom (MonoidAlgebra.single c (1 : k)))
     = ((Rep.diagonalHomEquiv k G 0 A).symm
         (fun _ : Fin 0 → G => A.ρ.norm (f' default))).hom (MonoidAlgebra.single c (1 : k))
   rw [Rep.norm_apply,

@@ -597,7 +597,6 @@ theorem negOneSrcClass_eq_tateNegOneClass
         = (((tateComplex (Rep.quotientToInvariants (homRep A C) (V : Subgroup G))).sc' (-2)
             (-1) 0).iCycles).hom w
       rw [← ModuleCat.comp_apply, HomologicalComplex.cyclesIsoSc'_inv_iCycles]
-      rfl
     rw [groupCohomology.tateNegOneTateCycle, ShortComplex.moduleCatCyclesIso_inv_iCycles_apply, hel,
       ShortComplex.moduleCatCyclesIso_inv_iCycles_apply]
     -- Both `.i` are the subtype inclusion (defeq), so the goal is (up to defeq)

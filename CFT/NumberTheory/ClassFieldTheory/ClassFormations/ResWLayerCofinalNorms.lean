@@ -8,6 +8,7 @@ module
 public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ResWLayerFixedRepBridge
 
 public import Mathlib.Topology.Algebra.ClopenNhdofOne
+public import Mathlib.Topology.Separation.Connected
 
 /-!
 # Cofinality of the whole-`G` normal family below a `↥W` layer

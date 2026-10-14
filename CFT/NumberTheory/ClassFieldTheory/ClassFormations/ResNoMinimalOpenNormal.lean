@@ -8,6 +8,7 @@ module
 public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LayerUniversalNorms
 
 public import Mathlib.Topology.Algebra.ClopenNhdofOne
+public import Mathlib.Topology.Separation.Connected
 
 /-!
 # Profinite non-degeneracy passes to open subgroups

@@ -67,7 +67,7 @@ so `f x = 0` since `M` is torsion-free and `Nat.card H ≠ 0`. -/
 -- blueprint.tex cf:nakayama-tate-profinite (i = 1) — vanishing input
 theorem isZero_groupCohomology_one_of_trivial_torsionFree
     {k H : Type u} [CommRing k] [Group H] [Finite H] (M : Rep k H) [M.ρ.IsTrivial]
-    [IsAddTorsionFree M] :
+    [HasUniqueDiv M] :
     IsZero (groupCohomology M 1) := by
   have : Nonempty (Additive H) := ⟨Additive.ofMul 1⟩
   have hzero : ∀ (f : Additive H →+ M) (x : Additive H), f x = 0 := by
@@ -76,7 +76,7 @@ theorem isZero_groupCohomology_one_of_trivial_torsionFree
     have hne : Nat.card (Additive H) ≠ 0 := Nat.card_pos.ne'
     have h1 : (Nat.card (Additive H)) • f x = (Nat.card (Additive H)) • (0 : M) := by
       rw [smul_zero, ← map_nsmul, hcard, map_zero]
-    exact IsAddTorsionFree.nsmul_right_injective hne h1
+    exact nsmul_right_injective hne h1
   have : Subsingleton (Additive H →+ M) :=
     ⟨fun f g => AddMonoidHom.ext fun x => by rw [hzero f x, hzero g x]⟩
   exact IsZero.of_iso (ModuleCat.isZero_of_subsingleton _)
@@ -131,7 +131,7 @@ is `ε' ≫ inf …` with `ε'` an iso (third-isomorphism transport); the last t
 are `isIso_inflationMap_one`. -/
 -- blueprint.tex cf:nakayama-tate-profinite (i = 1) — trivial-action inflation iso
 theorem isIso_inflationMap_one_of_trivial_below (A : Rep.{u, u, u} k G)
-    [IsAddTorsionFree A] {V U₀ : OpenNormalSubgroup G}
+    [HasUniqueDiv A] {V U₀ : OpenNormalSubgroup G}
     (h : (V : Subgroup G) ≤ (U₀ : Subgroup G))
     (htriv : ∀ (u : (U₀ : Subgroup G)) (a : A), A.ρ (u : G) a = a) :
     IsIso (inflationMap (A := A) h 1) := by
@@ -142,9 +142,9 @@ theorem isIso_inflationMap_one_of_trivial_below (A : Rep.{u, u, u} k G)
   set B := Rep.quotientToInvariants A (V : Subgroup G) with hB
   set K := TateCohomology.quotOfQuot (V : Subgroup G) (U₀ : Subgroup G) with hKdef
   -- `A^V` is torsion-free (submodule of the torsion-free `A`).
-  have : IsAddTorsionFree (Rep.res K.subtype B) :=
+  have : HasUniqueDiv (Rep.res K.subtype B) :=
     (Submodule.injective_subtype
-      (Representation.invariants (A.ρ.comp (V : Subgroup G).subtype))).isAddTorsionFree
+      (Representation.invariants (A.ρ.comp (V : Subgroup G).subtype))).hasUniqueDiv
       (Submodule.subtype _).toAddMonoidHom
   -- `U₀⧸V` acts trivially on `A^V`.
   have : (Rep.res K.subtype B).ρ.IsTrivial :=
@@ -179,8 +179,8 @@ theorem isIso_inflationMap_one_of_trivial_below_int (A : Rep ℤ G)
     IsIso (inflationMap (A := A) h 1) := by
   -- `isTorsionFree_int_iff_isAddTorsionFree` is over `AddCommGroup.toIntModule`; torsion-freeness
   -- from `Module.Free` is over `A.hV2` (the default since Mathlib #44219); the structures agree.
-  have : IsAddTorsionFree ↑A :=
-    Module.isTorsionFree_int_iff_isAddTorsionFree.mp
+  have : HasUniqueDiv ↑A :=
+    Module.isTorsionFree_int_iff_hasUniqueDiv.mp
       (by
         convert (inferInstance : Module.IsTorsionFree ℤ A) using 2
         exact Subsingleton.elim _ _)

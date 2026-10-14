@@ -85,11 +85,11 @@ theorem finite_free_quotientToInvariants (A : Rep ℤ G) [Module.Finite ℤ A] [
         (A.ρ.comp W.subtype))).mpr hFG using 2
     exact Subsingleton.elim _ _
   -- `A^W` is `ℤ`-free (f.g. torsion-free over the PID `ℤ`).
-  -- `isTorsionFree_int_iff_isAddTorsionFree` and Mathlib's `IsAddTorsionFree → IsTorsionFree ℤ`
+  -- `isTorsionFree_int_iff_isAddTorsionFree` and Mathlib's `HasUniqueDiv → IsTorsionFree ℤ`
   -- instance are over `AddCommGroup.toIntModule`; the hypotheses are over `A.hV2` (the default
   -- since Mathlib #44219).
-  have hATF : IsAddTorsionFree ↑A :=
-    Module.isTorsionFree_int_iff_isAddTorsionFree.mp
+  have hATF : HasUniqueDiv ↑A :=
+    Module.isTorsionFree_int_iff_hasUniqueDiv.mp
       (by convert (inferInstance : Module.IsTorsionFree ℤ A) using 2
           exact Subsingleton.elim _ _)
   have hTFA : Module.IsTorsionFree ℤ ↑A :=

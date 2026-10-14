@@ -78,7 +78,7 @@ the set of `w ∈ Hₙ(G/(V⊓U), A^{V⊓U})` whose `N_{U/(V⊓U)}`-image is `x`
 via the meet `V ⊓ U`, needing no global underlying value (the deviation from
 `unFibreSet` in `UNFibreSystem.lean`). -/
 -- blueprint.tex cf:flexibility (meet-based homology fibre set, degree-n)
-def homologyFibreSet {U : OpenNormalSubgroup G} {n : ℕ} [NeZero n]
+noncomputable def homologyFibreSet {U : OpenNormalSubgroup G} {n : ℕ} [NeZero n]
     (x : groupHomology (Rep.quotientToInvariants A U.toSubgroup) n)
     (V : OpenNormalSubgroup G) :
     Set (groupHomology (Rep.quotientToInvariants A V.toSubgroup) n) :=

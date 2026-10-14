@@ -202,7 +202,7 @@ theorem fibreLiftSet_isClosed
       = ⇑(F.residualInvariantsToInvariants U) ⁻¹'
         {z : invariants A.ρ | z - c ∈ (normImage A U).comap (invariants A.ρ).subtype} := by
     ext y
-    rw [Set.mem_preimage, Set.mem_ofPred_eq, F.mem_fibreLiftSet]
+    rw [F.mem_fibreLiftSet, Set.mem_preimage, Set.mem_ofPred_eq]
   rw [hset]
   exact hcoset.preimage (F.continuous_residualInvariantsToInvariants hlc U)
 

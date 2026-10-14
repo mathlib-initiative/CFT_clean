@@ -973,7 +973,6 @@ theorem alphaNegD_comp_negD (i : ℕ) :
     refine Fintype.sum_equiv (Fin.insertNthEquiv (fun _ => G) p) _ _ ?_
     rintro ⟨τ, g⟩
     simp only [Fin.insertNthEquiv_apply, Fin.insertNth_apply_succAbove]
-    rfl
   · -- M = RHS : expand `∂_{-i}^{(G/U)}(q)`, apply `α_{-(i+1)}` as a fibre sum, then
     -- for fixed `h` only the coset `ρ = π(h p)` contributes to the inner `∑_{G/U}`.
     rw [hM, negD_single]

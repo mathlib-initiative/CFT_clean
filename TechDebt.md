@@ -11,7 +11,7 @@ tracker, and it is generated.
 | **III. Log** | what we actually did — every campaign, every failure | *append-only*, newest last |
 | **IV. Mathlib TODOs** | the Mathlib changes this repo wants: the exact change, where it goes, what it retires here | *curated* — update an entry when its PR opens or lands; live status is in `roadmap.json` |
 
-Last updated: **2026-10-13** (Lean `v4.35.0`, Mathlib `56a005855e`; latest entries: stable bump `v4.35.0-rc3`→`v4.35.0` (§B5: Families A/C/F/G; −5 `implicit_reducible` seams native-ized upstream — incl. the §G4 `shortComplexFunctor'` seam the §G track installed by hand; strict-debt-neutral, green 5279 jobs), post-port debt sweep opens (§G1: `HomologyBarResolutionBridge`, first manual upstream-prep debt PR — **ledger-only**: no honest reduction (one `rw→exact` candidate was *hiding*, caught by the `with_reducible` test), all 6 flags annotated + re-homed, tree-wide unannotated 594→588; the hiding-trap honesty test sharpened into §F40 and Part II §8; §G2: `Cup/Compat` (PR #44, first honest reduction — one dead flag deleted); §G3: `ShortComplex/ModuleCat` (first bottom-up Level-0 target — **genuine 2-flag reduction** via Edison's `attribute [local implicit_reducible] moduleCatLeftHomologyData in` seam: both `respectTransparency` flags retired by folding the terminal lemma into `rw` under a local Lean-stdlib transparency attribute strictly weaker than the flag; gate-confirmed 2 HONEST/floor=reducible+implicit-seam; stacking on §G2/#44, `respectTransparency` 575→573, `set_options` 770→768 (merged tree). Two earlier drafts were reversed first — a byte-identical deletion that was *hiding*, then a "clean-removal impossible" verdict that had missed the `implicit_reducible` rung); §G4: three more Level-0 modules (`HomologicalComplex`, `CorestrictionBar`, `ShapiroGlueHomology`) — the seam **generalizes**: 3 more seams + 1 dead flag across 4 distinct carriers, 4 gate-confirmed HONEST, `respectTransparency` 573→569, `set_options` 768→764 (**merged PR #46**); §G5: `Tate.lean` — the seam retires 2 more **and** the first proven **genuine-default** keeps (2 flags whose removal breaks `rw`-keying / functor-`.obj` `(by rfl)` bridges — kept + annotated, not hidden), `respectTransparency` 569→567, `set_options` 764→762; multi-line gate carry now implemented+regression-validated (branch `debt/g5-l0-seams`, HELD for review)), module-system mechanical baseline (§C25; its new traps D–F in Part II §8), slab 20 closed (§P20; its lessons sharpened into Part I §3, Part II §8, §13, §15, §20), slab 19 closed (§P19; its lessons sharpened into Part II §8, §13, §16, §20), slab 18 closed (§P18, §F45; its lessons sharpened into Part II §8, §16, §20), slab 17 closed (§P17, §F44; its lessons sharpened into Part II §8, §20, §21, §22), slab 16 closed (§P16, §F43; its lessons sharpened into Part II §8, §20, §21, §F40), slab 15 closed (§P15; its lessons sharpened into Part I §3, §9, Part II §8, §10, §12, §13, §15, §20, §F42), slab 14 closed (§P14, §F42; its lessons sharpened into Part I §3, §4, Part II §8, §13, §20, §21), slab 13 closed (§P13, §F41; its lessons sharpened into Part II §8, §12, §13, §17, §20, §21), idle-slot debt reduction (§F40, Edison), slab 12 closed (§P12, §F39; its lessons sharpened into Part I §9, Part II §8, §10, §13, §16, §20, §21), slab 11 closed (§P11; its lessons sharpened into Part II §8, §10, §20, §21), the sorry campaign
+Last updated: **2026-10-15** (Lean `v4.35.0`, Mathlib `b5d0cc06b3` master; latest entries: master-HEAD bump + deprecation cleanup (§B6: `56a005855e`→`b5d0cc06b3`; #48 bump merged to main with 4 API-drift fixes and 7 deferred deprecation warnings; this PR clears all 7 — `isPGroup'`→`isPGroup` ×4, import `Separation.Profinite`→`Regular` ×2, `nhds_basis_clopen`→`nhds_basis_isClopen` (+typeChanged, destructuring flipped); strict-debt-neutral, green 5281 jobs, branch `polish/master-bump-deprecations`, **HELD** for review), stable bump `v4.35.0-rc3`→`v4.35.0` (§B5: Families A/C/F/G; −5 `implicit_reducible` seams native-ized upstream — incl. the §G4 `shortComplexFunctor'` seam the §G track installed by hand; strict-debt-neutral, green 5279 jobs), post-port debt sweep opens (§G1: `HomologyBarResolutionBridge`, first manual upstream-prep debt PR — **ledger-only**: no honest reduction (one `rw→exact` candidate was *hiding*, caught by the `with_reducible` test), all 6 flags annotated + re-homed, tree-wide unannotated 594→588; the hiding-trap honesty test sharpened into §F40 and Part II §8; §G2: `Cup/Compat` (PR #44, first honest reduction — one dead flag deleted); §G3: `ShortComplex/ModuleCat` (first bottom-up Level-0 target — **genuine 2-flag reduction** via Edison's `attribute [local implicit_reducible] moduleCatLeftHomologyData in` seam: both `respectTransparency` flags retired by folding the terminal lemma into `rw` under a local Lean-stdlib transparency attribute strictly weaker than the flag; gate-confirmed 2 HONEST/floor=reducible+implicit-seam; stacking on §G2/#44, `respectTransparency` 575→573, `set_options` 770→768 (merged tree). Two earlier drafts were reversed first — a byte-identical deletion that was *hiding*, then a "clean-removal impossible" verdict that had missed the `implicit_reducible` rung); §G4: three more Level-0 modules (`HomologicalComplex`, `CorestrictionBar`, `ShapiroGlueHomology`) — the seam **generalizes**: 3 more seams + 1 dead flag across 4 distinct carriers, 4 gate-confirmed HONEST, `respectTransparency` 573→569, `set_options` 768→764 (**merged PR #46**); §G5: `Tate.lean` — the seam retires 2 more **and** the first proven **genuine-default** keeps (2 flags whose removal breaks `rw`-keying / functor-`.obj` `(by rfl)` bridges — kept + annotated, not hidden), `respectTransparency` 569→567, `set_options` 764→762; multi-line gate carry now implemented+regression-validated (branch `debt/g5-l0-seams`, HELD for review)), module-system mechanical baseline (§C25; its new traps D–F in Part II §8), slab 20 closed (§P20; its lessons sharpened into Part I §3, Part II §8, §13, §15, §20), slab 19 closed (§P19; its lessons sharpened into Part II §8, §13, §16, §20), slab 18 closed (§P18, §F45; its lessons sharpened into Part II §8, §16, §20), slab 17 closed (§P17, §F44; its lessons sharpened into Part II §8, §20, §21, §22), slab 16 closed (§P16, §F43; its lessons sharpened into Part II §8, §20, §21, §F40), slab 15 closed (§P15; its lessons sharpened into Part I §3, §9, Part II §8, §10, §12, §13, §15, §20, §F42), slab 14 closed (§P14, §F42; its lessons sharpened into Part I §3, §4, Part II §8, §13, §20, §21), slab 13 closed (§P13, §F41; its lessons sharpened into Part II §8, §12, §13, §17, §20, §21), idle-slot debt reduction (§F40, Edison), slab 12 closed (§P12, §F39; its lessons sharpened into Part I §9, Part II §8, §10, §13, §16, §20, §21), slab 11 closed (§P11; its lessons sharpened into Part II §8, §10, §20, §21), the sorry campaign
 (§C24: all four licensed sorries proved; Part II §22, §20; Part IV M45–M48), the sorry gate (§D),
 §F33, slab 10 closed (§P10; its lessons sharpened into Part I §3, Part II §8, §13, §17, §20, §21), slab 9 closed (§P9, §F37; its lessons sharpened into Part I §9, Part II §8, §12, §13, §16, §20, §21), slab 8 closed (§P8, §F36; its lessons sharpened into Part II §8, §12, §20, §21), slab 7 closed (§P7; its lessons sharpened into Part II §8, §13, §16, §20, §21), slab 6 closed (§P6, §F35; its lessons sharpened into Part I §4, Part II §8, §12, §13, §20, §21), slab 5 closed (§P5, §F34; its lessons sharpened into Part II §8, §13, §20, §21), slab 4 closed
 (§P4; its lessons sharpened into Part I §6A.6, Part II §8, §10, §12, §13, §20, §21), slab 3 closed
@@ -3690,6 +3690,47 @@ claiming" rule: green build **and** upstream attribute confirmed). Branch
 **Take-away:** a point-release can quietly absorb your honest seams — grep the bump diff for
 dropped `implicit_reducible` carriers and confirm each is native upstream before claiming the
 reduction; and a newly-reducible carrier leaves redundant `rfl` closers that only the rebuild finds.
+
+### B6. Master-HEAD bump and its deprecation cleanup: `56a005855e` → `b5d0cc06b3` (2026-10-14/15)
+
+Edison's "bump to master HEAD" call repinned the reshape track off the stable `v4.35.0` tag onto
+Mathlib **master** `b5d0cc06b3` (toolchain unchanged, still the `v4.35.0` line) — reversing §B5's
+deliberate stable pin now that the track tracks upstream master. The bump (**PR #48**, merged to
+main) was kept surgical: four hard API-drift fixes landed (one redundant `rfl` closer, two
+`noncomputable` markers now that `groupHomology` is noncomputable, one `rw`-reorder where
+`Set.mem_ofPred_eq` unfolds the `setOf` LHS first), and **seven non-blocking deprecation warnings
+were deferred** to this follow-up.
+
+**The cleanup (this PR, `polish/master-bump-deprecations`).** All seven deferred deprecations cleared
+in one upstream-polish PR, **strict-debt-neutral** (no `set_option`/`erw` moved — 9 lines across 6
+modules):
+
+- `Sylow.isPGroup'` → `Sylow.isPGroup` (4 sites: `Sylow:514/571`, `Step1:136`, `HomVanish:217`) —
+  plain `@[deprecated] alias`, drop-in rename.
+- `import Mathlib.Topology.Separation.Profinite` → `Separation.Regular` (2 sites:
+  `ExtensionClassification:15`, `ProfiniteSurjectionSection:9`).
+- `nhds_basis_clopen` → `nhds_basis_isClopen` (`ExtensionClassification:1655`) — **not** a drop-in;
+  plus the doc mention at `ProfiniteQuotientSection:179`.
+
+**Two traps worth keeping:**
+
+- **A `deprecated_module` shim ⇒ the import swap is a guaranteed drop-in.** When a deprecated
+  import's entire body is `public import <replacement>` under a `deprecated_module` marker (here
+  `Separation.Profinite` is now exactly `public import Separation.Regular` + the marker), swapping to
+  `<replacement>` gives the *identical* transitive closure — no need to chase which theorems moved.
+  Read the deprecated file first; if it is a pure re-export shim, the rename is safe without a
+  symbol-by-symbol audit.
+- **`+typeChanged` on a `@[deprecated]` alias ⇒ fix the consumer, not just the name.**
+  `nhds_basis_clopen` is tagged `@[deprecated nhds_basis_isClopen +typeChanged]`: the new `HasBasis`
+  predicate flips the conjuncts `x ∈ s ∧ IsClopen s` → `IsClopen s ∧ x ∈ s`, so the consuming
+  `obtain ⟨V, ⟨h1V, hVclopen⟩, hVsub⟩` had to flip to `⟨V, ⟨hVclopen, h1V⟩, hVsub⟩`. The
+  `+typeChanged` flag in the attribute is the signal to check every destructuring of the result, not
+  a blind rename. (The `[ZeroDimensionalSpace]` typeclass is unchanged — the deprecated lemma is just
+  a `simp_rw [and_comm]` wrapper over the new one — so no instance work.)
+
+**Verification.** Full build green (5281 jobs, 0 errors); census `total 0 sorries, 0 axioms`; zero
+deprecation warnings in the build log and none in any of the 6 edited modules; strict-debt-neutral by
+diff. Branch `polish/master-bump-deprecations`, **held for review**.
 
 ## C. Cleanup campaigns
 

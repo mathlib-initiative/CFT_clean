@@ -511,7 +511,7 @@ theorem exists_isProSylow : ∃ H : ClosedSubgroup G, IsProSylow p H := by
     have : Finite (G ⧸ (U : Subgroup G)) :=
       Subgroup.quotient_finite_of_isOpen (U : Subgroup G) U.toOpenSubgroup.isOpen
     rw [show layerImage Gp U = (S U : Subgroup _) from hlayer U]
-    exact (S U).isPGroup'
+    exact (S U).isPGroup
   · -- index prime to `p`: each layer index `[G ⧸ U : S U]` is prime to `p`.
     intro U
     have : Finite (G ⧸ (U : Subgroup G)) :=
@@ -568,7 +568,7 @@ theorem exists_isProSylow_ge (H : ClosedSubgroup G) (hH : IsProP p H.toSubgroup)
     obtain ⟨Q, hQeq, _⟩ := hSmem U
     rw [show layerImage (threadClosedSubgroup S).toSubgroup U = (Q : Subgroup _) from by
         rw [hlayerK U, ← hQeq]]
-    exact Q.isPGroup'
+    exact Q.isPGroup
   · -- index prime to `p`: the Sylow index `[G ⧸ U : S U]` is prime to `p`.
     intro U
     have : Finite (G ⧸ (U : Subgroup G)) :=

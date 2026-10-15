@@ -1,6 +1,6 @@
 # Technical debt — live summary
 
-Generated **2026-10-13** at `e8362bbfb` · interactive dashboard: `dashboard/index.html` in your checkout (self-contained — just open it in a browser) · playbook, ledger & log: [`TechDebt.md`](../TechDebt.md)
+Generated **2026-10-14** at `1c31c7a0b` · interactive dashboard: `dashboard/index.html` in your checkout (self-contained — just open it in a browser) · playbook, ledger & log: [`TechDebt.md`](../TechDebt.md)
 
 > This file is regenerated together with the dashboard (`python3 dashboard/generate.py`); GitHub renders it for everyone with read access.
 
@@ -9,16 +9,16 @@ Generated **2026-10-13** at `e8362bbfb` · interactive dashboard: `dashboard/ind
 | class | open | files |
 |---|---:|---:|
 | change *(soft)* | 1696 | 428 |
-| respectTransparency | 567 | 242 |
+| respectTransparency | 569 | 242 |
 | erw | 235 | 55 |
 | linter | 143 | 63 |
 | maxHeartbeats | 34 | 25 |
 | maxRecDepth | 15 | 13 |
 | synth maxHeartbeats | 2 | 2 |
 | other | 1 | 1 |
-| **total (strict)** | **997** | **317** |
+| **total (strict)** | **999** | **317** |
 
-Severity: 406 medium · 591 low · 1696 soft
+Severity: 408 medium · 591 low · 1696 soft
 
 *soft = recommended cleanup, not strict debt (`change` restates a goal up to defeq); excluded from the strict total.*
 
@@ -156,7 +156,7 @@ Level 0 imports no debt-carrying file; fix those first (blast = transitive impor
 
 | L | module | open | blast | after |
 |---:|---|---:|---:|---|
-| 0 | `RepresentationTheory.Homological.TateCohomology.Tate` | 44 | 1063 | — |
+| 0 | `RepresentationTheory.Homological.TateCohomology.Tate` | 46 | 1063 | — |
 | 0 | `RepresentationTheory.Homological.TateCohomology.StandardResolution` | 7 | 1059 | — |
 | 0 | `RepresentationTheory.Homological.ContCohomology.TateCohomologyZero` | 3 | 970 | — |
 | 0 | `RepresentationTheory.Homological.TateCohomology.DiagonalHomEquivComp` | 5 | 968 | — |

@@ -173,7 +173,7 @@ theorem tensorPadic_equiv_invLim_padic'_tmul_one_coe
   rw [show (TensorProduct.congr (Shrink.linearEquiv ℤ M).symm (LinearEquiv.refl ℤ ℤ_[p])
         (m ⊗ₜ[ℤ] (1 : ℤ_[p])))
         = ((Shrink.linearEquiv ℤ M).symm m) ⊗ₜ[ℤ] (1 : ℤ_[p]) from by
-      rw [TensorProduct.congr_tmul, LinearEquiv.refl_apply]; rfl]
+      rw [TensorProduct.congr_tmul, LinearEquiv.refl_apply]]
   rw [tensorPadic_equiv_invLim_padic_tmul_one_coe]
   change (QuotientAddGroup.mk ((Shrink.linearEquiv ℤ M) ((Shrink.linearEquiv ℤ M).symm m))
       : M ⧸ padicRange p M n) = QuotientAddGroup.mk m

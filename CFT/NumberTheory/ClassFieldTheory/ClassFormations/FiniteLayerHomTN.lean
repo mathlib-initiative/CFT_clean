@@ -216,12 +216,12 @@ theorem free_quotientToInvariants {H : Type} [Group H] (A : Rep ℤ H) [Module.F
     [Module.Free ℤ A] (U : Subgroup H) [U.Normal] :
     Module.Free ℤ (Rep.quotientToInvariants A U) := by
   have := finite_quotientToInvariants A U
-  -- `IsAddTorsionFree A` (an additive-group property, diamond-free): from the
-  -- given `[Module.Free ℤ A]` via `Free → IsTorsionFree → IsAddTorsionFree`.
-  have hATF : IsAddTorsionFree ↑A :=
-    Module.isTorsionFree_int_iff_isAddTorsionFree.mp
+  -- `HasUniqueDiv A` (an additive-group property, diamond-free): from the
+  -- given `[Module.Free ℤ A]` via `Free → IsTorsionFree → HasUniqueDiv`.
+  have hATF : HasUniqueDiv ↑A :=
+    Module.isTorsionFree_int_iff_hasUniqueDiv.mp
       (by convert (inferInstance : Module.IsTorsionFree ℤ A) using 2; exact Subsingleton.elim _ _)
-  -- Mathlib's `IsAddTorsionFree → IsTorsionFree ℤ` instance is over `AddCommGroup.toIntModule`;
+  -- Mathlib's `HasUniqueDiv → IsTorsionFree ℤ` instance is over `AddCommGroup.toIntModule`;
   -- we need it over `A.hV2` (the default since Mathlib #44219), so state it directly from `hATF`.
   have hTFA : Module.IsTorsionFree ℤ ↑A :=
     ⟨fun r hr x y h => zsmul_right_injective (by simpa [isRegular_iff_ne_zero] using hr)

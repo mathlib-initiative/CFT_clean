@@ -169,7 +169,7 @@ lemma freeLiftLEquiv_symm_naturality {α : Type u} {M N : Rep k G} (ψ : M ⟶ N
 -- load-bearing).
 attribute [local implicit_reducible] Rep.barResolution
   CategoryTheory.Functor.mapProjectiveResolution ChainComplex.linearYonedaObj
-  HomologicalComplex.unop CategoryTheory.linearYoneda in
+  CategoryTheory.linearYoneda in
 /-- **Constituent (Φ) naturality.** The cochain-level Shapiro isomorphism `shPhi`
 is natural in the coefficient `H`-module `A`: precomposition by
 `cochainsMap (id) (Coind f)` corresponds, across `shPhi`, to postcomposition by

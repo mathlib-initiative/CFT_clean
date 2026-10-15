@@ -102,10 +102,10 @@ lemma module_free_fixedRep {Γ : Type} [Group Γ] (M : Rep ℤ Γ) [Module.Finit
     [Module.Free ℤ M] (N : Subgroup Γ) [N.Normal] :
     Module.Free ℤ (Rep.quotientToInvariants M N) := by
   have := module_finite_fixedRep M N
-  -- `isTorsionFree_int_iff_isAddTorsionFree` and `IsAddTorsionFree → IsTorsionFree ℤ` are over
+  -- `isTorsionFree_int_iff_isAddTorsionFree` and `HasUniqueDiv → IsTorsionFree ℤ` are over
   -- `AddCommGroup.toIntModule`; the hypotheses are over `M.hV2` (the default since Mathlib #44219).
-  have hATF : IsAddTorsionFree ↑M :=
-    Module.isTorsionFree_int_iff_isAddTorsionFree.mp
+  have hATF : HasUniqueDiv ↑M :=
+    Module.isTorsionFree_int_iff_hasUniqueDiv.mp
       (by convert (inferInstance : Module.IsTorsionFree ℤ M) using 2; exact Subsingleton.elim _ _)
   have hTFM : Module.IsTorsionFree ℤ ↑M :=
     ⟨fun r hr x y h => zsmul_right_injective (by simpa [isRegular_iff_ne_zero] using hr)

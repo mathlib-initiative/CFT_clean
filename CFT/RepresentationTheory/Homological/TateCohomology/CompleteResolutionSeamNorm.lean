@@ -148,7 +148,7 @@ iso; the definition itself is never unfolded (the proof elaborates with
 theorem completeSeam_comp_dualXIso_eq_norm :
     completeSeam k H ≫ (dualStandardComplex_xIso k H 0).hom
       = (Rep.standardComplex.xIso k H 0).hom
-        ≫ Rep.norm (Rep.ofMulAction k H (Fin 1 → H)) := by
+        ≫ (Rep.norm (Rep.ofMulAction k H (Fin 1 → H))).asHom := by
   rw [dualStandardComplex_xIso_hom]
   simp only [Nat.reduceAdd]
   refine Rep.hom_ext (Representation.IntertwiningMap.ext

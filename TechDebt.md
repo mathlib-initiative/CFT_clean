@@ -11,7 +11,7 @@ tracker, and it is generated.
 | **III. Log** | what we actually did — every campaign, every failure | *append-only*, newest last |
 | **IV. Mathlib TODOs** | the Mathlib changes this repo wants: the exact change, where it goes, what it retires here | *curated* — update an entry when its PR opens or lands; live status is in `roadmap.json` |
 
-Last updated: **2026-10-13** (Lean `v4.35.0-rc3`, Mathlib `8de4fb7272`; latest entries: post-port debt sweep opens (§G1: `HomologyBarResolutionBridge`, first manual upstream-prep debt PR — **ledger-only**: no honest reduction (one `rw→exact` candidate was *hiding*, caught by the `with_reducible` test), all 6 flags annotated + re-homed, tree-wide unannotated 594→588; the hiding-trap honesty test sharpened into §F40 and Part II §8; §G2: `Cup/Compat` (PR #44, first honest reduction — one dead flag deleted); §G3: `ShortComplex/ModuleCat` (first bottom-up Level-0 target — **genuine 2-flag reduction** via Edison's `attribute [local implicit_reducible] moduleCatLeftHomologyData in` seam: both `respectTransparency` flags retired by folding the terminal lemma into `rw` under a local Lean-stdlib transparency attribute strictly weaker than the flag; gate-confirmed 2 HONEST/floor=reducible+implicit-seam; stacking on §G2/#44, `respectTransparency` 575→573, `set_options` 770→768 (merged tree). Two earlier drafts were reversed first — a byte-identical deletion that was *hiding*, then a "clean-removal impossible" verdict that had missed the `implicit_reducible` rung); §G4: three more Level-0 modules (`HomologicalComplex`, `CorestrictionBar`, `ShapiroGlueHomology`) — the seam **generalizes**: 3 more seams + 1 dead flag across 4 distinct carriers, 4 gate-confirmed HONEST, `respectTransparency` 573→569, `set_options` 768→764 (**merged PR #46**); §G5: `Tate.lean` — the seam retires 2 more **and** the first proven **genuine-default** keeps (2 flags whose removal breaks `rw`-keying / functor-`.obj` `(by rfl)` bridges — kept + annotated, not hidden), `respectTransparency` 569→567, `set_options` 764→762; multi-line gate carry now implemented+regression-validated (branch `debt/g5-l0-seams`, HELD for review)), module-system mechanical baseline (§C25; its new traps D–F in Part II §8), slab 20 closed (§P20; its lessons sharpened into Part I §3, Part II §8, §13, §15, §20), slab 19 closed (§P19; its lessons sharpened into Part II §8, §13, §16, §20), slab 18 closed (§P18, §F45; its lessons sharpened into Part II §8, §16, §20), slab 17 closed (§P17, §F44; its lessons sharpened into Part II §8, §20, §21, §22), slab 16 closed (§P16, §F43; its lessons sharpened into Part II §8, §20, §21, §F40), slab 15 closed (§P15; its lessons sharpened into Part I §3, §9, Part II §8, §10, §12, §13, §15, §20, §F42), slab 14 closed (§P14, §F42; its lessons sharpened into Part I §3, §4, Part II §8, §13, §20, §21), slab 13 closed (§P13, §F41; its lessons sharpened into Part II §8, §12, §13, §17, §20, §21), idle-slot debt reduction (§F40, Edison), slab 12 closed (§P12, §F39; its lessons sharpened into Part I §9, Part II §8, §10, §13, §16, §20, §21), slab 11 closed (§P11; its lessons sharpened into Part II §8, §10, §20, §21), the sorry campaign
+Last updated: **2026-10-13** (Lean `v4.35.0`, Mathlib `56a005855e`; latest entries: stable bump `v4.35.0-rc3`→`v4.35.0` (§B5: Families A/C/F/G; −5 `implicit_reducible` seams native-ized upstream — incl. the §G4 `shortComplexFunctor'` seam the §G track installed by hand; strict-debt-neutral, green 5279 jobs), post-port debt sweep opens (§G1: `HomologyBarResolutionBridge`, first manual upstream-prep debt PR — **ledger-only**: no honest reduction (one `rw→exact` candidate was *hiding*, caught by the `with_reducible` test), all 6 flags annotated + re-homed, tree-wide unannotated 594→588; the hiding-trap honesty test sharpened into §F40 and Part II §8; §G2: `Cup/Compat` (PR #44, first honest reduction — one dead flag deleted); §G3: `ShortComplex/ModuleCat` (first bottom-up Level-0 target — **genuine 2-flag reduction** via Edison's `attribute [local implicit_reducible] moduleCatLeftHomologyData in` seam: both `respectTransparency` flags retired by folding the terminal lemma into `rw` under a local Lean-stdlib transparency attribute strictly weaker than the flag; gate-confirmed 2 HONEST/floor=reducible+implicit-seam; stacking on §G2/#44, `respectTransparency` 575→573, `set_options` 770→768 (merged tree). Two earlier drafts were reversed first — a byte-identical deletion that was *hiding*, then a "clean-removal impossible" verdict that had missed the `implicit_reducible` rung); §G4: three more Level-0 modules (`HomologicalComplex`, `CorestrictionBar`, `ShapiroGlueHomology`) — the seam **generalizes**: 3 more seams + 1 dead flag across 4 distinct carriers, 4 gate-confirmed HONEST, `respectTransparency` 573→569, `set_options` 768→764 (**merged PR #46**); §G5: `Tate.lean` — the seam retires 2 more **and** the first proven **genuine-default** keeps (2 flags whose removal breaks `rw`-keying / functor-`.obj` `(by rfl)` bridges — kept + annotated, not hidden), `respectTransparency` 569→567, `set_options` 764→762; multi-line gate carry now implemented+regression-validated (branch `debt/g5-l0-seams`, HELD for review)), module-system mechanical baseline (§C25; its new traps D–F in Part II §8), slab 20 closed (§P20; its lessons sharpened into Part I §3, Part II §8, §13, §15, §20), slab 19 closed (§P19; its lessons sharpened into Part II §8, §13, §16, §20), slab 18 closed (§P18, §F45; its lessons sharpened into Part II §8, §16, §20), slab 17 closed (§P17, §F44; its lessons sharpened into Part II §8, §20, §21, §22), slab 16 closed (§P16, §F43; its lessons sharpened into Part II §8, §20, §21, §F40), slab 15 closed (§P15; its lessons sharpened into Part I §3, §9, Part II §8, §10, §12, §13, §15, §20, §F42), slab 14 closed (§P14, §F42; its lessons sharpened into Part I §3, §4, Part II §8, §13, §20, §21), slab 13 closed (§P13, §F41; its lessons sharpened into Part II §8, §12, §13, §17, §20, §21), idle-slot debt reduction (§F40, Edison), slab 12 closed (§P12, §F39; its lessons sharpened into Part I §9, Part II §8, §10, §13, §16, §20, §21), slab 11 closed (§P11; its lessons sharpened into Part II §8, §10, §20, §21), the sorry campaign
 (§C24: all four licensed sorries proved; Part II §22, §20; Part IV M45–M48), the sorry gate (§D),
 §F33, slab 10 closed (§P10; its lessons sharpened into Part I §3, Part II §8, §13, §17, §20, §21), slab 9 closed (§P9, §F37; its lessons sharpened into Part I §9, Part II §8, §12, §13, §16, §20, §21), slab 8 closed (§P8, §F36; its lessons sharpened into Part II §8, §12, §20, §21), slab 7 closed (§P7; its lessons sharpened into Part II §8, §13, §16, §20, §21), slab 6 closed (§P6, §F35; its lessons sharpened into Part I §4, Part II §8, §12, §13, §20, §21), slab 5 closed (§P5, §F34; its lessons sharpened into Part II §8, §13, §20, §21), slab 4 closed
 (§P4; its lessons sharpened into Part I §6A.6, Part II §8, §10, §12, §13, §20, §21), slab 3 closed
@@ -3641,6 +3641,55 @@ Two bumps went unlogged at the time. They are recorded here, out of order.
 
 **Take-aways** (Part I §7.12, Part II §18): grep every direct importer of a retired staging
 file, and grep the repo and the whole API family per rename before rebuilding.
+
+### B5. Stable bump: `8de4fb7272` → `56a005855e`, `v4.35.0-rc3` → `v4.35.0` (2026-10-13)
+
+Edison asked to pin the stable release over the release candidate once Mathlib tagged `v4.35.0`
+(tag commit `56a005855e`, toolchain `leanprover/lean4:v4.35.0`). `lakefile.toml` `rev` was pinned
+to the tag commit (not `master`), the manifest and toolchain followed, `lake build` recompiled.
+37 modules touched; **strict-debt-neutral** (set_option/erw/change/maxHeartbeats/respectTransparency
+all net 0 across the diff — §G4-merged `set_options` 764 / `erw` 235 unchanged). Four families of
+fallout, A–C/F/G, all mechanical:
+
+- **A. Seam dissolution — `implicit_reducible` goes native (−5 carriers).** v4.35.0 ships
+  `HomologicalComplex.shortComplexFunctor'` as `@[simps, implicit_reducible]` and
+  `HomologicalComplex.op`/`.unop`/`.opFunctor`/`.unopFunctor` as `@[implicit_reducible, simps]`.
+  The five CFT-local `attribute [local implicit_reducible] … in` seams on those carriers are now
+  redundant and were dropped — `ShapiroGlue`'s six-carrier line collapsed to the two still-local
+  ones (`ChainComplex.linearYonedaObj`, `linearYoneda`), and the `shortComplexFunctor'` seam in
+  `ShortComplex/HomologicalComplex` was deleted. **This retires the §G4 `shortComplexFunctor'`
+  seam** — the honest reduction the §G track installed by hand, upstream now ships. Verified at the
+  pinned rev: all five carry `@[implicit_reducible]` (`HomologicalComplex.lean:36`,
+  `Opposite.lean:73/89/111/155`). Seams are a fix mechanism, not counted debt, so the drop moves no
+  dashboard number — but it is a genuine honest-reduction win, folded into the bump.
+- **A-tail. Redundant closers after seam dissolution.** A now-reducible `sc'` makes some `rw` steps
+  auto-close through their implicit trailing `rfl`, so an explicit `rfl` / `; rfl` after them now
+  errors "No goals to be solved". Deleted in `TateProfiniteSeamZeroDeltaBridgeCompat:176` and
+  `FiniteLayerCupNegOne:600`. And `ShortComplex.cyclesMap_i` now leaves `(shiftedSc'Iso A m).hom.τ₂`
+  trailing — an `eqToHom` between the definitionally-equal objects `shiftedInhomogeneousChains_X`,
+  hence the identity; absorbed via `rw [Category.assoc, show … = 𝟙 _ from rfl, Category.comp_id]` in
+  `DeflationTateNegBridge`.
+- **C. `Rep.norm` is now `End A`.** `def norm : End A` (`Rep/Basic.lean`); the composable morphism
+  is `(norm A).asHom : A ⟶ A` and its underlying map `(norm A).asHom.hom`. Every site that fed
+  `.norm` to `≫` / `.map` / `.hom` gained `.asHom`: `CompatDeflLayerBothProfiniteNegOne:168`,
+  `NaturalityGroupIso:142/157`, `TateDeltaZeroConcrete:772/784/786` (one line rewrapped to the
+  100-char limit).
+- **F. Public-import demotion (Mathlib #43918 / #44512).** Private imports no longer re-export
+  transitively, so a lemma reached only through a private edge disappears. Fix is a direct import:
+  `ShapiroGlue` gained `public import Mathlib.Algebra.Homology.HomologicalComplexAbelian`.
+- **G. `IsAddTorsionFree` → `HasUniqueDiv`.** (Migrated across the rc window and carried through.)
+  `nsmul_right_injective` is a `HasUniqueDiv` field; `Module.isTorsionFree_int_iff_hasUniqueDiv`
+  bridges the predicates; `.hasUniqueDiv` is the transport method.
+
+**Verification.** Full build green (5279 jobs, 0 errors); census `total 0 sorries, 0 axioms`;
+debt-neutral by diff (the only debt-token movement is `implicit_reducible` −5 carriers, and the +2
+line count is the explanatory comment, not new seams — mechanical gate per the "verify before
+claiming" rule: green build **and** upstream attribute confirmed). Branch
+`chore/bump-mathlib-v4.35.0`, **held for review**.
+
+**Take-away:** a point-release can quietly absorb your honest seams — grep the bump diff for
+dropped `implicit_reducible` carriers and confirm each is native upstream before claiming the
+reduction; and a newly-reducible carrier leaves redundant `rfl` closers that only the rebuild finds.
 
 ## C. Cleanup campaigns
 

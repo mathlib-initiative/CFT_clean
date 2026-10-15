@@ -3039,9 +3039,9 @@ theorem primeTorsionFreeDvdOrder_of_free (B : Rep ℤ G) [Module.Free ℤ B.V] :
   intro p hp _
   have : Module.IsTorsionFree ℤ B.V := (Module.Free.chooseBasis ℤ B.V).isTorsionFree
   -- The `•` in `PrimeTorsionFreeDvdOrder` is the raw `ZSMul` action on `B.V` (since the rc3 bump),
-  -- so go through `IsAddTorsionFree`; the `ℤ`-module structures agree (`Subsingleton`).
-  have : IsAddTorsionFree B.V :=
-    Module.isTorsionFree_int_iff_isAddTorsionFree.mp
+  -- so go through `HasUniqueDiv`; the `ℤ`-module structures agree (`Subsingleton`).
+  have : HasUniqueDiv B.V :=
+    Module.isTorsionFree_int_iff_hasUniqueDiv.mp
       (by convert (inferInstance : Module.IsTorsionFree ℤ B.V) using 2; exact Subsingleton.elim _ _)
   have hp0 : (p : ℤ) ≠ 0 := by exact_mod_cast hp.ne_zero
   exact zsmul_right_injective hp0

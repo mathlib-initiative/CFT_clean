@@ -138,11 +138,11 @@ theorem cofinalNonposASideTransportRecon (i : ℤ) (hi : i ≤ 0)
         (hAnoethV.noetherian (@Representation.invariants ℤ _ ↑A _ _ _ A.hV2
           (A.ρ.comp (W.obj : Subgroup G).subtype))) using 2
       exact Subsingleton.elim _ _
-    -- `isTorsionFree_int_iff_isAddTorsionFree` and Mathlib's `IsAddTorsionFree → IsTorsionFree ℤ`
+    -- `isTorsionFree_int_iff_isAddTorsionFree` and Mathlib's `HasUniqueDiv → IsTorsionFree ℤ`
     -- instance are over `AddCommGroup.toIntModule`; the hypotheses are over `A.hV2` (the default
     -- since Mathlib #44219).
-    haveI hATF : IsAddTorsionFree ↑A :=
-      Module.isTorsionFree_int_iff_isAddTorsionFree.mp
+    haveI hATF : HasUniqueDiv ↑A :=
+      Module.isTorsionFree_int_iff_hasUniqueDiv.mp
         (by convert
             (inferInstance : Module.IsTorsionFree ℤ A) using 2; exact Subsingleton.elim _ _)
     haveI hTFA : Module.IsTorsionFree ℤ ↑A :=

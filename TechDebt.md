@@ -7589,6 +7589,49 @@ entries to the live path; a tree-wide `remap_annotations.py`-style pass would cl
   a pin bump** — §G5's old-pin skip of `HomLayerFinGenRep` survived the master bump unchanged. See
   [[implicit-reducible-honest-seam]], [[verify-debt-reduction-before-claiming]].
 
+### G7. L1-tail + L2 DEAD-flag sweep — **1 genuine reduction** (an L2 simp-tail), L1 now fully scanned, `respectTransparency` 566→565 (branch `debt/g7-l1l2-deadflag`, stacked on §G6, **HELD for review**, 2026-10-15)
+
+- **Why this pass — climbing the sweep one level up.** §G6 drained the L0 `respectTransparency` frontier and banked the
+  one free L1 win among the top-10 L1 modules. This pass continues the same DEAD-flag sweep over the **remaining
+  unscanned frontier**: the **L1 tail** (4 modules: `HomologyIndIsoBaseCoinvariants`, `NormSnake`,
+  `LongExactSequence`, `TotalComplexQuasiIso`) and **all of L2** (6 modules: `TateCohomologyZeroNat`,
+  `CompleteResolutionTateBridge`, `CompleteStandardComplexRelabelIso`, `DimensionShift`, `ShapiroGlue`,
+  `TateConnectingReprNegTwo`). The scanner deadtested **29 `respectTransparency` flags** (144 s).
+- **Yield: 1 DEAD, gate-confirmed HONEST.** `CompleteResolutionTateBridge::diagonalSuccIsoFree_hom_single` (L2,
+  **simp-tail**) — RETIRED. The flag-free proof closes with a reducible-native terminal `simp`; gate verdict
+  **HONEST, floor = reducible** ("`rw`/`simp` match + close at reducible, so the flag was genuinely dead"). This is
+  the degree-0 `single`-computation for `Rep.diagonalSuccIsoFree`; the flag line sat above a retired-`maxHeartbeats`
+  comment + `omit [Fintype H] in`, both kept. **simp-tail joins rw-tail as a trustworthy free-win shape** (both
+  reducible-native), confirmed HONEST on the first probe — exactly as the shape tag predicted.
+- **The other 28 flags: load-bearing, seam-candidate, or unclassifiable — none free.**
+  - **23 LOAD-BEARING.** Among them **5 rw-tail SEAM CANDIDATES** where a reducible seam *might* be manually
+    introducible (NOT a free removal — needs a hand-built `with_reducible`-closing rewrite):
+    `CompleteResolutionTateBridge::tateComplexStandardXIso_comm_seam`,
+    `TotalComplexQuasiIso::{outerTruncStepTotalSES_δ_eq_homologyMap_φ, singleColumnKerIncl_comp_truncLEProj}`,
+    `ShapiroGlue::{groupCohomologyIso_inv_naturality_general, map_eq_groupCohomologyIso}`. These are the tracked
+    next **manual** lever, not part of this PR.
+  - **5 anchor/extraction-failed** (scanner could not isolate the decl/proof — `single`-notation ambiguity or a
+    multi-decl flag): `CompleteResolutionTateBridge::tateComplexStandardHomIso_naturality_f_ofNat`,
+    `TotalComplexQuasiIso::singleColumnKerIncl`, `ShapiroGlue::{barChangeOfGroupComp_comm,
+    barResolution_augmentation_single}`, `DimensionShift::exact`. Left for manual classification.
+- **L1 is now fully scanned** (top-10 in §G6 + this 4-module tail = all 14 L1 flagged modules); **L2 is fully
+  scanned** (all 6). Combined free yield climbing the frontier: **L0 = 0, L1 = 1, L2 = 1** — the mechanical
+  free-removal seam is genuinely draining as we climb. The next lever is either the **5 rw-tail seam candidates**
+  (manual `with_reducible`-seam introduction) or the untouched **`erw` track** (235).
+- **Honesty gate.** `check_debt_honesty.py --base 6102ec746 --head <probe>` → **1 HONEST, 0 not-HONEST, exit 0**
+  ("flag-free proof closes with a reducible-native terminal (`simp`)"). [[verify-debt-reduction-before-claiming]].
+- **Verification.** Full-tree `lake build` green (**5281 jobs**, baseline unchanged); `sorry_check.py --list` →
+  `total 0 sorries, 0 axioms`.
+- **Dashboard + ledger moved with the PR** (`generate.py`-authoritative). **Genuine reduction, −1 flag:**
+  `respectTransparency` **566 → 565**, total `set_options` **761 → 760**, strict total **996 → 995**, medium-severity
+  **405 → 404** (the retired flag was decl-scoped `… in`). SHA stamp recorded on the dashboard commit.
+- **Lessons.** (1) **simp-tail DEAD is as trustworthy as rw-tail** — both are reducible-native terminals; the gate
+  confirmed it HONEST first try. (2) The free-win rate falls as the sweep climbs dependency levels (0→1→1), so the
+  remaining `respectTransparency` reduction is now dominated by **manual seam-introduction**, not mechanical removal.
+  (3) Pass exact repo-relative `.lean` paths to the scanner — a dotted module name like `…ContCohomology.NormSnake`
+  substring-matches siblings (`NormSnakeSeamMorphism`, …) and the resolver aborts the batch. See
+  [[implicit-reducible-honest-seam]], [[verify-debt-reduction-before-claiming]].
+
 ---
 
 ## Maintenance protocol

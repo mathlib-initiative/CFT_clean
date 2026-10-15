@@ -12,7 +12,7 @@ public import Mathlib.Algebra.Group.Equiv.TypeTags
 public import Mathlib.Topology.Algebra.Group.Basic
 public import Mathlib.Algebra.Group.MinimalAxioms
 public import Mathlib.Topology.Algebra.OpenSubgroup
-public import Mathlib.Topology.Separation.Profinite
+public import Mathlib.Topology.Separation.Regular
 public import Mathlib.Topology.Homeomorph.Lemmas
 
 /-!
@@ -1651,8 +1651,8 @@ private theorem exists_openSubgroup_inf_eq_one
     (N : Subgroup E) (hN : (N : Set E).Finite) :
     ∃ U : OpenSubgroup E, ∀ x ∈ U, x ∈ N → x = 1 := by
   have hVopen : IsOpen ((N : Set E) \ {1})ᶜ := hN.sdiff.isClosed.isOpen_compl
-  obtain ⟨V, ⟨h1V, hVclopen⟩, hVsub⟩ :=
-    (nhds_basis_clopen (1 : E)).mem_iff.mp (hVopen.mem_nhds (by simp))
+  obtain ⟨V, ⟨hVclopen, h1V⟩, hVsub⟩ :=
+    (nhds_basis_isClopen (1 : E)).mem_iff.mp (hVopen.mem_nhds (by simp))
   obtain ⟨U, hU⟩ := IsTopologicalGroup.exist_openSubgroup_sub_clopen_nhds_of_one hVclopen h1V
   exact ⟨U, fun x hxU hxN ↦ of_not_not fun hx ↦ hVsub (hU hxU) ⟨hxN, hx⟩⟩
 

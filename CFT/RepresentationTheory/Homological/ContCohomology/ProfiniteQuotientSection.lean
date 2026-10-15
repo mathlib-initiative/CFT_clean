@@ -176,7 +176,7 @@ This is the genuinely local part of the covering argument — separating the
 finite fibre `π⁻¹({s b₀})` in the Hausdorff space `G ⧸ S'`, choosing the sheet
 through a chosen preimage of `s b₀`, and shrinking to a clopen using the clopen
 basis of the profinite base `G ⧸ H` (`t2Space_quotient`,
-`totallyDisconnectedSpace_quotient`, `nhds_basis_clopen`). The global section is
+`totallyDisconnectedSpace_quotient`, `nhds_basis_isClopen`). The global section is
 then glued from these local lifts over a finite clopen partition in
 `exists_section_lift`. -/
 -- blueprint.tex foundations:ind-acyclic (local finite-fibre lift on a clopen)

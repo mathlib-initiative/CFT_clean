@@ -133,7 +133,7 @@ theorem isInduced_res_modP_freeResKernel
       (hshift (n + 1) hn1)
   -- `p·(R/pR) = 0` and `P` is a `p`-group, so `R/pR` is induced over `P`
   -- (triviality:p-elementary at degree `q = n+1`).
-  refine groupCohomology.isInduced_of_isPGroup_of_pSMul_eq_zero p P.isPGroup'
+  refine groupCohomology.isInduced_of_isPGroup_of_pSMul_eq_zero p P.isPGroup
     (Rep.res (P : Subgroup G).subtype (groupCohomology.modP R p)) ?_ ⟨n + 1, hmodP_zero⟩
   exact fun a => by exact_mod_cast groupCohomology.smul_modP_eq_zero R p a
 

@@ -1,6 +1,6 @@
 # Technical debt — live summary
 
-Generated **2026-10-15** at `478b6b505` · interactive dashboard: `dashboard/index.html` in your checkout (self-contained — just open it in a browser) · playbook, ledger & log: [`TechDebt.md`](../TechDebt.md)
+Generated **2026-10-15** at `7ddd108d3` · interactive dashboard: `dashboard/index.html` in your checkout (self-contained — just open it in a browser) · playbook, ledger & log: [`TechDebt.md`](../TechDebt.md)
 
 > This file is regenerated together with the dashboard (`python3 dashboard/generate.py`); GitHub renders it for everyone with read access.
 
@@ -9,16 +9,16 @@ Generated **2026-10-15** at `478b6b505` · interactive dashboard: `dashboard/ind
 | class | open | files |
 |---|---:|---:|
 | change *(soft)* | 1696 | 428 |
-| respectTransparency | 567 | 242 |
+| respectTransparency | 566 | 242 |
 | erw | 235 | 55 |
 | linter | 143 | 63 |
 | maxHeartbeats | 34 | 25 |
 | maxRecDepth | 15 | 13 |
 | synth maxHeartbeats | 2 | 2 |
 | other | 1 | 1 |
-| **total (strict)** | **997** | **317** |
+| **total (strict)** | **996** | **317** |
 
-Severity: 406 medium · 591 low · 1696 soft
+Severity: 405 medium · 591 low · 1696 soft
 
 *soft = recommended cleanup, not strict debt (`change` restates a goal up to defeq); excluded from the strict total.*
 
@@ -172,7 +172,7 @@ Level 0 imports no debt-carrying file; fix those first (blast = transitive impor
 | 0 | `RepresentationTheory.Homological.ContCohomology.HomologyBarResolutionBridge` | 10 | 197 | — |
 | 0 | `RepresentationTheory.Homological.ContCohomology.Cup.HomLayerFinGenRep` | 7 | 107 | — |
 | 1 | `RepresentationTheory.Homological.TateCohomology.Induced` | 23 | 1040 | Tate |
-| 1 | `RepresentationTheory.Homological.TateCohomology.CompleteStandardComplexContractible` | 3 | 978 | StandardResolution |
+| 1 | `RepresentationTheory.Homological.TateCohomology.CompleteStandardComplexContractible` | 2 | 978 | StandardResolution |
 | 1 | `RepresentationTheory.Homological.TateCohomology.TateGroupIso` | 5 | 974 | Tate |
 | 1 | `RepresentationTheory.Homological.TateCohomology.CompleteResolutionSeamNorm` | 1 | 968 | StandardResolution |
 | 1 | `RepresentationTheory.Homological.TateCohomology.CompleteStandardBarComparison` | 1 | 618 | StandardResolution |

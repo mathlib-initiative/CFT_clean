@@ -85,7 +85,6 @@ lemma uncurry_unitIsoSelf_inv {C : Type*} [Category C] [MonoidalCategory C]
     all_goals rfl
   rw [h, uncurry_curry]
 
-set_option backward.isDefEq.respectTransparency false in
 omit [Finite H] in
 /-- **The coaugmentation equals the standard-cochain augmentation.**  Both
 `completeCoseam k H` and `standardAug (Rep.trivial k H k)` are the `k`-linear

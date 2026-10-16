@@ -7540,6 +7540,55 @@ entries to the live path; a tree-wide `remap_annotations.py`-style pass would cl
   so multi-carrier seams are gate-decidable. See [[implicit-reducible-honest-seam]],
   [[verify-debt-reduction-before-claiming]].
 
+### G6. Master-bump frontier re-scan — **1 genuine reduction** (one L1 rw-tail), **2 scanner-DEAD exact-tails gate-caught as HIDING**, `respectTransparency` 567→566 (branch `debt/g6-deadflag-sweep`, **HELD for review**, 2026-10-15)
+
+- **Why this pass — a post-pin-bump re-scan of the frontier.** The master-HEAD bump (§B6, PR #48, pin
+  `56a005855e`→`b5d0cc06b3`) can change carrier reducibility, so a flag that was load-bearing on the old pin can go
+  genuinely dead on the new one. This pass re-ran the reducibility-ranked seam scanner over the **complete Level-0
+  `respectTransparency` frontier** (13 modules, excluding `Tate` and `HomologyBarResolutionBridge` per standing
+  policy) and the **top-10 Level-1** modules. Yield: **3 scanner-DEAD candidates** (1 L0 + 2 L1); everything else
+  LOAD-BEARING, a known hiding trap (`DiagonalHomEquivComp`, §G4/§G5-deferred), or anchor-unclassifiable (entangled
+  `private` siblings).
+- **The split is the finding — the honesty gate turned 3 scanner-DEAD into 1 retire + 2 keep.** The scanner's DEAD tag
+  is the *old variant-B deadtest* ("builds without the flag at default") — a **filter, not a verdict**. The gate's
+  `with_reducible exact` probe (the Edison 2026-10-13 honesty bar) is the arbiter, and the shape-tags predicted the
+  outcome exactly: the lone **rw-tail** was HONEST; both **exact-tails** were HIDING.
+  1. **`CompleteStandardComplexContractible::completeCoseam_eq_standardAug` (L1) — RETIRED, rw-tail.** Flag-free proof
+     closes with a reducible-native terminal `rw [MonoidalClosed.uncurry_pre_app, uncurry_unitIsoSelf_inv]`; gate
+     verdict **HONEST, floor = reducible** (`rw`/`simp` match + close at reducible, so the flag was genuinely dead on
+     the new pin). The one real reduction this pass.
+  2. **`HomLayerFinGenRep::layerHomFixedRepIso_compat_apply` (L0) — KEPT, HIDING (re-confirms §G5's skip).** Terminal
+     `exact layerHomFwd_apply M C V hVfix φ m` closes **only at DEFAULT** (fails `with_reducible` C). Dropping the flag
+     merely relocates the *same* diamond crossing into the default-transparency `exact`, even though the proof is
+     byte-identical — the §G1 hiding trap. §G5 skipped this decl on the old pin as "a DEAD `exact`-tail (the §G1
+     hiding trap)"; the bump did **not** free it. Flag + its load-bearing comment restored (annotation `upstream`).
+  3. **`DiagonalDifferential::termIso_d_seam` (L1) — KEPT, HIDING.** A declared `upstream` seam
+     (PORT_STANDARD rule 4, task `port-slab-02-fix-3`): terminal
+     `exact Rep.inv_hom_apply (e := Rep.ofMulActionDualIso …) (x := V)` closes **only at DEFAULT** (fails
+     `with_reducible` C). The scanner flagged it DEAD (green build) but the gate certifies the crossing is real. Flag
+     retained; already annotated `upstream` in-code + `dashboard/annotations.json`.
+- **L0 `respectTransparency` free-reduction yield is now EXHAUSTED.** This pass closed the complete L0 scan: the sole
+  scanner-DEAD L0 flag is a certified hiding trap, and every other L0 flag is a documented-upstream / Mathlib-grade
+  seam (e.g. `TateCohomology Zero`'s `moduleCatLeftHomologyData` crossings, `cause: upstream`) or a §G5
+  proven-genuine-default. Further `respectTransparency` reduction now moves **up a dependency level** (this PR banks
+  the one L1 free win) or **waits on the upstream `@[implicit_reducible]` proposals** (§G4/§G5 carrier list).
+- **Honesty gate — 1 HONEST, 2 HIDING, then exit 0 on the finalized tree.** `check_debt_honesty.py --base 6315cfbb2`
+  over the 3-candidate probe → **1 HONEST (`completeCoseam_eq_standardAug`), 2 HIDING**, exit 1 (BLOCK). The two HIDING
+  flags were restored; the finalized single-removal tree re-gates to **1 HONEST, 0 not-HONEST, exit 0**. A green build
+  on the 2 HIDING removals is exactly the false signal the gate exists to catch — [[verify-debt-reduction-before-claiming]].
+- **Verification.** Full-tree `lake build` green (**5281 jobs**, baseline unchanged); `sorry_check.py --list` →
+  `total 0 sorries, 0 axioms`.
+- **Dashboard + ledger moved with the PR** (`generate.py`-authoritative). **Genuine reduction, −1 flag:**
+  `respectTransparency` **567 → 566**, total `set_options` **762 → 761**, strict total **997 → 996**, medium-severity
+  **406 → 405** (the retired flag was decl-scoped `… in`, file-level stays 0). The two HIDING flags are unchanged
+  (restored), so they add zero net census. SHA stamp recorded on the dashboard commit.
+- **Lessons.** (1) A post-pin-bump re-scan **is** worth running — the bump genuinely freed one flag — but the free-win
+  rate is low and dominated by **false DEADs**: 2 of 3 scanner-DEAD candidates were hiding. (2) **exact-tail DEAD ≈
+  hiding** until the gate's `with_reducible exact` says otherwise; **rw-tail DEAD is the trustworthy free win**. The
+  scanner's shape tag is the triage signal, the gate is the verdict. (3) A certified hiding trap **stays hiding across
+  a pin bump** — §G5's old-pin skip of `HomLayerFinGenRep` survived the master bump unchanged. See
+  [[implicit-reducible-honest-seam]], [[verify-debt-reduction-before-claiming]].
+
 ---
 
 ## Maintenance protocol

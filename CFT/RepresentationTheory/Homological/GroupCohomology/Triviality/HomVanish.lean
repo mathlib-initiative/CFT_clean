@@ -214,7 +214,7 @@ theorem isZero_tateCohomology_ihom_freeResKernel_one
       CategoryTheory.Functor.map_id, CategoryTheory.Functor.map_id, CategoryTheory.Functor.map_id]
   rw [hαeq] at hepi
   -- `#P = p^r` since `P` is a `p`-group, and `#P` annihilates `Ĥ¹(P, -)`.
-  obtain ⟨r, hr⟩ := P.isPGroup'.exists_card_eq
+  obtain ⟨r, hr⟩ := P.isPGroup.exists_card_eq
   refine isZero_of_epi_nsmul_id_of_pow_smul_eq_zero (r := r) hepi fun x => ?_
   rw [← hr, Nat.card_eq_fintype_card]
   exact TateCohomology.card_smul_tateCohomology S_P.X₂ 1 x

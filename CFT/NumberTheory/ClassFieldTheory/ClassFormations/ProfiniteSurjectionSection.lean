@@ -6,7 +6,7 @@ Authors: CFT contributors
 module
 
 public import Mathlib.Topology.Algebra.Group.Basic
-public import Mathlib.Topology.Separation.Profinite
+public import Mathlib.Topology.Separation.Regular
 public import Mathlib.Topology.Algebra.OpenSubgroup
 
 /-!

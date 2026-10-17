@@ -49,7 +49,6 @@ isos and the direction the complete-resolution comparison consumes.
 
 -- Route P (gate p15-finite-refactor-1-6-1): tier defs keep [Fintype]; supply it
 -- automatically from the [Finite] binders below at the tier boundary.
-attribute [local instance] Fintype.ofFinite
 
 open CategoryTheory
 
@@ -60,6 +59,7 @@ namespace TateCohomology
 variable {k : Type u} [CommRing k] {G₁ G₂ : Type u} [Group G₁] [Group G₂]
 variable [Finite G₁] [DecidableEq G₁] [Finite G₂] [DecidableEq G₂]
 
+attribute [local instance] Fintype.ofFinite in
 /-- The augmentation covector `ε_G = (completeAugmentation k G).hom.toLinearMap`
 (the sum-of-coordinates functional on `X₀ = k[G]`) is `Module.Basis.toDual`
 (dual-basis map for `Finsupp.basisSingleOne`) applied to the **norm element**
@@ -93,6 +93,7 @@ lemma completeAugmentation_toLinearMap_eq_toDual
           (∑ s : Fin 1 → G, MonoidAlgebra.single s 1) (MonoidAlgebra.single j 1)
   rw [hL, hR]
 
+attribute [local instance] Fintype.ofFinite in
 /-- The **all-ones vector** `∑_c single c 1 ∈ k[Fin 1 → G]` (the sum of all
 standard basis vectors), the self-dual counterpart of the augmentation covector
 `ε = ∑_s δ_s` under `Rep.ofMulActionDualIso`. -/
@@ -117,6 +118,7 @@ theorem toDual_allOnes {G : Type u} [Group G] [Finite G] [DecidableEq G] :
   rw [allOnes]
   exact (completeAugmentation_toLinearMap_eq_toDual G).symm
 
+attribute [local instance] Fintype.ofFinite in
 /-- The degree-`0` reindexing `resDiagCongr e 1` (i.e. `lmapDomain (relabelPi e 1)`)
 carries the all-ones vector for `G₂` onto the all-ones vector for `G₁`, since it
 reindexes the standard basis along the bijection `relabelPi e 1`. -/
@@ -126,6 +128,7 @@ theorem lmapDomain_allOnes (e : G₁ ≃* G₂) :
   simp only [MonoidAlgebra.mapDomainLinearMap_single]
   exact Equiv.sum_comp (relabelPi e 1) (fun t => MonoidAlgebra.single t (1 : k))
 
+attribute [local instance] Fintype.ofFinite in
 /-- **The relabeled dual of the augmentation is the augmentation.**  The
 degree-`(-1)` reindexing `resDualDiagCongr e 0` (the `k`-linear transpose of the
 degree-`0` reindexing through the self-duality `dualStandardComplex_xIso`) carries
@@ -151,6 +154,7 @@ theorem resDualDiagCongr_augmentation (e : G₁ ≃* G₂) :
   change (Rep.ofMulActionDualIso (Fin 1 → G₁)).hom.hom (allOnes k G₁) = _
   rw [Rep.ofMulActionDualIso_hom_hom_apply, toDual_allOnes]
 
+attribute [local instance] Fintype.ofFinite in
 /-- **Norm-covector transport.**  The negative-half degree-`0` reindexing
 `resDualDiagCongr e 0` carries the `G₂`-augmentation covector `ε_{G₂}` onto the
 `G₁`-augmentation covector `ε_{G₁}`.  Expressing each covector as `toDual` of the
@@ -162,6 +166,7 @@ lemma relabelCompleteSeamSquare_norm_covector (e : G₁ ≃* G₂) :
       = (completeAugmentation k G₁).hom.toLinearMap :=
   resDualDiagCongr_augmentation e
 
+attribute [local instance] Fintype.ofFinite in
 /-- **Norm-seam invariance under relabeling.**  The positive-half degree-`0`
 reindexing `resDiagCongr e 1` carries the `G₁`-norm seam `∂₀ = ε ≫ μ` onto the
 `e`-transport of the `G₂`-norm seam, landing in the negative-half degree-`0`
@@ -274,6 +279,7 @@ private theorem completeCoseam_one {G : Type u} [Group G] [Finite G] :
     (completeCoseam k G).hom.toLinearMap (1 : k) = (completeAugmentation k G).hom.toLinearMap := by
   rw [completeCoseam_hom_smul_augmentation, one_smul]
 
+attribute [local instance] Fintype.ofFinite in
 /-- **Coaugmentation covering square.**  The degree-`(-1)` component
 `(relabelDualStandardComplexHom e).f 0 = (resDualDiagCongr e 0).hom` of the
 relabel chain iso carries the `e`-transport of the `G₂`-coaugmentation onto the
@@ -301,6 +307,7 @@ theorem relabelCompleteCoaugmentationSquare (e : G₁ ≃* G₂) :
     = (resDualDiagCongr e 0).hom.hom.toLinearMap ((completeCoseam k G₂).hom.toLinearMap (1 : k))
   rw [completeCoseam_one, completeCoseam_one, resDualDiagCongr_augmentation]
 
+attribute [local instance] Fintype.ofFinite in
 /-- **The group-relabeling chain map of the complete standard resolution.**  For a
 group isomorphism `e : G₁ ≃* G₂`, the positive-half reindexing maps
 (`resDiagCongr e (n+1)`) and the negative-half reindexing maps
@@ -329,10 +336,12 @@ noncomputable def relabelCompleteStandardComplexHom (e : G₁ ≃* G₂) :
 @[simp] lemma relabelCompleteStandardComplexHom_f_ofNat (e : G₁ ≃* G₂) (n : ℕ) :
     (relabelCompleteStandardComplexHom (k := k) e).f n = (relabelStandardComplexHom e).f n := rfl
 
+attribute [local instance] Fintype.ofFinite in
 @[simp] lemma relabelCompleteStandardComplexHom_f_negSucc (e : G₁ ≃* G₂) (n : ℕ) :
     (relabelCompleteStandardComplexHom (k := k) e).f (.negSucc n)
       = (relabelDualStandardComplexHom e).f n := rfl
 
+attribute [local instance] Fintype.ofFinite in
 instance relabelCompleteStandardComplexHom_f_isIso (e : G₁ ≃* G₂) (i : ℤ) :
     IsIso ((relabelCompleteStandardComplexHom (k := k) e).f i) := by
   rcases i with (n | n)
@@ -343,6 +352,7 @@ instance relabelCompleteStandardComplexHom_isIso (e : G₁ ≃* G₂) :
     IsIso (relabelCompleteStandardComplexHom (k := k) e) :=
   HomologicalComplex.Hom.isIso_of_components _
 
+attribute [local instance] Fintype.ofFinite in
 /-- **The group-relabeling chain isomorphism of the complete standard resolution.**
 For a group isomorphism `e : G₁ ≃* G₂`, an isomorphism of
 `ChainComplex (Rep k G₁) ℤ`
@@ -364,6 +374,7 @@ attribute [implicit_reducible] relabelCompleteStandardComplex
 @[simp] lemma relabelCompleteStandardComplex_hom_f_ofNat (e : G₁ ≃* G₂) (n : ℕ) :
     (relabelCompleteStandardComplex (k := k) e).hom.f n = (relabelStandardComplexHom e).f n := rfl
 
+attribute [local instance] Fintype.ofFinite in
 @[simp] lemma relabelCompleteStandardComplex_hom_f_negSucc (e : G₁ ≃* G₂) (n : ℕ) :
     (relabelCompleteStandardComplex (k := k) e).hom.f (.negSucc n)
       = (relabelDualStandardComplexHom e).f n := rfl

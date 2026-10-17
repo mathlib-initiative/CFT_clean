@@ -68,8 +68,6 @@ circular route), so the hard constraint inherited from the parent is respected.
 
 @[expose] public section
 
-attribute [local instance] Fintype.ofFinite
-
 open CategoryTheory
 
 -- `DecidableEq G` is consumed only inside the proofs (through the standard-resolution

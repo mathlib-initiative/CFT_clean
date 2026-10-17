@@ -31,7 +31,6 @@ fields of `completeStandardResolution` (CompleteResolutionInstances.lean).
 
 -- Route P (gate p15-finite-refactor-1-6-1): tier defs keep [Fintype]; supply it
 -- automatically from the [Finite] binders below at the tier boundary.
-attribute [local instance] Fintype.ofFinite
 
 open CategoryTheory MonoidalCategory MonoidalClosed
 open scoped TensorProduct

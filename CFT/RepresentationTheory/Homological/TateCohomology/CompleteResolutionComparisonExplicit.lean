@@ -77,7 +77,6 @@ written formula on generators,
 -- Route P (gate p15-finite-refactor-1-2-gate): tier defs keep [Fintype]; supply it
 -- automatically from the [Finite] binders below at the tier boundary
 -- (Fintype.ofFinite; proof-irrelevance defeq).
-attribute [local instance] Fintype.ofFinite
 
 open CategoryTheory Finsupp Rep
 
@@ -352,6 +351,7 @@ lemma fNegMid_hom_single_not_mem (c : Fin 1 → G) (h : c 0 ∉ H) :
   refine Finsupp.single_eq_of_ne fun hEq => ?_
   exact h (by rw [← congrFun hEq 0]; exact (e 0).2)
 
+attribute [local instance] Fintype.ofFinite in
 /-- The **degree `-1` comparison component** `fNeg (-1) : P.complex.X (-1) ⟶ Q.complex.X (-1)` on
 the dual/norm presentation, the identity-coset evaluation transported through the self-duality
 identifications `dualStandardComplex_xIso` on the two sides.
@@ -364,6 +364,7 @@ noncomputable def fNegNegOne :
     ≫ fNegMid H
     ≫ (dualStandardComplex_xIso k ↥H 0).inv
 
+attribute [local instance] Fintype.ofFinite in
 /-- Fully general trailing-morphism factorization of `fNegNegOne`.  For *any* morphism `q` out of
 the `↥H`-side dual object `(dualStandardComplex k ↥H).X 0` (definitionally the codomain of
 `fNegNegOne`), postcomposition distributes onto the definitional body
@@ -388,6 +389,7 @@ lemma fNegMid_dualXIso_inv_hom_cancel :
       = fNegMid H := by
   rw [Iso.inv_hom_id, Category.comp_id]
 
+attribute [local instance] Fintype.ofFinite in
 /-- Postcomposing the degree-`(-1)` comparison component `fNegNegOne` with the
 `↥H`-side self-duality forward map cancels the `↥H`-side inverse, leaving the
 identity-coset evaluation `fNegMid` (transported only on the `G` side). -/
@@ -397,6 +399,7 @@ lemma fNegNegOne_comp_dualXIso_hom :
       = (Rep.resFunctor H.subtype).map (dualStandardComplex_xIso k G 0).hom ≫ fNegMid H := by
   rw [fNegNegOne_comp_gen, fNegMid_dualXIso_inv_hom_cancel]
 
+attribute [local instance] Fintype.ofFinite in
 /-- Generalized trailing-morphism form of `fNegNegOne_comp_dualXIso_hom`: postcomposing
 `fNegNegOne` with `(dualStandardComplex_xIso).hom ≫ p` cancels the `↥H`-side self-duality,
 leaving `res(dualXIso_G.hom) ≫ fNegMid ≫ p`.  Proved, like `fNegNegOne_comp_dualXIso_hom`, by
@@ -410,6 +413,7 @@ lemma fNegNegOne_comp_dualXIso_hom_comp {W : Rep k ↥H}
       = (Rep.resFunctor H.subtype).map (dualStandardComplex_xIso k G 0).hom ≫ fNegMid H ≫ p := by
   rw [fNegNegOne_comp_gen, fNegMid_dualXIso_inv_hom_cancel_assoc]
 
+attribute [local instance] Fintype.ofFinite in
 set_option backward.isDefEq.respectTransparency false in
 /-- Norm-element characterization of the coaugmentation on the dual presentation: the
 coaugmentation `μ : k ⟶ X₋₁` followed by the self-duality `dualStandardComplex_xIso` sends
@@ -440,6 +444,7 @@ private lemma coaug_dualXIso_one (Γ : Type u) [Group Γ] [Finite Γ] [Decidable
   rw [completeStandardComplex.coaugmentation]
   exact key
 
+attribute [local instance] Fintype.ofFinite in
 /-- Public form of `coaug_dualXIso_one` (the coaugmentation followed by the self-duality sends
 `1` to the norm element), for downstream comparison maps such as the inclusion-induced lift of
 `CompleteResolutionRestrictedLift`. -/
@@ -450,6 +455,7 @@ lemma coaugXIso_one (Γ : Type u) [Group Γ] [Finite Γ] [DecidableEq Γ] :
           (MonoidAlgebra.single (fun _ => (1 : Γ)) 1) :=
   coaug_dualXIso_one Γ
 
+attribute [local instance] Fintype.ofFinite in
 /-- One-coordinate counting identity: exactly one group element `x` satisfies
 `x • (fun _ => 1) = t`, so the boolean sum over the group is `1`. -/
 private lemma sum_ite_const_eq (Γ : Type u) [Group Γ] [Finite Γ] [DecidableEq Γ]
@@ -464,6 +470,7 @@ private lemma sum_ite_const_eq (Γ : Type u) [Group Γ] [Finite Γ] [DecidableEq
   simp
 
 omit [DecidableEq G] in
+attribute [local instance] Fintype.ofFinite in
 /-- The identity-coset evaluation carries the `G`-norm element to the `↥H`-norm element: this is
 the computational core of coaugmentation compatibility. -/
 private lemma fNegMid_norm :

@@ -64,7 +64,6 @@ universe u
 -- Route P (p15-finite-refactor-1): hypothesis-binder [Fintype G]->[Finite G];
 -- the enumeration required by the Tate APIs is supplied locally via
 -- Fintype.ofFinite (proof-irrelevance defeq).
-attribute [local instance] Fintype.ofFinite
 
 variable {k G : Type u} [CommRing k] [Group G] [Finite G] [DecidableEq G]
 
@@ -156,6 +155,7 @@ theorem groupHomologyδ_π_reduceCycle
   rw [hsrc, htgt]
   exact hδ
 
+attribute [local instance] Fintype.ofFinite in
 /-- **Class-level Tate connecting-map identity at general negative degree**
 (blueprint.tex `cup:tate-explicit` Prop. 2.14 case `p ≤ -2`;
 `foundations:dim-shift`).  The abstract Tate connecting homomorphism
@@ -320,6 +320,7 @@ theorem groupHomologyδ_π_reduceCycle_canon (A : Rep k G) (n : ℕ)
 
 set_option backward.isDefEq.respectTransparency false in
 omit hS in
+attribute [local instance] Fintype.ofFinite in
 /-- **Section-FREE class-level Tate connecting-map identity at general negative
 degree** (blueprint.tex `cup:tate-explicit` Prop. 2.14 case `p ≤ -2`;
 `foundations:dim-shift`; route-(i) decision `PP-ROUTE-CANONICAL-DECISION.md`,

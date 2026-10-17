@@ -29,8 +29,6 @@ is a thin re-indexing of the strictly-negative-range comparison
 
 @[expose] public section
 
-attribute [local instance] Fintype.ofFinite
-
 open CategoryTheory CategoryTheory.Limits
 
 namespace ContinuousCohomology
@@ -39,6 +37,7 @@ universe u
 
 variable {k G : Type u} [CommRing k] [Group G] [Finite G]
 
+attribute [local instance] Fintype.ofFinite in
 /-- **`tateNegIsoHomology` intertwines `TateCohomology.δ` with `groupHomology.δ`.**
 
 For `S : ShortComplex (Rep k G)` short exact, `i ≤ -3` written `i = -(n + 1)`

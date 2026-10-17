@@ -39,8 +39,6 @@ linear map.
 
 @[expose] public section
 
-attribute [local instance] Fintype.ofFinite
-
 open CategoryTheory Rep Representation groupCohomology groupHomology
 open TateCohomology
 
@@ -50,6 +48,7 @@ universe u
 
 variable {k : Type u} [CommRing k] {G : Type u} [Group G] [Finite G]
 
+attribute [local instance] Fintype.ofFinite in
 /-- **The underlying linear map of a coefficient map `f : A ⟶ B` intertwines the
 norm endomorphisms.**  `f (N_G y) = N_G (f y)`: sum `f`'s `G`-equivariance
 (`hom_comm_apply`) over `G`. -/
@@ -78,6 +77,7 @@ lemma coeffMap_coinvariantsKer_le {A B : Rep k G} (f : A ⟶ B) :
   rw [heq]
   exact Representation.Coinvariants.sub_mem_ker g (f.hom y)
 
+attribute [local instance] Fintype.ofFinite in
 /-- **The norm-kernel map induced by a coefficient map `f : A ⟶ B`.**  The
 underlying linear map of `f` sends the norm kernel `{}_{N_G}A` into `{}_{N_G}B`
 (norm-compatibility, `coeffMap_hom_norm`), giving a `k`-linear map
@@ -94,10 +94,12 @@ noncomputable def coeffMapNormKer {A B : Rep k G} (f : A ⟶ B) :
       rw [LinearMap.mem_ker, ← coeffMap_hom_norm]
       simp only [Submodule.subtype_apply, hx, map_zero])
 
+attribute [local instance] Fintype.ofFinite in
 @[simp]
 lemma coeffMapNormKer_coe {A B : Rep k G} (f : A ⟶ B) (x : normKer A) :
     (coeffMapNormKer f x : B.V) = f.hom (x : A.V) := rfl
 
+attribute [local instance] Fintype.ofFinite in
 /-- **`Submodule.mapQ` well-definedness for the degree-`(-1)` bridge.**  The
 norm-kernel map `coeffMapNormKer f` carries the augmentation part
 `(I_G A).comap {}_N A` into `(I_G B).comap {}_N B`, so it descends to the
@@ -113,6 +115,7 @@ lemma coeffMapNormKer_augmentation_le {A B : Rep k G} (f : A ⟶ B) :
     coeffMapNormKer_coe]
   exact coeffMap_coinvariantsKer_le f hx
 
+attribute [local instance] Fintype.ofFinite in
 open groupHomology in
 /-- **Degree-`(-1)` component of the coefficient Tate chain map.**  Through
 `chainsIso₀`, the degree-`(-1)` component of `tateComplex.map f` (the
@@ -126,6 +129,7 @@ lemma tateComplex_map_f_negOne {A B : Rep k G} (f : A ⟶ B) :
   rw [hf]
   erw [groupHomology.chainsMap_f_0_comp_chainsIso₀]
 
+attribute [local instance] Fintype.ofFinite in
 /-- **Degree-`(-1)` coefficient-naturality bridge (conjugated `mapQ` form).**  For
 `A B : Rep k G` and `f : A ⟶ B`, the degree-`(-1)` Tate map
 `(_root_.tateCohomologyFunctor (-1)).map f`, conjugated through the modified-homology

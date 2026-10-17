@@ -49,8 +49,6 @@ This feeds the commuting-square lemma of `finrec-3-2-1-3-1-1-2`.
 
 @[expose] public section
 
-attribute [local instance] Fintype.ofFinite
-
 open CategoryTheory CategoryTheory.Limits groupCohomology
 
 namespace TateCohomology
@@ -59,6 +57,7 @@ universe u
 
 variable {k G : Type u} [CommRing k] [Group G] [Finite G]
 
+attribute [local instance] Fintype.ofFinite in
 /-- A morphism of representations commutes with the norm `N_G` on elements
 (the elementwise form of `Rep.norm_comm`). -/
 lemma repHom_norm_apply {A B : Rep k G} (f : A ⟶ B) (x : A.V) :
@@ -94,6 +93,7 @@ lemma negSeam_exact {y : S.X₂} (hy : S.g.hom y = 0) :
     (hS.exact.map (forget₂ (Rep k G) (ModuleCat k)))
   exact h y hy
 
+attribute [local instance] Fintype.ofFinite in
 /-- An element of `S.X₁` whose image under the mono `S.f` is a norm `N_G c` is
 `G`-invariant (`N_G c` is invariant and `S.f` is an injective `G`-hom). -/
 lemma negSeam_mem_invariants_of_f_eq_norm {x : S.X₁} {c : S.X₂}
@@ -111,6 +111,7 @@ lift it along the chosen section of `S.g`. Step 1 of the recipe. -/
 noncomputable def negSeamLift (ā : (Rep.coinvariantsFunctor k G).obj S.X₃) : S.X₂ :=
   negSeamSection hS (Representation.Coinvariants.mk_surjective S.X₃.ρ ā).choose
 
+attribute [local instance] Fintype.ofFinite in
 /-- **Norm applied to the lift.** `N_G c = Σ_{τ∈G} ρ τ c` for `c` the lift of
 `ā`. This is the seam differential `∂⁰` at the Tate seam `-1 → 0`
 (blueprint `\label{foundations:cochain-complex}`); it lands in `(S.X₂)ᴳ`
@@ -118,10 +119,12 @@ noncomputable def negSeamLift (ā : (Rep.coinvariantsFunctor k G).obj S.X₃) : 
 noncomputable def negSeamNorm (ā : (Rep.coinvariantsFunctor k G).obj S.X₃) : S.X₂ :=
   S.X₂.ρ.norm (negSeamLift hS ā)
 
+attribute [local instance] Fintype.ofFinite in
 lemma negSeamNorm_mem_invariants (ā : (Rep.coinvariantsFunctor k G).obj S.X₃) :
     negSeamNorm hS ā ∈ S.X₂.ρ.invariants := fun g =>
   S.X₂.ρ.self_norm_apply g (negSeamLift hS ā)
 
+attribute [local instance] Fintype.ofFinite in
 /-- The norm of the lift maps to `0` under `S.g`, i.e. `S.g (N_G c) = 0`, provided
 `ā ∈ ker (N_G : (S.X₃)_G → (S.X₃)ᴳ)`. This is the hypothesis that unlocks the
 pull-back along `S.f` in step 3: `S.g (N_G c) = N_G (S.g c) = N_G x₃ = 0` since
@@ -189,6 +192,7 @@ lemma negSeamLift_g_mk (ā : (Rep.coinvariantsFunctor k G).obj S.X₃) :
   rw [negSeamLift, negSeamSection_spec]
   exact (Representation.Coinvariants.mk_surjective S.X₃.ρ ā).choose_spec
 
+attribute [local instance] Fintype.ofFinite in
 /-- **Core diagram-chase lemma for well-definedness.** If `d₁ ∈ S.X₁` and
 `c ∈ S.X₂` satisfy `S.f d₁ = N_G c` and `mk (S.g c) = 0` (so `S.g c` lies in the
 augmentation submodule `I_G(S.X₃)`), then `d₁` is a norm: `∃ w, N_G w = d₁`.
@@ -239,6 +243,7 @@ lemma negSeam_pullback_diff_mem_norm_range {d₁ : S.X₁} {c : S.X₂}
   rw [hf, ← hfnorm, hw, map_sub, hnorm_e, sub_zero]
 
 omit hS in
+attribute [local instance] Fintype.ofFinite in
 /-- **The bottom-map class kills norms.** For `p ∈ (S.X₁)ᴳ` of the form
 `p = N_G w`, the class `cokernel.π (tateH0Norm S.X₁) [p]` vanishes, because
 `[p]` is the image of `tateH0Norm S.X₁` (transported along the representative
@@ -393,6 +398,7 @@ lemma tateCohomologyNegOneIsoKerNorm_hom_subtype (A : Rep k G) :
   simp only [Iso.trans_hom, Category.assoc, kernelCompMono_hom, kernelIsIsoComp_hom]
   rw [ModuleCat.kernelIsoKer_hom_ker_subtype, kernel.lift_ι, kernel.lift_ι]
 
+attribute [local instance] Fintype.ofFinite in
 -- blueprint.tex foundations:tate-def (Def. 1.11); thm:finrec-explicit (δ₃, deg -1 → 0)
 /-- **Source-side value lemma for the `-1 → 0` bridge square.** For `a : A.V`
 with `N_G a = 0` (`Representation.norm A.ρ a = 0`), the explicit degree-`(-1)`
@@ -465,6 +471,7 @@ noncomputable def tateNegSeamBottom {S : ShortComplex (Rep k G)} (hS : S.ShortEx
     kernel (tateH0Norm S.X₃) ⟶ cokernel (tateH0Norm S.X₁) :=
   (kernelTateToKerNorm S.X₃).hom ≫ negSeamBottom hS
 
+attribute [local instance] Fintype.ofFinite in
 /-- **Native-coordinate `δ_eq` formula for the Tate snake at the `-1 → 0` seam.**
 
 Instantiates Mathlib's `ShortComplex.ShortExact.δ_eq`
@@ -504,6 +511,7 @@ theorem tateδ_negOne_δ_eq {S : ShortComplex (Rep k G)} (hS : S.ShortExact)
   (TateCohomology.map_tateComplexFunctor_shortExact hS).δ_eq (-1) 0 (by rfl) x₃ hx₃ x₂ hx₂ x₁ hx₁ 1
     ((ComplexShape.up ℤ).next_eq' (by rfl))
 
+attribute [local instance] Fintype.ofFinite in
 -- blueprint.tex thm:finrec-explicit (δ₃, deg -1 → 0): source value lemma, liftCycles form.
 /-- **Source value lemma, `liftCycles`/`homologyπ` representative form.**
 Repackages `tateCohomologyNegOneIsoKerNorm_moduleCatHomologyClass` on the
@@ -563,6 +571,7 @@ lemma tateCohomologyNegOneIso_kernelTateToKerNorm_liftCycles (A : Rep k G)
   rw [hclass]
   exact tateCohomologyNegOneIsoKerNorm_moduleCatHomologyClass A a ha
 
+attribute [local instance] Fintype.ofFinite in
 set_option backward.isDefEq.respectTransparency false in
 /-- **Commuting-square lemma for `TateCohomology.δ (-1)` at the negative seam.**
 

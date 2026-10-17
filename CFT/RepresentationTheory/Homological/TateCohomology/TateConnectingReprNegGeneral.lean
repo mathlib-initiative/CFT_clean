@@ -52,8 +52,6 @@ blueprint.tex `cup:tate-explicit` (Prop. 2.14, case `p ≤ -2`);
 
 @[expose] public section
 
-attribute [local instance] Fintype.ofFinite
-
 open CategoryTheory CategoryTheory.Limits
 
 namespace TateCohomology
@@ -87,6 +85,7 @@ lemma dualStandardComplexValueEquiv_comp_apply (A B : Rep k G) (n : ℕ)
   simp only [Iso.refl_hom, Category.comp_id]
   rw [← Category.assoc, Rep.hom_comp, Representation.IntertwiningMap.comp_apply]
 
+attribute [local instance] Fintype.ofFinite in
 /-- **Value of the incoming dual differential applied to a value-function cochain.**
 For a degree-`(n+1)` value function `y` on `A`, the value function of the composite
 `d n (n+1) ≫ (valueEquiv A (n+1)).symm y` is the explicit alternating `insertNth`
@@ -168,6 +167,7 @@ lemma negDegSeamLift_equivariant (g : G) (τ : Fin (n + 2) → G) :
     group
   rw [negDegSeamLift, negDegSeamLift, hτ, h0, map_mul, Module.End.mul_apply]
 
+attribute [local instance] Fintype.ofFinite in
 /-- **Value-level seam differential of the lift** (blueprint.tex
 `foundations:dim-shift`).  The complete-resolution dual differential applied to
 the lifted cochain `xLift`, written in the explicit alternating `insertNth` form
@@ -192,6 +192,7 @@ lemma negDegSeamDiff_g_eq_zero
   exact IsCompleteResolutionCocycle.insertNth_sum S.X₃ (n + 1) x hx c
 
 omit [DecidableEq G] in
+attribute [local instance] Fintype.ofFinite in
 /-- The seam differential is `G`-equivariant (blueprint.tex `foundations:dim-shift`). -/
 lemma negDegSeamDiff_equivariant (g : G) (c : Fin (n + 1) → G) :
     negDegSeamDiff hS n x (g • c) = S.X₂.ρ g (negDegSeamDiff hS n x c) := by
@@ -327,6 +328,7 @@ theorem dualDiffShiftLift_isCocycle (A : Rep k G) (n : ℕ) [NeZero n]
   rw [zero_comp, Category.assoc, hkey, ← Category.assoc,
     HomologicalComplex.d_comp_d, zero_comp]
 
+attribute [local instance] Fintype.ofFinite in
 /-- **Norm-kernel membership of the `n = 0` seam-pullback representative**
 (blueprint.tex `foundations:dim-shift`; `cup:tate-explicit` Prop. 2.14, boundary
 seam `p = -1`).  The degree-`(-1)` representative
@@ -448,6 +450,7 @@ noncomputable def negSeamCanonSingleHom :
 noncomputable def negSeamCanonSingle (a : A.V) :
     (shiftDownShortComplex A).X₂ := negSeamCanonSingleHom A a
 
+attribute [local instance] Fintype.ofFinite in
 lemma normHom_negSeamCanonSingle (a : A.V) :
     (normHom A).hom (negSeamCanonSingle A a) = a := by
   rw [negSeamCanonSingle, negSeamCanonSingleHom_apply, normHom_hom_apply,
@@ -514,6 +517,7 @@ lemma negDegSeamLift_sub_single_mem_kerNorm (τ : Fin (n + 2) → G) :
     map_sub _ _ _
   rw [hsub, normHom_negDegSeamLift, normHom_negSeamCanonSingle, sub_self]
 
+attribute [local instance] Fintype.ofFinite in
 -- blueprint.tex foundations:dim-shift ; cup:tate-explicit (Prop. 2.14, case p ≤ -2)
 /-- **Section split of the seam differential.**  The alternating `insertNth` sum
 `negDegSeamDiff` equals the alternating sum of the pure `ker ν` residuals: the
@@ -622,6 +626,7 @@ lemma negDegSeamLiftCanon_equivariant (g : G) (τ : Fin (n + 2) → G) :
     group
   rw [negDegSeamLiftCanon, negDegSeamLiftCanon, hτ, h0, map_mul, Module.End.mul_apply]
 
+attribute [local instance] Fintype.ofFinite in
 -- blueprint.tex foundations:dim-shift ; cup:tate-explicit (Prop. 2.14, case p ≤ -2)
 /-- **Canonical (section-FREE) seam differential.**  The alternating `insertNth`
 sum of the canonical lift.  Analogue of `negDegSeamDiff`, section-free. -/
@@ -640,6 +645,7 @@ lemma negDegSeamDiffCanon_normHom_eq_zero
   simp_rw [map_sum, map_smul, normHom_negDegSeamLiftCanon]
   exact IsCompleteResolutionCocycle.insertNth_sum A (n + 1) x hx c
 
+attribute [local instance] Fintype.ofFinite in
 /-- The canonical seam differential is `G`-equivariant.  Analogue of
 `negDegSeamDiff_equivariant`. -/
 lemma negDegSeamDiffCanon_equivariant (g : G) (c : Fin (n + 1) → G) :

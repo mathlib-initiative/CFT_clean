@@ -55,7 +55,6 @@ Freeness/finiteness transfers along a `Rep k H`-isomorphism via
 
 -- Route P (gate p15-finite-refactor-1-6-1): tier defs keep [Fintype]; supply it
 -- automatically from the [Finite] binders below at the tier boundary.
-attribute [local instance] Fintype.ofFinite
 
 open CategoryTheory
 
@@ -98,6 +97,7 @@ lemma ofMulAction_pow_free_finite (m : ℕ) :
   exact ofMulAction_asModule_free_finite (k := k)
     (Γ := H) (Y := Fin (m + 1) → H) hfree
 
+attribute [local instance] Fintype.ofFinite in
 /-- **Completeness ingredient 1** (`free` field of
 `TateCohomology.CompleteResolution`): every term of the complete standard
 resolution `X_•(H)` is finitely generated free over `k[H]`.

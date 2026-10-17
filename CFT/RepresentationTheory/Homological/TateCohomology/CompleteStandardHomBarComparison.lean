@@ -55,8 +55,6 @@ refers to no cross-group / coind / `Theta` data.
 
 @[expose] public section
 
-attribute [local instance] Fintype.ofFinite
-
 open CategoryTheory
 
 namespace TateCohomology
@@ -66,6 +64,7 @@ universe u
 variable {k : Type u} [CommRing k]
 variable {Γ : Type u} [Group Γ] [Finite Γ] [DecidableEq Γ]
 
+attribute [local instance] Fintype.ofFinite in
 /-- **Resolution-independence bridge.**  The positive-degree reduction
 `completeStandardHomComplexIsoGroupCohomology M n` (built via the Tate route)
 factors through Mathlib's bar-resolution comparison

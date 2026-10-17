@@ -37,8 +37,6 @@ cohomology; that is filed as `finrec-3-2-1-3-1-1` and is *not* provided here.
 
 @[expose] public section
 
-attribute [local instance] Fintype.ofFinite
-
 open CategoryTheory CategoryTheory.Limits groupCohomology
 
 namespace TateCohomology
@@ -47,6 +45,7 @@ universe u
 
 variable {k G : Type u} [CommRing k] [Group G] [Finite G]
 
+attribute [local instance] Fintype.ofFinite in
 /-- **Representative interface for `TateCohomology.δ` at the degree-`0` seam** (`Ĥ⁰ → Ĥ¹`).
 
 The Tate connecting map `TateCohomology.δ hS 0 : Ĥ⁰(S.X₃) → Ĥ¹(S.X₁)`, read through the

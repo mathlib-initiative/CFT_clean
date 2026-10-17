@@ -58,8 +58,6 @@ leg", exactly as the cohomology Shapiro glue consumes
 
 @[expose] public section
 
-attribute [local instance] Fintype.ofFinite
-
 open CategoryTheory
 
 namespace TateCohomology
@@ -69,6 +67,7 @@ universe u
 variable {k : Type u} [CommRing k]
 variable {Γ : Type u} [Group Γ] [Finite Γ] [DecidableEq Γ]
 
+attribute [local instance] Fintype.ofFinite in
 /-- **Homology-side bar leg of the resolution-independence crux.**  The
 negative-degree (`-2`) homology of the contravariant `Hom_Γ(-, M)` complex over
 the complete standard resolution is the ordinary group homology `H₁(Γ, M)`.
@@ -92,6 +91,7 @@ noncomputable def completeStandardHomComplexIsoGroupHomology
 -- from that set whether or not it is genuinely load-bearing there.
 attribute [implicit_reducible] completeStandardHomComplexIsoGroupHomology
 
+attribute [local instance] Fintype.ofFinite in
 /-- **Homology-side crux assembly.**  The complete-standard Hom bridge homology
 map at degree `-2`, composed with the negative-degree reduction
 `completeStandardHomComplexIsoGroupHomology`, agrees with the Tate `ConnectData`

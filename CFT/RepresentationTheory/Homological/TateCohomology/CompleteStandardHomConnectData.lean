@@ -45,7 +45,6 @@ This supplies the single genuine obstruction that
 -- Route P (gate p15-finite-refactor-1-2-gate): tier defs keep [Fintype]; supply it
 -- automatically from the [Finite] binders below at the tier boundary
 -- (Fintype.ofFinite; proof-irrelevance defeq).
-attribute [local instance] Fintype.ofFinite
 
 open CategoryTheory Opposite
 
@@ -56,6 +55,7 @@ universe u
 variable {k : Type u} [CommRing k]
 variable {Γ : Type u} [Group Γ] [Finite Γ] [DecidableEq Γ]
 
+attribute [local instance] Fintype.ofFinite in
 /-- **`ConnectData` packaging of `completeStandardHomComplex`.**  The gluing datum
 whose positive part is `(Rep.standardComplex k Γ).linearYonedaObj k M`, whose
 negative part is the dual-standard Hom chain complex `dualStandardComplexHomComplex M`,
@@ -76,6 +76,7 @@ noncomputable def csHomConnectData (M : Rep k Γ) :
 -- scripts/port_gate_check.py folds an attribute prefix into the signature string (rule 5).
 attribute [implicit_reducible] csHomConnectData
 
+attribute [local instance] Fintype.ofFinite in
 /-- **Reshape iso identifying the packaged complex with `completeStandardHomComplex`.**
 Degreewise the objects agree definitionally (`completeStandardComplex.X_ofNat`/
 `X_negSucc` transported through `linearYonedaObj`), and the differentials agree
@@ -101,6 +102,7 @@ noncomputable def csHomComplexIso (M : Rep k Γ) :
 -- content, and proofs are irrelevant for defeq.
 attribute [implicit_reducible] csHomComplexIso
 
+attribute [local instance] Fintype.ofFinite in
 /-- **`tateComplexStandardHomIso` as a `ConnectData.map`.**  Composed with the
 reshape iso `(csHomComplexIso M).symm`, the full Tate/complete-standard chain
 isomorphism `tateComplexStandardHomIso M` is exactly the `ConnectData.map` of the
@@ -133,6 +135,7 @@ namespace TateCohomology
 variable {k : Type u} [CommRing k]
 variable {Γ : Type u} [Group Γ] [Finite Γ] [DecidableEq Γ]
 
+attribute [local instance] Fintype.ofFinite in
 /-- The positive-degree homology of `completeStandardHomComplex M`, transported
 across `csHomComplexIso M` and reindexed by the `ConnectData.homologyIsoPos` of
 `csHomConnectData M`, is the ordinary (ℕ-graded) homology of the positive part
@@ -144,6 +147,7 @@ noncomputable def csHomComplexHomologyIsoPos (M : Rep k Γ) (n : ℕ) [NeZero n]
   HomologicalComplex.homologyMapIso (csHomComplexIso M).symm (n : ℤ) ≪≫
     (csHomConnectData M).homologyIsoPos n (n : ℤ) rfl
 
+attribute [local instance] Fintype.ofFinite in
 /-- **Positive-degree ℤ→ℕ reindex handle.**  The homology map of the full
 Tate/complete-standard bridge `tateComplexStandardHomIso M` in a positive degree
 `n` factors as the Tate `ConnectData.homologyIsoPos` reindex, followed by the
@@ -172,6 +176,7 @@ theorem tateComplexStandardHomIso_hom_homologyMap_reindex (M : Rep k Γ) (n : �
     ← HomologicalComplex.homologyMap_comp, ← Iso.trans_hom, key, Category.assoc,
     Category.assoc, Iso.inv_hom_id, Category.comp_id]
 
+attribute [local instance] Fintype.ofFinite in
 /-- The negative-degree homology of `completeStandardHomComplex M`, transported
 across `csHomComplexIso M` and reindexed by the `ConnectData.homologyIsoNeg` of
 `csHomConnectData M`, is the (ℕ-graded) homology of the negative part
@@ -185,6 +190,7 @@ noncomputable def csHomComplexHomologyIsoNeg (M : Rep k Γ) (n : ℕ) [NeZero n]
   HomologicalComplex.homologyMapIso (csHomComplexIso M).symm m ≪≫
     (csHomConnectData M).homologyIsoNeg n m hm
 
+attribute [local instance] Fintype.ofFinite in
 /-- **Negative-degree ℤ→ℕ reindex handle.**  The homology map of the full
 Tate/complete-standard bridge `tateComplexStandardHomIso M` in a negative degree
 `m = -(n+1)` factors as the Tate `ConnectData.homologyIsoNeg` reindex, followed by

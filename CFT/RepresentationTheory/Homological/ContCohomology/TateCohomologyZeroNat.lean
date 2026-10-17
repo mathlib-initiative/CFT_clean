@@ -43,8 +43,6 @@ conjugated by the presentation isos, is the `Submodule.mapQ` of the linear map
 
 @[expose] public section
 
-attribute [local instance] Fintype.ofFinite
-
 open CategoryTheory Rep Representation groupCohomology groupHomology
 open TateCohomology
 
@@ -81,6 +79,7 @@ lemma compatibleInvariantsMap_coe (e : H₁ ≃* H₂) {A : Rep k H₁} {B : Rep
     (φ : Rep.res e.toMonoidHom B ≅ A) (x : B.ρ.invariants) :
     (compatibleInvariantsMap e φ x : A.V) = φ.hom.hom (x : B.V) := rfl
 
+attribute [local instance] Fintype.ofFinite in
 /-- The underlying linear map of `φ.hom` intertwines the norm endomorphisms:
 `φ (N_{H₂} y) = N_{H₁} (φ y)` (reindex the norm sum along the bijection `e` and
 use that `φ` intertwines the two actions through `e`). -/
@@ -94,6 +93,7 @@ lemma compatible_hom_norm (e : H₁ ≃* H₂) {A : Rep k H₁} {B : Rep k H₂}
   have h := Rep.hom_comm_apply φ.hom h₁ y
   simpa [Rep.coe_res_obj_ρ'] using h
 
+attribute [local instance] Fintype.ofFinite in
 /-- **`φ` carries `N_{H₂}B` into `N_{H₁}A`.**  The compatible-pair invariants map
 maps the norm submodule into the norm submodule; this well-definedness witness
 lets it descend to the degree-`0` Tate quotients `B^{H₂}/N_{H₂}B → A^{H₁}/N_{H₁}A`. -/
@@ -108,6 +108,7 @@ lemma compatibleInvariantsMap_norm_le (e : H₁ ≃* H₂) {A : Rep k H₁} {B :
   rw [tateNormToInvariants_apply_coe, compatibleInvariantsMap_coe, tateNormToInvariants_apply_coe]
   exact (compatible_hom_norm e φ y).symm
 
+attribute [local instance] Fintype.ofFinite in
 /-- **Reverse inclusion: `φ` *reflects* the norm submodule.**  Since `(e, φ)` is a
 compatible pair with `φ` an *isomorphism*, `compatibleInvariantsMap e φ` is a
 norm-submodule-reflecting map: if `compatibleInvariantsMap e φ u` lands in
@@ -151,6 +152,7 @@ lemma tateComplexIsoOfCompatiblePair_hom_f_zero (e : H₁ ≃* H₂) {A : Rep k 
   rw [hf]
   exact groupCohomology.cochainsMap_f_0_comp_cochainsIso₀ e.toMonoidHom φ.hom
 
+attribute [local instance] Fintype.ofFinite in
 set_option backward.isDefEq.respectTransparency false in
 /-- **Degree-0 naturality bridge (conjugated `mapQ` form).**  For a group
 isomorphism `e : H₁ ≃* H₂`, `A : Rep k H₁`, `B : Rep k H₂`, and a compatible
@@ -197,6 +199,7 @@ theorem tateCohomologyIsoOfCompatiblePair_zero_conj (e : H₁ ≃* H₂) {A : Re
   exact (HomologicalComplex.homologyMap_comp_homologyIsoSc'_hom_comp_homologyMapIso_hom_assoc
     _ _ _ _ _ F _ _ _).trans (congrArg (_ ≫ _ ≫ ·) key)
 
+attribute [local instance] Fintype.ofFinite in
 /-- **Degree-0 naturality bridge (`tateZeroπ` form).**  The canonical surjection
 `tateZeroπ` intertwines the degree-`0` compatible-pair Tate map with the
 invariants map `compatibleInvariantsMap e φ`. -/
@@ -216,6 +219,7 @@ theorem tateZeroπ_comp_tateCohomologyIsoOfCompatiblePair (e : H₁ ≃* H₂)
   rw [Category.assoc, key, ← Category.assoc, ← Category.assoc]
   rfl
 
+attribute [local instance] Fintype.ofFinite in
 /-- **Element (`apply`) form of `tateZeroπ_comp_tateCohomologyIsoOfCompatiblePair`.**
 Instance-free element form used in chases where the categorical `rw` cannot fire. -/
 -- blueprint.tex foundations:conj (Prop. 1.18) (element/apply form)
@@ -257,6 +261,7 @@ omit [Finite G] in
 lemma coeffInvariantsMap_coe (f : A ⟶ B) (x : A.ρ.invariants) :
     (coeffInvariantsMap f x : B.V) = f.hom (x : A.V) := rfl
 
+attribute [local instance] Fintype.ofFinite in
 /-- The underlying linear map of `f` intertwines the norm endomorphisms:
 `f (N_G y) = N_G (f y)`. -/
 lemma coeff_hom_norm (f : A ⟶ B) (y : A.V) :
@@ -265,6 +270,7 @@ lemma coeff_hom_norm (f : A ⟶ B) (y : A.V) :
   refine Finset.sum_congr rfl (fun g _ => ?_)
   exact Rep.hom_comm_apply f g y
 
+attribute [local instance] Fintype.ofFinite in
 /-- `f` carries `N_G A` into `N_G B`; the well-definedness witness that lets
 `coeffInvariantsMap f` descend to the degree-`0` Tate quotients. -/
 lemma coeffInvariantsMap_norm_le (f : A ⟶ B) :
@@ -276,6 +282,7 @@ lemma coeffInvariantsMap_norm_le (f : A ⟶ B) :
   rw [tateNormToInvariants_apply_coe, coeffInvariantsMap_coe, tateNormToInvariants_apply_coe]
   exact (coeff_hom_norm f y).symm
 
+attribute [local instance] Fintype.ofFinite in
 open groupCohomology in
 /-- Degree-`0` component of the Tate functor map: through `cochainsIso₀`, the
 degree-`0` component of `(tateComplexFunctor k G).map f` is `f`'s underlying map. -/
@@ -287,6 +294,7 @@ lemma tateComplexFunctor_map_f_zero (f : A ⟶ B) :
   rw [hf]
   exact groupCohomology.cochainsMap_f_0_comp_cochainsIso₀ (MonoidHom.id G) f
 
+attribute [local instance] Fintype.ofFinite in
 set_option backward.isDefEq.respectTransparency false in
 /-- **Degree-0 coefficient naturality bridge (conjugated `mapQ` form).**  For
 `f : A ⟶ B` in `Rep k G`, the degree-`0` Tate functor map, conjugated through the
@@ -326,6 +334,7 @@ theorem tateCohomologyFunctor_map_zero_conj (f : A ⟶ B) :
   exact (HomologicalComplex.homologyMap_comp_homologyIsoSc'_hom_comp_homologyMapIso_hom_assoc
     _ _ _ _ _ F _ _ _).trans (congrArg (_ ≫ _ ≫ ·) key)
 
+attribute [local instance] Fintype.ofFinite in
 /-- **Degree-0 coefficient naturality bridge (`tateZeroπ` form).**  The canonical
 surjection `tateZeroπ` intertwines the degree-`0` Tate functor map with the
 invariants map `coeffInvariantsMap f`. -/

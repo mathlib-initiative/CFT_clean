@@ -49,8 +49,6 @@ reduction; and both legs are sorry-free.
 
 @[expose] public section
 
-attribute [local instance] Fintype.ofFinite
-
 open CategoryTheory
 
 namespace TateCohomology
@@ -60,6 +58,7 @@ universe u
 variable {k : Type u} [CommRing k]
 variable {Γ : Type u} [Group Γ] [Finite Γ] [DecidableEq Γ]
 
+attribute [local instance] Fintype.ofFinite in
 /-- **Bar leg of the resolution-independence crux.**  For `n ≥ 1`, the
 positive-degree homology of the contravariant `Hom_Γ(-, M)` complex over the
 complete standard resolution is the ordinary group cohomology `Hⁿ(Γ, M)`.
@@ -75,6 +74,7 @@ noncomputable def completeStandardHomComplexIsoGroupCohomology
   ((HomologicalComplex.homologyFunctor (ModuleCat k) (ComplexShape.up ℤ) (n : ℤ)).mapIso
       (tateComplexStandardHomIso M)).symm ≪≫ tateCohomologyIsoGroupCohomology M n
 
+attribute [local instance] Fintype.ofFinite in
 /-- **Crux assembly.**  The complete-standard Hom bridge homology map, composed with the
 positive-degree reduction `completeStandardHomComplexIsoGroupCohomology`, agrees with the Tate
 `ConnectData` positive-degree identification `homologyIsoPos` (which is the map

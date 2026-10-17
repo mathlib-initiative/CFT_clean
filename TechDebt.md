@@ -7591,6 +7591,56 @@ entries to the live path; a tree-wide `remap_annotations.py`-style pass would cl
 
 ---
 
+## H. Decl-scoped `Fintype.ofFinite` — file-wide `attribute [local instance] Fintype.ofFinite` narrowed to the declarations that use it (branch `refactor/decl-scoped-fintype`, HELD for review, 2026-10-13)
+
+A distinct upstream-prep campaign (debt-neutral, so no `roadmap.json` milestone — nothing moved in
+the trend table). Not part of the §G flag-seam sweep; numbered `H` so it will not collide with §G5
+(PR #47, held).
+
+- **Scope & motivation.** The reshape still carried file-wide `attribute [local instance] Fintype.ofFinite`
+  lines (rule 1, §... the TateCohomology cluster). A file-wide blanket silently grants `Fintype X` from
+  `[Finite X]` to *every* declaration in the module, hiding which ones actually depend on it — the opposite
+  of upstream-ready. This PR converts every blanket to the decl-scoped `attribute [local instance]
+  Fintype.ofFinite in <decl>` form, on exactly the declarations the compiler confirms need it, so the set
+  reveals which ones use it.
+- **Method (compiler-driven, §C2).** Remove the blanket, rebuild, and for each `failed to synthesize
+  instance … Fintype X` error insert the decl-scoped attribute above the erroring declaration's full prefix
+  block (docstring / `@[...]` / modifier-`in` lines); iterate — a failing build halts dependents, so each
+  pass reveals a new frontier — until green. Synthesis-error-driven ⇒ every inserted line is provably
+  load-bearing (the decl-local `Fintype.ofFinite` is the *only* fix for that decl's synthesis failure);
+  residual/manual placement was used only for the handful of whnf/defeq holdouts that error without a
+  `failed to synthesize` line. Result: **277 default-priority + 4 priority-10000 `… in` lines across 47
+  files, 0 file-wide blankets remaining.**
+- **The 4 priority-10000 stragglers (preserved).** Four modules carried the blanket at `[local instance
+  10000]` — a high-priority override that beats a competing ambient subtype-`Fintype`
+  (`Subgroup.instFintypeSubtypeMemOfDecidablePred` / global `Fintype ↥⊥`); without it the two *data*
+  instances are non-defeq and unification whnf-blows-up. Removing the blanket failed **loudly** — synthesis
+  errors in 3 files + a whnf-timeout in the 4th — pinpointing exactly ONE load-bearing decl per file. Each
+  kept the 10000 priority via `attribute [local instance 10000] Fintype.ofFinite in <decl>`:
+  - `Annihilation::card_smul_tateCohomology`
+  - `TateCorNaturality::tateCor_naturality`
+  - `TateCorGroupIso::tateCohomologyCoindIso_relabel_naturality`
+  - `TateChangeOfGroup::tateCohomology_trivialSubgroup_isZero`
+
+  Every *other* declaration formerly under those four blankets now builds with **no** `Fintype.ofFinite`
+  instance at all — the compiler-verified "which one uses it" the conversion set out to expose.
+- **Honesty ([[verify-debt-reduction-before-claiming]]).** The blankets self-announce: a genuinely
+  load-bearing decl *errors* (synthesis / whnf-timeout / defeq-timeout), it does not silently go green on a
+  wrong instance, so the removed-then-reinserted set is provably minimal and load-bearing. No decl was
+  downgraded default-where-10000-was-needed (the 4 stragglers keep 10000), so there is no silent
+  wrong-instance pick.
+- **Debt-neutral.** `generate.py`'s `SET_OPTION_RE` matches only lines beginning `set_option`; `attribute …
+  in` is skipped as a decl prefix (and `attribute [local instance]` was never a counted class). Strict total
+  unchanged at **999** (respectTransparency 569, erw 235, change 1696, …); the dashboard was regenerated so
+  the `set_option` occurrence line-numbers track the inserted `… in` prefixes.
+- **Verification.** `lake build` green (5279 jobs, 0 errors); `python3 scripts/sorry_check.py --list | tail
+  -1` → `total 0 sorries, 0 axioms`; `grep -rE '^attribute \[(local )?instance( 10000)?\]
+  Fintype\.ofFinite\s*$'` empty (0 file-wide blankets).
+- **Stacked on the bump.** Built and verified on `chore/bump-mathlib-v4.35.0` (PR #48, held); the PR bases
+  there so its diff is the conversion alone.
+
+---
+
 ## Maintenance protocol
 
 **After changing the debt itself:**

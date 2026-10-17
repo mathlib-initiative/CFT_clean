@@ -42,8 +42,6 @@ Blueprint: `foundations:tate-cor-res` (Prop. 1.20) / `foundations:cor`.
 
 @[expose] public section
 
-attribute [local instance] Fintype.ofFinite
-
 open CategoryTheory Finsupp groupCohomology Rep Representation
 
 namespace TateCohomology
@@ -52,6 +50,7 @@ universe u
 
 variable {k G : Type u} [CommRing k] [Group G]
 
+attribute [local instance] Fintype.ofFinite in
 set_option backward.isDefEq.respectTransparency false in
 -- blueprint.tex foundations:tate-cor-res (Prop. 1.20)
 -- strict Shapiro-trace = transfer-norm identity

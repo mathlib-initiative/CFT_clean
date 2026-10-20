@@ -58,8 +58,6 @@ supply `φ` degreewise:
 
 @[expose] public section
 
-attribute [local instance] Fintype.ofFinite
-
 open CategoryTheory Rep
 
 namespace TateCohomology
@@ -120,6 +118,7 @@ omit [Finite H₁] [Finite H₂] [DecidableEq H₁] [DecidableEq H₂] in
     (φ : Rep.res e.toMonoidHom X₂ ≅ X₁) (B : Rep k H₂) (f : X₂ ⟶ B) :
     homRelabelEquiv e φ B f = φ.inv ≫ (Rep.resFunctor e.toMonoidHom).map f := rfl
 
+attribute [local instance] Fintype.ofFinite in
 /-- **Degreewise group-relabel component isomorphism of the complete-standard Hom
 complex.**  For a group isomorphism `e : H₁ ≃* H₂`, a coefficient module
 `B : Rep k H₂`, and `i : ℤ`,
@@ -139,6 +138,7 @@ noncomputable def relabelStandardHomComplexXIso (e : H₁ ≃* H₂) (B : Rep k 
   | (n : ℕ) => (homRelabelEquiv e (resDiagCongr e (n + 1)) B).toModuleIso
   | Int.negSucc n => (homRelabelEquiv e (resDualDiagCongr e n) B).toModuleIso
 
+attribute [local instance] Fintype.ofFinite in
 set_option linter.unusedDecidableInType false in
 /-- **The complete-standard differential of the Hom complex, evaluated on an
 element.**  For `f : (completeStandardComplex k H).X i ⟶ B` (an element of the
@@ -181,6 +181,7 @@ lemma relabelResX_ofNat (e : H₁ ≃* H₂) (n : ℕ) :
   apply Iso.ext
   rfl
 
+attribute [local instance] Fintype.ofFinite in
 lemma relabelResX_negSucc (e : H₁ ≃* H₂) (n : ℕ) :
     relabelResX (k := k) e (Int.negSucc n) = resDualDiagCongr (k := k) e n := by
   apply Iso.ext
@@ -193,6 +194,7 @@ lemma relabelStandardHomComplexXIso_eq (e : H₁ ≃* H₂) (B : Rep k H₂) (i 
   | ofNat n => rw [relabelResX_ofNat]; rfl
   | negSucc n => rw [relabelResX_negSucc]; rfl
 
+attribute [local instance] Fintype.ofFinite in
 /-- **Elementwise form of the degreewise relabel component**, stated in the spelling the
 Hom-complex goals carry (`ModuleCat.Hom.hom` applied to an element of
 `(completeStandardHomComplex B).X i`): `f ↦ (relabelResX e i).inv ≫ (resFunctor e).map f`.
@@ -206,12 +208,14 @@ lemma relabelStandardHomComplexXIso_hom_apply (e : H₁ ≃* H₂) (B : Rep k H�
   rw [relabelStandardHomComplexXIso_eq]
   exact homRelabelEquiv_apply e (relabelResX e i) B f
 
+attribute [local instance] Fintype.ofFinite in
 /-- The strictly-negative component of `relabelStandardHomComplexXIso`, as an equation of
 morphisms (the API the negative bridge square rewrites with). -/
 lemma relabelStandardHomComplexXIso_negSucc_hom (e : H₁ ≃* H₂) (B : Rep k H₂) (n : ℕ) :
     (relabelStandardHomComplexXIso e B (Int.negSucc n)).hom
       = (homRelabelEquiv e (resDualDiagCongr e n) B).toModuleIso.hom := rfl
 
+attribute [local instance] Fintype.ofFinite in
 set_option backward.isDefEq.respectTransparency false in
 /-- **Uniform differential-commutation square** for the Hom-complex relabel.  For
 any degrees `i j : ℤ`, the degreewise relabel component isos intertwine the Hom
@@ -235,6 +239,7 @@ theorem relabelStandardHomComplexXIso_comm (e : H₁ ≃* H₂) (B : Rep k H₂)
     completeStandardHomComplex_d_apply, completeStandardHomComplex_d_apply]
   rw [Functor.map_comp, ← Category.assoc, key, Category.assoc]
 
+attribute [local instance] Fintype.ofFinite in
 /-- **Commutation square in non-negative degrees** (`n ⟶ n+1`).  Instance of the
 uniform square `relabelStandardHomComplexXIso_comm` on the positive/standard
 half; reduces to commutation of the cochain relabel with the standard
@@ -247,6 +252,7 @@ theorem relabelStandardHomComplexXIso_comm_nonneg (e : H₁ ≃* H₂) (B : Rep 
         ≫ (relabelStandardHomComplexXIso e B ((n : ℤ) + 1)).hom :=
   relabelStandardHomComplexXIso_comm e B (n : ℤ) ((n : ℤ) + 1)
 
+attribute [local instance] Fintype.ofFinite in
 /-- **Commutation square in strictly-negative degrees.**  Instance of the uniform
 square on the dual half; reduces to commutation of the chain relabel with the
 dual differential.
@@ -259,6 +265,7 @@ theorem relabelStandardHomComplexXIso_comm_neg (e : H₁ ≃* H₂) (B : Rep k H
         ≫ (relabelStandardHomComplexXIso e B (Int.negSucc n)).hom :=
   relabelStandardHomComplexXIso_comm e B (Int.negSucc (n + 1)) (Int.negSucc n)
 
+attribute [local instance] Fintype.ofFinite in
 /-- **Norm-seam commutation square** (`d (-1) 0`).  Instance of the uniform square
 at the seam; here the underlying resolution square is the norm-seam invariance
 `relabelCompleteSeamSquare` (the relabel analogue of `norm_res`), matched against
@@ -358,6 +365,7 @@ is transparent on underlying maps, `Rep.res_map_hom_toLinearMap`). -/
 lemma resFunctor_map_concrete {X Y : Rep k H₂} (e : H₁ ≃* H₂) (p : X ⟶ Y) (v : X) :
     (ConcreteCategory.hom ((resFunctor e.toMonoidHom).map p)) v = (ConcreteCategory.hom p) v := rfl
 
+attribute [local instance] Fintype.ofFinite in
 /-- `tateComplexStandardXIso` in non-negative degrees, elementwise and in the spelling the
 bridge goals carry: a cochain `h` goes to `diagonalSuccIsoFree ≫ freeLift.symm h`. -/
 lemma tateComplexStandardXIso_hom_ofNat_apply {H : Type u} [Group H] [Finite H] [DecidableEq H]
@@ -390,6 +398,7 @@ lemma freeLiftLEquiv_symm_hom_single {G : Type u} [Group G] {α : Type u} (A : R
         (Finsupp.single i (MonoidAlgebra.single g r)) = r • A.ρ g (x i) :=
   freeLiftLEquiv_symm_apply_single A x i g r
 
+attribute [local instance] Fintype.ofFinite in
 set_option backward.isDefEq.respectTransparency false in
 /-- **Degreewise compatibility square, non-negative degrees.**  In degree
 `(n : ℤ)` the Tate/complete-standard bridge `tateComplexStandardXIso` intertwines
@@ -421,6 +430,7 @@ theorem tateComplexStandardHomIso_relabel_square_nonneg (e : H₁ ≃* H₂) (B 
   rw [coe_res_obj_ρ', MulEquiv.coe_toMonoidHom]
   simp only [map_mul, map_inv]
 
+attribute [local instance] Fintype.ofFinite in
 -- Length (~42 lines): necessary as written — it reduces the square to `Finsupp`/`single`
 -- generators through three spellings (`dualHomChainsXEquiv`, `relabelChains`, `resDualDiagCongr`).
 -- Extractable: the `hGF` identification of `relabelChains` with `Finsupp.mapDomain (relabelPi e n)`
@@ -483,6 +493,7 @@ theorem tateComplexStandardHomIso_relabel_square_neg (e : H₁ ≃* H₂) (B : R
   simp only [MonoidHom.coe_comp, Function.comp_apply,
     MulEquiv.coe_toMonoidHom, MulEquiv.apply_symm_apply]
 
+attribute [local instance] Fintype.ofFinite in
 /-- **Compatibility square: `relabelTateIso` intertwines with
 `relabelStandardHomComplexIso` through `tateComplexStandardHomIso`.**  For a group
 isomorphism `e : H₁ ≃* H₂` and `B : Rep k H₂`,
@@ -509,6 +520,7 @@ theorem tateComplexStandardHomIso_relabel_square (e : H₁ ≃* H₂) (B : Rep k
   | ofNat n => exact tateComplexStandardHomIso_relabel_square_nonneg e B n
   | negSucc n => exact tateComplexStandardHomIso_relabel_square_neg e B n
 
+attribute [local instance] Fintype.ofFinite in
 set_option backward.isDefEq.respectTransparency false in
 /-- **Compatible-pair compatibility square through `tateComplexStandardHomIso`.**
 For a group isomorphism `e : H₁ ≃* H₂`, `A : Rep k H₁`, `B : Rep k H₂`, and a

@@ -73,7 +73,6 @@ universe u
 -- Route P (p15-finite-refactor-1): hypothesis-binders [Fintype _]->[Finite _];
 -- the enumeration required by the Tate/Shapiro APIs is supplied locally via
 -- Fintype.ofFinite (proof-irrelevance defeq).
-attribute [local instance] Fintype.ofFinite
 
 variable {k G : Type u} [CommRing k] [Group G] [Finite G] [DecidableEq G]
 variable (H : Subgroup G) [Finite ↥H] [DecidableEq ↥H]

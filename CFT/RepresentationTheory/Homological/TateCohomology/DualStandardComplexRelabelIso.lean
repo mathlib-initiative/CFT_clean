@@ -53,7 +53,6 @@ resolution-level analogue of `norm_res` (`TateGroupIso.lean`).
 
 -- Route P (gate p15-finite-refactor-1-6-1): tier defs keep [Fintype]; supply it
 -- automatically from the [Finite] binders below at the tier boundary.
-attribute [local instance] Fintype.ofFinite
 
 open CategoryTheory MonoidalClosed Rep
 
@@ -64,6 +63,7 @@ namespace TateCohomology
 variable {k : Type u} [CommRing k] {G₁ G₂ : Type u} [Group G₁] [Group G₂]
 variable [Finite G₁] [DecidableEq G₁] [Finite G₂] [DecidableEq G₂]
 
+attribute [local instance] Fintype.ofFinite in
 /-- **The group-relabeling chain isomorphism of the negative (dual) standard
 complex, in the transport direction `G₁ ≅ res (G₂)`.**  For a group isomorphism
 `e : G₁ ≃* G₂`, an isomorphism of `CochainComplex (Rep k G₁) ℕ`
@@ -82,6 +82,7 @@ noncomputable def dualStandardComplexRelabelIso (e : G₁ ≃* G₂) :
         (dualStandardComplex k G₂) :=
   (relabelDualStandardComplex e).symm
 
+attribute [local instance] Fintype.ofFinite in
 @[simp] lemma dualStandardComplexRelabelIso_hom_f (e : G₁ ≃* G₂) (n : ℕ) :
     (dualStandardComplexRelabelIso (k := k) e).hom.f n = (resDualDiagCongr e n).inv := by
   simp only [dualStandardComplexRelabelIso, Iso.symm_hom, relabelDualStandardComplex,
@@ -89,9 +90,11 @@ noncomputable def dualStandardComplexRelabelIso (e : G₁ ≃* G₂) :
   dsimp only [relabelDualStandardComplexHom]
   exact IsIso.inv_eq_of_hom_inv_id (resDualDiagCongr e n).hom_inv_id
 
+attribute [local instance] Fintype.ofFinite in
 @[simp] lemma dualStandardComplexRelabelIso_inv_f (e : G₁ ≃* G₂) (n : ℕ) :
     (dualStandardComplexRelabelIso (k := k) e).inv.f n = (resDualDiagCongr e n).hom := rfl
 
+attribute [local instance] Fintype.ofFinite in
 set_option backward.isDefEq.respectTransparency false in
 /-- **The coaugmentation `μ`, on `1`, is the dual of the norm element.**  The
 coaugmentation `completeCoseam k G : k ⟶ Hom_k(X₀, k)` sends `1 ∈ k` to the image
@@ -142,6 +145,7 @@ lemma completeCoseam_one_eq (k : Type u) [CommRing k] (G : Type u) [Group G]
   simp only [map_sum, LinearMap.sum_apply, hcoord, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
 
 omit [DecidableEq G₁] [DecidableEq G₂] in
+attribute [local instance] Fintype.ofFinite in
 /-- **`resDiagCongr` carries the degree-`0` norm element to the norm element.**
 The positive-half degree-`0` reindexing `resDiagCongr e 1` sends the `G₂`-norm
 element `∑_{d : Fin 1 → G₂} single d 1` to the `G₁`-norm element
@@ -159,6 +163,7 @@ lemma resDiagCongr_one_norm (e : G₁ ≃* G₂) :
   intro d
   rw [resDiagCongr_hom_single]
 
+attribute [local instance] Fintype.ofFinite in
 /-- **Coaugmentation (norm-seam) relabel invariance at degree `0` of the dual
 half.**  For a group isomorphism `e : G₁ ≃* G₂`, the coaugmentation
 `μ = completeCoseam k G` (the `G`-norm, `k`-linear transpose of the augmentation)

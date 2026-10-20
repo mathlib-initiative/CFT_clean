@@ -42,8 +42,6 @@ place in `Shapiro.lean`; nothing upstream consumes them, so this is a pure move.
 
 @[expose] public section
 
-attribute [local instance] Fintype.ofFinite
-
 open CategoryTheory Opposite Rep
 
 namespace TateCohomology

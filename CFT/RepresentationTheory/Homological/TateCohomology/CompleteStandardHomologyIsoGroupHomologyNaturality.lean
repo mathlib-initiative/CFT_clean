@@ -57,8 +57,6 @@ the `tateComplexStandardHomIso` homology factors.
 
 @[expose] public section
 
-attribute [local instance] Fintype.ofFinite
-
 open CategoryTheory
 
 namespace TateCohomology
@@ -68,6 +66,7 @@ universe u
 variable {k : Type u} [CommRing k]
 variable {Γ : Type u} [Group Γ] [Finite Γ] [DecidableEq Γ]
 
+attribute [local instance] Fintype.ofFinite in
 set_option backward.isDefEq.respectTransparency false in
 /-- **Coefficient-module naturality of the negative-degree homology reduction.**
 For a morphism `f : M ⟶ N` of coefficient modules, the negative-degree reduction

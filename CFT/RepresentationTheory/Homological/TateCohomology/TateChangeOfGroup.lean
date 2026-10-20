@@ -109,8 +109,6 @@ The chain-level operators of `foundations:tate-cor-res` are then:
 
 @[expose] public section
 
-attribute [local instance] Fintype.ofFinite
-
 open CategoryTheory Rep Representation
 
 namespace TateCohomology
@@ -119,6 +117,7 @@ universe u
 
 variable {k G : Type u} [CommRing k] [Group G] [Finite G]
 
+attribute [local instance] Fintype.ofFinite in
 /-- The **`H`-restricted Hom-complex** `Hom_H(X_•(G), A)` of the complete
 standard resolution `X_•(G, ℤ)` (`foundations:tate-def`): the `H`-equivariant
 cochains on `X_•(G)` with coefficients in `A` restricted to `H`.
@@ -138,6 +137,7 @@ noncomputable def restrictedTateComplex (A : Rep k G) (H : Subgroup G) :
 -- Transparent wrapper: `tateComplex` applied to the known coinduced representation.
 attribute [implicit_reducible] restrictedTateComplex
 
+attribute [local instance] Fintype.ofFinite in
 /-- The chain-level **restriction** `res^G_H : Hom_G(X_•(G), A) → Hom_H(X_•(G), A)`:
 a `G`-equivariant cochain on `X_•(G)` is in particular `H`-equivariant.
 
@@ -153,6 +153,7 @@ noncomputable def restrictedRes (A : Rep k G) (H : Subgroup G) :
 -- wrapper — `tateComplex.map` of the `Res ⊣ Coind` unit.
 attribute [implicit_reducible] restrictedRes
 
+attribute [local instance] Fintype.ofFinite in
 /-- On Tate cohomology, the chain-level restriction is the Tate-cohomology functor applied to
 the `Res ⊣ Coind` unit: `H^n(restrictedRes A H) = Ĥⁿ(η_A)`.  API lemma for `restrictedRes`
 (its definition read through Mathlib's `tateCohomologyFunctor`), mirror of
@@ -283,6 +284,7 @@ lemma coindResTrace_hom_apply (A : Rep k G) (H : Subgroup G)
     LinearMap.sum_apply]
   simp
 
+attribute [local instance] Fintype.ofFinite in
 /-- The chain-level **corestriction** `cor^H_G = N_{G/H} : Hom_H(X_•(G), A) →
 Hom_G(X_•(G), A)` of `foundations:tate-cor-res`.  On cochains it is the
 right-coset sum `(cor x)(g_0,…,g_n) = Σ_{c ∈ H\G} c̄⁻¹ · x(c̄ g_0,…,c̄ g_n)`.
@@ -298,6 +300,7 @@ noncomputable def restrictedCor (A : Rep k G) (H : Subgroup G) :
 -- wrapper — the functor image `tateComplex.map` of one known map.
 attribute [implicit_reducible] restrictedCor
 
+attribute [local instance] Fintype.ofFinite in
 /-- On Tate cohomology, the chain-level corestriction is the Tate-cohomology functor applied to
 the coset-sum trace: `H^n(restrictedCor A H) = Ĥⁿ(coindResTrace A H)`.  API lemma for
 `restrictedCor` (its definition read through Mathlib's `tateCohomologyFunctor`), so that consumers
@@ -367,6 +370,7 @@ theorem restrictedStandardComplex_zsplit_acyclic (H : Subgroup G) :
   -- `Fintype G` is not used for this ingredient.
   ⟨Rep.standardComplex.forget₂ToModuleCatHomotopyEquiv k G⟩
 
+attribute [local instance] Fintype.ofFinite in
 /-- **Ingredient 3 -- the norm seam.**  In the complete resolution the
 positive part is glued to its dual negative part by the seam differential
 `d0 = mu . eps`, the `G`-norm `N_G`.  In Mathlib's `tateComplex` this seam is
@@ -394,6 +398,7 @@ complete `Z[H]`-resolution of `Z`, it is chain-homotopy-equivalent (over
 cohomology and both compute `Th n H A`.  The `H = 1` case recovers the vanishing
 `Th n 1 A = 0` (the F1 fact). -/
 
+attribute [local instance] Fintype.ofFinite in
 /-- **Tate cohomology Shapiro / resolution-independence core**
 (`foundations:restr-complete`, Lemma 1.19, abstract core).  For finite `G`, a
 subgroup `H ⊆ G` (with `↥H` finite), an `H`-module `B` and `n : ℤ`, the Tate
@@ -458,6 +463,7 @@ noncomputable def tateCohomologyCoindIso {H : Subgroup G} [Finite ↥H]
 -- of declaring a seam each.
 attribute [implicit_reducible] tateCohomologyCoindIso
 
+attribute [local instance] Fintype.ofFinite in
 /-- **Three-factor form of the Tate-Shapiro / resolution-independence bridge**
 (`foundations:restr-complete`, Lemma 1.19).  `tateCohomologyCoindIso` is, by
 construction, `homologyMap` of the coinduced Tate/restricted-Hom bridge, then the
@@ -490,6 +496,7 @@ theorem tateCohomologyCoindIso_hom_factors {H : Subgroup G} [Finite ↥H]
   -- shape identification of Mathlib's `Functor.mapHomologicalComplex`.)
   rfl
 
+attribute [local instance] Fintype.ofFinite in
 /-- **Naturality of the Tate-Shapiro / resolution-independence bridge**
 (`foundations:restr-complete`, Lemma 1.19; `foundations:shapiro`, Prop. 1.13).
 The isomorphism `tateCohomologyCoindIso` is natural in the coefficient
@@ -520,6 +527,7 @@ theorem tateCohomologyCoindIso_naturality {H : Subgroup G} [Finite ↥H]
     rw [tateCohomologyCoindIso_hom_factors, tateCohomologyCoindIso_hom_factors]
     exact tateCohomologyCoindIso_naturality_aux f n
 
+attribute [local instance] Fintype.ofFinite in
 /-- **Resolution-independence** (`foundations:restr-complete`, Lemma 1.19,
 conclusion).  The cohomology of the `H`-restricted Hom-complex
 `Hom_H(X_.(G), A) = restrictedTateComplex A H` (`foundations-10-1-1`) is
@@ -547,6 +555,7 @@ noncomputable def restrictedTateComplexHomologyIso
 -- wrapper — a plain alias for `tateCohomologyCoindIso (Rep.res H.subtype A) n`.
 attribute [implicit_reducible] restrictedTateComplexHomologyIso
 
+attribute [local instance] Fintype.ofFinite in
 /-- **Tate cohomology of a subsingleton (trivial) group vanishes.**  For a finite
 group `H` with `Subsingleton H` (i.e. `|H| = 1`) and any `H`-module `M`,
 `Ĥⁿ(H, M) = 0` for every `n : ℤ`.
@@ -635,7 +644,7 @@ theorem tateCohomology_isZero_of_subsingleton {H : Type u} [Group H] [Finite H]
 -- up. The `ofFinite ↥⊥` needs `Finite ↥⊥`, so the former `omit [Finite G]` is
 -- dropped (no downstream consumers of this theorem).
 section
-attribute [local instance 10000] Fintype.ofFinite
+attribute [local instance 10000] Fintype.ofFinite in
 /-- **The `H = 1` case** (`foundations:restr-complete`, Lemma 1.19: the F1 fact):
 for the trivial subgroup `⊥ ⊆ G`, `Ĥⁿ(⊥, Res A) = 0` for every `n : ℤ`.  A direct
 instance of `tateCohomology_isZero_of_subsingleton`, since `↥(⊥ : Subgroup G)` is
@@ -654,6 +663,7 @@ With the chain-level operators (`restrictedRes`, `restrictedCor` of
 restriction and corestriction are obtained by passing to homology and
 transporting along the bridge. -/
 
+attribute [local instance] Fintype.ofFinite in
 /-- **Tate restriction** `res^G_H : Ĥⁿ(G, A) → Ĥⁿ(H, A)` for all `n ∈ ℤ`
 (`foundations:tate-cor-res`, Prop. 1.20).
 
@@ -676,6 +686,7 @@ noncomputable def tateRes (A : Rep k G) (H : Subgroup G) [Finite ↥H] (n : ℤ)
 -- wrapper — a composite of `homologyMap (restrictedRes A H) n` and a known iso.
 attribute [implicit_reducible] tateRes
 
+attribute [local instance] Fintype.ofFinite in
 /-- **Naturality of the Tate restriction `tateRes` in the coefficient module**
 (`foundations:tate-cor-res`, Prop. 1.20).  For a morphism `f : A ⟶ B` of
 `G`-modules and any degree `n ∈ ℤ`, the square
@@ -741,6 +752,7 @@ theorem tateRes_naturality (H : Subgroup G) [Finite ↥H] {A B : Rep k G} (f : A
     _ = (_root_.tateCohomologyFunctor n).map f ≫ (_root_.tateCohomologyFunctor n).map uB ≫ bB :=
         Category.assoc _ _ _
 
+attribute [local instance] Fintype.ofFinite in
 /-- **Tate corestriction** `cor^H_G : Ĥⁿ(H, A) → Ĥⁿ(G, A)` for all `n ∈ ℤ`
 (`foundations:tate-cor-res`, Prop. 1.20).
 
@@ -779,6 +791,7 @@ noncomputable def shapiroHomologyIsoNeg {H : Subgroup G} [Finite ↥H]
 -- wrapper — a `≪≫`-composite of three named isos.
 attribute [implicit_reducible] shapiroHomologyIsoNeg
 
+attribute [local instance] Fintype.ofFinite in
 /-- **Shapiro-side naturality of the negative-degree homology Shapiro iso**
 (`foundations:tate-cor-res`, Prop. 1.20; `foundations:restr-complete`, Lemma
 1.19).  The iso `shapiroHomologyIsoNeg` is natural in the coefficient
@@ -850,6 +863,7 @@ noncomputable def tateCorHomologyNeg (A : Rep k G) (H : Subgroup G) [Finite ↥H
 -- wrapper — one named iso followed by `groupHomology.map` of one named morphism.
 attribute [implicit_reducible] tateCorHomologyNeg
 
+attribute [local instance] Fintype.ofFinite in
 /-- **Bridge: finite Tate corestriction at negative degree is a `groupHomology`
 map** (`foundations:tate-cor-res`, Prop. 1.20).  Conjugating `tateCor A H m` at
 Tate degree `m = -(n+1)` (`n ≥ 1`) by the Tate↔homology duality isos
@@ -1071,6 +1085,7 @@ lemma coindResTrace_comp_unit (A : Rep k G) (H : Subgroup G) :
   simp only [Rep.hom_id, Representation.IntertwiningMap.coe_nsmul, Pi.smul_apply,
     Representation.IntertwiningMap.id_apply]
 
+attribute [local instance] Fintype.ofFinite in
 /-- **`cor ∘ res = [G:H]`** on `Ĥⁿ(G, A)` for all `n ∈ ℤ`
 (`foundations:tate-cor-res`, Prop. 1.20).  Composing the chain-level restriction
 inclusion with the coset-sum operator `N_{G/H}` recovers multiplication by the
@@ -1155,6 +1170,7 @@ private theorem homologyFunctor_map_eq' {c : ComplexShape ℤ}
     (HomologicalComplex.homologyFunctor (ModuleCat k) c i).map f =
       HomologicalComplex.homologyMap f i := rfl
 
+attribute [local instance] Fintype.ofFinite in
 /-- **δ-naturality of the Tate-Shapiro / resolution-independence bridge**
 (`foundations:restr-complete`, Lemma 1.19; δ-clause of `foundations:tate-les`,
 `foundations:tate-cor-res` Prop. 1.20; `foundations:shapiro`, Prop. 1.13).
@@ -1293,6 +1309,7 @@ theorem tateCohomologyCoindIso_naturality_δ {H : Subgroup G} [Finite ↥H]
               ((congrArg (c1C ≫ ·) (Category.assoc opC siC dH)).symm.trans
                 (Category.assoc c1C (opC ≫ siC) dH).symm)
 
+attribute [local instance] Fintype.ofFinite in
 /-- **δ-naturality of the resolution-independence isomorphism**
 (`foundations:restr-complete`, Lemma 1.19; δ-clause of `foundations:tate-les`,
 `foundations:tate-cor-res` Prop. 1.20).  The resolution-independence isomorphism
@@ -1327,6 +1344,7 @@ theorem restrictedTateComplexHomologyIso_comp_tateδ {S : ShortComplex (Rep k G)
         TateCohomology.δ ((Rep.shortExact_res H.subtype).2 hS) n :=
   tateCohomologyCoindIso_naturality_δ ((Rep.shortExact_res H.subtype).2 hS) hcoind n
 
+attribute [local instance] Fintype.ofFinite in
 /-- **Tate `res` commutes with the connecting map `δ`** (`foundations:tate-cor-res`,
 Prop. 1.20; δ-clause of `foundations:tate-les`).  For a short exact sequence
 `S : 0 → A → B → C → 0` of `G`-modules, restriction to `H` forms a morphism of the
@@ -1373,6 +1391,7 @@ theorem tateRes_comp_tateδ {S : ShortComplex (Rep k G)} (hS : S.ShortExact)
         (congrArg (· ≫ (restrictedTateComplexHomologyIso S.X₁ H (n + 1)).hom) hsquare1).trans
           (Category.assoc _ _ _)
 
+attribute [local instance] Fintype.ofFinite in
 /-- **Tate `cor` commutes with the connecting map `δ`** (`foundations:tate-cor-res`,
 Prop. 1.20; δ-clause of `foundations:tate-les`).  Dual to `tateRes_comp_tateδ`:
 naturality of the Tate connecting map (`TateCohomology.δ_naturality`) for the coset-sum
@@ -1451,6 +1470,7 @@ of the group-relabeling change-of-group iso `tateCohomologyIsoOfCompatiblePair`
 whose defining property `(K.map H.subtype).subtype ∘ e = H.subtype ∘ K.subtype`
 makes the two restricted coefficient modules literally equal. -/
 
+attribute [local instance] Fintype.ofFinite in
 /-- **Subgroup-of-subgroup Tate cohomology identification** (K ⊆ ↥H ⊆ G).
 For `C : Rep k G`, a subgroup `H : Subgroup G`, a subgroup `K : Subgroup ↥H`, and
 any `n : ℤ`, the Tate cohomology of `K` computed on the restricted module
@@ -1556,6 +1576,7 @@ noncomputable def conjNormalCoeff [H.Normal] (σ : G) :
 -- (the remaining field is the equivariance proof).
 attribute [implicit_reducible] conjNormalCoeff
 
+attribute [local instance] Fintype.ofFinite in
 /-- **Conjugation endomorphism `σ_* : Ĥⁿ(H, Res A) ≅ Ĥⁿ(H, Res A)`** for a
 normal subgroup `H ◁ G` and `σ ∈ G`, on the full Tate range `n ∈ ℤ`.
 
@@ -1624,6 +1645,7 @@ defined without assuming `DecidableEq G`. -/
 -- conjugate subgroup is automatically `Finite` and `Fintype.ofFinite` supplies
 -- its `Fintype` uniformly, so no bespoke instance is needed.
 
+attribute [local instance] Fintype.ofFinite in
 /-- **General (non-normal) conjugation isomorphism**
 `σ_* : Ĥⁿ(H, Res A) ≅ Ĥⁿ(σHσ⁻¹, Res A)` for an *arbitrary* subgroup `H ⊆ G` and
 `σ ∈ G`, on the full Tate range `n ∈ ℤ`.  This is the Tate-range analogue of the
@@ -1659,6 +1681,7 @@ lemma conjNormalCoeff_naturality [H.Normal] (σ : G) {A A' : Rep k G} (ψ : A �
   exact (hom_comm_apply ψ σ x).symm
 
 omit [Finite G] in
+attribute [local instance] Fintype.ofFinite in
 /-- **Module-naturality of the compatible-pair Tate CHAIN iso for conjugation**
 (`foundations:conj`, Prop. 1.18).  For a NORMAL subgroup `H ◁ G`, `σ : G` and a
 `G`-morphism `ψ : A ⟶ A'`, the conjugation compatible-pair Tate chain iso
@@ -1742,6 +1765,7 @@ lemma tateConj_mem_eq_refl_pos [Finite ↥H] [H.Normal] (η : G) (hη : η ∈ H
   exact hcmp
 
 omit [Finite G] in
+attribute [local instance] Fintype.ofFinite in
 /-- Compatibility of `tateConj` with the transport `eqToHom` induced by an
 equality of coefficient modules and of degrees.  Both sides are the conjugation
 endomorphism transported along the identification of the two Tate groups, so the
@@ -1759,6 +1783,7 @@ lemma tateConj_eqToHom_naturality [Finite ↥H] [H.Normal] (η : G)
   subst hB; subst hm
   simp
 
+attribute [local instance] Fintype.ofFinite in
 -- Elaboration note: the δ-square is assembled in the *iterated*-map form
 -- `((shiftUpShortComplex A).map resFunctor).map tateComplexFunctor` (matching
 -- `map_tateComplexFunctor_shortExact hSE`) and the `tateConj ↔ homologyMap`
@@ -1859,6 +1884,7 @@ theorem tateConj_tateShiftUpStep_naturality [Finite ↥H] [H.Normal] (σ : G) (n
     (show n = n - 1 + 1 from by omega) hpf
   rw [hstep, ← Category.assoc, hcomm, Category.assoc, key2, Category.assoc]
 
+attribute [local instance] Fintype.ofFinite in
 -- Elaboration note: as for the up-shift, the iterated-map δ-square plus the
 -- syntactic `tateConj_hom_eq_homologyMap` conversion retire the former
 -- `maxHeartbeats 4000000` override (now ≈25k heartbeats, default budget).
@@ -2024,6 +2050,7 @@ lemma tateConj_mul_mem [Finite ↥H] [H.Normal] (σ : G) (η : G) (hη : η ∈ 
 
 variable [Finite ↥H] [Finite (G ⧸ H)]
 
+attribute [local instance] Fintype.ofFinite in
 /-- **The `G/H`-norm operator `N_{G/H}` on `Ĥⁿ(H, Res^G_H A)`** for a normal
 subgroup `H ◁ G` (`foundations:tate-cor-res`, Prop. 1.20).
 
@@ -2101,6 +2128,7 @@ lemma tateConj_hom_comp_isoGroupCohomology [H.Normal] (σ : G) (n : ℕ) [NeZero
   exact hcmp
 
 omit [Finite G] in
+attribute [local instance] Fintype.ofFinite in
 /-- **`tateNormGH` agrees with the ordinary `G/H`-norm `quotNorm`** in the
 ordinary range `n ≥ 1` (`foundations:cor-res`, Cor. 1.21;
 `foundations:tate-cor-res`, Prop. 1.20).  Transported along the comparison

@@ -61,11 +61,11 @@ universe u
 
 -- Route P (p15-finite-refactor-1): supply the `Fintype` an internal Mathlib API
 -- may require locally from the ambient `[Finite]` binders (proof-irrelevance defeq).
-attribute [local instance] Fintype.ofFinite
 
 variable {k G : Type u} [CommRing k] [Group G] [Finite G] [DecidableEq G]
 variable (A : Rep.{u} k G) (K : Subgroup G) [Finite ↥K] [DecidableEq ↥K]
 
+attribute [local instance] Fintype.ofFinite in
 /-- **The reshaped cross-resolution bridge as a map of `completeStandardHomComplex`es.**
 `crossResolutionBridge C` is a chain map between `mapHomologicalComplex`-typed
 objects over the shape `(ComplexShape.down ℤ).symm`; reshaping it (a no-op on

@@ -65,8 +65,6 @@ term as `TateCohomology.dualStandardComplexValueEquiv`.
 
 @[expose] public section
 
-attribute [local instance] Fintype.ofFinite
-
 open CategoryTheory Finsupp
 
 universe u
@@ -217,6 +215,7 @@ open Rep
 
 variable {k : Type u} [CommRing k] {G : Type u} [Group G] [Finite G] [DecidableEq G]
 
+attribute [local instance] Fintype.ofFinite in
 /-- **Value-function description of a negative-degree `-(n+1)` complete-resolution
 cochain.**  A homogeneous cochain of the complete standard resolution in negative
 degree `-(n+1)` with coefficients in `A : Rep k G` is an element of
@@ -233,6 +232,7 @@ noncomputable def dualStandardComplexValueEquiv (A : Rep k G) (n : ℕ) :
   (Linear.homCongr k (dualStandardComplex_xIso k G n) (Iso.refl A)) ≪≫ₗ
     Rep.ofMulActionValueEquiv A (Fin (n + 1) → G)
 
+attribute [local instance] Fintype.ofFinite in
 /-- Pointwise API of `dualStandardComplexValueEquiv`: the value function of a cochain `f` at a
 tuple `c` is `f` (transported along `dualStandardComplex_xIso`) on the basis tuple
 `MonoidAlgebra.single c 1`.  Consumers rewrite with it instead of unfolding the equivalence. -/
@@ -246,6 +246,7 @@ lemma dualStandardComplexValueEquiv_apply_coe (A : Rep k G) (n : ℕ)
 
 open MonoidalCategory Finsupp
 
+attribute [local instance] Fintype.ofFinite in
 /-- **Self-duality of the permutation module at coinvariants (forward map).**  A
 `Rep`-morphism `f : k[G^{n+1}] ⟶ A` out of the diagonal permutation module
 `diagonal k G (n+1) = ofMulAction k G (Fin (n+1) → G)` maps to the class in the
@@ -280,6 +281,7 @@ noncomputable def dualityCoinvMap (A : Rep k G) (n : ℕ) :
     rw [Rep.smul_hom, Representation.IntertwiningMap.smul_apply, map_smul, LinearMap.smul_apply]
 
 omit [DecidableEq G] in
+attribute [local instance] Fintype.ofFinite in
 /-- The defining formula of `dualityCoinvMap`: the duality sum over the section
 representatives `Fin.partialProd y`.  Consumers rewrite with this instead of unfolding the
 definition. -/
@@ -326,6 +328,7 @@ isos of the glued complete complex (`isoNeg`/`X_negSucc`) and to the underlying
 duality/finsupp identification of `reduce`'s definition. -/
 
 omit [DecidableEq G] in
+attribute [local instance] Fintype.ofFinite in
 /-- **(b) reduce-from-value-function agrees with the duality identification.**  The
 self-duality coinvariants map `dualityCoinvMap` computed on the morphism recovered
 from an equivariant value function `x` is the duality sum `∑_τ ⟦ x(τ) ⊗ e_τ ⟧`
@@ -344,6 +347,7 @@ lemma dualityCoinvMap_ofMulActionValueEquiv_symm (A : Rep k G) (n : ℕ)
   refine Finset.sum_congr rfl fun y _ => ?_
   rw [Rep.ofMulActionValueEquiv_symm_hom_single]
 
+attribute [local instance] Fintype.ofFinite in
 /-- **reduce written from the value function.**  Unfolding `reduce` and applying the
 duality identity above, `reduce A n x` is the duality sum `∑_τ ⟦ x(τ) ⊗ e_τ ⟧`,
 transported through the diagonal iso and the free-coinvariants identification into
@@ -391,6 +395,7 @@ lemma coinvariantsTensorFreeLEquiv_coinvariantsTensorMk_single (A : Rep k G)
       = Finsupp.single i (r • A.ρ h⁻¹ x) :=
   Rep.coinvariantsTensorFreeToFinsupp_mk_tmul_single (A := A) x i h r
 
+attribute [local instance] Fintype.ofFinite in
 /-- **Clean coefficient form of `reduce`** (blueprint.tex `foundations:tate-def`,
 Def. 1.11).  After collapsing each `G`-orbit to its section representative
 `Fin.partialProd y`, the duality reduction is the genuine inhomogeneous chain
@@ -441,6 +446,7 @@ lemma reduce_injective (A : Rep k G) (n : ℕ) :
   rw [hτ] at e1 e2
   rw [e1, e2, hcoeff]
 
+attribute [local instance] Fintype.ofFinite in
 /-- **Equivariant projectivity lift through the norm map `ν`.**  For `A : Rep k G`
 and an equivariant value function `x : (Fin (m+1) → G) → A` of a negative-degree
 complete-resolution cochain, the tuple module `X_{-(m+1)} = k[G^{m+1}]` is a *free*
@@ -482,6 +488,7 @@ omit [Finite G] in
     ((normEquivariantLift A m x : (Fin (m + 1) → G) → ind A) t) τ
       = if τ = t 0 then (x : (Fin (m + 1) → G) → A) t else 0 := rfl
 
+attribute [local instance] Fintype.ofFinite in
 /-- **The lift `F` splits `ν` pointwise:** `ν (F t) = x t` for every tuple `t`.
 Only the `σ = t 0` summand of `ν(F t) = Σ_σ F(t) σ` survives.
 
@@ -658,6 +665,7 @@ lemma coinvariantsTensorFreeLEquiv_map_diagonalSuccIsoFree_coinvariantsTensorMk
   -- (MonoidAlgebra.single _ _)` tensor.
   rw [coinvariantsTensorFreeLEquiv_coinvariantsTensorMk_single, one_smul]
 
+attribute [local instance] Fintype.ofFinite in
 /-- **`reduce` agrees with the degreewise Tate-duality equivalence.**  Composing
 `reduce` with the value-function identification `dualStandardComplexValueEquiv`
 recovers exactly the negative-bridge Tate duality map `dualHomChainsXEquiv`
@@ -685,6 +693,7 @@ lemma reduce_dualStandardComplexValueEquiv (A : Rep k G) (n : ℕ)
     LinearEquiv.trans_apply,
     Finsupp.linearEquivFunOnFinite_symm_apply, diagonalHomEquiv_apply]
 
+attribute [local instance] Fintype.ofFinite in
 set_option backward.isDefEq.respectTransparency false in
 /-- **Forward chain-map naturality of the Tate duality equivalence.**  The
 inhomogeneous chain differential applied to `dualHomChainsXEquiv A (j+1) g` agrees
@@ -773,6 +782,7 @@ lemma reduce_d_eq_zero_iff (A : Rep k G) (n : ℕ)
   · intro h
     rw [h, map_zero, map_zero]
 
+attribute [local instance] Fintype.ofFinite in
 /-- **Explicit `insertNth` alternating-face form of the complete-resolution cocycle
 condition** (blueprint.tex `foundations:tate-def`, Def. 1.11).  The abstract cocycle
 condition `IsCompleteResolutionCocycle A n x` (annihilation of the value function `x`
@@ -841,6 +851,7 @@ theorem IsCompleteResolutionCocycle.insertNth_sum (A : Rep k G) (n : ℕ) [NeZer
     rw [← map_smul]
     simp []
 
+attribute [local instance] Fintype.ofFinite in
 /-- **The dual complete-resolution differential `d*` applied to the lift `F`.**
 Starting from a cocycle value function `x` at negative degree `-((n+1)+1)` and its
 equivariant lift `F = normEquivariantLift A (n+1) x` through the norm map
@@ -883,6 +894,7 @@ noncomputable def dualDiffLift (A : Rep k G) (n : ℕ)
   rw [map_smul, Equiv.coe_mulLeft, hins p b,
     (normEquivariantLift A (n + 1) x).2 g (Fin.insertNth p b c)]
 
+attribute [local instance] Fintype.ofFinite in
 @[simp] lemma dualDiffLift_apply (A : Rep k G) (n : ℕ)
     (x : Rep.EquivariantValueFun A (Fin ((n + 1) + 1) → G)) (c : Fin (n + 1) → G) :
     (dualDiffLift A n x : (Fin (n + 1) → G) → ind A) c
@@ -969,6 +981,7 @@ lemma kernel_ι_dualDiffShiftLift (A : Rep k G) (n : ℕ) [NeZero n]
   rw [Rep.ofMulActionValueEquiv_symm_hom_single] at hcomp
   exact hcomp
 
+attribute [local instance] Fintype.ofFinite in
 /-- **Explicit value-level cocycle relation for `n = 1`** (blueprint.tex
 `foundations:tate-def`, Def. 1.11).  Specialising the alternating-`insertNth` form
 `IsCompleteResolutionCocycle.insertNth_sum` to `n = 1`, the complete-resolution
@@ -1045,6 +1058,7 @@ iso `tateCohomologyIsoGroupHomology` (`Ĥ⁻ⁿ⁻¹(G, A) ≅ Hₙ(G, A)`, wrap
 Mathlib's `TateCohomology.isoGroupHomology`) transports it back to Tate
 cohomology. -/
 
+attribute [local instance] Fintype.ofFinite in
 /-- **Negative-degree Tate class-builder** (blueprint.tex `foundations:tate-def`,
 Def. 1.11).  Sends a complete-resolution cochain value function `x` (`n ≥ 1`)
 satisfying the complete-resolution cocycle condition
@@ -1121,6 +1135,7 @@ lemma reduce_eq_d_of_isCompleteResolutionCoboundary (A : Rep k G) (n : ℕ)
   rw [hnext] at hcm
   rw [hcm, hb, LinearEquiv.apply_symm_apply]
 
+attribute [local instance] Fintype.ofFinite in
 /-- **Surjectivity of `reduce`** (blueprint.tex `foundations:tate-def`, Def. 1.11).
 The `k`-linear duality reduction is surjective: given a chain
 `w : (Fin n → G) →₀ A`, the value function `τ ↦ A.ρ (τ 0) (w (dτ))` (where
@@ -1349,6 +1364,7 @@ lemma tateNegClass_eq_zero_iff (A : Rep k G) (n : ℕ) [NeZero n]
   exact map_eq_zero_iff _ ((ModuleCat.mono_iff_injective _).1 inferInstance)
 
 omit [DecidableEq G] in
+attribute [local instance] Fintype.ofFinite in
 /-- **Coefficient naturality of the inverse resolution-independence iso**, stated on the
 wrapper `tateCohomologyIsoGroupHomology` (objects `groupHomology A n`, `tateCohomology A m`),
 so consumers rewrite with it instead of crossing `(groupHomology.functor k G n).obj A`. -/
@@ -1358,6 +1374,7 @@ lemma tateCohomologyIsoGroupHomology_inv_comp_map {A B : Rep k G} (φ : A ⟶ B)
       = groupHomology.map (MonoidHom.id G) φ n ≫ (tateCohomologyIsoGroupHomology B m n hmn).inv :=
   ((TateCohomology.isoGroupHomology m n hmn).inv.naturality φ).symm
 
+attribute [local instance] Fintype.ofFinite in
 /-- **Coefficient naturality of `tateNegClass`** (blueprint.tex
 `foundations:tate-def`, Def. 1.11).  The Tate class builder is natural in the
 coefficient: applying the Tate cohomology functor's action on `φ : A ⟶ B` to

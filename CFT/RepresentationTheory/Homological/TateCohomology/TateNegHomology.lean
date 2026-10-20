@@ -44,8 +44,6 @@ The relevant complex is `TateCohomology.dualStandardComplexHomComplex A`
 
 @[expose] public section
 
-attribute [local instance] Fintype.ofFinite
-
 open CategoryTheory
 
 namespace TateCohomology
@@ -70,11 +68,13 @@ noncomputable def completeNegHomology (A : Rep k H) (n : ℕ) : ModuleCat k :=
   (dualStandardComplexHomComplex A).homology n
 
 omit [DecidableEq H] in
+attribute [local instance] Fintype.ofFinite in
 /-- The Tate complex in strictly-negative degree `Int.negSucc n` is *definitionally*
 the `n`-th inhomogeneous chains object (Mathlib `tateComplex.evalNeg`). -/
 lemma tateComplex_X_negSucc (A : Rep k H) (n : ℕ) :
     (tateComplex A).X (Int.negSucc n) = (groupHomology.inhomogeneousChains A).X n := rfl
 
+attribute [local instance] Fintype.ofFinite in
 /-- **Chain-level anchor of the negative homology object.**  The degree-`n` term of
 the negative Hom complex `dualStandardComplexHomComplex A` (=
 `Hom_H(Hom_k(X_n, k), A)`) is identified with the underlying term of Mathlib's
@@ -92,12 +92,14 @@ noncomputable def completeNegXIso (A : Rep k H) (n : ℕ) :
     (dualStandardComplexHomComplex A).X n ≅ (tateComplex A).X (Int.negSucc n) :=
   dualHomChainsXIso A n
 
+attribute [local instance] Fintype.ofFinite in
 /-- The underlying term of `completeNegXIso` is exactly the degreewise Tate duality
 iso `dualHomChainsXIso A n` (source `Hom_H(Hom_k(X_n,k), A)`, target
 `(inhomogeneousChains A).X n = (tateComplex A).X (Int.negSucc n)`). -/
 lemma completeNegXIso_eq (A : Rep k H) (n : ℕ) :
     completeNegXIso A n = dualHomChainsXIso A n := rfl
 
+attribute [local instance] Fintype.ofFinite in
 /-- **Resolution-independence homology iso (negative degrees).**  For `n ≥ 1`,
 the completeStandardComplex-based negative homology `completeNegHomology A n`
 (the degree-`n` homology of the contravariant Hom complex `Hom_H(X_{-•}, A)` over
@@ -139,6 +141,7 @@ of Mathlib's `inhomogeneousChains`; its homology class lives in
 along the negative bridge and then through `completeNegHomologyIso` recovers
 `tateNegClass A n x hx`. -/
 
+attribute [local instance] Fintype.ofFinite in
 /-- **The `completeNegHomology`-class of a `reduceCycle`.**  Transport of the
 group-homology class `groupHomology.π A n (reduceCycle A n x hx)` into the
 completeStandardComplex-based negative homology `completeNegHomology A n`, along

@@ -65,7 +65,6 @@ universe u
 -- Route P (p15-finite-refactor-1): hypothesis-binder [Finite _]->[Finite _];
 -- any enumeration required by a Mathlib API is supplied locally via
 -- Fintype.ofFinite (proof-irrelevance defeq).
-attribute [local instance] Fintype.ofFinite
 
 variable (G : Type) [Group G] [Finite G]
 
@@ -96,6 +95,7 @@ omit [Finite G] in
 theorem verLinear_ofMul [H.FiniteIndex] [Finite (G ⧸ H)] (a : Abelianization G) :
     verLinear G H (Additive.ofMul a) = Additive.ofMul (Ver G H a) := rfl
 
+attribute [local instance] Fintype.ofFinite in
 /-- The **Pontryagin dual of corestriction** in degree `2`,
 `cor^∨ : (H²(G, ℤ))^∨ → (H²(H, ℤ))^∨`, where `(-)^∨ = CharacterModule -` and
 `cor : H²(H, ℤ) → H²(G, ℤ)` is `TateCohomology.cor` (`foundations:cor`).  The
@@ -108,10 +108,12 @@ noncomputable def corDual [Finite (G ⧸ H)] :
   CharacterModule.dual (cor (Rep.trivial ℤ G ℤ) H 2).hom
 
 omit [Finite G] in
+attribute [local instance] Fintype.ofFinite in
 /-- `corDual` is the character dual of degree-2 corestriction (its defining equation). -/
 theorem corDual_def [Finite (G ⧸ H)] :
     corDual G H = CharacterModule.dual (cor (Rep.trivial ℤ G ℤ) H 2).hom := rfl
 
+attribute [local instance] Fintype.ofFinite in
 /-- The H¹(·, ℚ/ℤ)-level **corestriction dual** `cor^∨ : (H¹(G, ℚ/ℤ))^∨ →
 (H¹(H, ℚ/ℤ))^∨`, the Pontryagin dual of degree-1 corestriction on the trivial
 module `ℚ/ℤ` (`QZMod`).  Note `Rep.res H.subtype (QZMod (G := G))` is
@@ -134,6 +136,7 @@ noncomputable def homToChar :
       CharacterModule (Additive (Abelianization G)) :=
   (LinearEquiv.congrRight qModAddCircleEquiv).trans (addMonoidHomLequivInt ℤ).symm
 
+attribute [local instance] Fintype.ofFinite in
 /-- **`foundations:transfer` helper (a), cohomology core.**  The degree-2
 corestriction on the trivial module `ℤ` is, after transporting along the
 connecting isomorphisms `δ : H²(·, ℤ) ≅ H¹(·, ℚ/ℤ)` (`hTwoZIsoHOneQModZ`), the
@@ -174,6 +177,7 @@ theorem cor_hTwo_eq_conj_hOne (H : Subgroup G) [Finite H] [Finite (G ⧸ H)] :
     CategoryTheory.Iso.toLinearMap_toLinearEquiv]
   rfl
 
+attribute [local instance] Fintype.ofFinite in
 /-- **`foundations:transfer` helper (a): δ-descent of the corestriction dual.**
 The degree-2 corestriction dual `corDual` is intertwined, via the character-module
 `congr` of the connecting isomorphisms `δ : H²(·, ℤ) ≅ H¹(·, ℚ/ℤ)`
@@ -231,6 +235,7 @@ above are the shared vocabulary those tasks build on.
 
 open groupCohomology in
 omit [Finite G] in
+attribute [local instance] Fintype.ofFinite in
 /-- **`foundations:transfer` helper (b), crux degree-1 bridge**
 (`foundations-9-4-1-3-1`).  The concrete value of degree-1 corestriction on the
 trivial module `ℚ/ℤ` (`QZMod`) after transport through the low-degree
@@ -314,6 +319,7 @@ theorem cor_apply_H1IsoOfIsTrivial (H : Subgroup G) [Finite H] [Finite (G ⧸ H)
   rfl
 
 omit [Finite G] in
+attribute [local instance] Fintype.ofFinite in
 /-- **`foundations:transfer` crux matchup (`foundations-9-4-1-3-2`).**  For a
 character `φ : Hᵃᵇ →* M` into a commutative group `M` and `x : G`, the
 corestriction coset sum over the right transversal `corRep` of `H \ G` equals
@@ -431,6 +437,7 @@ theorem hOneQModZIsoHom_apply
 set_option backward.isDefEq.respectTransparency false in
 open groupCohomology in
 omit [Finite G] in
+attribute [local instance] Fintype.ofFinite in
 /-- **`foundations:transfer` helper (b) (`foundations-9-4-1-3`).**  Under the
 presentation `H¹(·, ℚ/ℤ) ≅ Hom(·ᵃᵇ, ℚ/ℤ)` (`hOneQModZIsoHom`,
 `foundations:H1`/`foundations:H-2-ab`), degree-1 corestriction
@@ -671,6 +678,7 @@ theorem hTwoZDualIsoAbelianization_apply_eq [Finite G]
     LinearEquiv.coe_coe, LinearEquiv.trans_apply, CharacterModule.congr,
     LinearEquiv.coe_ofLinearMap, homToChar]
 
+attribute [local instance] Fintype.ofFinite in
 set_option backward.isDefEq.respectTransparency false in
 /-- **`foundations:transfer` (main clause).**  Under the isomorphisms
 `(H²(·, ℤ))^∨ ≅ (·)ᵃᵇ` of `foundations:H-2-ab` (`hTwoZDualIsoAbelianization`), the
@@ -1080,6 +1088,7 @@ so it descends to an action of `G/H` used to form the norm. -/
 noncomputable def abConj (σ : G) : Abelianization H →* Abelianization H :=
   Abelianization.map (MulAut.conjNormal σ : H ≃* H).toMonoidHom
 
+attribute [local instance] Fintype.ofFinite in
 /-- **The norm `N_{G/H}` on `Hᵃᵇ`** (blueprint `foundations:transfer`, normal
 case): the finite product over `G/H` of the conjugation automorphisms `σ_*`
 (`abConj`), taking one representative `σ = q.out` per coset.  This is the
@@ -1126,6 +1135,7 @@ private theorem smul_quotient_of_mem (h₀ : H) (q : G ⧸ H) : (↑h₀ : G) �
     simpa [mul_inv_rev, mul_assoc] using hconj
 
 omit [Finite G] in
+attribute [local instance] Fintype.ofFinite in
 /-- **`foundations:transfer` (normal case).**  For `H ◁ G` the composite
 `Hᵃᵇ → Gᵃᵇ → Hᵃᵇ` — inclusion `Abelianization.map H.subtype` followed by the
 transfer `Ver` — is the norm `N_{G/H}` (`abNorm`).  This is dual to

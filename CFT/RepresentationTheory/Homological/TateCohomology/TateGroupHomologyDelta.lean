@@ -39,8 +39,6 @@ naturality of the snake connecting map (`δ_naturality`).
 
 @[expose] public section
 
-attribute [local instance] Fintype.ofFinite
-
 open CategoryTheory CategoryTheory.Limits groupHomology
 
 namespace TateCohomology
@@ -69,6 +67,7 @@ lemma connectData_restrictionMap_map_comp_restrictionLEIso
     CochainComplex.ConnectData.restrictionLEIso_inv_f, CochainComplex.ConnectData.map_f]
   exact (Category.assoc _ _ _).symm
 
+attribute [local instance] Fintype.ofFinite in
 /-- Naturality of `CochainComplex.ConnectData.restrictionLEIso` for the Tate complex:
 the restriction (to degrees `≤ -1`) of the Tate chain map `tateComplex.map φ` is identified,
 through `restrictionLEIso`, with the chain map `chainsMap` on inhomogeneous chains. -/
@@ -78,6 +77,7 @@ lemma restrictionMap_tateComplexMap_comp_restrictionLEIso {X Y : Rep k G} (φ : 
       (tateComplexConnectData X).restrictionLEIso.hom ≫ chainsMap (MonoidHom.id G) φ :=
   connectData_restrictionMap_map_comp_restrictionLEIso _ _ _ _ _
 
+attribute [local instance] Fintype.ofFinite in
 /-- **Chain interface for `TateCohomology.δ` in the negative range** (`Ĥ^{-(n+2)} → Ĥ^{-(n+1)}`,
   `n ≥ 0`).
 
@@ -215,6 +215,7 @@ theorem tateδ_comp_isoGroupHomology {S : ShortComplex (Rep k G)} (hS : S.ShortE
   simp only [tc3, tc1, TateCohomology.δ, groupHomology.δ]
   exact key
 
+attribute [local instance] Fintype.ofFinite in
 /-- The natural inclusion of `Ĥ⁻¹(A) = ker(tate₋₁→tate₀)/im(tate₋₂→tate₋₁)` into the
 homology at position `0` of the `≤ -1` restricted Tate complex
 (`= coker(tate₋₂→tate₋₁)`), which drops the norm-seam differential `tate₋₁ → tate₀`.
@@ -244,6 +245,7 @@ noncomputable def tateNegOneRestrictionIncl (A : Rep k G) :
 
 attribute [implicit_reducible] tateNegOneRestrictionIncl
 
+attribute [local instance] Fintype.ofFinite in
 /-- The defining property of `tateNegOneRestrictionIncl`: post-composed with the (iso)
 `homologyι` at position `0` of the restricted complex, the inclusion is exactly the
 canonical map `homologyι (-1)` of the full Tate complex transported through
@@ -264,6 +266,7 @@ lemma tateNegOneRestrictionIncl_comp_homologyι (A : Rep k G) :
   exact (Category.assoc _ _ _).trans (congrArg (_ ≫ ·) (by
     simp only [Category.assoc, HomologicalComplex.isoHomologyι_inv_hom_id, Category.comp_id]))
 
+attribute [local instance] Fintype.ofFinite in
 /-- **Naturality of `tateNegOneRestrictionIncl` against `homologyMap`** (the boundary
 target-column morphism `f₃` of the `n = 0` restricted Tate snake).
 
@@ -323,6 +326,7 @@ lemma tateNegOneRestrictionIncl_naturality {A B : Rep k G} (φ : A ⟶ B) :
         (φ := HomologicalComplex.restrictionMap φ' e) (i := 0)).symm).trans <|
     (Category.assoc _ _ _).symm
 
+attribute [local instance] Fintype.ofFinite in
 /-- **Boundary cycles-column comparison at the `-1` seam** (`n = 0`).
 
 At the top chain-degree `0` of `embeddingUpIntLE (-1)` (tate-degree `-1`) the restricted
@@ -349,6 +353,7 @@ noncomputable def tateNegOneRestrictionCyclesMap (A : Rep k G) :
 
 attribute [implicit_reducible] tateNegOneRestrictionCyclesMap
 
+attribute [local instance] Fintype.ofFinite in
 /-- **Naturality of the boundary seam cycles comparison `tateNegOneRestrictionCyclesMap`.**
 
 For `φ : A ⟶ B` in `Rep k G`, the seam cycles comparison at the top chain-degree `0` of
@@ -374,6 +379,7 @@ lemma tateNegOneRestrictionCyclesMap_naturality {A B : Rep k G} (φ : A ⟶ B) :
     HomologicalComplex.restrictionMap_f' _ (ComplexShape.embeddingUpIntLE (-1)) he0]
   simp [Iso.inv_hom_id_assoc]
 
+attribute [local instance] Fintype.ofFinite in
 /-- **Boundary inter-row square `comm₂₃` (`homologyπ`) at position `0`.** The seam cycles
 comparison `tateNegOneRestrictionCyclesMap` followed by the restricted `homologyπ` at `0`
 equals the full-complex `homologyπ (-1)` followed by the boundary inclusion
@@ -401,6 +407,7 @@ lemma tateNegOneRestrictionCyclesMap_comp_homologyπ (A : Rep k G) :
     HomologicalComplex.liftCycles_i_assoc,
     HomologicalComplex.pOpcycles_restrictionOpcyclesIso_inv]
 
+attribute [local instance] Fintype.ofFinite in
 /-- **Boundary inter-row square `comm₁₂` (`opcyclesToCycles`) at position `0`.** The
 interior opcycles column (`restrictionOpcyclesIso` at chain-degree `1` / tate-degree `-2`,
 which is genuine) is compatible with the seam cycles comparison
@@ -432,6 +439,7 @@ lemma restrictionOpcyclesIso_inv_comp_opcyclesToCycles (A : Rep k G) :
       (by simp [ComplexShape.embeddingUpIntLE_f]) (by simp [ComplexShape.embeddingUpIntLE_f]),
     Iso.inv_hom_id_assoc]
 
+attribute [local instance] Fintype.ofFinite in
 /-- **Boundary factorisation of the Tate connecting map at the `-1` seam** (`n = 0`).
 
 For a short exact sequence `S` of `Rep k G`, the connecting map `hR.δ 1 0` of the `≤ -1`
@@ -562,6 +570,7 @@ theorem tateδ_boundary_factor {S : ShortComplex (Rep k G)} (hS : S.ShortExact) 
     ShortComplex.SnakeInput.naturality_δ f
   exact (congrArg ((R S.X₃).hom ≫ ·) hnat).trans (Iso.hom_inv_id_assoc _ _)
 
+attribute [local instance] Fintype.ofFinite in
 /-- **Opcycles-column identity at the `-1` seam.** The inverse of the interior opcycles
 restriction iso `restrictionOpcyclesIso … 1 0` (chain-degree `0` / tate-degree `-1`) followed by
 `opcyclesMap restrictionLEIso 0` is the Tate degree-`(-1)` opcycles seam iso
@@ -588,6 +597,7 @@ lemma tateNegOneRestrictionOpcyclesIso_inv_comp_opcyclesMap (A : Rep k G) :
   -- is stated across it), so the cancellation is closed in term mode.
   exact Iso.inv_hom_id_assoc _ _
 
+attribute [local instance] Fintype.ofFinite in
 /-- **Target-column identification at the `-1` seam.** The boundary inclusion
 `tateNegOneRestrictionIncl A : Ĥ⁻¹(A) ↪ restricted-homology-0(A)` composed with the
 restriction/chains comparison `homologyMap restrictionLEIso 0` (which identifies
@@ -631,6 +641,7 @@ lemma tateNegOneRestrictionIncl_comp_restrictionLEIso (A : Rep k G) :
     congrArg ((tateComplex A).homologyι (-1) ≫ ·)
       (tateNegOneRestrictionOpcyclesIso_inv_comp_opcyclesMap A)
 
+attribute [local instance] Fintype.ofFinite in
 /-- **Boundary seam square at the `-2 → -1` seam** (`n = 0` replacement for
 `tateδ_comp_isoGroupHomology`, which requires `[NeZero n]`).
 

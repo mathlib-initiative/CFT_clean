@@ -34,7 +34,6 @@ The two lemmas are:
 -- (which otherwise outranks a plain local instance and reintroduces the
 -- `Fintype ↥H` data-diamond against `tateCohomologyCoindIso`'s baked
 -- `Fintype.ofFinite ↥H`).  See ELABORATION.md technique 12.
-attribute [local instance 10000] Fintype.ofFinite
 
 open CategoryTheory Rep Representation
 
@@ -44,6 +43,7 @@ universe u
 
 variable {k G : Type u} [CommRing k] [Group G] [Finite G]
 
+attribute [local instance 10000] Fintype.ofFinite in
 /-- **Module-naturality of the Tate corestriction `tateCor`**
 (`foundations:tate-cor-res`, Prop. 1.20).  For `ψ : A ⟶ B` in `Rep k G` the
 square of `cor^H_G = tateCor · H n` against the coefficient morphism `ψ`

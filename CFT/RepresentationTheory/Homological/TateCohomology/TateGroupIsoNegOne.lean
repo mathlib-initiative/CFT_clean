@@ -44,8 +44,6 @@ over `G/U` through the restricted third-isomorphism `restrictedInfTransTateIso`.
 
 @[expose] public section
 
-attribute [local instance] Fintype.ofFinite
-
 open CategoryTheory Rep Representation groupCohomology groupHomology
 open ContinuousCohomology
 
@@ -56,6 +54,7 @@ universe u
 variable {k : Type u} [CommRing k] {H₁ H₂ : Type u} [Group H₁] [Group H₂]
   [Finite H₁] [Finite H₂]
 
+attribute [local instance] Fintype.ofFinite in
 /-- **Degree-`(-1)` (H₀-homology) transport of the compatible-pair Tate iso.**
 
 For a group isomorphism `e : H₁ ≃* H₂`, reps `A : Rep k H₁`, `B : Rep k H₂` and a

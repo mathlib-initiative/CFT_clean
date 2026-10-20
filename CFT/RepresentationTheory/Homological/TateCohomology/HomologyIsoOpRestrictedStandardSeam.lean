@@ -68,8 +68,6 @@ deg `-2`) duality **on the restricted resolution**, tracked in the child task.
 
 @[expose] public section
 
-attribute [local instance] Fintype.ofFinite
-
 open CategoryTheory TateCohomology
 
 -- Relocation note (task profinite-cohom-relocate-restricted-std-duality-to-foundations):
@@ -82,6 +80,7 @@ universe u
 variable {k G : Type u} [CommRing k] [Group G] [Finite G]
     (A : Rep.{u} k G) (K : Subgroup G) [Finite ↥K] [DecidableEq ↥K]
 
+attribute [local instance] Fintype.ofFinite in
 /-- Restatement of the `hom` component of the transparent iso composite
 `completeStandardHomComplexIsoGroupHomology`: the transported inverse of
 `tateComplexStandardHomIso` on degree-`-2` homology, followed by Mathlib's Tate/group-homology

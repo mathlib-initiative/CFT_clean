@@ -33,8 +33,6 @@ vertical relabel map on the homology of the RESTRICTED-resolution Hom complex.
 
 @[expose] public section
 
-attribute [local instance] Fintype.ofFinite
-
 open CategoryTheory Rep
 
 namespace TateCohomology
@@ -238,6 +236,7 @@ noncomputable def relabelTransportLift (e : G₁ ≃* G₂) (H₂ : Subgroup G�
         (ComplexShape.down ℤ)).map g
     ≫ (completeStandardComplexRestrictedRelabelIso (k := k) e H₂).hom
 
+attribute [local instance] Fintype.ofFinite in
 /-- **The standard resolution relabel component, inverse map.**  The inverse of
 `relabelResX e' i` is the degree-`i` component of the forward map of
 `completeStandardComplexRelabelIso e'` (which is `(relabelCompleteStandardComplex e').symm`).
@@ -246,6 +245,7 @@ lemma relabelResX_inv_eq_completeStandardComplexRelabelIso_hom_f {H₁ H₂ : Ty
     [Group H₂] [Finite H₁] [Finite H₂] [DecidableEq H₁] [DecidableEq H₂] (e : H₁ ≃* H₂) (i : ℤ) :
     (relabelResX (k := k) e i).inv = (completeStandardComplexRelabelIso (k := k) e).hom.f i := rfl
 
+attribute [local instance] Fintype.ofFinite in
 /-- **Standard-end augmentation covering square, on the degreewise inverse component.**
 The degree-`0` inverse component of `relabelResX e` intertwines the two standard
 augmentations: `completeStandardComplexRelabelIso_hom_f_zero_comp_augmentation` restated on
@@ -259,6 +259,7 @@ lemma relabelResX_inv_zero_comp_augmentation {H₁ H₂ : Type u} [Group H₁] [
   rw [relabelResX_inv_eq_completeStandardComplexRelabelIso_hom_f]
   exact completeStandardComplexRelabelIso_hom_f_zero_comp_augmentation (k := k) e
 
+attribute [local instance] Fintype.ofFinite in
 /-- **Standard-end coaugmentation covering square, on the degreewise inverse component.**
 The degree-`-1` inverse component of `relabelResX e` intertwines the two standard
 coaugmentations: `completeStandardComplexRelabelIso_coaugmentation_comp_hom_f_negOne`
@@ -437,6 +438,7 @@ theorem relabelTransportLift_homSquare (e : G₁ ≃* G₂) (H₂ : Subgroup G�
         ((ModuleCat.comp_apply _ _ f).symm.trans
           (congrArg (fun φ => ModuleCat.Hom.hom φ f) (HomologicalComplex.comp_f _ _ i).symm)))
 
+attribute [local instance] Fintype.ofFinite in
 /-- **Group-relabel compatibility of the middle transport factor
 `CompleteResolution.homologyIsoOp` of `tateCohomologyCoindIso`.**
 

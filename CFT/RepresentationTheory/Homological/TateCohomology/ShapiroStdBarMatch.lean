@@ -90,7 +90,6 @@ universe u
 -- Route P (p15-finite-refactor-1): hypothesis-binder [Fintype _]->[Finite _];
 -- any enumeration required by a Mathlib API is supplied locally via
 -- Fintype.ofFinite (proof-irrelevance defeq).
-attribute [local instance] Fintype.ofFinite
 
 variable {k G : Type u} [CommRing k] [Group G] [Finite G]
 

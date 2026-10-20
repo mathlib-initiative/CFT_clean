@@ -52,8 +52,6 @@ diagram-chase lemma `negTwoSeam_diff_mem_coinvKer` and the lift-independence lem
 
 @[expose] public section
 
-attribute [local instance] Fintype.ofFinite
-
 open CategoryTheory CategoryTheory.Limits Finsupp groupCohomology groupHomology
 
 namespace TateCohomology
@@ -62,6 +60,7 @@ universe u
 
 variable {k G : Type u} [CommRing k] [Group G] [Finite G]
 
+attribute [local instance] Fintype.ofFinite in
 -- blueprint.tex foundations:tate-def (Def. 1.11): target-column transport for the
 -- `-2 → -1` seam. `Ĥ⁻¹` value of the concrete `ker N_G` model on a native cycle.
 /-- **Target-column compatibility for the `-2 → -1` seam bridge.** On a native
@@ -187,6 +186,7 @@ lemma negTwoSeamPullback_spec (z : cycles₁ S.X₃) :
   (negSeam_exact hS (negTwoSeamDiff_g_eq_zero hS z)).choose_spec
 
 omit hS in
+attribute [local instance] Fintype.ofFinite in
 /-- **The norm kills every `d₁₀`-boundary.** For any `c ∈ (G →₀ A)`,
 `N_G (d₁₀ c) = 0`, since `N_G (ρ g⁻¹ x - x) = N_G x - N_G x = 0` by
 `Representation.norm_self_apply`. -/
@@ -198,6 +198,7 @@ lemma norm_d₁₀_eq_zero {A : Rep k G} (c : G →₀ A) :
     rw [map_add, map_add, ih, add_zero, d₁₀_single, map_sub,
       A.ρ.norm_self_apply g⁻¹ x, sub_self]
 
+attribute [local instance] Fintype.ofFinite in
 /-- The pull-back `a` has vanishing norm: `N_G a = 0`. Indeed `S.f (N_G a) =
 N_G (S.f a) = N_G (d₁₀ c) = 0` and `S.f` is injective. Hence `mk a` lands in
 `ker N_G`, the target model. Step 4 of the recipe (the "lands in `ker N_G`"
@@ -468,6 +469,7 @@ lemma tateNegTwoSeamBottom_hom_apply (x : groupHomology S.X₃ 1) :
             ((ModuleCat.epi_iff_surjective (groupHomology.H1π S.X₃)).1 inferInstance)).symm x) :=
   rfl
 
+attribute [local instance] Fintype.ofFinite in
 /-- **Native-coordinate `δ_eq` formula for the Tate snake at the `-2 → -1` seam.**
 
 Instantiates Mathlib's `ShortComplex.ShortExact.δ_eq`
@@ -510,6 +512,7 @@ theorem tateδ_negTwo_δ_eq {A : ModuleCat k}
     x₃ hx₃ x₂ hx₂ x₁ hx₁ 0 ((ComplexShape.up ℤ).next_eq' (by rfl))
 
 omit hS in
+attribute [local instance] Fintype.ofFinite in
 /-- **Native cycles ↔ `cycles₁` identification at the source seam degree `-2`.**
 
 The degree `-2 = .negSucc 1` slot of `tateComplex A` is the degree-`1` slot of the
@@ -539,6 +542,7 @@ noncomputable def negTwoCyclesIsoCycles₁ (A : Rep k G) :
 attribute [implicit_reducible] negTwoCyclesIsoCycles₁
 
 omit hS in
+attribute [local instance] Fintype.ofFinite in
 set_option backward.isDefEq.respectTransparency false in
 /-- **Source-column compatibility for the `-2 → -1` seam.**
 
@@ -576,6 +580,7 @@ theorem homologyπ_tateCohomologyIsoGroupHomology_negTwo (A : Rep k G) :
     HomologicalComplex.homologyπ_naturality]
 
 omit hS in
+attribute [local instance] Fintype.ofFinite in
 /-- **Source-side cycles/`chainsIso₁` compatibility at Tate degree `-2`.**
 
 The native cycles identification `negTwoCyclesIsoCycles₁ A` (`Ĥ⁻²`-cycles `≅ cycles₁ A`),
@@ -610,6 +615,7 @@ theorem negTwoCyclesIsoCycles₁_inv_iCycles (A : Rep k G) (z : groupHomology.cy
   rw [← ModuleCat.comp_apply, key]
   rfl
 
+attribute [local instance] Fintype.ofFinite in
 set_option backward.isDefEq.respectTransparency false in
 /-- **The reusable `-2 → -1` seam bridge lemma.**
 
@@ -801,6 +807,7 @@ theorem tateNegTwoSeamBottom_H1π (z : groupHomology.cycles₁ S.X₃) :
   rw [tateNegTwoSeamBottom_hom_apply, LinearMap.quotKerEquivOfSurjective_symm_apply,
     Submodule.liftQ_apply]
 
+attribute [local instance] Fintype.ofFinite in
 /-- **Commuting-square lemma for `TateCohomology.δ (-2)` at the negative seam.**
 
 The Tate connecting map `TateCohomology.δ hS (-2) : Ĥ⁻²(S.X₃) ⟶ Ĥ⁻¹(S.X₁)`, read through the

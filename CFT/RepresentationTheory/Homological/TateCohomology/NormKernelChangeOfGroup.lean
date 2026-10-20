@@ -39,8 +39,6 @@ iso; downstream class-formations tasks instantiate it at concrete `B` and `e`.
 
 @[expose] public section
 
-attribute [local instance] Fintype.ofFinite
-
 open CategoryTheory
 
 namespace TateCohomology
@@ -89,6 +87,7 @@ lemma invariants_res_eq :
     rw [Rep.coe_res_obj_ρ']
     exact h (e g)
 
+attribute [local instance] Fintype.ofFinite in
 /-- The finite-group norm is preserved by change-of-group: `Representation.norm`
 of `Rep.res e B` equals that of `B`, since it is the group sum `∑ g, ρ g`
 reindexed bijectively by `e`. -/
@@ -121,6 +120,7 @@ noncomputable def invariantsResEquiv :
       ↑(ModuleCat.of k B.ρ.invariants) :=
   LinearEquiv.ofEq _ _ (invariants_res_eq e B)
 
+attribute [local instance] Fintype.ofFinite in
 /-- **Change-of-group coherence square for the norm.** Under the coinvariants and
 invariants identifications, the norm map
 `normCoinvariantsToInvariants (Rep.res e B)` corresponds to
@@ -237,6 +237,7 @@ noncomputable def invariantsIsoEquiv {C D : Rep k G} (φ : C ≅ D) :
       ↑(ModuleCat.of k D.ρ.invariants) :=
   ((Rep.invariantsFunctor k G).mapIso φ).toLinearEquiv
 
+attribute [local instance] Fintype.ofFinite in
 /-- **Same-group coherence square for the norm.** Under the coinvariants and
 invariants identifications induced by `φ : C ≅ D`, the norm map
 `normCoinvariantsToInvariants C` corresponds to `normCoinvariantsToInvariants D`.

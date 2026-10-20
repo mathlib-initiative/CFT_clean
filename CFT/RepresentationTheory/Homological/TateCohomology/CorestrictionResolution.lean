@@ -57,7 +57,6 @@ resolution `X^•(G, A)` (built in `CFT/Foundations/StandardResolution.lean`):
 
 -- Route P (gate p15-finite-refactor-1-6-1): tier defs keep [Fintype]; supply it
 -- automatically from the [Finite] binders below at the tier boundary.
-attribute [local instance] Fintype.ofFinite
 
 open CategoryTheory
 
@@ -73,6 +72,7 @@ variable (H : Subgroup G) [Finite (G ⧸ H)]
 
 /-! ## Naturality of the norm `corNorm` in the `Rep k G`-object -/
 
+attribute [local instance] Fintype.ofFinite in
 -- blueprint.tex foundations:cor ("Build" remark) — naturality of the norm `N_{G/H}`.
 /-- **Naturality of the norm `N_{G/H}` in the coefficient object.** A morphism
 `φ : A ⟶ B` of `G`-modules commutes with the norm `corNorm`:
@@ -95,6 +95,7 @@ theorem corNorm_naturality {A B : Rep k G} (φ : A ⟶ B) :
   refine Finset.sum_congr rfl fun q _ => ?_
   exact (Rep.hom_comm_apply φ (corRep H q)⁻¹ _).symm
 
+attribute [local instance] Fintype.ofFinite in
 /-- The norm `N_{G/H}` as a **natural transformation**
 `Rep.resFunctor H.subtype ⋙ Rep.invariantsFunctor k H ⟶ Rep.invariantsFunctor k G`,
 with component the norm `corNorm A H : Aᴴ → Aᴳ` at each `G`-module `A`.  Naturality
@@ -693,6 +694,7 @@ noncomputable def standardFixedPointsG : CochainComplex (ModuleCat k) ℕ :=
 
 /-! ## The termwise norm and the assembled chain map -/
 
+attribute [local instance] Fintype.ofFinite in
 -- blueprint.tex foundations:cor ("Build" remark: termwise `N_{G/H} : (X^n)^H → (X^n)^G`)
 /-- The **termwise norm** `N_{G/H} : (X^n)^H → (X^n)^G` on the degree-`n` term
 `X^n = Map(G^{n+1}, A)` of the standard resolution, induced by
@@ -723,6 +725,7 @@ theorem standardNormChainMap_f (n : ℕ) :
     (standardNormChainMap H A).f n = standardNorm H A n :=
   rfl
 
+attribute [local instance] Fintype.ofFinite in
 /-- The termwise norm `standardNorm` is `corNorm` on the degree-`n` term. -/
 theorem standardNorm_eq (n : ℕ) :
     standardNorm H A n = ModuleCat.ofHom (corNorm ((standardCochain A).X n) H) :=
@@ -778,6 +781,7 @@ section Agreement
 
 variable (A : Rep k G) (H : Subgroup G) [Finite (G ⧸ H)]
 
+attribute [local instance] Fintype.ofFinite in
 -- blueprint.tex foundations:cor ("Build" remark: degree-0 value of the norm homology map)
 /-- **Degree-0 norm homology map is the norm.** Transported through the degree-0
 acyclic-resolution base isomorphisms `fixedPointsHomologyZeroIso` (which identify
@@ -882,6 +886,7 @@ theorem stdAcyclicResolutionCohomologyIso_zero_hom :
       = (groupCohomology.H0Iso A).hom ≫
           (stdAcyclicResolution A).fixedPointsHomologyZeroIso.inv := rfl
 
+attribute [local instance] Fintype.ofFinite in
 -- blueprint.tex foundations:cor ("Build" remark: agreement in degree 0, both sides = N_{G/H})
 /-- **Corestriction agreement in degree 0.** The `n = 0` instance of the agreement
 square `cor_eq_standardNormHomologyMap`: both sides equal the norm
@@ -1336,6 +1341,7 @@ theorem standardNormCohomologyMap_comm_δ (n : ℕ) :
           ≫ (t ≫ (stdAcyclicResolutionCohomologyIso A (n + 1)).inv)) hsq
   exact hhead.trans (hmid.trans htail)
 
+attribute [local instance] Fintype.ofFinite in
 -- blueprint.tex foundations:cor ("Build" remark: agreement of the two descriptions)
 /-- **Corestriction agreement.** The explicit coset corestriction `cor A H n`
 (foundations-8-3-2, via `corCochainMap`) and the map `standardNormHomologyMap H A n`

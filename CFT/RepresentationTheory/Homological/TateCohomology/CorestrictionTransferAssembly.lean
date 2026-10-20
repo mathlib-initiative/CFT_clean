@@ -45,8 +45,6 @@ Blueprint: `foundations:tate-cor-res` (Prop. 1.20).
 
 @[expose] public section
 
-attribute [local instance] Fintype.ofFinite
-
 open CategoryTheory Rep Representation
 
 namespace TateCohomology
@@ -55,6 +53,7 @@ universe u
 
 variable {k G : Type u} [CommRing k] [Group G] [Finite G]
 
+attribute [local instance] Fintype.ofFinite in
 /-- **Chain/homology-level core of corestriction = transfer under Shapiro**
 (`foundations:tate-cor-res`, Prop. 1.20 — Route A core, `foundations-10-2-5-2-1-1-1-2-1-1`).
 
@@ -153,6 +152,7 @@ theorem coindResTrace_realizes_cor_chain (A : Rep k G) (H : Subgroup G)
   rw [← HomologicalComplex.homologyMap_comp]
   exact keyH
 
+attribute [local instance] Fintype.ofFinite in
 /-- **The finite-index trace realizes corestriction under Shapiro**
 (`foundations:tate-cor-res`, Prop. 1.20).  STEP 2b of the `tateCor_iso_bridge`
 proof: the pure *ordinary* group-cohomology identity that the finite-index

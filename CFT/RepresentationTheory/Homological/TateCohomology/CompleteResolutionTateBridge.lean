@@ -278,7 +278,6 @@ section Negative
 
 variable {H : Type u} [Group H] [Fintype H]
 
-set_option backward.isDefEq.respectTransparency false in
 -- maxHeartbeats override retired (hygiene-heartbeats-27-3): the former
 -- `set_option maxHeartbeats 800000` was unnecessary -- this degree-0 `single`
 -- computation builds green at the 200000 default (measured by full-module

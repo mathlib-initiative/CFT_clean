@@ -1,6 +1,6 @@
 # Technical debt — live summary
 
-Generated **2026-10-20** at `0240c7590` · interactive dashboard: `dashboard/index.html` in your checkout (self-contained — just open it in a browser) · playbook, ledger & log: [`TechDebt.md`](../TechDebt.md)
+Generated **2026-10-20** at `1feb51333` · interactive dashboard: `dashboard/index.html` in your checkout (self-contained — just open it in a browser) · playbook, ledger & log: [`TechDebt.md`](../TechDebt.md)
 
 > This file is regenerated together with the dashboard (`python3 dashboard/generate.py`); GitHub renders it for everyone with read access.
 
@@ -9,16 +9,16 @@ Generated **2026-10-20** at `0240c7590` · interactive dashboard: `dashboard/ind
 | class | open | files |
 |---|---:|---:|
 | change *(soft)* | 1696 | 428 |
-| respectTransparency | 565 | 242 |
+| respectTransparency | 560 | 241 |
 | erw | 235 | 55 |
 | linter | 143 | 63 |
 | maxHeartbeats | 34 | 25 |
 | maxRecDepth | 15 | 13 |
 | synth maxHeartbeats | 2 | 2 |
 | other | 1 | 1 |
-| **total (strict)** | **995** | **317** |
+| **total (strict)** | **990** | **316** |
 
-Severity: 404 medium · 591 low · 1696 soft
+Severity: 399 medium · 591 low · 1696 soft
 
 *soft = recommended cleanup, not strict debt (`change` restates a goal up to defeq); excluded from the strict total.*
 
@@ -182,7 +182,7 @@ Level 0 imports no debt-carrying file; fix those first (blast = transitive impor
 | 1 | `RepresentationTheory.Homological.TateCohomology.TateConnectingReprNeg` | 10 | 589 | Tate |
 | 1 | `RepresentationTheory.Homological.TateCohomology.DualStandardComplexRelabelIso` | 7 | 588 | StandardResolution |
 
-…and 530 more modules (see the dashboard).
+…and 529 more modules (see the dashboard).
 
 `–` = no dependency level: the module carries no core `set_option` flag (its debt is `erw`, `change` or linter suppressions only), which does not propagate through imports.
 

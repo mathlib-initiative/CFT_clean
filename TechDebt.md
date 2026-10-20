@@ -7685,6 +7685,63 @@ entries to the live path; a tree-wide `remap_annotations.py`-style pass would cl
   `.types`-governed decl (`stepCLhsComm`) was mis-tagged DEAD; the plain-flag metric and this sweep exclude `.types`.
   See [[implicit-reducible-honest-seam]], [[verify-debt-reduction-before-claiming]].
 
+### G9. L4 DEAD-flag sweep — **2 genuine reductions** (one exact-tail, one simp-tail, both in the `Deflation` cluster), `respectTransparency` 560→558 (branch `debt/g9-l4-deadflag`, off `main` post-§G8, **HELD for review**, 2026-10-20)
+
+- **Why this pass — climbing the sweep to L4.** §G6 drained L0, §G7 L1+L2, §G8 L3 (all now merged to `main`). This
+  pass takes the next frontier level, **L4 (13 flagged modules)**, deadtesting **52 `respectTransparency` flags**
+  (324 s) across `Deflation`, `LayerAgreementDelta`, `MixedTargetCocone`, `CorestrictionResolution`, `HMinusTwo`,
+  `HomologyIsoOpRestrictedStandardDuality`, `InflationRestriction`, `ResBarComparisonLift`, `Shapiro`,
+  `ShapiroStdChangeOfGroup`, `TateConnectingReprNegGeneralClass`, `TateCorGroupIso`, `TateNegHomology`.
+- **Yield: 2 gate-confirmed HONEST, retired.** The scanner flagged **6 DEAD** (41 load-bearing incl. 5 rw-tail seam
+  candidates; 5 extraction-errors). All 6 DEAD **cleanly anchored to plain flags** — no mis-anchor this time
+  (contrast §G8's `stepCLhsComm`). The honesty gate adjudicated the 6 → **2 HONEST / 1 HIDING / 3 NEEDS-MANUAL**.
+  Retired the 2 (both in `Deflation`):
+
+  | decl | module | tail | gate verdict |
+  |---|---|---|---|
+  | `deflation_thirdIso_naturality_negOne` | Deflation (L4) | exact-tail | `exact normToInvariants_thirdIso_single …` closes `with_reducible` — diamond genuinely gone |
+  | `tateCyclesSeamTarget_target_pres` | Deflation (L4) | simp | reducible-native `simp` |
+
+- **The 4 rejected — flags RESTORED (no hiding, clean removal only).** 1 HIDING + 3 NEEDS-MANUAL:
+  - `CorestrictionResolution::standardNormCohomologyMap_comm_δ` — **HIDING**: only a plain
+    `exact hhead.trans (hmid.trans htail)` closes at **default**; it FAILS at `with_reducible` (the reducible→default
+    escape hatch). Dropping the flag merely relocates the same diamond crossing into the default-transparency `exact`
+    — flag-in-disguise even though the proof text is unchanged. Restore + manual seam.
+  - `Deflation::deflation_thirdIso_naturality_profinite_negOne` — NEEDS-MANUAL (terminal
+    `exact (normToInvariants_layer_shift_prof…)`, neither a bare named `exact` nor reducible-native `rw`/`simp`).
+  - `MixedTargetCocone::mixedLayerInflationMap_comp_mixedTargetGroupTransport` — NEEDS-MANUAL (terminal
+    `exact (congrArg _ …)`).
+  - `MixedTargetCocone::mixedLayerRes_comp_mixedTargetLeg` — NEEDS-MANUAL (terminal `exact (DFunLike.congr_fun …)`).
+  These join the §G7/§G8 manual-seam backlog (`seamcheck.py` at `.implicit`), NOT part of this PR.
+- **5 not-classified (extraction errors), deferred — NOT DEAD evidence.** The scanner could not anchor/extract 5 flags:
+  `Deflation::modHomIso_tateNegOneToH0_H0Iso_mk` (Unknown identifier `chainsIso₀`),
+  `Deflation::tateδ_comp_deflation_negTwo` (Unknown identifier `deflCoeff_naturality`),
+  `TateConnectingReprNegGeneralClass::tateδ_tateNegClass_canon`,
+  `TateCorGroupIso::{tateCohomologyCoindIso_relabel_naturality, tateComplexCoindHomIso_relabel_compat}`
+  (the last three fail `Fintype` instance synthesis in the scanner's standalone harness). A failed baseline is not a
+  DEAD result — left untouched, flagged for a manual look.
+- **Free yield climbing the frontier: L0 = 0, L1 = 1, L2 = 1, L3 = 5, L4 = 2.** Confirms §G8's finding — yield tracks
+  **cluster density, not level**: the entire L4 win came from the `Deflation` cluster (3 DEAD / 2 honest of its 17
+  flags); the other 12 L4 modules yielded nothing clean. The dense `InflationRestriction` (15 flags) was **entirely
+  load-bearing** (0 DEAD) — density alone doesn't guarantee wins, only that wins concentrate where it exists.
+- **Honesty gate.** `check_debt_honesty.py --base 504bb8b4b --head <probe>` → **2 HONEST, 4 not-HONEST (1 HIDING,
+  3 NEEDS-MANUAL), exit 1** on the 6-flag probe; after restoring the 4, the retired set is **2 HONEST / 0 not-HONEST,
+  exit 0 PASS**. The HIDING catch (`standardNormCohomologyMap_comm_δ`) is the live value of the gate this pass — a
+  scanner-DEAD `exact …trans…` chain that only closes at default would have been a silent hiding had the DEADTEST been
+  trusted. [[verify-debt-reduction-before-claiming]].
+- **Verification.** Full-tree `lake build` green (**5281 jobs**, baseline unchanged); `sorry_check.py --list` →
+  `total 0 sorries, 0 axioms`.
+- **Dashboard + ledger moved with the PR** (`generate.py`-authoritative). **Genuine reduction, −2 flags:**
+  `respectTransparency` **560 → 558**, total `set_options` **755 → 753**, `erw` **235** (unchanged), strict total
+  **990 → 988**, medium-severity **399 → 397** (both retired flags were decl-scoped `… in`). SHA stamp on the dashboard
+  commit.
+- **Lessons.** (1) **Cluster density beats level again** — `Deflation` carried the entire L4 yield; `InflationRestriction`'s
+  15 flags were all load-bearing. (2) **The gate's HIDING verdict earns its keep** — the exact-`.trans` chain in
+  `standardNormCohomologyMap_comm_δ` is exactly the reducible→default escape hatch; clean removal means restoring it,
+  not deleting it. (3) **Extraction-error flags are not DEAD** — Fintype-synthesis failures in the standalone harness
+  are harness limits, not reducibility evidence; defer. See [[implicit-reducible-honest-seam]],
+  [[verify-debt-reduction-before-claiming]].
+
 ---
 
 ## H. Decl-scoped `Fintype.ofFinite` — file-wide `attribute [local instance] Fintype.ofFinite` narrowed to the declarations that use it (branch `refactor/decl-scoped-fintype`, HELD for review, 2026-10-13)

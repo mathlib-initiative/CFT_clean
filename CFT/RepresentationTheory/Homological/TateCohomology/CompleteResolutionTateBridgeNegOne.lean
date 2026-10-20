@@ -157,7 +157,6 @@ lemma standardHomEvalNegOneEquiv_apply (B : Rep k H)
     (φ : (completeStandardComplex k H).X (-1) ⟶ B) :
     standardHomEvalNegOneEquiv B φ = dualHomChainsXEquiv B 0 φ default := rfl
 
-set_option backward.isDefEq.respectTransparency false in
 /-- The inverse evaluation equivalence on `b : B` is the inverse Tate duality
 equivalence applied to the `Finsupp.single` generator at the unique point. -/
 lemma standardHomEvalNegOneEquiv_symm_apply (B : Rep k H) (b : B) :

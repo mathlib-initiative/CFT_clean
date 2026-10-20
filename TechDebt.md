@@ -7685,23 +7685,41 @@ entries to the live path; a tree-wide `remap_annotations.py`-style pass would cl
   `.types`-governed decl (`stepCLhsComm`) was mis-tagged DEAD; the plain-flag metric and this sweep exclude `.types`.
   See [[implicit-reducible-honest-seam]], [[verify-debt-reduction-before-claiming]].
 
-### G9. L4 DEAD-flag sweep — **2 genuine reductions** (one exact-tail, one simp-tail, both in the `Deflation` cluster), `respectTransparency` 560→558 (branch `debt/g9-l4-deadflag`, off `main` post-§G8, **HELD for review**, 2026-10-20)
+### G9. L4 DEAD-flag sweep — **1 genuine reduction** (simp-tail; one `exact`-tail FALSE POSITIVE caught by `seamcheck.py` and reverted), `respectTransparency` 560→559 (branch `debt/g9-l4-deadflag`, off `main` post-§G8, **HELD for review**, 2026-10-20)
 
 - **Why this pass — climbing the sweep to L4.** §G6 drained L0, §G7 L1+L2, §G8 L3 (all now merged to `main`). This
   pass takes the next frontier level, **L4 (13 flagged modules)**, deadtesting **52 `respectTransparency` flags**
   (324 s) across `Deflation`, `LayerAgreementDelta`, `MixedTargetCocone`, `CorestrictionResolution`, `HMinusTwo`,
   `HomologyIsoOpRestrictedStandardDuality`, `InflationRestriction`, `ResBarComparisonLift`, `Shapiro`,
   `ShapiroStdChangeOfGroup`, `TateConnectingReprNegGeneralClass`, `TateCorGroupIso`, `TateNegHomology`.
-- **Yield: 2 gate-confirmed HONEST, retired.** The scanner flagged **6 DEAD** (41 load-bearing incl. 5 rw-tail seam
-  candidates; 5 extraction-errors). All 6 DEAD **cleanly anchored to plain flags** — no mis-anchor this time
-  (contrast §G8's `stepCLhsComm`). The honesty gate adjudicated the 6 → **2 HONEST / 1 HIDING / 3 NEEDS-MANUAL**.
-  Retired the 2 (both in `Deflation`):
+- **Yield: 1 genuine reduction after the seamcheck audit (the gate initially blessed 2).** The scanner flagged
+  **6 DEAD** (41 load-bearing incl. 5 rw-tail seam candidates; 5 extraction-errors). All 6 DEAD **cleanly anchored to
+  plain flags** — no mis-anchor this time (contrast §G8's `stepCLhsComm`). The honesty gate adjudicated the 6 →
+  **2 HONEST / 1 HIDING / 3 NEEDS-MANUAL**, and the first probe retired the 2. A post-hoc challenge on the `exact`-tail
+  one forced a `seamcheck.py` audit at `.implicit` (below) that **overturned** one of the two "HONEST" verdicts. Final
+  retired set is **1**:
 
-  | decl | module | tail | gate verdict |
+  | decl | module | tail | status |
   |---|---|---|---|
-  | `deflation_thirdIso_naturality_negOne` | Deflation (L4) | exact-tail | `exact normToInvariants_thirdIso_single …` closes `with_reducible` — diamond genuinely gone |
-  | `tateCyclesSeamTarget_target_pres` | Deflation (L4) | simp | reducible-native `simp` |
+  | `tateCyclesSeamTarget_target_pres` | Deflation (L4) | simp | **RETIRED** — reducible-native `simp`; `seamcheck.py` confirms OK at `.implicit` |
+  | `deflation_thirdIso_naturality_negOne` | Deflation (L4) | exact-tail | **REVERTED** — gate's `with_reducible exact` was FOOLED; `seamcheck.py` FAILs it at `.implicit` (floor = DEFAULT). Flag restored. |
 
+- **The `exact`-tail false positive — gate probe fooled, caught by `seamcheck.py`, flag restored (no hiding).**
+  The gate ruled `deflation_thirdIso_naturality_negOne` HONEST because `exact normToInvariants_thirdIso_single A V U W
+  hVU hUW x` closes under `with_reducible`. That probe is **unsound for this shape**: the terminal carries proof-valued
+  args (`hVU`, `hUW`) and diamond-heavy implicit type args (nested `quotientToInvariants` coefficient identifications),
+  and — per `seamcheck.py`'s own docstring — *"`with_implicit t` only constrains the outermost unification; the
+  elaborator raises transparency for application ARGUMENTS … a seam hidden inside an argument escapes."* The gate's
+  `HOLE_RE` only routes literal `rfl`/`⟨`/`by`/`?` to NEEDS-MANUAL, so a bare named `exact` with proof-valued args slips
+  through. The term-level oracle settles it: `seamcheck.py --repo . CFT.…ContCohomology.Deflation` re-typechecks the
+  **stored .olean proof term** at `.implicit` (every application node, nested or not) and **FAILs** this decl —
+  `default: DEFAULT-FAIL` (the `.default` re-check itself times out at the 400000-heartbeat budget at `isDefEq`),
+  `needs_ours = {compatibleNormKerMap, coeffNormNormKer}` (CFT-local plain `def`s) plus a large upstream set. **Floor =
+  DEFAULT, not reducible**: dropping the flag merely relocates the same diamond crossing into the default-transparency
+  `exact` — the exact `reducible→default` escape hatch the gate is meant to forbid. **Flag restored** (byte-identical to
+  `main`); net `respectTransparency` for §G9 is **−1**, not −2. The sibling `tateCyclesSeamTarget_target_pres` (simp-tail)
+  is **confirmed OK at `.implicit`** by the same run — reducible-native `simp`/`rw` terminals are not exposed to the
+  argument-transparency escape, so that retirement stands.
 - **The 4 rejected — flags RESTORED (no hiding, clean removal only).** 1 HIDING + 3 NEEDS-MANUAL:
   - `CorestrictionResolution::standardNormCohomologyMap_comm_δ` — **HIDING**: only a plain
     `exact hhead.trans (hmid.trans htail)` closes at **default**; it FAILS at `with_reducible` (the reducible→default
@@ -7720,27 +7738,36 @@ entries to the live path; a tree-wide `remap_annotations.py`-style pass would cl
   `TateCorGroupIso::{tateCohomologyCoindIso_relabel_naturality, tateComplexCoindHomIso_relabel_compat}`
   (the last three fail `Fintype` instance synthesis in the scanner's standalone harness). A failed baseline is not a
   DEAD result — left untouched, flagged for a manual look.
-- **Free yield climbing the frontier: L0 = 0, L1 = 1, L2 = 1, L3 = 5, L4 = 2.** Confirms §G8's finding — yield tracks
-  **cluster density, not level**: the entire L4 win came from the `Deflation` cluster (3 DEAD / 2 honest of its 17
-  flags); the other 12 L4 modules yielded nothing clean. The dense `InflationRestriction` (15 flags) was **entirely
+- **Free yield climbing the frontier: L0 = 0, L1 = 1, L2 = 1, L3 = 5, L4 = 1** (was recorded 2; −1 after the seamcheck
+  revert). Confirms §G8's finding — yield tracks **cluster density, not level**: the L4 win came from the `Deflation`
+  cluster; the other 12 L4 modules yielded nothing clean. The dense `InflationRestriction` (15 flags) was **entirely
   load-bearing** (0 DEAD) — density alone doesn't guarantee wins, only that wins concentrate where it exists.
-- **Honesty gate.** `check_debt_honesty.py --base 504bb8b4b --head <probe>` → **2 HONEST, 4 not-HONEST (1 HIDING,
-  3 NEEDS-MANUAL), exit 1** on the 6-flag probe; after restoring the 4, the retired set is **2 HONEST / 0 not-HONEST,
-  exit 0 PASS**. The HIDING catch (`standardNormCohomologyMap_comm_δ`) is the live value of the gate this pass — a
-  scanner-DEAD `exact …trans…` chain that only closes at default would have been a silent hiding had the DEADTEST been
-  trusted. [[verify-debt-reduction-before-claiming]].
-- **Verification.** Full-tree `lake build` green (**5281 jobs**, baseline unchanged); `sorry_check.py --list` →
-  `total 0 sorries, 0 axioms`.
-- **Dashboard + ledger moved with the PR** (`generate.py`-authoritative). **Genuine reduction, −2 flags:**
-  `respectTransparency` **560 → 558**, total `set_options` **755 → 753**, `erw` **235** (unchanged), strict total
-  **990 → 988**, medium-severity **399 → 397** (both retired flags were decl-scoped `… in`). SHA stamp on the dashboard
+- **Honesty gate + seamcheck corroboration.** `check_debt_honesty.py --base 504bb8b4b --head <probe>` → **2 HONEST,
+  4 not-HONEST (1 HIDING, 3 NEEDS-MANUAL), exit 1** on the 6-flag probe; the HIDING catch
+  (`standardNormCohomologyMap_comm_δ`) is one live value of the gate. But the gate's `with_reducible exact <named>`
+  probe is **not sufficient on its own for `exact`-tail removals** — it is fooled by proof-valued/implicit arguments
+  (above). `seamcheck.py` at `.implicit` is the authoritative term-level oracle and **overturned** one of the two
+  "HONEST" verdicts (`deflation_thirdIso_naturality_negOne`). Final retired set (seamcheck-corroborated): **1 HONEST**
+  (`tateCyclesSeamTarget_target_pres`, simp-tail, OK at `.implicit`). [[verify-debt-reduction-before-claiming]].
+- **Verification.** Full-tree `lake build` green (**5281 jobs**, baseline unchanged, both before the revert and after
+  the flag restore); `sorry_check.py --list` → `total 0 sorries, 0 axioms`; `seamcheck.py` on `Deflation` =
+  the audit of record (`/tmp/g9-seamcheck-deflation.json`).
+- **Dashboard + ledger moved with the PR** (`generate.py`-authoritative). **Genuine reduction, −1 flag:**
+  `respectTransparency` **560 → 559**, total `set_options` **755 → 754**, `erw` **235** (unchanged), strict total
+  **990 → 989**, medium-severity **399 → 398** (the one retired flag was decl-scoped `… in`). SHA stamp on the dashboard
   commit.
-- **Lessons.** (1) **Cluster density beats level again** — `Deflation` carried the entire L4 yield; `InflationRestriction`'s
-  15 flags were all load-bearing. (2) **The gate's HIDING verdict earns its keep** — the exact-`.trans` chain in
-  `standardNormCohomologyMap_comm_δ` is exactly the reducible→default escape hatch; clean removal means restoring it,
-  not deleting it. (3) **Extraction-error flags are not DEAD** — Fintype-synthesis failures in the standalone harness
-  are harness limits, not reducibility evidence; defer. See [[implicit-reducible-honest-seam]],
-  [[verify-debt-reduction-before-claiming]].
+- **Lessons.** (1) **The `with_reducible exact <named>` gate probe is FOOLABLE — corroborate every `exact`-tail removal
+  with `seamcheck.py` at `.implicit`.** A bare named `exact` whose arguments carry a diamond (proof-valued args,
+  heavy implicit type args) passes `with_reducible` because the elaborator raises transparency on application arguments
+  — the outermost-unification-only limitation documented in `seamcheck.py`'s docstring. The gate's `HOLE_RE` catches
+  `rfl`/`⟨`/`by`/`?` but not this. `deflation_thirdIso_naturality_negOne` is the worked example: gate HONEST, seamcheck
+  FAIL (floor = DEFAULT). **New discipline: an `exact`-tail retirement is not HONEST until `seamcheck.py` says OK at
+  `.implicit`**; `simp`/`rw` reducible-native terminals are not exposed to this escape and need no seamcheck pass.
+  (2) **Cluster density beats level again** — `Deflation` carried the L4 yield; `InflationRestriction`'s 15 flags were
+  all load-bearing. (3) **The gate's HIDING verdict still earns its keep** — the exact-`.trans` chain in
+  `standardNormCohomologyMap_comm_δ` is exactly the reducible→default escape hatch; clean removal means restoring it.
+  (4) **Extraction-error flags are not DEAD** — Fintype-synthesis failures in the standalone harness are harness limits,
+  not reducibility evidence; defer. See [[implicit-reducible-honest-seam]], [[verify-debt-reduction-before-claiming]].
 
 ---
 

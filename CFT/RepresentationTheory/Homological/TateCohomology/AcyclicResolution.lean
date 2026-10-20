@@ -384,7 +384,6 @@ lemma fixedPointsToRow_hom_apply (q : ℕ) (w : (Rep.invariantsFunctor k G).obj 
     (R.fixedPointsToRow q).hom w = barAug ≫ R.invariantToTrivialHom q w :=
   rfl
 
-set_option backward.isDefEq.respectTransparency false in
 /-- The `p`-direction augmentation edge chain map `(Y•)ᴳ ⟶ Tot D`.
 
 In degree `q` it is `(Y^q)ᴳ --fixedPointsToRow--> D^{0,q} --ιTotal--> (Tot D)_q`. -/
@@ -731,7 +730,6 @@ noncomputable def augHomologyZeroIso : R.Y.homology 0 ≅ A := by
     ((R.Y.sc' 0 0 1).asIsoHomologyπ hf).symm ≪≫
     (R.Y.sc' 0 0 1).cyclesIsoKernel ≪≫ R.augKernelIso
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Key degree-0 identity for `augHomologyZeroIso`.** Post-composing the
 degree-0 base isomorphism with the augmentation `aug : A → Y⁰` recovers the
 canonical cycles inclusion `iCycles 0`; the identity-functor analogue of
@@ -1428,7 +1426,6 @@ noncomputable def fixedPointsHomologyZeroIso :
     (R.fixedPoints.sc' 0 0 1).cyclesIsoKernel ≪≫
     (PreservesKernel.iso F (R.Y.d 0 1)).symm ≪≫ F.mapIso R.augKernelIso
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Key degree-0 identity for `fixedPointsHomologyZeroIso`.** Post-composing the
 degree-0 base isomorphism with the invariants image of the augmentation
 `F(aug) : F(A) → F(Y⁰)` recovers the canonical cycles inclusion `iCycles 0`.

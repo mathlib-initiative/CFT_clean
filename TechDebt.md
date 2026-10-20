@@ -7632,6 +7632,59 @@ entries to the live path; a tree-wide `remap_annotations.py`-style pass would cl
   substring-matches siblings (`NormSnakeSeamMorphism`, …) and the resolver aborts the batch. See
   [[implicit-reducible-honest-seam]], [[verify-debt-reduction-before-claiming]].
 
+### G8. L3 DEAD-flag sweep — **5 genuine reductions** (the L3 `AcyclicResolution` cluster bucks the draining trend), `respectTransparency` 565→560 (branch `debt/g8-l3-deadflag`, stacked on §G7, **HELD for review**, 2026-10-20)
+
+- **Why this pass — climbing the sweep to L3.** §G6 drained L0, §G7 drained L1+L2 (both fully scanned). This pass
+  takes the next frontier level, **L3 (11 flagged modules)**, deadtesting **44 `respectTransparency` flags** (216 s)
+  across `HomologyRestrictionShapiroDesc`, `AcyclicResolution`, `CompleteResolutionComparisonExplicit`,
+  `CompleteResolutionTateBridgeGroupIsoRelabel`, `CompleteResolutionTateBridgeNegOne`,
+  `CompleteStandardHomologyIsoGroupHomologyNaturality`, `CorestrictionResolutionMap`,
+  `HomologyRestrictionShapiroStandardBridge`, `ShapiroUnitBridge`, `SubtypeBarComparison`, `TateNegModel`.
+- **Yield: 5 gate-confirmed HONEST, retired.** The scanner flagged 10 DEAD; one (`stepCLhsComm`) was a **scanner
+  mis-anchor** (see below), leaving **9 cleanly-anchored candidates**. The honesty gate adjudicated all 9 →
+  **5 HONEST / 4 NEEDS-MANUAL**. Retired the 5:
+
+  | decl | module | tail | gate verdict |
+  |---|---|---|---|
+  | `fixedPointsToTotal` | AcyclicResolution (L3) | exact-tail | `exact hcomb` closes `with_reducible` — diamond genuinely gone |
+  | `homologyπ_augHomologyZeroIso_hom_aug` | AcyclicResolution (L3) | exact-tail | `exact …cyclesIsoSc'_hom_iCycles` closes `with_reducible` |
+  | `homologyπ_fixedPointsHomologyZeroIso_hom_aug` | AcyclicResolution (L3) | exact-tail | `exact …cyclesIsoSc'_hom_iCycles` closes `with_reducible` |
+  | `barMapψ_chainNaturality` | HomologyRestrictionShapiroDesc (L3) | rw-tail | reducible-native `rw` |
+  | `standardHomEvalNegOneEquiv_symm_apply` | CompleteResolutionTateBridgeNegOne (L3) | simp | reducible-native `simp` |
+
+- **The 4 NEEDS-MANUAL — flags RESTORED, deferred to a manual-seam pass.** The gate confirmed each flag-free proof
+  builds at **default** but could **not** auto-prove it closes at **reducible** (so they are NOT clean removals — keeping
+  them would be the §G1 hiding trap): `AcyclicResolution::{augMapF_x_R0, interiorSeamMapF_x_R}` (terminal
+  `exact ⟨a, ha⟩` — anonymous-constructor, not a bare named `exact`), `AcyclicResolution::fixedPointsToRow` and
+  `HomologyRestrictionShapiroDesc::changeOfGroupNormalFormWitness` (both **`def` bodies**, `ModuleCat.ofHom {…}` /
+  `coinvariantsTensor` terms — no single terminal tactic to reduce). These join the §G7 rw-tail seam candidates as the
+  tracked **manual** lever (`seamcheck.py` at `.implicit`), NOT part of this PR.
+- **One scanner mis-anchor caught (`HomologyRestrictionShapiroDesc::stepCLhsComm`).** The scanner tagged it DEAD
+  "other", but its **governing flag is `respectTransparency.types false`** (a distinct variant the plain-flag metric
+  does not count), and the nearest plain flag governs `barPi_f0_muStep`, not `stepCLhsComm`. Independent re-anchoring
+  (nearest plain flag with no intervening decl) rejected it; the scanner's own `[A]` baseline had failed with an
+  "Unknown identifier" extraction error. **Left untouched.** Lesson: re-anchor every scanner DEAD to the *plain* flag
+  independently before deleting; `.types`-governed decls are out of scope.
+- **L3 now fully scanned.** Combined free yield climbing the frontier: **L0 = 0, L1 = 1, L2 = 1, L3 = 5** — the yield
+  is **not** monotone-draining: a single module (`AcyclicResolution`) carried a cluster of 6 scanner-DEAD flags, 3 of
+  them gate-HONEST. Cluster modules, not levels, are where the mechanical wins concentrate.
+- **Honesty gate.** `check_debt_honesty.py --base c7a92312a --head <probe>` → **5 HONEST, 4 not-HONEST (NEEDS-MANUAL),
+  exit 1 on the probe**; after restoring the 4, the retired set is **5 HONEST / 0 not-HONEST**. Three of the five are
+  **exact-tails that close under `with_reducible`** — exact-tail is NOT uniformly hiding (contrast §G6's two HIDING
+  exact-tails): the gate distinguishes a `exact <named>`/`exact hcomb` that closes reducibly from the
+  reducible→default escape hatch. [[verify-debt-reduction-before-claiming]].
+- **Verification.** Full-tree `lake build` green (**5281 jobs**, baseline unchanged); `sorry_check.py --list` →
+  `total 0 sorries, 0 axioms`.
+- **Dashboard + ledger moved with the PR** (`generate.py`-authoritative). **Genuine reduction, −5 flags:**
+  `respectTransparency` **565 → 560**, total `set_options` **760 → 755**, strict total **995 → 990**, medium-severity
+  **404 → 399** (all five retired flags were decl-scoped `… in`). SHA stamp recorded on the dashboard commit.
+- **Lessons.** (1) **exact-tail DEAD is not uniformly hiding** — 3 of the 5 honest wins here were exact-tails closing
+  under `with_reducible`; the honesty gate, not the terminal-shape tag, is the arbiter. (2) **Level yield is not
+  monotone** — the `AcyclicResolution` cluster (6 DEAD / 3 honest in one module) outweighs L1+L2 combined; scan by
+  cluster density, not just by level. (3) **Re-anchor every scanner DEAD to the plain flag independently** — a
+  `.types`-governed decl (`stepCLhsComm`) was mis-tagged DEAD; the plain-flag metric and this sweep exclude `.types`.
+  See [[implicit-reducible-honest-seam]], [[verify-debt-reduction-before-claiming]].
+
 ---
 
 ## H. Decl-scoped `Fintype.ofFinite` — file-wide `attribute [local instance] Fintype.ofFinite` narrowed to the declarations that use it (branch `refactor/decl-scoped-fintype`, HELD for review, 2026-10-13)

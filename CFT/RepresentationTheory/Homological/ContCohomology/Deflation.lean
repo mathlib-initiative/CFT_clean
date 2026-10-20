@@ -4050,7 +4050,6 @@ theorem normToInvariants_thirdIso_single
   -- nested normal chain `V ≤ U ≤ W`.
   (normToInvariants_layer_shift A V U W hVU hUW x).symm
 
-set_option backward.isDefEq.respectTransparency false in
 set_option maxHeartbeats 400000 in
 -- The nested `Rep.quotientToInvariants`/`quotientToInvariants` layers and the presentation-iso
 -- telescoping make defeq checking heavy; measured need is between 200000 and
@@ -5366,7 +5365,6 @@ instance tateCyclesSeamTarget_mono (A : Rep k G) : Mono (tateCyclesSeamTarget A)
   rw [tateCyclesSeamTarget]
   infer_instance
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Cycles X₁-identification of the seam target map.**
 
 The cycles seam map `tateCyclesSeamTarget A`, followed by the *target*

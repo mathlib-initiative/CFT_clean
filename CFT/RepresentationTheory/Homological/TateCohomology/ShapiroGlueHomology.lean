@@ -121,9 +121,10 @@ theorem barResolution_homologyπ_comp_groupHomologyIso_inv_H0Iso (A : Rep k G) :
 -- `P.π.f 0` to `P.π.f 0 ≫ 𝟙 (Rep.trivial k H k)`; `Category.comp_id` fires only once `P.π.f 0`'s
 -- codomain `((single₀ _).obj _).X 0` reduces to `trivial` — the `rfl` of `single₀_obj_zero`, which
 -- unfolds the plain def `HomologicalComplex.single` and its `if 0 = 0` (a `Decidable`-instance
--- step). Grant that one def implicit transparency (reducible + instances) decl-locally instead of
--- the global `respectTransparency false` override; strictly weaker than the global default.
-attribute [local implicit_reducible] HomologicalComplex.single in
+-- step). Genuine `.implicit` crossing (seamcheck `default-ok`): the §G4 `[local
+-- implicit_reducible]` seal HID it rather than retiring it — flag restored as counted debt
+-- (§G13 seal-honesty audit).
+set_option backward.isDefEq.respectTransparency false in
 /-- **Resolution-independence of the degree-`n` comparison (arbitrary `P` reduces
 to the bar resolution), homology side.** For a group `H`, coefficient module
 `A : Rep k H`, an arbitrary projective resolution `P` of `Rep.trivial k H k`, and

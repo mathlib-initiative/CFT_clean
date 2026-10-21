@@ -7211,6 +7211,8 @@ entries to the live path; a tree-wide `remap_annotations.py`-style pass would cl
 
 ### G3. `ShortComplex/ModuleCat` — first bottom-up Level-0 target; **GENUINE 2-flag reduction** via a declared `[local implicit_reducible]` seam (Edison's fix): both `respectTransparency` flags retired by merging the terminal lemma into `rw` under a local Lean-stdlib transparency attribute — gate-confirmed HONEST, `respectTransparency` 575→573 on the merged tree (PR #45 for `debt/shortcomplex-modulecat`, merged forward onto `origin/main`/#44, 2026-10-13)
 
+> ⚠️ **OVERTURNED by §G13 (2026-10-21): this was NOT a genuine reduction — it HID the seam.** Fresh `seamcheck.py --cache none` at `.implicit` shows both governed decls (`homologyMap_comp_moduleCatHomologyIso_hom`, `moduleCatHomologyIso_hom_homologyMap_mkQ`) as `declared:false default-ok` fails: a `[local implicit_reducible]` seal is invisible to seamcheck and left the stored term failing `.implicit`. Both flags (base + `.types`) are RESTORED as counted debt in §G13; the "575→573" claim is void.
+
 > **This entry was rewritten TWICE on 2026-10-13.** (1) An early draft (commit `f42e52ad5`) claimed "one honest
 > Level-0 reduction — a dead flag deleted"; that was **hiding** (byte-identical deletion over a surviving
 > default-only crossing) and was reverted. (2) A second draft then concluded the flag was **"clean-removal
@@ -7356,6 +7358,8 @@ entries to the live path; a tree-wide `remap_annotations.py`-style pass would cl
 
 ### G4. Three more Level-0 modules — the `[local implicit_reducible]` seam **generalizes**: 3 seams + 1 dead flag across 3 modules / 4 carriers, all gate-confirmed HONEST, `respectTransparency` 573→569 (**MERGED PR #46**, 2026-10-13)
 
+> ⚠️ **CORRECTED by §G13 (2026-10-21): 2 of the 3 seam reductions HID the seam.** `corBarComponent_zero_comp_π` (CorestrictionBar) and `groupHomologyIso_inv_eq_barResolution` (ShapiroGlueHomology) are `declared:false default-ok` under `seamcheck.py --cache none` — the local seal left the stored term failing `.implicit`. Both flags RESTORED as counted debt in §G13. The other two items STAND: `barResolution_π_f_zero_single` was a genuinely dead flag (plain deletion), and `homologyIsoSc'_hom_naturality`'s `shortComplexFunctor'` seam dissolved at the v4.35.0 bump (native `implicit_reducible` upstream). So "573→569" overcounted by 2.
+
 - **Why these modules — continuing bottom-up Level-0 (§G3's ordering pivot).** After §G3 retired
   `ShortComplex/ModuleCat`, the next Level-0 `respectTransparency` seams by `scan_flag_seams.py` yield:
   `Algebra.Homology.ShortComplex.HomologicalComplex` (1 flag), `TateCohomology.CorestrictionBar` (2),
@@ -7458,6 +7462,8 @@ entries to the live path; a tree-wide `remap_annotations.py`-style pass would cl
   [[verify-debt-reduction-before-claiming]].
 
 ### G5. `Tate.lean` — the seam retires 2 more, and **genuine-default becomes a first-class honest outcome**: 2 honest reductions + 2 proven-genuine-default kept flags, `respectTransparency` 569→567 (branch `debt/g5-l0-seams`, **HELD for review**, 2026-10-13)
+
+> ⚠️ **OVERTURNED by §G13 (2026-10-21): both seam reductions HID the seam (the 2 genuine-default KEEPs stand).** `tateW0` and `cokernelMapIso_tateSC0_naturality` are `declared:false default-ok` under `seamcheck.py --cache none` — the ConnectData seal left the stored term failing `.implicit` (`tateW0` also carries a `change` soft marker). Both flags RESTORED as counted debt in §G13; the "569→567" reduction is void. (§G5 reached `main` despite the "HELD" note above.)
 
 - **Why these decls — the §G4-deferred Level-0 `Tate.lean` candidates.** §G4 named five §G5 follow-up seam
   candidates; this pass works the four `Tate::` ones (`tateW0`, `cokernelMapIso_tateSC0_naturality`,
@@ -7768,6 +7774,84 @@ entries to the live path; a tree-wide `remap_annotations.py`-style pass would cl
   `standardNormCohomologyMap_comm_δ` is exactly the reducible→default escape hatch; clean removal means restoring it.
   (4) **Extraction-error flags are not DEAD** — Fintype-synthesis failures in the standalone harness are harness limits,
   not reducibility evidence; defer. See [[implicit-reducible-honest-seam]], [[verify-debt-reduction-before-claiming]].
+
+---
+
+### G13. Seal-honesty audit of §G3/§G4/§G5 — all 6 claimed `[local implicit_reducible]` seam reductions HID the seam (declared:false `.implicit` fails); flags RESTORED as counted debt, `respectTransparency` 559→565 (branch `debt/g13-seal-honesty`, off `main`, HELD for review, 2026-10-21)
+
+A **ledger-integrity** correction, not a new reduction. §G3 (PR #45, merged), §G4 (PR #46, merged) and
+§G5 (reached `main` despite its "HELD" note) each claimed to *retire* `respectTransparency` flags by
+replacing them with a declared `attribute [local implicit_reducible] <carrier> in` seal ("Edison's fix",
+[[implicit-reducible-honest-seam]]). A fresh `seamcheck.py --cache none` pass at `.implicit` over all six
+governed declarations shows **every one is still a `.implicit` fail** — the seal built green but left the
+stored proof term failing argument-transparency, so it **HID** the seam rather than retiring it. The
+technique is **falsified for flag-retirement**. All six flags are restored as honestly-counted debt.
+
+- **Root cause (mechanism, confirmed).** `seamcheck.py` re-typechecks the **stored `.olean` term** at
+  `.implicit` independently, and honors only **global** `@[implicit_reducible]`/`[reducible]`. A
+  `attribute [local implicit_reducible] … in` seal is **invisible** to that re-check: it changes how the
+  *elaborator* unfolds the carrier while building the proof, but the carrier it unfolds-through is baked
+  into the stored term at default transparency, which still FAILs `.implicit`. Net result of the §G3–§G5
+  "seals": a decl that **builds green** but is a `declared:false` **HIDDEN** fail — a counted flag converted
+  into an uncounted hidden seam. That is exactly the hiding the honesty bar forbids
+  ([[verify-debt-reduction-before-claiming]], [[seamcheck-tracked-json]]).
+
+- **Audit of record.** `seamcheck.py --repo . --cache none` on `ShortComplex/ModuleCat`,
+  `TateCohomology/CorestrictionBar`, `TateCohomology/ShapiroGlueHomology`, `TateCohomology/Tate`
+  (`/tmp/g12_audit_seam.json`, `/tmp/g12_audit_corbar.json`; confirmation after restore
+  `/tmp/g13_confirm_seam.json`). Per-decl verdict — **all 6 were `declared:false default-ok`** in the
+  sealed (flag-absent) state, i.e. hidden fails that pass at default but fail at `.implicit`:
+
+  | decl | module | claimed by | flag restored | sealed verdict | soft marker |
+  |---|---|---|---|---|---|
+  | `homologyMap_comp_moduleCatHomologyIso_hom` | `ShortComplex/ModuleCat` | §G3 | `respectTransparency false` | declared:false default-ok | — |
+  | `moduleCatHomologyIso_hom_homologyMap_mkQ` | `ShortComplex/ModuleCat` | §G3 | `respectTransparency.types false` | declared:false default-ok | — |
+  | `corBarComponent_zero_comp_π` | `TateCohomology/CorestrictionBar` | §G4 | `respectTransparency false` | declared:false default-ok | — |
+  | `groupHomologyIso_inv_eq_barResolution` | `TateCohomology/ShapiroGlueHomology` | §G4 | `respectTransparency false` | declared:false default-ok | — |
+  | `tateW0` | `TateCohomology/Tate` | §G5 | `respectTransparency false` | declared:false default-ok | `change` |
+  | `cokernelMapIso_tateSC0_naturality` | `TateCohomology/Tate` | §G5 | `respectTransparency false` | declared:false default-ok | — |
+
+  Five are fully invisible (`weak_markers=[]`); `tateW0` was partially soft-tracked via a pre-existing
+  `change`. A standalone re-run of `CorestrictionBar` was required because the combined 4-module pass
+  starved it (`completed:False, checked:0`) and falsely read its target as ABSENT — never conclude
+  genuine/ABSENT from an unmeasured module ([[exact-tail-needs-seamcheck]]).
+
+- **Repair (restore all 6 flags as counted debt).** Removed every `[local implicit_reducible] … in` seal and
+  restored the original `set_option backward.isDefEq.respectTransparency{,.types} false in` above each decl,
+  with a comment documenting the genuine `.implicit` crossing and that the §G3/§G4/§G5 seal HID it. The
+  confirmation `seamcheck.py --cache none` (`/tmp/g13_confirm_seam.json`) shows **all 6 now `declared:true`
+  (COUNTED)** — module summaries flipped as expected (ModuleCat hidden 4→2 / declared 0→2; CorestrictionBar
+  declared 0→1; Tate hidden 27→25 / declared 29→31; ShapiroGlueHomology declared →3). Statements unchanged;
+  these are restorations byte-equivalent to the pre-§G3/§G5 source.
+
+- **Corrected prior claims.**
+  - **§G3 — void.** Both ModuleCat flags restored; the "575→573" reduction never happened.
+  - **§G4 — overcounted by 2.** `corBarComponent_zero_comp_π` and `groupHomologyIso_inv_eq_barResolution`
+    restored; the "573→569" claim overcounted by 2. The two **non-seam** §G4 items STAND:
+    `barResolution_π_f_zero_single` was a genuinely dead flag (plain deletion) and
+    `homologyIsoSc'_hom_naturality`'s `shortComplexFunctor'` seam dissolved at the v4.35.0 bump.
+  - **§G5 — void.** Both Tate flags restored; the "569→567" reduction never happened. The two
+    **proven-genuine-default KEEPs** (`tateW0` already carried its own `change`; the genuine-default outcome
+    as a *kept* flag) stand — §G5's error was the two *removals*, not the keeps.
+
+- **Verification.** Full-tree `lake build` green (**5281 jobs**, `/tmp/g13_build.log`); `sorry_check.py
+  --list` → `total 0 sorries, 0 axioms`; confirmation seamcheck as above.
+
+- **Dashboard + ledger moved with the PR** (`generate.py`-authoritative). **Honesty correction, +6 flags:**
+  `respectTransparency` **559 → 565** (5 base + 1 `.types` restored), `set_options` total **754 → 760**,
+  strict total **989 → 995**, `erw` **235** / `change` **1696** unchanged. The number goes **up** because
+  §G3–§G5 had deflated it by hiding; 565 is the honest count.
+
+- **Lessons.** (1) **`[local implicit_reducible]` cannot retire a `respectTransparency` flag.** The local
+  seal is invisible to `seamcheck.py`'s independent `.implicit` re-check and leaves the stored term failing —
+  it hides the seam, never retires it. [[implicit-reducible-honest-seam]] is **falsified for flag-retirement**
+  (it remains a legitimate *local build aid*, just not a debt reduction). (2) **A green build is not proof —
+  seamcheck at `.implicit` in the flag-ABSENT state is the only arbiter**, and the governed decl must be
+  **ABSENT from `fails`**, not merely `declared:false` ([[verify-debt-reduction-before-claiming]],
+  [[freewin-build-is-arbiter]]). (3) **Audit your own landed work** — three merged/landed sections each
+  carried the same illusory reduction; ledger integrity outranks new reductions. A genuine retirement of
+  these seams, if any, needs a **global** sealed carrier (`@[implicit_reducible]` def + `attribute [local
+  irreducible] <core> in`) that reshapes the *stored* term, measured ABSENT by seamcheck.
 
 ---
 

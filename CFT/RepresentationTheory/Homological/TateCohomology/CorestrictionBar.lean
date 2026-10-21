@@ -253,10 +253,10 @@ variable (H : Subgroup G)
 
 -- The statement typechecks only by unfolding the plain Mathlib def `Rep.barResolution`
 -- (`(barResolution k H).complex.X 0` is `free k H (Fin 0 → H)`, and `res` of the `G`-augmentation
--- target `trivial k G k` is the `H`-augmentation target `trivial k H k`). Grant that one def
--- implicit transparency decl-locally instead of the global `respectTransparency false` override;
--- the proof itself is plain `rw` with the two read-offs below.
-attribute [local implicit_reducible] Rep.barResolution in
+-- target `trivial k G k` is the `H`-augmentation target `trivial k H k`). Genuine `.implicit`
+-- crossing (seamcheck `default-ok`): the §G4 `[local implicit_reducible]` seal HID it rather than
+-- retiring it — flag restored as counted debt (§G13 seal-honesty audit).
+set_option backward.isDefEq.respectTransparency false in
 /-- **Augmentation compatibility of `corBarTau`: it lifts `id` on the trivial module `k`.**
 
 `corBarTau rep hrep` is a comparison map of `H`-projective resolutions of `Rep.trivial k H k`;

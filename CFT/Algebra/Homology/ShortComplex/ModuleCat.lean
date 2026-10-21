@@ -103,10 +103,10 @@ lemma moduleCatLeftHomologyMapData_φH :
 -- morphism out of `ker ⧸ range`; matching them needs Mathlib's plain-`def`
 -- `moduleCatLeftHomologyData` to unfold its `.H` carrier. Tagging it `[local implicit_reducible]`
 -- (a Lean-stdlib transparency attribute) unfolds `.H` at *implicit* transparency, so the terminal
--- `rw` finds its pattern and closes -- replacing the global
--- `backward.isDefEq.respectTransparency` escape hatch with a targeted, local, upstream-accepted
--- seam (`cause: upstream`; load-bearing: without it the final `rw` leaves unsolved goals).
-attribute [local implicit_reducible] moduleCatLeftHomologyData in
+-- `rw` finds its pattern and closes. Genuine `.implicit` crossing: it fails in the stored term
+-- (seamcheck `default-ok`), so the §G3 `[local implicit_reducible]` seal HID it (declared:false)
+-- rather than retiring it — flag restored as counted debt (§G13 seal-honesty audit).
+set_option backward.isDefEq.respectTransparency false in
 /-- `homologyMap φ` in the explicit module presentation `moduleCatHomologyIso`. -/
 @[reassoc]
 lemma homologyMap_comp_moduleCatHomologyIso_hom :
@@ -118,11 +118,10 @@ lemma homologyMap_comp_moduleCatHomologyIso_hom :
 -- The statement feeds `Submodule.Quotient.mk z : ker ⧸ range` to `moduleCatHomologyIso.inv`
 -- (domain `moduleCatLeftHomologyData.H`) and the proof feeds `z : ker S₁.g` to
 -- `moduleCatCyclesIso.inv` (domain `moduleCatLeftHomologyData.K`): matching the carriers needs
--- Mathlib's plain-`def` `moduleCatLeftHomologyData` to unfold. The same `[local
--- implicit_reducible]` seam unfolds `.H`/`.K` at *implicit* transparency, so every `rw` below
--- finds its pattern without the global `respectTransparency.types` escape hatch (`cause:
--- upstream`; load-bearing: without the attribute every `rw` below fails to find its pattern).
-attribute [local implicit_reducible] moduleCatLeftHomologyData in
+-- Mathlib's plain-`def` `moduleCatLeftHomologyData` to unfold. Genuine `.implicit` crossing
+-- (seamcheck `default-ok`): the §G3 `[local implicit_reducible]` seal HID it — the original
+-- `.types` flag is restored as counted debt (§G13 seal-honesty audit).
+set_option backward.isDefEq.respectTransparency.types false in
 /-- **The concrete `Z/B` description of `homologyMap`**, element-wise: transporting the class
 `mk z` of a cycle `z ∈ ker S₁.g` back to `S₁.homology` (`moduleCatHomologyIso.inv`), applying
 `homologyMap φ` and re-identifying with the explicit presentation of `S₂`

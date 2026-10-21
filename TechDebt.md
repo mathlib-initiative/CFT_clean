@@ -7874,6 +7874,42 @@ Following §G13, the authorized next step was ONE heavy sealed-def reshape pilot
 
 ---
 
+### G15. Per-proof **tactic** reshape (§G14 option b) EMPIRICALLY REFUTED for the Tate flags — a carrier-gating map shows every counted crossing is **object-level**, not a value-level equation, so no tactic change retires any flag; only eqToHom def-surgery or the §G14(c) upstream PR remain (measurement only, no ledger change, branch `debt/g13-seal-honesty`, 2026-10-21)
+
+Edison's directive after §G14: *"implicit_reducible are something we aim for but we should also do a per-proof reshape as well as experimenting the reducibility setting."* §G14 closed the reducibility lever (all three variants fail the honesty bar) but left option (b) — per-proof **stored-term reshape with different tactics** — as a live "potentially reshapeable" hypothesis, because all 31 counted flags are `default-ok` (the stored term passes at *default*). §G15 tests option (b) directly and **refutes it for this family**: the `default-ok` status is necessary but NOT sufficient for a tactic reshape, because every crossing is baked into a morphism **TYPE**, not a morphism **equation**.
+
+**The distinction that decides it (object-level vs value-level).**
+- A **value-level** crossing is a morphism *equation* whose two sides differ only by a `ConnectData`-defeq object identity — e.g. `f ≫ g = h` where `g`'s *value* needs `(tateSC A).Xᵢ ≡ (inhomogeneous… A).X j`. These ARE tactic-reshapeable: route the `rw` through a named seam lemma (`X_zero`/`X_negOne`) and the flag can drop. This is exactly the §G2–§G8 L0/L1/L3 win shape.
+- An **object-level** crossing bakes the `ConnectData`-defeq identity into the *type/index of a morphism* appearing in the goal (`(tateSC1 A).X₂`, `restrictionXIso … .inv`, `(cochainsMap …).f 1` between mismatched `.X` objects). No tactic can respell it, because the object identity is in the **typing** of the term, not in a sub-equation `rw`/`simp` can key on. The signature is Lean's *"motive is not type-correct"* / *"not type-correct under the `implicit` transparency level"* — printed only when a RE-CHECKING tactic runs (a bare "unsolved goals" build does not print it, which is why 7 flags first looked value-level and were re-classified here).
+
+**Carrier-gating map — all 34 flags (31 seamcheck-declared), `/tmp/flag_carriers.py` → `/tmp/flag_carriers.json`.** Each flag's `set_option … respectTransparency false in` line was commented, the module rebuilt, and the failure auto-classified over the error's type expressions:
+
+| Bucket | Count | Meaning | Tactic-reshapeable? |
+|---|---|---|---|
+| `value-rw-pattern` **+ object type-mismatch** | 22 | `rw` tail fails AND the residual carries an object-level `ConnectData.X`/`inhomogeneous…`/`restrictionXIso` type-mismatch | **No** — object-level |
+| `?` unsolved-goal (object, masked) | 7 | removing the flag leaves "unsolved goals" with a `ConnectData`/`restrictionXIso`/`.H` residual; re-probing with an appended tactic prints *"not type-correct under the implicit"* | **No** — object-level (masked) |
+| `object-type-mismatch` | 1 | direct object type-mismatch (L1210, `tateComplex`) | **No** — object-level |
+| `GREEN` | 2 | flag already removable (the §G11 free-win harvest set) | n/a — already handled |
+| `?` non-crossing | 2 | L1883 rfl-over-trivial-module/`ZMod` chain, L2128 `simp`-no-progress `comm₀₁` — not a reducibility seam, no win | n/a |
+
+**Zero flags land in a genuinely value-level bucket.** Every counted crossing is object-level.
+
+**Five distinct-shape per-proof reshapes ATTEMPTED (genuine proof engineering, not a paper exercise), all masking the same object-level defect:**
+1. **L1034 `tateCoker0Iso_naturality`** (assoc-naturality) — appended `, Category.assoc`: *"Did not find pattern (?f ≫ ?g) ≫ ?h"*; full error exposes `(tateSC1 A).X₂ ≡ ↧((Fin 0 → G) →₀ ↑A)` object crossing + *"not type-correct under the implicit"*. Reverted.
+2. **L1393 `tateCyclesIsoPosOne_inv_iCycles`** (restrictionXIso Iso.inv_hom_id) — appended `rw [Iso.inv_hom_id, Category.comp_id]`: *"Did not find pattern Iso.inv ?self ≫ Iso.hom ?self"*; residual is two `restrictionXIso (tateComplexConnectData A).cochainComplex … .inv/.hom` between objects that are only `ConnectData`-defeq equal (`/tmp/carrier_logs/flag_L1393.log`). Reverted.
+3. **L1454 `pOpcycles_tateSnakeSeamOpcycles`** (descOpcycles) — `rw [HomologicalComplex.p_descOpcycles]`: *"Did not find occurrence"* + *"not type-correct under the implicit"*. Reverted.
+4. **L886 `moduleCatHomologyIso.inv`** (`.H`/`moduleCatLeftHomologyData` carrier, prior session) — same object-level `.H` type-mismatch. Reverted.
+5. **L2060 `tateOpcyclesIsoZero_naturality`** (ConnectData naturality, prior session) — same object-level `ConnectData` crossing. Reverted.
+   L2213 `tateOpcyclesIsoNegOne_naturality` confirmed object-level by its own in-code comment (structurally identical to L1034); the `(Rep.coinvariantsMk k G).naturality φ` closing line is shared by three siblings (L517/L1062/L2231), all the same shape.
+
+**The only per-proof technique §G15 did NOT exhaust is `eqToHom` DEF-surgery** — rewriting the *definitions* so the object identity becomes syntactic (insert `eqToHom` casts at the def site, or re-phrase `tateSnakeSeamOpcycles`-style seam defs so source/target are syntactically the `snakeInput` columns). This is NOT a local per-proof reshape: it ripples through the definitions and their downstream users, and its seamcheck-honesty at `.implicit` is unverified (an `eqToHom` cast can itself be the hidden carrier). It is real, open proof engineering, not a cheap lever.
+
+**Conclusion / disposition (confirms §G14, now evidence-backed).** `implicit_reducible` as the *aspiration* is right — but it is only reachable via an **upstream Mathlib PR** (§G14 option c): `CochainComplex.ConnectData.X`/`.cochainComplex` are plain `def`s on master `b5d0cc06b3` (re-confirmed via the Mathlib source), and a downstream global attr is rejected. Per-proof **tactic** reshape (option b) is **refuted** for all 31 Tate flags: there is no value-level equation to re-route — the `ConnectData` identity is in the morphism *types*. The honest state remains **KEEP as counted debt** for all 31, with two genuine (non-cheap) forward paths: the upstream `implicit_reducible` PR (which still needs CFT `rw`-keying rework per §G14 lever 3), or `eqToHom` def-surgery on one seam lemma as a scoped experiment.
+
+**Ledger: NO CHANGE.** Measurement only; all 5 reshape probes reverted, Tate.lean byte-identical to the §G13 commit, build green (2479 jobs incremental), census `total 0 sorries, 0 axioms`. `respectTransparency` stays **565**, strict total **995**. No dashboard regen needed. Probe artifacts: `/tmp/flag_carriers.py`, `/tmp/flag_carriers.json`, `/tmp/carrier_logs/flag_L*.log` (local-only, not committed).
+
+---
+
 ## H. Decl-scoped `Fintype.ofFinite` — file-wide `attribute [local instance] Fintype.ofFinite` narrowed to the declarations that use it (branch `refactor/decl-scoped-fintype`, HELD for review, 2026-10-13)
 
 A distinct upstream-prep campaign (debt-neutral, so no `roadmap.json` milestone — nothing moved in

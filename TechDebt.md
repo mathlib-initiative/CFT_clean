@@ -7855,6 +7855,25 @@ technique is **falsified for flag-retirement**. All six flags are restored as ho
 
 ---
 
+### G14. "Seal once, clear many" REFUTED for the upstream-`ConnectData` boundary — no reducibility lever can honestly retire Tate's 31 counted flags from downstream; they stay as counted debt (measurement only, no ledger change, branch `debt/g13-seal-honesty`, 2026-10-21)
+
+Following §G13, the authorized next step was ONE heavy sealed-def reshape pilot on a `ConnectData` flag to measure the real "seal once, clear many" economics before scaling. The measurement is done and the hypothesis is **refuted** for this boundary.
+
+**The crossing (measured).** The 23+ Tate flags cross `(tateSC0 A).X₁ ≡ (inhomogeneousChains A).X 0`, which runs `sc'.X₁ → tateComplex (abbrev) → CochainComplex.ConnectData.cochainComplex.X field → CochainComplex.ConnectData.X (-1) → (match on Int.negSucc 0) → K.X 0`. Upstream Mathlib (`Mathlib/Algebra/Homology/Embedding/Connect.lean`) ships `ConnectData.X` as a plain `def` and `.cochainComplex` as a `@[simps] def` — NEITHER marked `implicit_reducible` — and upstream itself carries `set_option backward.isDefEq.respectTransparency false`/`.types false` on `ConnectData.d_comp_d`/`.shape`/`.restrictionLEIso`. This is the pre-bump `shortComplexFunctor'` situation (an upstream plain def gating the defeq), NOT a CFT-local carrier. The CFT-local *homology-side* `ConnectData.X`/`.chainComplex` are already global `@[implicit_reducible]` (`…/TateCohomology/ChainComplexConnect.lean:85/96/137`) — but the Tate flags cross the UPSTREAM *cochain-side* `CochainComplex.ConnectData`, which lives in Mathlib.
+
+**Three levers tried, all fail the honesty bar:**
+1. **Light `attribute [local implicit_reducible] … in` seal** — INVISIBLE to `seamcheck.py` (it honors only GLOBAL reducibility attrs), so it HIDES the seam (`declared:false`), never retires it. Falsified in §G12/§G13; not retried.
+2. **Global `@[implicit_reducible]` on the upstream carrier from downstream** — Lean REJECTS it outright: *"failed to set reducibility status, `CochainComplex.ConnectData.X` has not been defined in this file, consider using the `local` modifier."* A global reducibility change is only legal in the decl's defining file. **The honest global lever (the only one seamcheck honors) is structurally unavailable for an upstream carrier.**
+3. **Forced global via `set_option allowUnsafeReducibility true in attribute [implicit_reducible] …`** (simulating an upstream `implicit_reducible` PR, measurement only) — BREAKS the build even with every flag still present: the extra reducibility over-unfolds the carrier and a `rewrite` at `Tate.lean:461` loses its literal pattern (*"Did not find an occurrence of the pattern"*) — the §G5 "seam over-unfolds and breaks the `rw`-keying" converse. **So even if Mathlib accepted the `implicit_reducible` PR, CFT's proofs would NOT dissolve for free** — they'd need `rw`-keying rework on the bump.
+
+**Seamcheck baseline (clean §G13 state, `--cache none`, Tate module):** `checked=81 FAIL=56` = **31 `declared:true default-ok`** (the counted flags — real load-bearing seams, pass at default, fail `.implicit`) + 25 `declared:false default-ok` (ordinary unflagged lemmas whose stored terms also cross `ConnectData` defeqs — NOT debt, no flag was removed). All 31 counted flags are `default-ok`, not `DEFAULT-FAIL`: the stored term passes at *default*, so the seam is real but potentially reshapeable by **different tactics** (not by reducibility).
+
+**Conclusion / disposition.** There is no cheap bulk lever for the upstream-`ConnectData` boundary. The honest options per flag are: **(a) KEEP as counted debt** (the honest counted state — the default, chosen here for all 31); **(b)** per-proof **stored-term reshape** with different tactics (genuine proof engineering, slow, one flag at a time, must pass seamcheck-ABSENT *and* build per [[freewin-build-is-arbiter]]); **(c)** an **upstream Mathlib PR** marking `ConnectData.X`/`.cochainComplex` `implicit_reducible` AND fixing the resulting CFT `rw`-keying breaks (real work, not a free bump-dissolve). The "seal once, clear many" idiom only works where the gating carrier is *CFT-local* (then a global `@[implicit_reducible]` in its own file is legal and seamcheck-honored). For upstream carriers it does not exist.
+
+**Ledger: NO CHANGE.** This section is a measurement; all probe edits were reverted, Tate.lean is byte-identical to the §G13 commit, build green (2479 jobs incremental). `respectTransparency` stays 565, strict total 995. No dashboard regen needed.
+
+---
+
 ## H. Decl-scoped `Fintype.ofFinite` — file-wide `attribute [local instance] Fintype.ofFinite` narrowed to the declarations that use it (branch `refactor/decl-scoped-fintype`, HELD for review, 2026-10-13)
 
 A distinct upstream-prep campaign (debt-neutral, so no `roadmap.json` milestone — nothing moved in

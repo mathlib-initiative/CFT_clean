@@ -291,7 +291,9 @@ noncomputable def tateKer0Iso :
 attribute [implicit_reducible] tateKer0Iso
 
 
-set_option backward.isDefEq.respectTransparency false in
+attribute [local implicit_reducible]
+    CochainComplex.ConnectData.cochainComplex
+    CochainComplex.ConnectData.X in
 lemma tateKer0Iso_hom_subtype :
     (tateKer0Iso A).hom ≫ ModuleCat.ofHom A.ρ.invariants.subtype =
       kernel.ι (tateSC0 A).g ≫ (cochainsIso₀ A).hom := by
@@ -422,7 +424,9 @@ private lemma piD10_coinv :
   rw [← Category.assoc, ModuleCat.cokernel_π_cokernelIsoRangeQuotient_hom,
     rangeMkQ_quotEquiv]
 
-set_option backward.isDefEq.respectTransparency false in
+attribute [local implicit_reducible]
+    CochainComplex.ConnectData.cochainComplex
+    CochainComplex.ConnectData.X in
 private lemma tateCoker0Iso_pi :
     cokernel.π (tateSC1 A).f ≫ (tateCoker0Iso A).hom =
       (chainsIso₀ A).hom ≫ (Rep.coinvariantsMk k G).app A := by
@@ -467,7 +471,9 @@ noncomputable def kernelTateToNorm1 :
 attribute [implicit_reducible] kernelTateToNorm1
 
 
-set_option backward.isDefEq.respectTransparency false in
+attribute [local implicit_reducible]
+    CochainComplex.ConnectData.cochainComplex
+    CochainComplex.ConnectData.X in
 -- blueprint.tex foundations:tate-def (Def. 1.11): naturality of the `tateKer0Iso` bridge iso.
 /-- **Naturality of `tateKer0Iso`.** The bridge iso `ker d₀₁ ≅ Aᴳ` is natural in
 `A`: for `φ : A ⟶ B` the square with the induced `kernel.map` (along the Tate chain
@@ -528,7 +534,6 @@ noncomputable abbrev tateSC0Map {A B : Rep k G} (φ : A ⟶ B) : tateSC0 A ⟶ t
   (HomologicalComplex.shortComplexFunctor' (ModuleCat k) (ComplexShape.up ℤ) (-1) 0 1).map
     (tateComplex.map φ)
 
-set_option backward.isDefEq.respectTransparency false in
 -- blueprint.tex foundations:tate-def (Def. 1.11): source-square witness for the SC0
 -- `cokernel.mapIso` factor.
 /-- **Naturality square of the `kernel.lift` presenting `tateSC0`'s homology.** For
@@ -1034,7 +1039,9 @@ lemma homologyMap_comp_homologyIsoKernelDesc_hom
   -- `homologyIsoKernelDesc = (ofHasCokernelOfHasKernel _).homologyIso` (defeq).
   exact γ.homologyMap_comm
 
-set_option backward.isDefEq.respectTransparency false in
+attribute [local implicit_reducible]
+    CochainComplex.ConnectData.cochainComplex
+    CochainComplex.ConnectData.X in
 -- blueprint.tex foundations:tate-def (Def. 1.11): naturality of the `tateCoker0Iso` bridge iso.
 /-- **Naturality of `tateCoker0Iso`.** The bridge iso `coker d₁₀ ≅ A_G` is natural
 in `A`: for `φ : A ⟶ B` the square with the `cokernel.map` induced by the
@@ -1376,7 +1383,9 @@ noncomputable def tateCyclesIsoPosOne (A : Rep k G) :
 attribute [implicit_reducible] tateCyclesIsoPosOne
 
 
-set_option backward.isDefEq.respectTransparency false in
+attribute [local implicit_reducible]
+    CochainComplex.ConnectData.cochainComplex
+    CochainComplex.ConnectData.X in
 /-- Naturality of `tateCyclesIsoPosOne`: for `φ : X ⟶ Y` in `Rep k G`, the
 degree-`1` cycles iso commutes with the induced `cyclesMap`s on the cochains and
 Tate complexes. -/
@@ -1393,7 +1402,9 @@ lemma tateCyclesIsoPosOne_inv_naturality {X Y : Rep k G} (φ : X ⟶ Y) :
     HomologicalComplex.restrictionCyclesIso_hom_iCycles_assoc]
   simp
 
-set_option backward.isDefEq.respectTransparency false in
+attribute [local implicit_reducible]
+    CochainComplex.ConnectData.cochainComplex
+    CochainComplex.ConnectData.X in
 /-- Compatibility of `tateCyclesIsoPosOne` with the cycles inclusions: since the
 Tate complex agrees with the cochains complex in degrees `≥ 0`, the inverse cycles
 iso composed with the Tate `iCycles 1` is the cochains `iCycles 1`. -/
@@ -1640,7 +1651,9 @@ lemma homologyIsoCokernelLift_inv_comp_homologyι {C : Type*} [Category C] [Abel
   rw [cokernel.π_desc]
   exact key
 
-set_option backward.isDefEq.respectTransparency false in
+attribute [local implicit_reducible]
+    CochainComplex.ConnectData.cochainComplex
+    CochainComplex.ConnectData.X in
 /-- The bridge iso `tateKer0Iso` inverse composed with the categorical kernel
 inclusion unwinds to `subtype ≫ (cochainsIso₀).inv`, the transpose of
 `tateKer0Iso_hom_subtype`. -/
@@ -1998,7 +2011,9 @@ noncomputable def tateCyclesIsoNegOne (A : Rep k G) :
 
 attribute [implicit_reducible] tateCyclesIsoNegOne
 
-set_option backward.isDefEq.respectTransparency false in
+attribute [local implicit_reducible]
+    CochainComplex.ConnectData.cochainComplex
+    CochainComplex.ConnectData.X in
 /-- Compatibility of `tateCyclesIsoNegOne` with the cycles inclusion: the seam iso
 followed by `kernel.ι (Rep.tateNorm A)` is the Tate `iCycles (-1)`. Analogue of
 `tateCyclesIsoPosOne_inv_iCycles`. -/
@@ -2048,7 +2063,9 @@ noncomputable def tateOpcyclesIsoZero (A : Rep k G) :
 
 attribute [implicit_reducible] tateOpcyclesIsoZero
 
-set_option backward.isDefEq.respectTransparency false in
+attribute [local implicit_reducible]
+    CochainComplex.ConnectData.cochainComplex
+    CochainComplex.ConnectData.X in
 /-- Compatibility of `tateOpcyclesIsoZero` with the opcycles projection: the Tate
 `pOpcycles 0` followed by the seam iso is `cokernel.π (Rep.tateNorm A)`. Analogue
 of `pOpcycles_tateSnakeSeamOpcycles`. -/
@@ -2100,7 +2117,6 @@ noncomputable def tateOpcyclesIsoNegOne (A : Rep k G) :
 
 attribute [implicit_reducible] tateOpcyclesIsoNegOne
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Compatibility of `tateOpcyclesIsoNegOne` with the opcycles projection: the
 Tate `pOpcycles (-1)` followed by the seam iso factors through `cokernel.π` and
 the bridge `tateCoker0Iso`. -/
@@ -2168,7 +2184,9 @@ noncomputable def tateCyclesIsoZero (A : Rep k G) :
 
 attribute [implicit_reducible] tateCyclesIsoZero
 
-set_option backward.isDefEq.respectTransparency false in
+attribute [local implicit_reducible]
+    CochainComplex.ConnectData.cochainComplex
+    CochainComplex.ConnectData.X in
 /-- Compatibility of `tateCyclesIsoZero` with the invariants inclusion: the seam
 iso followed by the invariants `subtype` is the Tate `iCycles 0` followed by
 `cochainsIso₀`. -/
@@ -2180,7 +2198,9 @@ lemma tateCyclesIsoZero_hom_subtype (A : Rep k G) :
     ShortComplex.cyclesIsoKernel_hom, kernel.lift_ι_assoc,
     HomologicalComplex.cyclesIsoSc'_hom_iCycles_assoc]
 
-set_option backward.isDefEq.respectTransparency false in
+attribute [local implicit_reducible]
+    CochainComplex.ConnectData.cochainComplex
+    CochainComplex.ConnectData.X in
 /-- **The `(-1,0)` `opcyclesToCycles` seam-square (v₁₂ compatibility).** The
 exact analogue of `tateSnakeSeam_opcyclesToCycles` one degree window lower: the
 degree-`(-1)` opcycles bridge iso, composed with the Tate
@@ -2213,7 +2233,9 @@ squares consumed by the `comm₁₂`/`comm₂₃` fields of the middle columns `
 of the `(-1,0)` Tate → norm-complex snake-input morphism.
 -/
 
-set_option backward.isDefEq.respectTransparency false in
+attribute [local implicit_reducible]
+    CochainComplex.ConnectData.cochainComplex
+    CochainComplex.ConnectData.X in
 -- blueprint.tex foundations:tate-les (Thm. 1.12): naturality of the `(-1)` opcycles seam iso.
 /-- **Naturality of `tateOpcyclesIsoNegOne`.** The bridge iso
 `opcycles(-1) ≅ A_G` is natural in `A`: for `φ : A ⟶ B` the square with the Tate
@@ -2234,7 +2256,9 @@ lemma tateOpcyclesIsoNegOne_naturality {A B : Rep k G} (φ : A ⟶ B) :
   rw [show φ.toModuleCatHom = (forget₂ (Rep k G) (ModuleCat k)).map φ from rfl,
     (Rep.coinvariantsMk k G).naturality φ]
 
-set_option backward.isDefEq.respectTransparency false in
+attribute [local implicit_reducible]
+    CochainComplex.ConnectData.cochainComplex
+    CochainComplex.ConnectData.X in
 -- blueprint.tex foundations:tate-les (Thm. 1.12): naturality of the `0` cycles seam iso.
 /-- **Naturality of `tateCyclesIsoZero`.** The bridge iso `cycles(0) ≅ Aᴳ` is
 natural in `A`: for `φ : A ⟶ B` the square with the Tate `cyclesMap` (at degree

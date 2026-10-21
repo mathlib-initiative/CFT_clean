@@ -5366,7 +5366,6 @@ instance tateCyclesSeamTarget_mono (A : Rep k G) : Mono (tateCyclesSeamTarget A)
   rw [tateCyclesSeamTarget]
   infer_instance
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Cycles X₁-identification of the seam target map.**
 
 The cycles seam map `tateCyclesSeamTarget A`, followed by the *target*

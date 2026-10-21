@@ -7910,6 +7910,27 @@ Edison's directive after §G14: *"implicit_reducible are something we aim for bu
 
 ---
 
+### G16. The aspirational upstream `implicit_reducible` PR (§G14 option c / §G15 forward path) is REFUTED by direct validation against the real Mathlib source — the crossing is TYPE-level (`respectTransparency.types`), which `implicit_reducible` (value-level only) cannot clear; AND Mathlib mirrors the identical flag on the identical carriers (measurement only, no ledger change, branch `debt/g13-seal-honesty`, 2026-10-21)
+
+Edison picked "draft the upstream PR" from the §G15 fork. Drafting responsibly means first proving the PR actually dissolves the flags — so before writing any patch I validated the `@[implicit_reducible]` attribute against the ACTUAL pinned Mathlib source (`.lake/packages/mathlib/Mathlib/Algebra/Homology/Embedding/{Connect,Restriction}.lean`), compiling COPIES via `lake env lean` against the prebuilt oleans (shared build untouched, per [[mathlib-snippet-verify-harness]]). The validation refutes the PR.
+
+**The real carrier family (measured — bigger than the §G14 hypothesis).** The Tate flags do not cross `ConnectData.X` alone. The gate is a 4-def UPSTREAM family, all plain/`@[simps]` defs: `CochainComplex.ConnectData.X` (`Connect.lean:73`, `def` by match on degree), `.cochainComplex` (`:136`, `@[simps] def`), `HomologicalComplex.restriction` (`Restriction.lean:35`, `@[simps] def`, `X i := K.X (e.f i)`), `restrictionXIso` (`:41`, `def := eqToIso (h ▸ rfl)`).
+
+**Three compile-probes on real Mathlib source:**
+1. **Probe A** — `@[implicit_reducible]` on `X` + `cochainComplex`, upstream's own flags KEPT → **compiles (exit 0)**. The attribute is *safe* to add; it does not break Connect.lean.
+2. **Probe B** — same attribute, upstream's own 5 flags REMOVED → **FAILS (exit 1)** at `Connect.lean:161/221/236` (`restrictionLEIso`, two `homologyIso*_naturality`). The attribute does NOT make even upstream's OWN flags redundant.
+3. **Probe C** — the FULL family `implicit_reducible` (`X`, `cochainComplex`, `restriction`, `restrictionXIso` via simulated `allowUnsafeReducibility`), flags REMOVED → **FAILS at the SAME 3 sites**. The surviving residuals are all `restrictionXIso`/`restriction`/`restrictionOpcyclesIso` crossings.
+
+**Why it structurally cannot work.** Upstream guards these proofs with `backward.isDefEq.respectTransparency.**types** false` — a **type-level** defeq override — because the obstruction is identifying the morphism *type* `(K.restriction e).X i` with `K.X i'` (via `restrictionXIso = eqToIso (h ▸ rfl)`). `implicit_reducible` grants only **value-level** (term) reducibility; there is no `implicit_reducible`-analogue for type-level defeq. This is the same object/type-level nature §G15 found downstream, now confirmed at the upstream source: reducibility of the carrier *value* is the wrong tool for a *type* crossing. (This also explains §G14 lever 3's over-unfold break — forcing value-reducibility perturbs `rw`-keying without ever addressing the type defeq.)
+
+**Mathlib MIRRORS the identical flag on the identical carrier API (the decisive policy fact).** Upstream itself uses the flag it supposedly "won't accept": `ConnectData.shape` (`Connect.lean:96`, `.types`), `ConnectData.d_comp_d` (`:111`), `homologyIso*_naturality` (`:220`/`:236`), `restriction_d_eq` (`Restriction.lean:46`, `.types`), `restrictionMap_f_eq` (`:63`, `.types`). So for THIS family the premise driving the whole sweep — *"Mathlib won't accept `respectTransparency`, so clearing it is the upstream-ready goal"* — is **false**: Mathlib uses the flag on exactly this API. The Tate flags are downstream *mirrors of upstream-sanctioned usage*, not upstream-rejected debt. (This is the [[post-port-debt-sweep]] "NEW SEAM" open policy question — *"where Mathlib mirrors the flag and no honest seam exists, do we still count it as debt?"* — resolved for this family: the answer is to reclassify, pending Edison's policy call.)
+
+**Conclusion / disposition.** All three honest levers for the Tate/ConnectData/restriction family are now exhausted by measurement: reducibility (§G14), per-proof tactic reshape (§G15), and the upstream `implicit_reducible` PR (§G16). The flags are genuinely **type-level** crossings that Mathlib itself resolves with the same flag. The honest states are (a) **KEEP as counted debt** (status quo, defensible), or (b) **reclassify the Mathlib-mirrored flags OUT of the removable-debt count** (they fail the sweep's own premise — Mathlib accepts them). The one genuinely-open research path that could still retire them is `eqToHom` DEF-surgery (restate the seam defs so the `restriction`/`ConnectData` object identity is syntactic) — real, slow proof engineering, seamcheck-honesty unverified, not a PR. **No `implicit_reducible` PR will be drafted — it is measured ineffective.**
+
+**Ledger: NO CHANGE.** Measurement only; nothing in CFT was edited (all probes were on `.lake`-local copies of Mathlib source, since deleted), Tate.lean byte-identical, build tree clean. `respectTransparency` stays **565**, strict total **995**. Probe artifacts + verdict: `/tmp/connect_pr/{Connect_A,Connect_B,Connect_C}.lean`, `/tmp/connect_pr/PROBE_VERDICT.md` (local-only, not committed).
+
+---
+
 ## H. Decl-scoped `Fintype.ofFinite` — file-wide `attribute [local instance] Fintype.ofFinite` narrowed to the declarations that use it (branch `refactor/decl-scoped-fintype`, HELD for review, 2026-10-13)
 
 A distinct upstream-prep campaign (debt-neutral, so no `roadmap.json` milestone — nothing moved in

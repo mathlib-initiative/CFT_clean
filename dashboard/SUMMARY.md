@@ -1,6 +1,6 @@
 # Technical debt — live summary
 
-Generated **2026-10-30** at `247d50f31` · interactive dashboard: `dashboard/index.html` in your checkout (self-contained — just open it in a browser) · playbook, ledger & log: [`TechDebt.md`](../TechDebt.md)
+Generated **2026-10-30** at `b20fc679f` · interactive dashboard: `dashboard/index.html` in your checkout (self-contained — just open it in a browser) · playbook, ledger & log: [`TechDebt.md`](../TechDebt.md)
 
 > This file is regenerated together with the dashboard (`python3 dashboard/generate.py`); GitHub renders it for everyone with read access.
 
@@ -11,14 +11,14 @@ Generated **2026-10-30** at `247d50f31` · interactive dashboard: `dashboard/ind
 | change *(soft)* | 1696 | 428 |
 | respectTransparency | 544 | 241 |
 | erw | 173 | 52 |
-| linter | 143 | 63 |
+| linter | 141 | 61 |
 | maxHeartbeats | 33 | 24 |
 | maxRecDepth | 14 | 12 |
 | synth maxHeartbeats | 2 | 2 |
 | other | 1 | 1 |
-| **total (strict)** | **910** | **314** |
+| **total (strict)** | **908** | **314** |
 
-Severity: 383 medium · 527 low · 1696 soft
+Severity: 383 medium · 525 low · 1696 soft
 
 *soft = recommended cleanup, not strict debt (`change` restates a goal up to defeq); excluded from the strict total.*
 
@@ -152,12 +152,11 @@ Inherited hidden `ours` seams in pre-existing modules: **134** remaining of 372 
 ## Deliberate sorries
 
 
-## Quick wins — 3 items worth a plain removal test
+## Quick wins — 2 items worth a plain removal test
 
 | site | option | declaration |
 |---|---|---|
 | [Induced.lean:1313](https://github.com/mathlib-initiative/CFT_clean/blob/main/CFT/RepresentationTheory/Homological/TateCohomology/Induced.lean#L1313) | `unusedFintypeInType false` | `isInduced_biprod` |
-| [CompleteResolutionTateBridgeGroupIsoRelabel.lean:142](https://github.com/mathlib-initiative/CFT_clean/blob/main/CFT/RepresentationTheory/Homological/TateCohomology/CompleteResolutionTateBridgeGroupIsoRelabel.lean#L142) | `unusedDecidableInType false` | `completeStandardHomComplex_d_apply` |
 | [CorestrictionTransfer.lean:214](https://github.com/mathlib-initiative/CFT_clean/blob/main/CFT/RepresentationTheory/Homological/TateCohomology/CorestrictionTransfer.lean#L214) | `unusedSectionVars false` | `include` |
 
 ## Fix order — set_option debt, bottom-up by dependency level

@@ -7823,7 +7823,7 @@ entries to the live path; a tree-wide `remap_annotations.py`-style pass would cl
 
 ---
 
-### G20. Build-certifiable debt reduction — cycles 1–3: **62 `erw→rw` demotions (13 files) + 2 resource-limit `set_option` removals** (all self-certified by committed-bytes recompile), `erw` 235→173 / set_options 739→737 / strict total 974→910 (branch `debt/g20-build-certifiable`, off `main` @ `fe0e77a1b`, **unmerged PR #58 — held until local-cft node-4 clears**, 2026-10-30)
+### G20. Build-certifiable debt reduction — cycles 1–4: **62 `erw→rw` demotions (13 files) + 4 `set_option` removals** (2 resource-limit + 2 dead linter-disables; all self-certified by committed-bytes recompile + baseline warning diff), `erw` 235→173 / set_options 739→735 / strict total 974→908 (branch `debt/g20-build-certifiable`, off `main` @ `fe0e77a1b`, **unmerged PR #58 — held until local-cft node-4 clears**, 2026-10-30)
 
 - **Why this track — the pivot off deletion.** §G14–§G19 proved the 528 removable `respectTransparency`
   flags are exhausted *for deletion*: their green builds hide intrinsic `.implicit` seams, so removing a
@@ -7880,7 +7880,7 @@ entries to the live path; a tree-wide `remap_annotations.py`-style pass would cl
     correctly kept, the honest outcome (most resource bumps exist because the proof needs them).
   - Dashboard regenerated: set_options 739→737, `maxHeartbeats` 34→33, `maxRecDepth` 15→14, strict total
     912→910 (316→314 modules). `respectTransparency` untouched at 544.
-- **Linter-disables are build-certifiable too (confirmed, cycle 4 queued).** The other 143 non-RT flags are
+- **Linter-disables are build-certifiable too (confirmed).** The other 143 non-RT flags are
   mathlib linter-disables (`linter.unusedDecidableInType` 72, `linter.unusedVariables` 42,
   `linter.unusedSectionVars` 13, `linter.defProp` 11, `linter.unusedFintypeInType` 3, `linter.unusedSimpArgs` 2).
   These are certifiable by the sweep's no-NEW-warning gate **because its LAKE_OPTS mirror the lakefile
@@ -7889,12 +7889,31 @@ entries to the live path; a tree-wide `remap_annotations.py`-style pass would cl
   on a real flag: *"does not use the following hypothesis in its type: [DecidableEq G]"*). So a removal that
   surfaces no new warning was suppressing nothing (dead), and a load-bearing one is rejected. (`autoImplicit`,
   1 flag, is excluded — removing `autoImplicit false` re-enables a *more permissive* mode, wrong-direction.)
-- **Disposition — unmerged, substrate frozen.** Cycles 1–3 of a continuing track. The branch is cut off `main`
+- **Cycle 4 — linter-disable `set_option` removal (143 flags / 63 files swept): 2 removable, 141 load-bearing.**
+  Same pre-filtered-inventory discipline as cycle 3 (dedicated `SWEEP_DIR`, run from `/tmp/reshape-proof`
+  against warm oleans, apply from the worktree on sha-match). The 141 load-bearing rejections are the gate
+  working as designed — removing the flag surfaces the linter warning it was suppressing, so it is a genuine
+  (if upstream-inherited) disable and correctly kept.
+  - **2 removable** (both `linter.unusedDecidableInType`, verified by **baseline warning diff** — compile
+    `git show HEAD:path` with the flag present vs. the edited bytes with it removed; honest iff NO NEW warning):
+    `FiniteNakayamaTatePontryaginNatDeflGenuineNat.lean` (0 warnings either way — truly dead) and
+    `CompleteResolutionTateBridgeGroupIsoRelabel.lean` `completeStandardHomComplex_d_apply` (the flag at line
+    142 is **mis-scoped** relative to the generated `_apply` lemma — the `unusedDecidableInType` warning
+    *already* fires in baseline at L151 with the flag present, so the flag suppresses nothing and removal
+    introduces no new warning; a per-file "any warning present = FAIL" check false-alarmed here, the
+    baseline-diff oracle cleared it).
+  - **Verification lesson.** For linter-flag removal the honest oracle is the **baseline diff**, not per-file
+    warning presence: a pre-existing (flag-present) warning that a mis-scoped `in` never covered must not count
+    against the removal. Recorded in [[g20-build-certifiable-track]].
+  - Dashboard regenerated: set_options 737→735, strict total 910→908 (314 modules). `respectTransparency`
+    untouched at 544.
+- **Disposition — unmerged, substrate frozen.** Cycles 1–4 of a continuing track. The branch is cut off `main`
   @ `fe0e77a1b` in an isolated worktree and stays an **unmerged PR (#58)** precisely so the local-cft swarm's
   dependency substrate (`main`) stays frozen — a commit to `main` would force the swarm a ~5000-job `cft`
-  rebuild. The `erw` lever is drained and the resource-limit `set_option` lever is nearly drained (2/51).
-  Next: **cycle 4 — the linter-disable set_option sweep** (143 flags, certified above), stacked on the same
-  branch; the merge decision is deferred until the swarm clears NSW node-4. See [[idle-slots-debt-reduction]],
+  rebuild. Levers status: `erw` drained (0/n residual); resource-limit `set_option` drained (2/51); linter-disable
+  `set_option` drained (2/143). The non-RT `set_option` family is now essentially exhausted (4/194 removable —
+  the rest genuinely load-bearing); `respectTransparency` (544) stays out of scope (deletion = hiding). The merge
+  decision is deferred until the swarm clears NSW node-4. See [[idle-slots-debt-reduction]],
   [[debt-sidebranch-track]], [[verify-debt-reduction-before-claiming]], [[g20-build-certifiable-track]].
 
 ---

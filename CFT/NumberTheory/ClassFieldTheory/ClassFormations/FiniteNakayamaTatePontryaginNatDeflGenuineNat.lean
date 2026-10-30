@@ -97,7 +97,6 @@ variable (C : Rep ℤ Γ) (c : cocycles₂ C)
 
 /-! ## The genuine-fine `invTop` inflation compatibility (strictly-smaller obligation) -/
 
-set_option linter.unusedDecidableInType false in
 omit [DecidableEq Γ'] [DecidableEq Γ] in
 /-- **Genuine-fine degree-`2` fundamental-class inflation relation** (`cf:inv-map`
 (ii), the crux of `invTopGenuine_deflInfl_eq`).  For a surjection `π : Γ' ↠ Γ`, a

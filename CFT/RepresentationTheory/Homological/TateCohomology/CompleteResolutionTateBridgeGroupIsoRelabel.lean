@@ -139,7 +139,6 @@ noncomputable def relabelStandardHomComplexXIso (e : H₁ ≃* H₂) (B : Rep k 
   | Int.negSucc n => (homRelabelEquiv e (resDualDiagCongr e n) B).toModuleIso
 
 attribute [local instance] Fintype.ofFinite in
-set_option linter.unusedDecidableInType false in
 /-- **The complete-standard differential of the Hom complex, evaluated on an
 element.**  For `f : (completeStandardComplex k H).X i ⟶ B` (an element of the
 degree-`i` object of the contravariant Hom complex), the Hom differential

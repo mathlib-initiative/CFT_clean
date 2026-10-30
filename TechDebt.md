@@ -7907,6 +7907,21 @@ entries to the live path; a tree-wide `remap_annotations.py`-style pass would cl
     against the removal. Recorded in [[g20-build-certifiable-track]].
   - Dashboard regenerated: set_options 737→735, strict total 910→908 (314 modules). `respectTransparency`
     untouched at 544.
+- **RT sealing probe (post-cycle-4, 2026-10-30): the respectTransparency sealing avenue has no yield —
+  strict build-certifiable track is COMPLETE.** With `erw` + non-RT `set_option` drained, the only
+  remaining strict debt is the 544 `respectTransparency` flags. §G19 scoped these *out for deletion*
+  (intrinsic `.implicit` seams); the one untried honest avenue was §G18-style build-arbiter **sealed
+  retirement** (`local implicit_reducible … in`, which landed 13 ConnectData flags in PR #57). A bounded
+  probe (`scan_flag_seams.py`, build-deadtest + `.implicit` oracle) over **7 small modules**
+  (`ShapiroIndIsoFold`, `TateDeltaNegOneSeam`, `CorestrictionTransferShapiro`, `DiagonalDifferentialPos`,
+  `CompleteStandardHomologyIsoGroupHomologyNaturality`, `GroupHomologyIsoComparison`, `HomologyGroupIsoBase`)
+  measured **0 DEAD / 0 sealable**: every classifiable flag is **LOAD-BEARING** (the proof fails to build
+  flag-free — it cannot even be sealed, unlike §G19's ResCupCompat which built flag-free but hid a seam),
+  and 3 are entangled harness blind spots (`Fintype (G ⧸ H)`/`Fintype Γ` instance synthesis) which skew
+  load-bearing. This broadens §G19's judgment: the **CFT-local** `respectTransparency` family is
+  intrinsically load-bearing; the ConnectData pocket (§G18, upstream-mirrored carriers) was the exception.
+  **Conclusion:** do not re-pilot RT sealing; the 544 are counted intrinsic debt kept in source for
+  upstream-polish. The strict build-certifiable deletion track ends here at **974→908**.
 - **Disposition — unmerged, substrate frozen.** Cycles 1–4 of a continuing track. The branch is cut off `main`
   @ `fe0e77a1b` in an isolated worktree and stays an **unmerged PR (#58)** precisely so the local-cft swarm's
   dependency substrate (`main`) stays frozen — a commit to `main` would force the swarm a ~5000-job `cft`

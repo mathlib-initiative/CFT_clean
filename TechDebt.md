@@ -7823,7 +7823,7 @@ entries to the live path; a tree-wide `remap_annotations.py`-style pass would cl
 
 ---
 
-### G20. Build-certifiable `erw→rw` demotion — cycles 1–2, **62 genuine demotions across 13 files** (all proof-term, self-certified by whole-file recompile + per-file committed-bytes recompile), `erw` 235→173 / strict total 974→912 (branch `debt/g20-build-certifiable`, off `main` @ `fe0e77a1b`, **unmerged PR #58 — held until local-cft node-4 clears**, 2026-10-30)
+### G20. Build-certifiable debt reduction — cycles 1–3: **62 `erw→rw` demotions (13 files) + 2 resource-limit `set_option` removals** (all self-certified by committed-bytes recompile), `erw` 235→173 / set_options 739→737 / strict total 974→910 (branch `debt/g20-build-certifiable`, off `main` @ `fe0e77a1b`, **unmerged PR #58 — held until local-cft node-4 clears**, 2026-10-30)
 
 - **Why this track — the pivot off deletion.** §G14–§G19 proved the 528 removable `respectTransparency`
   flags are exhausted *for deletion*: their green builds hide intrinsic `.implicit` seams, so removing a
@@ -7863,14 +7863,39 @@ entries to the live path; a tree-wide `remap_annotations.py`-style pass would cl
   errors**. Dashboard regenerated: `erw` 230→173 (54→52 files), strict total 969→912; `respectTransparency`
   still 544. No `--include-defs`, so no stored-term/downstream risk. Cumulative over cycles 1–2: `erw`
   235→173 (**−62**), strict 974→912.
-- **Disposition — unmerged, substrate frozen.** Cycles 1–2 of a continuing track. The branch is cut off `main`
+- **Cycle 3 — resource-limit `set_option` removal (`sweep_set_options.py`, 51 flags / 38 files swept): 2 removable, 49 load-bearing.**
+  New lever: the 739 scoped `set_option`s split into 544 `respectTransparency`-family (OUT OF SCOPE — the
+  `.implicit` hiding trap, §G14–§G19) and 195 non-`respectTransparency`. This cycle targets the
+  **resource-limit** subset — `maxHeartbeats` 34 + `maxRecDepth` 15 + `synthInstance.maxHeartbeats` 2 = 51 —
+  which is *deterministically* build-certifiable: `lake env lean` enforces the heartbeat/recursion budget
+  exactly as `lake build`, so removal either compiles under the default budget (genuinely unneeded) or hits a
+  deterministic timeout (rejected). No stored-term seam, no linter-config dependency. The sweep ran from
+  `/tmp/reshape-proof` against warm oleans with a **pre-filtered inventory** (non-RT only — so `apply()`,
+  which has no RT exclusion of its own, is structurally unable to accept a `respectTransparency` flag).
+  - **2 removable** (both verified GREEN from committed worktree bytes vs warm `main` oleans, 0 errors / 0 warnings):
+    `CofinalLayerHomTNPosResidualNTNatural.lean` `cofinalHomSidePosLayerResidualNTEquiv_naturality`
+    (`maxHeartbeats 400000` — proof fits in the default 200000) and `TruncHomRelabel.lean`
+    `infTransShifted_f_apply` (`maxRecDepth 8000` — default 512 suffices).
+  - **49 load-bearing**, all rejected on a deterministic timeout/error (the bump is genuinely needed) —
+    correctly kept, the honest outcome (most resource bumps exist because the proof needs them).
+  - Dashboard regenerated: set_options 739→737, `maxHeartbeats` 34→33, `maxRecDepth` 15→14, strict total
+    912→910 (316→314 modules). `respectTransparency` untouched at 544.
+- **Linter-disables are build-certifiable too (confirmed, cycle 4 queued).** The other 143 non-RT flags are
+  mathlib linter-disables (`linter.unusedDecidableInType` 72, `linter.unusedVariables` 42,
+  `linter.unusedSectionVars` 13, `linter.defProp` 11, `linter.unusedFintypeInType` 3, `linter.unusedSimpArgs` 2).
+  These are certifiable by the sweep's no-NEW-warning gate **because its LAKE_OPTS mirror the lakefile
+  `[leanOptions]` and `-Dweak.linter.mathlibStandardSet=true` activates these linters** — empirically
+  confirmed 2026-10-30 (both `unusedVariables` and `unusedDecidableInType` fired under LAKE_OPTS, the latter
+  on a real flag: *"does not use the following hypothesis in its type: [DecidableEq G]"*). So a removal that
+  surfaces no new warning was suppressing nothing (dead), and a load-bearing one is rejected. (`autoImplicit`,
+  1 flag, is excluded — removing `autoImplicit false` re-enables a *more permissive* mode, wrong-direction.)
+- **Disposition — unmerged, substrate frozen.** Cycles 1–3 of a continuing track. The branch is cut off `main`
   @ `fe0e77a1b` in an isolated worktree and stays an **unmerged PR (#58)** precisely so the local-cft swarm's
   dependency substrate (`main`) stays frozen — a commit to `main` would force the swarm a ~5000-job `cft`
-  rebuild. The `erw` lever is now largely drained (ContCohomology + TateCohomology + ClassFormations all
-  swept; residual `erw` is load-bearing). Next: non-`respectTransparency` `set_option` removal via
-  `sweep_set_options.py` (excluding `respectTransparency` at apply), stacked on the same branch; the merge
-  decision is deferred until the swarm clears NSW node-4. See [[idle-slots-debt-reduction]],
-  [[debt-sidebranch-track]], [[verify-debt-reduction-before-claiming]].
+  rebuild. The `erw` lever is drained and the resource-limit `set_option` lever is nearly drained (2/51).
+  Next: **cycle 4 — the linter-disable set_option sweep** (143 flags, certified above), stacked on the same
+  branch; the merge decision is deferred until the swarm clears NSW node-4. See [[idle-slots-debt-reduction]],
+  [[debt-sidebranch-track]], [[verify-debt-reduction-before-claiming]], [[g20-build-certifiable-track]].
 
 ---
 

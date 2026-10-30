@@ -318,7 +318,6 @@ attribute [implicit_reducible] infTransShifted
 
 -- The `rfl` unfolds the `QuotientGroup.quotientQuotientEquivQuotient` layer of the carriers
 -- (measured: fails at the default `maxRecDepth`); this API lemma is the one place that pays it.
-set_option maxRecDepth 8000 in
 /-- Degreewise value of `infTransShifted`: the `truncHomTermLEquiv`-conjugate of the
 relabelling `relabelHomDeg`. -/
 theorem infTransShifted_f_apply (m : ℕ)

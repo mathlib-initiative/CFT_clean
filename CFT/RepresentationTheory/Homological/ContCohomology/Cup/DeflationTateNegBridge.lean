@@ -288,8 +288,8 @@ theorem homNormTruncClass_groupHomology (m : ℕ) [DecidableEq G]
       -- `cyclesIsoSc'_inv_iCycles` leaves `(M.sc' _ _ _).iCycles` composed into the target
       -- `M.X (m+2)` rather than `(M.sc' _ _ _).X₂`, a mismatch only unfolding Mathlib's
       -- `HomologicalComplex.sc'` (`shortComplexFunctor'`) resolves.
-      slice_lhs 3 4 => erw [ShortComplex.cyclesMap_i]
-      slice_lhs 2 3 => erw [HomologicalComplex.cyclesIsoSc'_hom_iCycles]
+      slice_lhs 3 4 => rw [ShortComplex.cyclesMap_i]
+      slice_lhs 2 3 => rw [HomologicalComplex.cyclesIsoSc'_hom_iCycles]
       slice_lhs 1 2 => rw [HomologicalComplex.cyclesMap_i]
       -- Mathlib v4.35.0 made `HomologicalComplex.sc'` (`shortComplexFunctor'`) reducible, so
       -- `ShortComplex.cyclesMap_i` now leaves the short-complex iso's middle component
@@ -327,7 +327,7 @@ theorem homNormTruncClass_groupHomology (m : ℕ) [DecidableEq G]
   -- `ModuleCat.hom_comp` needs Mathlib's plain `def groupHomology` unfolded. Restating
   -- `hEq1` with `groupHomology.π` only moves that unfolding into its `exact` (fails
   -- `with_implicit`).
-  erw [ModuleCat.hom_comp, LinearMap.comp_apply, hEq2]
+  erw [ModuleCat.hom_comp]; rw [LinearMap.comp_apply, hEq2]
 
 /-- **The bridge lemma** (`profinite-cup-1-1-1-4-1`), `n = m + 2 ≥ 2`.  The
 `tateNegClass` of the norm-representative value function `x_z` equals the class

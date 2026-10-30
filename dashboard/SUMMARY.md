@@ -1,6 +1,6 @@
 # Technical debt — live summary
 
-Generated **2026-10-21** at `942ada9d3` · interactive dashboard: `dashboard/index.html` in your checkout (self-contained — just open it in a browser) · playbook, ledger & log: [`TechDebt.md`](../TechDebt.md)
+Generated **2026-10-30** at `fe0e77a1b` · interactive dashboard: `dashboard/index.html` in your checkout (self-contained — just open it in a browser) · playbook, ledger & log: [`TechDebt.md`](../TechDebt.md)
 
 > This file is regenerated together with the dashboard (`python3 dashboard/generate.py`); GitHub renders it for everyone with read access.
 
@@ -10,15 +10,15 @@ Generated **2026-10-21** at `942ada9d3` · interactive dashboard: `dashboard/ind
 |---|---:|---:|
 | change *(soft)* | 1696 | 428 |
 | respectTransparency | 544 | 241 |
-| erw | 235 | 55 |
+| erw | 230 | 54 |
 | linter | 143 | 63 |
 | maxHeartbeats | 34 | 25 |
 | maxRecDepth | 15 | 13 |
 | synth maxHeartbeats | 2 | 2 |
 | other | 1 | 1 |
-| **total (strict)** | **974** | **316** |
+| **total (strict)** | **969** | **316** |
 
-Severity: 383 medium · 591 low · 1696 soft
+Severity: 383 medium · 586 low · 1696 soft
 
 *soft = recommended cleanup, not strict debt (`change` restates a goal up to defeq); excluded from the strict total.*
 
@@ -196,7 +196,7 @@ Level 0 imports no debt-carrying file; fix those first (blast = transitive impor
 
 `–` = no dependency level: the module carries no core `set_option` flag (its debt is `erw`, `change` or linter suppressions only), which does not propagate through imports.
 
-## erw defeq bridges — 235 sites in 55 files
+## erw defeq bridges — 230 sites in 54 files
 
 Each `erw` marks statements that differ up to defeq; removal recipe in [`TechDebt.md`](../TechDebt.md) §10. Densest files:
 
@@ -207,11 +207,11 @@ Each `erw` marks statements that differ up to defeq; removal recipe in [`TechDeb
 | `RepresentationTheory.Homological.TateCohomology.Transfer` | 22 |
 | `RepresentationTheory.Homological.ContCohomology.Cup.Compat` | 19 |
 | `RepresentationTheory.Homological.TateCohomology.TateResCorBridge` | 8 |
-| `RepresentationTheory.Homological.ContCohomology.Cup.DeflationTateNegBridge` | 7 |
 | `RepresentationTheory.Homological.TateCohomology.InflationRestriction` | 7 |
 | `RepresentationTheory.Homological.TateCohomology.TateConnectingReprNeg` | 7 |
 | `RepresentationTheory.Homological.GroupCohomology.Cup.TateComparison` | 6 |
 | `RepresentationTheory.Homological.TateCohomology.CoindHomTensorIndDuality` | 6 |
+| `RepresentationTheory.Homological.TateCohomology.ShapiroGlue` | 6 |
 
 ## Alias retirement queue
 

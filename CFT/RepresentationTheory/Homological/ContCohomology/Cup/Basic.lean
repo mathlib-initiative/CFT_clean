@@ -1136,7 +1136,7 @@ theorem tateH0ToTateZero_comp_tateCohomologyZeroIso_hom (A : Rep k G) :
   -- likewise spelled two ways (`kernel _` vs `.K`, `.K` vs `↧ker`), so `rw` misses `hP`.
   -- Closing the tail first (`π ≫ e = ofHom _`) and reassociating by fully explicit
   -- `← Category.assoc` still fails to match with the `.types` flag on; see the `erw=` annotation.
-  erw [reassoc_of% hP]
+  rw [reassoc_of% hP]
   -- Now both projections compose to `mkQ`.
   apply ModuleCat.hom_ext
   ext x

@@ -803,9 +803,9 @@ theorem tateH0ToTateZero_comp_tateCohomologyIsoOfCompatiblePair_zero (e : H₁ �
       = HomologicalComplex.opcyclesMap (relabelCochains e X) 0 ≫ tateSnakeSeamOpcycles Y := by
     apply (cancel_epi (((cochainsFunctor k H₂).obj X).pOpcycles 0)).1
     rw [pOpcycles_tateSnakeSeamOpcycles_assoc]
-    erw [HomologicalComplex.p_opcyclesMap]
+    rw [HomologicalComplex.p_opcyclesMap]
     rw [← Category.assoc]
-    erw [HomologicalComplex.p_opcyclesMap, Category.assoc]
+    rw [HomologicalComplex.p_opcyclesMap, Category.assoc]
     erw [pOpcycles_tateSnakeSeamOpcycles]
     rw [hf0]
     rfl

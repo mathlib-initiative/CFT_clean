@@ -4768,12 +4768,12 @@ lemma kerInflationShiftIso_hom_comp_ι_δ (A : Rep k G) (H : Subgroup G) [H.Norm
   -- flag, and each fails the strict re-test (`set_option backward.isDefEq.respectTransparency
   -- true in with_implicit rw [_]`): the pattern meets Mathlib's `kernel`/`inv` instance
   -- arguments and the `(Rep.quotientToInvariantsFunctor k H).obj A` object label (upstream).
-  slice_lhs 3 4 => erw [kernel.lift_ι]
-  slice_lhs 2 3 => erw [kernelIsoOfEq_hom_comp_ι]
-  slice_lhs 1 2 => erw [kernel.lift_ι]
-  erw [Category.assoc]
-  erw [CategoryTheory.IsIso.inv_hom_id]
-  erw [Category.comp_id]
+  slice_lhs 3 4 => rw [kernel.lift_ι]
+  slice_lhs 2 3 => rw [kernelIsoOfEq_hom_comp_ι]
+  slice_lhs 1 2 => rw [kernel.lift_ι]
+  rw [Category.assoc]
+  rw [CategoryTheory.IsIso.inv_hom_id]
+  rw [Category.comp_id]
 
 /-- **Naturality square of the dimension-shift kernel iso.**
 

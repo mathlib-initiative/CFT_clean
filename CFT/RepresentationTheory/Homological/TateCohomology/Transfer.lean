@@ -750,11 +750,11 @@ theorem cor_dual_eq_transfer (H : Subgroup G) [H.FiniteIndex] [Finite H]
     rw [LinearEquiv.apply_symm_apply, htriso, LinearEquiv.apply_symm_apply,
       LinearEquiv.apply_symm_apply]
   rw [CharacterModule.dual_apply, CharacterModule.dual_apply]; erw [CharacterModule.dual_apply]
-  erw [AddMonoidHom.comp_apply, AddMonoidHom.comp_apply, AddMonoidHom.comp_apply]
+  rw [AddMonoidHom.comp_apply, AddMonoidHom.comp_apply, AddMonoidHom.comp_apply]
   simp only [LinearMap.toAddMonoidHom_coe, LinearMap.comp_apply, LinearEquiv.coe_coe,
     LinearEquiv.trans_apply, LinearEquiv.symm_trans_apply, htriso, htriso_symm,
     characterModuleReflexive_apply, LinearEquiv.apply_symm_apply]
-  erw [characterModuleReflexive_apply, homToChar_apply, LinearMap.lcomp_apply,
+  rw [characterModuleReflexive_apply, homToChar_apply, LinearMap.lcomp_apply,
     homToChar_symm_apply, LinearEquiv.apply_symm_apply]
 
 /-! ## Restriction side (`finrec-4-5-2-1`)
@@ -1053,11 +1053,11 @@ theorem res_dual_eq_pi (H : Subgroup G) [H.FiniteIndex] [Finite H]
     apply (A ≪≫ B).toLinearEquiv.injective
     rw [LinearEquiv.apply_symm_apply, htriso, LinearEquiv.apply_symm_apply,
       LinearEquiv.apply_symm_apply]
-  erw [CharacterModule.dual_apply, CharacterModule.dual_apply, CharacterModule.dual_apply]
-  erw [AddMonoidHom.comp_apply, AddMonoidHom.comp_apply, AddMonoidHom.comp_apply]
+  rw [CharacterModule.dual_apply, CharacterModule.dual_apply]; erw [CharacterModule.dual_apply]
+  rw [AddMonoidHom.comp_apply, AddMonoidHom.comp_apply, AddMonoidHom.comp_apply]
   simp only [LinearMap.toAddMonoidHom_coe, LinearEquiv.coe_coe,
     LinearEquiv.symm_trans_apply, htriso_symm, characterModuleReflexive_apply]
-  erw [characterModuleReflexive_apply, LinearEquiv.trans_apply, homToChar_apply]
+  rw [characterModuleReflexive_apply, LinearEquiv.trans_apply, homToChar_apply]
   -- Restate the tainted (defeq) composite with a fresh, `groupCohomology`-typed
   -- copy so the `∘ₗ`/`apply_symm_apply` simp lemmas can fire.
   change qModAddCircleEquiv

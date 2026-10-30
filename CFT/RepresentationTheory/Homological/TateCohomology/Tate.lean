@@ -500,13 +500,13 @@ lemma tateKer0Iso_naturality {A B : Rep k G} (φ : A ⟶ B) :
     rw [hinv, ← Category.assoc, tateKer0Iso_hom_subtype]
     -- erw: `rw` fails on the `≫` object `(tateSC0 A).X₂` vs `(inhomogeneousCochains A).X 0`
     -- (`ConnectData.X`)
-    erw [Category.assoc]
+    rw [Category.assoc]
   rw [← cancel_mono (ModuleCat.ofHom B.ρ.invariants.subtype),
     Category.assoc, tateKer0Iso_hom_subtype, ← Category.assoc, kernel.lift_ι,
     Category.assoc]
   -- erw: `rw [hstep]` fails: `kernel.lift_ι` leaves the `≫` objects at `(tateSC0 _).X₂`,
   -- `hstep` is typed at `(tateComplex _).X 0` (`shortComplexFunctor'`, `ConnectData.X`)
-  erw [hstep]
+  rw [hstep]
   exact hrhs.symm
 
 -- blueprint.tex foundations:tate-def (Def. 1.11): naturality of the `tateAlpha0` bridge epi.
@@ -948,7 +948,7 @@ private lemma tateNegOneToH0_eq (A : Rep k G) :
   rw [hk5, reassoc_of% hk4]
   -- erw: `rw` fails on the implicit kernel object `(tateSC1 A).X₃` vs
   -- `(inhomogeneousCochains A).X 0` (`ConnectData.X`); plain `rw [kernelIsIsoComp_hom, …]` too
-  erw [reassoc_of% hk3, reassoc_of% hk2]
+  rw [reassoc_of% hk3, reassoc_of% hk2]
 
 set_option backward.isDefEq.respectTransparency false in
 -- blueprint.tex foundations:tate-def (Def. 1.11): value of the tying map on the
@@ -1007,7 +1007,7 @@ lemma tateNegOneToH0_moduleCatHomologyClass (A : Rep k G) (a : A.V)
       = (Rep.coinvariantsMk k G).app A := by
     -- erw: `rw` fails on the source object `(tateSC1 A).X₂` vs `(inhomogeneousChains A).X 0`
     -- (`ConnectData.X`)
-    erw [tateCoker0Iso_pi]
+    rw [tateCoker0Iso_pi]
     rw [Iso.inv_hom_id_assoc]
   -- Rewrite the input class, apply `happ`, reduce the cycle, and evaluate (up to defeq).
   rw [moduleCatHomologyIso_inv_mk, happ, ShortComplex.moduleCatCyclesIso_inv_iCycles_apply]
@@ -1172,17 +1172,16 @@ lemma tateCohomologyIsoNormQuotient_hom_liftCycles {A' : ModuleCat k} (A : Rep k
     simp only [Category.assoc]
     -- erw: `rw` fails on the `≫` objects `(tateSC0 A).X₂` vs `(tateComplex A).X 0` vs
     -- `(inhomogeneousCochains A).X 0` (`shortComplexFunctor'`, `ConnectData.X`)
-    erw [tateKer0Iso_hom_subtype]
+    rw [tateKer0Iso_hom_subtype]
     rw [← ShortComplex.LeftHomologyData.ofHasKernelOfHasCokernel_i (tateSC0 A)]
     -- erw: `rw` fails on the `≫` objects `(tateSC0 A).X₂` vs `(tateComplex A).X 0`
     -- (`shortComplexFunctor'`, `ConnectData.X`)
-    erw [ShortComplex.LeftHomologyData.cyclesIso_hom_comp_i_assoc,
-      HomologicalComplex.cyclesIsoSc'_hom_iCycles_assoc,
-      HomologicalComplex.liftCycles_i_assoc]
+    rw [ShortComplex.LeftHomologyData.cyclesIso_hom_comp_i_assoc,
+      HomologicalComplex.cyclesIsoSc'_hom_iCycles_assoc, HomologicalComplex.liftCycles_i_assoc]
     rw [hx]
     -- erw: after `rw [hx]` the `≫` objects mix `(tateComplex A).X 0` and
     -- `(inhomogeneousCochains A).X 0` (`ConnectData.X`); `rw` does not match
-    erw [Category.assoc, Category.assoc, Iso.inv_hom_id, Category.comp_id]
+    rw [Category.assoc, Category.assoc, Iso.inv_hom_id, Category.comp_id]
   -- The cokernel-side collapse `cokernel.π(N_G) ≫ cokernelTateToNorm0⁻¹`.
   have hπinv : cokernel.π (normCoinvariantsToInvariants A) ≫ (cokernelTateToNorm0 A).inv
       = (groupCohomology.H0Iso A).inv ≫ cokernel.π (tateH0Norm A) := by
@@ -1202,9 +1201,9 @@ lemma tateCohomologyIsoNormQuotient_hom_liftCycles {A' : ModuleCat k} (A : Rep k
   simp only [Iso.trans_hom, Iso.symm_hom]
   -- erw: `rw` fails on the `≫` objects `(tateSC0 A).Xᵢ` vs `(tateComplex A).X i`
   -- (`shortComplexFunctor'`, `ConnectData.X`)
-  erw [HomologicalComplex.π_homologyIsoSc'_hom_assoc,
-    reassoc_of% (homologyπ_homologyIsoCokernelLift_hom (tateSC0 A)),
-    reassoc_of% hME, reassoc_of% key, hπinv]
+  rw [HomologicalComplex.π_homologyIsoSc'_hom_assoc,
+    reassoc_of% (homologyπ_homologyIsoCokernelLift_hom (tateSC0 A)), reassoc_of% hME,
+    reassoc_of% key, hπinv]
 
 /-- The map `H⁰(G, A) → Ĥ⁰(G, A)` of the tying exact sequence: the cokernel
 projection followed by the inverse of the degree-0 identification. -/
@@ -2283,7 +2282,7 @@ lemma tateCyclesIsoZero_naturality {A B : Rep k G} (φ : A ⟶ B) :
     rw [hinv, ← Category.assoc, tateCyclesIsoZero_hom_subtype]
     -- erw: `rw` fails on the `≫` object `(tateComplex A).X 0` vs `(inhomogeneousCochains A).X 0`
     -- (`ConnectData.X`)
-    erw [Category.assoc]
+    rw [Category.assoc]
   rw [← cancel_mono (ModuleCat.ofHom B.ρ.invariants.subtype),
     Category.assoc, tateCyclesIsoZero_hom_subtype, ← Category.assoc,
     HomologicalComplex.cyclesMap_i, Category.assoc]

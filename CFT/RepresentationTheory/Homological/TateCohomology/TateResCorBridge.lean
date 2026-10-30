@@ -233,8 +233,9 @@ theorem tateCoindStd_transport_hom_f_zero_single [DecidableEq G] {H : Subgroup G
           ((tateComplexStandardHomIso (Rep.coind H.subtype B : Rep.{u, u, u} k G)).hom.f 0 φ)
       from rfl]
   -- `erw`: `rw` finds no occurrence of these LHSs (`Rep.Hom`/`IntertwiningMap` coercions).
-  erw [Rep.hom_comp_toLinearMap, LinearMap.comp_apply, barCmpLift_f_zero,
-    Representation.IntertwiningMap.toLinearMap_apply, barCmpComponent_hom_single]
+  rw [Rep.hom_comp_toLinearMap, LinearMap.comp_apply, barCmpLift_f_zero,
+    Representation.IntertwiningMap.toLinearMap_apply]
+  erw [barCmpComponent_hom_single]
   -- `resCoindHomEquiv.symm` is evaluation of the coinduced function at `1`.
   change (((((tateComplexStandardHomIso (Rep.coind H.subtype B : Rep.{u, u, u} k G)).hom.f 0 φ).hom
           (MonoidAlgebra.single (⇑H.subtype ∘ g) a) :

@@ -69,7 +69,7 @@ theorem diagonalSuccIsoFree_hom_hom_single (n : ℕ) (x : Fin (n + 1) → G) :
   erw [Representation.linearizeMap_single]
   erw [Action.diagonalSuccIsoTensorTrivial_hom_hom_apply]
   simp only [Iso.symm_hom, Functor.Monoidal.μIso_inv, Rep.δ_hom]
-  erw [Representation.LinearizeMonoidal.δ_apply_single, Rep.hom_tensorHom]
+  rw [Representation.LinearizeMonoidal.δ_apply_single]; erw [Rep.hom_tensorHom]
   rw [Representation.IntertwiningMap.tensor_apply]
   erw [Representation.leftRegularTensorTrivialIsoFree_apply_single_tmul_single]
   rw [one_mul]

@@ -76,7 +76,7 @@ theorem groupHomologyIso_barResolution_hom (A : Rep k G) (n : ℕ) :
       HomologicalComplex.homologyMap (groupHomology.inhomogeneousChainsIso A).hom n := by
   rw [groupHomologyIso, groupHomologyIsoTor]
   simp only [Iso.trans_hom, Iso.symm_hom, Category.assoc]
-  erw [Iso.inv_hom_id, Category.comp_id]
+  rw [Iso.inv_hom_id, Category.comp_id]
   rfl
 
 set_option backward.isDefEq.respectTransparency false in

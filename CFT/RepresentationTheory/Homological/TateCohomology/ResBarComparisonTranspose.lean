@@ -145,7 +145,7 @@ theorem kLinearDualFunctor_map_resBarToBarComponent (n : ℕ) :
   -- of the composite (`(mapProjectiveResolution (barResolution k G)).complex.X n`) is only
   -- defeq — not syntactically equal — to `Rep.res K.subtype (Rep.free k G (Fin n → G))`
   -- (Mathlib's `Functor.mapProjectiveResolution`/`Rep.barResolution` must unfold).  `erw` kept.
-  erw [op_comp, Functor.map_comp, kLinearDualFunctor_map_freeDualTranspose]
+  erw [op_comp]; rw [Functor.map_comp]; erw [kLinearDualFunctor_map_freeDualTranspose]
   rfl
 
 omit [DecidableEq G] [DecidableEq ↥K] in

@@ -865,6 +865,9 @@ def render_summary(data: dict) -> str:
             trend.append(f"| **{m['label']}**{(' — ' + note) if note else ''} "
                          f"| {m.get('date','')} {cells}")
     strict = [i for i in items if i["sev"] != "soft"]
+    rt = [i for i in items if i["group"] == "respectTransparency"]
+    rt_mirrored = [i for i in rt if (i.get("ann") or {}).get("removable") is False]
+    rt_removable = len(rt) - len(rt_mirrored)
     out += [
         f"| **total (strict)** | **{len(strict)}** | "
         f"**{len({i['module'] for i in strict})}** |",
@@ -874,6 +877,22 @@ def render_summary(data: dict) -> str:
         "",
         "*soft = recommended cleanup, not strict debt (`change` restates a goal up to defeq); "
         "excluded from the strict total.*",
+        "",
+        "### respectTransparency — removable vs. upstream-mirrored",
+        "",
+        f"Of the **{len(rt)}** strict `respectTransparency` flags, **{len(rt_mirrored)}** are "
+        "**upstream-mirrored**: Mathlib itself guards the identical carrier with "
+        "`set_option backward.isDefEq.respectTransparency false in` (4184 such flags across 1469 "
+        "Mathlib files; see [`TechDebt.md`](../TechDebt.md) §G17). Those fail the sweep's own "
+        "premise — they are standard Mathlib idiom, not removable CFT debt — so they are kept "
+        "visible in source but **moved out of the removable count** (the strict total above still "
+        "counts them).",
+        "",
+        "| respectTransparency | flags |",
+        "|---|---:|",
+        f"| strict total (in source) | {len(rt)} |",
+        f"| — upstream-mirrored (not removable) | {len(rt_mirrored)} |",
+        f"| — **removable** (open to honest removal) | **{rt_removable}** |",
         *trend,
         *render_seams_md(p.get("seams") or {}),
         "",
@@ -1375,6 +1394,7 @@ const CAUSE_LABEL = {
   "linter-suppression": "linter suppression", "trap-strict-optin": "TRAP: strict opt-in",
   "deliberate-sorry": "deliberate sorry", "erw-defeq-bridge": "erw defeq bridge",
   "change-defeq-restate": "change (soft): defeq restate",
+  "upstream-mirrored": "upstream · Mathlib-mirrored (not removable)",
   "unknown": "unknown",
 };
 const state = { q: "", group: "", sev: "", scope: "", origin: "", level: "", qw: false,
@@ -1464,8 +1484,10 @@ function renderTiles() {
   mk("Open set_options", opts.length,
      fileLevel === 0 ? "each scoped to one declaration · 0 file-level"
                      : fileLevel + " still file-level", true);
-  mk("respectTransparency", opts.filter(i => i.group === "respectTransparency").length,
-     new Set(opts.filter(i => i.group === "respectTransparency").map(i => i.module)).size + " modules");
+  const rtAll = opts.filter(i => i.group === "respectTransparency");
+  const rtMirrored = rtAll.filter(i => i.ann && i.ann.removable === false).length;
+  mk("respectTransparency", rtAll.length,
+     (rtAll.length - rtMirrored) + " removable · " + rtMirrored + " upstream-mirrored");
   mk("Quick wins", ITEMS.filter(isQuickWin).length, "test plain removal now");
   mk("erw rewrites", erws.length,
      new Set(erws.map(i => i.module)).size + " files bridge defeq in proofs");

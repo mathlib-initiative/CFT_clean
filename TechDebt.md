@@ -7771,6 +7771,58 @@ entries to the live path; a tree-wide `remap_annotations.py`-style pass would cl
 
 ---
 
+### G18. ConnectData local-seal harvest — **15 genuine reductions** on `Tate.lean` (13 honest seals + 2 dead flags), `respectTransparency` 559→544, strict total 989→974 (branch `debt/g17-rebase`, off `main` post-§G9, **HELD for review**, 2026-10-21)
+
+- **This pass reverses §G14's "seal once, clear many — REFUTED" verdict.** The exploratory §G12–§G14 passes (never
+  merged, ledger unchanged) concluded the light `attribute [local implicit_reducible] ConnectData.cochainComplex
+  ConnectData.X in <decl>` lever could **not** honestly clear the Tate↔ConnectData flags — a conclusion that rested on
+  a **`seamcheck.py` blind spot**: seamcheck re-typechecks the stored term at `.implicit` *without* applying the
+  decl-local `… in` attribute, so an honestly-sealed proof fails the seal-free re-check and reads as `declared:false`.
+  That is a tool limitation, not a hiding signature. A `[local implicit_reducible] <def> in <decl>` seal grants only
+  implicit transparency on one named def for one decl — strictly weaker than the global `respectTransparency false`
+  flag — so **a green build with the seal and no flag certifies the crossing is ≤ implicit** and `simp`/`rw` close
+  there. For a *sealed* retirement the **build is the arbiter, not seamcheck**. (The §G3/§G4/§G5 local seals are
+  honest on the same grounds; the §G13 "all hiding → restore 6" verdict is itself reversed, PR #55 closed.) Full
+  argument: [[implicit-reducible-honest-seam]].
+
+- **Build-arbiter re-pilot (the approved method).** All 32 plain `respectTransparency false in` flags in `Tate.lean`
+  were partitioned by BUILD, reverting the working tree between each test: (1) bare-remove the flag → `lake build` the
+  Tate module; green ⇒ **DEAD** (flag redundant). (2) else apply the light ConnectData seal → build; green ⇒ **SEAL**
+  (honest seal-retirement); else **STUCK**. A tier-2 probe then broadened the seal with `ConnectData.d` on all STUCK —
+  **0 additional cleared**, confirming the 17 are blocked by object/type-level crossings (§G15/§G16) that value-level
+  reducibility cannot reach. Result: **SEAL 13 · DEAD 2 · STUCK 17**.
+
+  | verdict | n | disposition |
+  |---|---:|---|
+  | **DEAD** | 2 | delete the flag — `kernelLift_tateSC0_naturality`, `pOpcycles_tateOpcyclesIsoNegOne` (the §G11 build-green harvests, now landed) |
+  | **SEAL** | 13 | retire via `[local implicit_reducible] ConnectData.cochainComplex ConnectData.X in` — `tateKer0Iso_hom_subtype`, `tateCoker0Iso_pi`, `tateKer0Iso_naturality`, `tateCoker0Iso_naturality`, `tateCyclesIsoPosOne_inv_naturality`, `tateCyclesIsoPosOne_inv_iCycles`, `tateKer0Iso_inv_kernelι`, `tateCyclesIsoNegOne_hom_ι`, `pOpcycles_tateOpcyclesIsoZero`, `tateCyclesIsoZero_hom_subtype`, `tateSnakeSeam_opcyclesToCycles_negOne`, `tateOpcyclesIsoNegOne_naturality`, `tateCyclesIsoZero_naturality` |
+  | **STUCK** | 17 | keep flag as counted debt — 16 upstream-mirrored (reclassified below) + 1 CFT-local construction `cokernelTateH0NormTrivialIsoZMod_apply` (kept removable, `cause:construction`) |
+
+- **Harvest landed + verified.** The 13 seals applied (+2 pre-existing §G5 seals → 15 seals in the file) and the 2 dead
+  flags deleted. `Tate.lean` plain `respectTransparency` flags **32→17**. **Honesty gate GREEN:** whole-tree
+  `lake build` = *Build completed successfully (5281 jobs)*; census `total 0 sorries, 0 axioms`; the Tate module builds
+  green with all 15 changes combined (no seal interaction). Ledger: group `respectTransparency` **559→544** (−15),
+  strict total **989→974** (−15).
+
+- **§G17 recomputed on the honest post-harvest base (accounting, not hiding — flags stay VISIBLE in source).** Of the
+  17 STUCK, the **16 upstream-mirrored** flags are marked `removable:false` + `cause:upstream-mirrored` + a `mirror`
+  citation in `annotations.json`; `generate.py` splits the dashboard count. **Premise refutation:** Mathlib itself
+  guards the identical gating carriers with `set_option backward.isDefEq.respectTransparency false in` — **4184 such
+  flags across 1469 Mathlib files** (+2212 `.types`), including the carriers' own defining files
+  (`Embedding/{Connect,Restriction}.lean`, `ShortComplex/RightHomology.lean`, `Category/ModuleCat/*`, GroupCohomology &
+  GroupHomology `Functoriality`/`LowDegree`). The flag is standard Mathlib idiom for this crossing, not removable CFT
+  debt. The 1 CFT-local construction `cokernelTateH0NormTrivialIsoZMod_apply` is **kept removable** (`cause:construction`,
+  fix = CFT-local def-body reshape) — marking it non-removable would be the forbidden opposite lie. Dashboard split:
+  `respectTransparency` 544 strict total → **16 upstream-mirrored / 528 removable**. `.types` (170) /
+  `.instanceSearchTypes` (2) not yet per-flag audited (category-wide carrier audit is the recommended follow-on).
+
+- **Disposition.** This is the largest honest reduction the L0 sweep has produced. The seal lever is now proven to
+  work where the gating carrier is reached at implicit transparency; the remaining 17 STUCK have no value-level lever
+  (object/type-level, §G15/§G16) and 16 are correctly out of the removable count. See [[implicit-reducible-honest-seam]],
+  [[l0-actual-removal-landscape]], [[verify-debt-reduction-before-claiming]].
+
+---
+
 ## H. Decl-scoped `Fintype.ofFinite` — file-wide `attribute [local instance] Fintype.ofFinite` narrowed to the declarations that use it (branch `refactor/decl-scoped-fintype`, HELD for review, 2026-10-13)
 
 A distinct upstream-prep campaign (debt-neutral, so no `roadmap.json` milestone — nothing moved in

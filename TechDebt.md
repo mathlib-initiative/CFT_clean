@@ -7823,7 +7823,7 @@ entries to the live path; a tree-wide `remap_annotations.py`-style pass would cl
 
 ---
 
-### G20. Build-certifiable debt reduction — cycles 1–4: **62 `erw→rw` demotions (13 files) + 4 `set_option` removals** (2 resource-limit + 2 dead linter-disables; all self-certified by committed-bytes recompile + baseline warning diff), `erw` 235→173 / set_options 739→735 / strict total 974→908; **cycle 5: 1 `respectTransparency` flag retired by tactic-reshape** (ShapiroGlue `map_eq_groupCohomologyIso` — explicit default-transparency `rfl` replaces the flag's reducible-auto-`rfl` relaxation, build-arbiter verified), respectTransparency 544→543 / strict total 908→907 (branch `debt/g20-build-certifiable`, off `main` @ `fe0e77a1b`, **unmerged PR #58 — held until local-cft node-4 clears**, 2026-10-30 / cycle 5 2026-10-31)
+### G20. Build-certifiable debt reduction — cycles 1–4: **62 `erw→rw` demotions (13 files) + 4 `set_option` removals** (2 resource-limit + 2 dead linter-disables; all self-certified by committed-bytes recompile + baseline warning diff), `erw` 235→173 / set_options 739→735 / strict total 974→908 (branch `debt/g20-build-certifiable`, off `main` @ `fe0e77a1b`, **unmerged PR #58 — held until local-cft node-4 clears**, 2026-10-30)
 
 - **Why this track — the pivot off deletion.** §G14–§G19 proved the 528 removable `respectTransparency`
   flags are exhausted *for deletion*: their green builds hide intrinsic `.implicit` seams, so removing a
@@ -7930,21 +7930,20 @@ entries to the live path; a tree-wide `remap_annotations.py`-style pass would cl
   the rest genuinely load-bearing); `respectTransparency` (544) stays out of scope (deletion = hiding). The merge
   decision is deferred until the swarm clears NSW node-4. See [[idle-slots-debt-reduction]],
   [[debt-sidebranch-track]], [[verify-debt-reduction-before-claiming]], [[g20-build-certifiable-track]].
-- **Cycle 5 — the L0 `respectTransparency` *tactic-reshape* track opens (2026-10-31).** Edison's redirect:
-  stop hunting easy removals, put actual thought into the 544 RT flags; the one honest lever is **reshaping
-  the tactic/stored term so the defeq holds at default transparency** (not deletion — a deleted RT flag over a
-  green build still hides an intrinsic `.implicit` seam). A read-only 5-agent root-cause analysis classified the
-  544 into 9 patterns (≈58% CFT-local-reshapeable, ≈15% intrinsic floor to keep, ~27% conditional on upstream
-  API). **First build-certified reshape win:** `ShapiroGlue.lean :: map_eq_groupCohomologyIso` — the flag existed
-  only so `rw`'s *reducible* auto-`rfl` would accept `groupCohomology.map (id) f n = homologyMap (cochainsMap (id)
-  f) n`; that defeq in fact holds at **default** transparency (confirmed by a standalone `example := rfl` against
-  warm oleans), so the honest fix replaces the flag with an explicit terminal `rfl` — which sits *at* the normal
-  elaboration bar, strictly stronger than the flag's sub-reducible relaxation. File recompiled flag-free against
-  warm oleans, exit 0, no new warnings (build-arbiter). **respectTransparency 544→543, strict total 908→907.** The
-  other 6 RT flags in ShapiroGlue are *not* this cheap pattern (e.g. `groupCohomologyIsoExt_inv_naturality'` is a
-  multi-`set`/`simp` proof whose flag guards an elaboration-time defeq, not an rw-auto-`rfl`) — deferred to later
-  cycles. Pattern established: *an RT flag that only unblocks `rw`'s reducible auto-close is honestly retired by an
-  explicit default-transparency `rfl`.* See [[g20-build-certifiable-track]], [[l0-actual-removal-landscape]].
+- **Cycle 5 (2026-10-31) ATTEMPTED then REVERTED — a terminal `rfl` is hiding, not removal (Edison's call).**
+  A reshape of `ShapiroGlue.map_eq_groupCohomologyIso` dropped its `respectTransparency` flag and closed the
+  proof with an explicit terminal `rfl`, on the theory that a default-transparency `rfl` is "strictly stronger"
+  than the flag's sub-reducible relaxation (claimed 544→543). **This is debt-hiding, not reduction:** the stored
+  term is unchanged and still not defeq-clean at the *reducible* transparency downstream `rw`/`simp` use; the
+  terminal `rfl` merely relocates the same permissive defeq check onto a default-transparency tactic, so the
+  literal flag string vanishes from the count while the underlying debt remains. Same failure mode as the earlier
+  `rw→exact` hide ([[verify-debt-reduction-before-claiming]]). **Reverted (this commit reverts `615e1086d`);
+  count restored 543→544 / strict 907→908**; the flag-present ShapiroGlue recompiled green vs warm oleans.
+  **Binding rule for genuine `respectTransparency` removal:** reshape the *construction / stored term* so the
+  defeq holds flag-free under an *ordinary* tactic (plain `rw`/`simp`/`rfl` with no `set_option` and no
+  transparency crutch) — e.g. mark a carrier `@[reducible]` where sound, or restructure a def so its normal form
+  matches the target — and certify by a flag-free build where the ordinary tactic closes it. A tactic swap that
+  only moves the permissive check to a more-unfolding tactic is NOT removal and must not be counted.
 
 ---
 

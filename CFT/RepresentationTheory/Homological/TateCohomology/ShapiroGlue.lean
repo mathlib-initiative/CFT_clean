@@ -441,7 +441,6 @@ theorem groupCohomologyIso_inv_naturality_general
   rw [reassoc_of% hii]
   rw [hi]
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **G-side glue (identity group map), general resolution.** For any group `G`,
 any projective resolution `P` of the trivial representation, coefficient
 representations `A B : Rep k G` and `f : A ⟶ B`, the coefficient functoriality
@@ -456,8 +455,10 @@ theorem map_eq_groupCohomologyIso (P : ProjectiveResolution (Rep.trivial k G k))
         HomologicalComplex.homologyMap (linYonedaMap P.complex f) n ≫
         (groupCohomologyIso B n P).inv := by
   have h := groupCohomologyIso_inv_naturality_general P f n
-  -- `groupCohomology.map (id) f n = homologyMap (cochainsMap (id) f) n` definitionally.
   rw [← Iso.inv_comp_eq, h]
+  -- `groupCohomology.map (id) f n = homologyMap (cochainsMap (id) f) n` holds by `rfl` at *default*
+  -- transparency; only `rw`'s *reducible* auto-`rfl` needed the former `respectTransparency` scope.
+  rfl
 
 /-- The coefficient functor `A ↦ (shRes H).complex.linearYonedaObj k A` packaged as a
 genuine functor `Rep k H ⥤ CochainComplex (ModuleCat k) ℕ`. Its action on morphisms is

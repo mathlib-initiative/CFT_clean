@@ -230,8 +230,15 @@ theorem hApp_ext {X Y : Rep ℤ G} {f g : ↑(homRep X Y)}
     (h : ∀ x, hApp f x = hApp g x) : f = g :=
   DFunLike.ext (F := hLM X Y) f g h
 
--- BUMP: A.1 (`respectTransparency.types`), per-declaration knob.
-set_option backward.isDefEq.respectTransparency.types false in
+-- §G20 build-certified RETIREMENT (2026-11-02). The `.implicit` seam
+-- `↑(homRep X Y) ≠ hLM X Y` needs ONLY `Rep.ihom` (Mathlib, upstream) at `.implicit`.
+-- A LOCAL `implicit_reducible` seal on that single carrier retires the flag honestly:
+-- flag-free build is GREEN with the seal and RED without it (the seal is load-bearing,
+-- not a default-transparency `rfl` escape), and seamcheck `--assume Rep.ihom` clears the
+-- stored term with no relocation (no new seam). Supersedes the 2026-11-01 FLOOR note,
+-- which described the *tactic* reshape (= the no-seal control, which does fail) — this
+-- local-seal variant was untested then. First measured genuine L0 reduction.
+attribute [local implicit_reducible] Rep.ihom in
 @[simp] theorem hApp_nsmul {X Y : Rep ℤ G} (n : ℕ) (f : ↑(homRep X Y)) (x : ↑X) :
     hApp (n • f) x = n • hApp f x := by
   simp only [hApp]; rw [← LinearMap.smul_apply]; rfl

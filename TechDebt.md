@@ -7823,7 +7823,7 @@ entries to the live path; a tree-wide `remap_annotations.py`-style pass would cl
 
 ---
 
-### G20. Build-certifiable debt reduction — cycles 1–4: **62 `erw→rw` demotions (13 files) + 4 `set_option` removals** (2 resource-limit + 2 dead linter-disables; all self-certified by committed-bytes recompile + baseline warning diff), `erw` 235→173 / set_options 739→735 / strict total 974→908 (branch `debt/g20-build-certifiable`, off `main` @ `fe0e77a1b`, **unmerged PR #58 — held until local-cft node-4 clears**, 2026-10-30)
+### G20. Build-certifiable debt reduction — cycles 1–6: **62 `erw→rw` demotions (13 files) + 4 `set_option` removals + 1 `respectTransparency` seal (Cycle 6: `hApp_nsmul`, FIRST genuine RT reduction, via a local `implicit_reducible` seal on upstream `Rep.ihom`)** (cycles 1–5 self-certified by committed-bytes recompile + baseline warning diff; Cycle 6 by V0/V1/V2 compile + `seamcheck --assume`), `erw` 235→173 / set_options 739→735 / `respectTransparency` 544→543 / strict total 974→907 (branch `debt/g20-build-certifiable`, off `main` @ `fe0e77a1b`, **unmerged PR #58 — held until local-cft node-4 clears**, 2026-10-30 to 2026-11-02)
 
 - **Why this track — the pivot off deletion.** §G14–§G19 proved the 528 removable `respectTransparency`
   flags are exhausted *for deletion*: their green builds hide intrinsic `.implicit` seams, so removing a
@@ -7944,6 +7944,31 @@ entries to the live path; a tree-wide `remap_annotations.py`-style pass would cl
   transparency crutch) — e.g. mark a carrier `@[reducible]` where sound, or restructure a def so its normal form
   matches the target — and certify by a flag-free build where the ordinary tactic closes it. A tactic swap that
   only moves the permissive check to a more-unfolding tactic is NOT removal and must not be counted.
+- **Cycle 6 (2026-11-02) — FIRST GENUINE `respectTransparency` REDUCTION; reopens the RT track for the
+  upstream-carrier class.** `hApp_nsmul` (`…/TateCohomology/Duality/HomRepPrimeToPTorsion.lean`) carried a
+  `respectTransparency.types false` flag because its `.implicit` seam `↑(homRep X Y) ≠ hLM X Y` needs the single
+  **upstream** carrier `Rep.ihom` unfolded. A **local seal** `attribute [local implicit_reducible] Rep.ihom in`
+  above the theorem retires the flag — the §G18 build-arbiter route, now applied to a non-ConnectData seam.
+  Build-certified on the frozen-safe `/tmp/g20scratch` symlink-mirror (warm oleans, v4.35.0): **V0** flag-present
+  GREEN; **V1** flag-removed + seal GREEN (4 s); **V2** flag-removed + NO seal **RED** (`n • f : ↑(homRep X Y)`
+  not defeq `hLM X Y` at `.implicit`) — so the seal is **load-bearing** and the terminal `rfl` is NOT a
+  default-transparency escape (the cycle-5 hiding mode would leave V2 green). `seamcheck.py --assume Rep.ihom`:
+  `fail_declared 1→0`, `hApp_nsmul` cleared, **no new FAIL rows** (no relocation). The applied worktree file
+  recompiles GREEN. Dashboard regenerated mechanically (source-scan): `respectTransparency` **544→543**, strict
+  total **908→907** (240 RT modules). **HONEST** per [[implicit-reducible-honest-seam]] (the build is the arbiter
+  for a sealed retirement) + [[verify-debt-reduction-before-claiming]] (seamcheck-corroborated, not just green).
+- **Reconciling with the post-cycle-4 "RT sealing has no yield" conclusion above — the reversal is SCOPED, not
+  total.** That probe tested 7 **CFT-local** small modules whose flags fail to build flag-free *at all* (not even
+  sealable). `hApp_nsmul` differs on the axis that matters: its carrier `Rep.ihom` is an **upstream Mathlib** def,
+  so it sits in the same class as the §G18 ConnectData pocket (upstream-mirrored carriers) — the stated exception —
+  not the CFT-local intrinsic family. "The CFT-local `respectTransparency` family is intrinsically load-bearing"
+  **stands**; what reopens is the **upstream-carrier-dependent declared-seam class**: declared RT seams whose
+  minimised `needs` is a single (or few) upstream carrier that `implicit_reducible` can seal. The earlier "strict
+  build-certifiable track ends at 974→908 / do not re-pilot RT sealing" verdict is **superseded for this class**
+  (Edison GO, 2026-11-02). `seamcheck --assume Rep.ihom` shows `Rep.ihom` is the sole blocker for 6 decls in this
+  one module (1 declared + 5 latent) — the class is non-empty; a build-certified **sweep** of the Rep.ihom-dependent
+  declared seams across CFT is authorized and in progress (size being measured, per [[measure-dont-guess-estimates]]).
+  See [[l0-actual-removal-landscape]] (its "genuine reduction = 0" is now corrected), [[g20-build-certifiable-track]].
 
 ---
 

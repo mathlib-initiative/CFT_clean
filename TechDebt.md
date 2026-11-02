@@ -7823,7 +7823,7 @@ entries to the live path; a tree-wide `remap_annotations.py`-style pass would cl
 
 ---
 
-### G20. Build-certifiable debt reduction — cycles 1–6: **62 `erw→rw` demotions (13 files) + 4 `set_option` removals + 1 `respectTransparency` seal (Cycle 6: `hApp_nsmul`, FIRST genuine RT reduction, via a local `implicit_reducible` seal on upstream `Rep.ihom`)** (cycles 1–5 self-certified by committed-bytes recompile + baseline warning diff; Cycle 6 by V0/V1/V2 compile + `seamcheck --assume`), `erw` 235→173 / set_options 739→735 / `respectTransparency` 544→543 / strict total 974→907 (branch `debt/g20-build-certifiable`, off `main` @ `fe0e77a1b`, **unmerged PR #58 — held until local-cft node-4 clears**, 2026-10-30 to 2026-11-02)
+### G20. Build-certifiable debt reduction — cycles 1–7: **62 `erw→rw` demotions (13 files) + 4 `set_option` removals + 1 `respectTransparency` seal (Cycle 6: `hApp_nsmul`, FIRST genuine RT reduction, via a local `implicit_reducible` seal on upstream `Rep.ihom`) + Cycle 7 debt-neutral golf of the §G3 `ShortComplex/ModuleCat` ForMathlib file (Edison's refinement)** (cycles 1–5 self-certified by committed-bytes recompile + baseline warning diff; Cycle 6 by V0/V1/V2 compile + `seamcheck --assume`; Cycle 7 by standalone Mathlib-only recompile, green + zero warnings), `erw` 235→173 / set_options 739→735 / `respectTransparency` 544→543 / strict total 974→907 (Cycle 7 count-neutral) (branch `debt/g20-build-certifiable`, off `main` @ `fe0e77a1b`, **unmerged PR #58 — held until BOTH repos bump to Lean v4.36.0**, 2026-10-30 to 2026-11-02)
 
 - **Why this track — the pivot off deletion.** §G14–§G19 proved the 528 removable `respectTransparency`
   flags are exhausted *for deletion*: their green builds hide intrinsic `.implicit` seams, so removing a
@@ -7969,6 +7969,25 @@ entries to the live path; a tree-wide `remap_annotations.py`-style pass would cl
   one module (1 declared + 5 latent) — the class is non-empty; a build-certified **sweep** of the Rep.ihom-dependent
   declared seams across CFT is authorized and in progress (size being measured, per [[measure-dont-guess-estimates]]).
   See [[l0-actual-removal-landscape]] (its "genuine reduction = 0" is now corrected), [[g20-build-certifiable-track]].
+- **Cycle 7 (2026-11-02) — debt-NEUTRAL concision golf of the §G3 `ShortComplex/ModuleCat` ForMathlib staged file
+  (Edison's refinement; not a debt-reduction cycle — the file was already flag-free).** The §G3 file
+  (`CFT/Algebra/Homology/ShortComplex/ModuleCat.lean`, staged for a Mathlib PR) is tightened: `moduleCatCyclesMap`,
+  `moduleCatCyclesMap_comp_moduleCatToCycles` and `moduleCatToCycles_range_le_comap` collapse to term-mode /
+  one-line `simpa`/`ext` proofs; a new helper `moduleCatCyclesMap_comp_moduleCatToCycles_apply` is extracted;
+  `moduleCatLeftHomologyMapData` gains `@[implicit_reducible]` and drops its now-redundant `commi := rfl` /
+  `commπ := rfl` fields (autoParam-discharged to the same proofs); the `…_mkQ` element-wise proof compresses
+  four `have` ladders into one simp-driven `rw` + `simp` (net −20 lines, 19 ins / 39 del). **Invariants preserved:**
+  the file stays **flag-free** (no `respectTransparency`); both `attribute [local implicit_reducible]
+  moduleCatLeftHomologyData in` seals (the §G3 honest-seam idiom) are retained; the π restatement
+  `moduleCatHomologyIso_hom_homologyMap_π` is **KEPT** (Edison reversed an in-flight deletion — its 4 consumer sites
+  in `FlexibilityLayerCompact` / `ConcreteLayerTransition` / `PresentationBridgeNegOne` are untouched). Public
+  interface preserved + extended (decl name-set diff: **0 dropped, 1 added**), so no importer can break.
+  **Certified** by standalone recompile against the frozen-safe `/tmp/g20scratch` warm oleans (the file imports only
+  `Mathlib.Algebra.Homology.ShortComplex.ModuleCat`): `lake env lean` **rc=0, zero warnings** — the two style-linter
+  nits in the raw golf (`:133` longLine, a mkQ `rw` continuation-whitespace nit) were fixed by reflowing the `rw`
+  block + trailing-whitespace strip. **No count move:** `respectTransparency` 543 / strict total 907 unchanged.
+  Pushed to PR #58 (push ≠ merge; the merge-hold to Lean v4.36.0 on both repos stands). See
+  [[decl-scoped-instance-conversion]], [[implicit-reducible-honest-seam]].
 
 ---
 

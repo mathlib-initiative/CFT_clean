@@ -1307,7 +1307,7 @@ theorem tateProfiniteNormGen_layerDeflationTateZero_eq
   rw [← hquot, ← key, hc]
 
 omit [TotallyDisconnectedSpace G] in
-set_option backward.isDefEq.respectTransparency.types false in
+attribute [local implicit_reducible] Rep.quotientToInvariantsFunctor in
 /-- **Layer-restriction naturality of the finite Tate `δ` across `V ≤ U₀`**
 (child γ, task `profinite-cohom-16-5-3-2-2-1-1-2-4-2-1-1`).
 
@@ -1794,7 +1794,7 @@ noncomputable def tateProfiniteZeroLayerMap (S : ShortComplex (Rep ℤ G))
 
 
 omit [TotallyDisconnectedSpace G] in
-set_option backward.isDefEq.respectTransparency.types false in
+attribute [local implicit_reducible] Rep.quotientToInvariantsFunctor in
 /-- **The corrected degree-`0` seam composite is zero** (deliverable 1):
 `g(p) ≫ δ_p = 0` in the corrected object `tateProfinitePadicZero`.
 

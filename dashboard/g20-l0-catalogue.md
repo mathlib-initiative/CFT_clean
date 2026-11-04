@@ -127,6 +127,8 @@ stored-term oracle), `g20_rt_triage.py`, `scan_flag_seams.py`, and the §G21 har
 | `Rep.ihom` | upstream `def` | **LEVER-WIN** | §G20 Cycle-6 `hApp_nsmul` landed on #58; re-certified CofinalLayerHomTNNonposResidualPrimalMatch:402 (3971 jobs) |
 | `groupCohomology` | upstream `def` | **LEVER-WIN** | **landed §G26** (2 single-carrier sole sealed on #58); V2 red / V1 g 2490 jobs (ShapiroGlue:452 + :432) |
 | `groupCohomology.shortComplexH0` | upstream `def` | **LEVER-WIN** | V2 red / V1 g 3620 jobs (Inflation:173) |
+| `isoOfQuasiIsoAt`, `HomotopyEquiv.ofIso` | upstream `def`s (co-carriers) | **LEVER-WIN** | **landed §G28** as part of a 3-carrier seal with `groupCohomology` (ShapiroGlue:374, V2 red / V1 g 2490 jobs) |
+| `HomologicalComplex.homologyMapIso` | upstream `def` (co-carrier) | **LEVER-WIN** | **landed §G28** as part of a 3-carrier seal with `groupCohomology`+`Rep.barResolution` (TateResCorBridge:129, V2 red / V1 g 2573 jobs) |
 | 7-carrier bundle | our thin wrappers | **LEVER-WIN** | §G candidate #2 CompleteStandardComplexContractible (V2 red / V1 g) |
 | ladderMapF1/F3/F4, `residualNonposHomLayerCompatMor` | our `def`s | **LEVER-WIN** | `@[implicit_reducible]`-on-def, landed §G4+ |
 
@@ -198,7 +200,7 @@ pending a spot-cert.
 | `FiniteGrp.of` | 2 | 2 | 8 | ✅ **LEVER-WIN** (landed §G25, both sole; 3894/3887 jobs) |
 | `groupCohomology.shortComplexH0` | 2 | 2 | 16 | ✅ **LEVER-WIN** (Inflation:173, 3620 jobs) |
 | `CategoryTheory.linearYoneda` | 2 | 10 | 52 | ✅ tested row **DEAD** (row-dependent; see §3) |
-| `groupCohomology` | 2 | 8 | 61 | ✅ **LEVER-WIN** (landed §G26, 2 single-carrier sole; +§G27, 2 multi-carrier `[groupCohomology, Rep.barResolution]` rows; 4 in≤3 bundle rows remain counted debt — two touch `groupCohomology.functor`/`tateComplexFunctor`) |
+| `groupCohomology` | 2 | 8 | 61 | ✅ **LEVER-WIN** (landed §G26 2 single-carrier sole; +§G27/§G28 4 multi-carrier in≤3 rows sealed, 4-of-6 of the in≤3 family; only **2 remain** counted debt — extra carriers `groupCohomology.functor`/`tateComplexFunctor`) |
 | `HomologicalComplex.shortComplexFunctor` | 1 | 3 | 60 | projected UPSTREAM-BLOCKED (bundled functor field) |
 | `Representation.tprod` | 1 | 3 | 50 | projected (plain def — likely sealable) |
 | `Representation.trivial` | 1 | 2 | 30 | projected (plain def — likely sealable) |

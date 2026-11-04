@@ -8342,6 +8342,55 @@ strict 974→907, then the 15 seals −15 → 892.) ([[verify-debt-reduction-bef
 
 ---
 
+### G28. L0 per-carrier reshape #8 (multi-carrier, 3-carrier rows): `[groupCohomology, isoOfQuasiIsoAt, HomotopyEquiv.ofIso]` + `[groupCohomology, Rep.barResolution, HomologicalComplex.homologyMapIso]` — **2 honest seals (both 3-carrier in≤3 rows LEVER-WIN, no DEAD)**, `respectTransparency` 512→510, strict total 876→874 (on `debt/g20-build-certifiable` = PR #58, **HELD for v4.36.0**, 2026-11-04)
+
+- **The carriers (catalogue §5).** Two of the 4 remaining multi-carrier `groupCohomology` in≤3 bundle rows. Each
+  row's extra carriers beyond `groupCohomology` are **plain upstream `def`s** — this cycle **build-certifies three
+  new sealable carriers**: `isoOfQuasiIsoAt`, `HomotopyEquiv.ofIso` (`HomotopyEquiv.ofIso`), and
+  `HomologicalComplex.homologyMapIso`. The 2 *other* remaining rows — `ShapiroUnitBridge`@143 (extra carrier
+  `groupCohomology.functor`, NOT-CLEAN-SEAL) and `TateResCorBridge`@658 (extra carrier `tateComplexFunctor`,
+  bundled projection) — stay counted debt (per-row carrier selection, not a blanket seal).
+
+- **V2-FIRST gate (operator-run on `/tmp/g20scratch`, frozen substrate never mutated).** Sites in two
+  import-independent modules; both guarding flags the non-`.types` variant.
+
+  | module · decl | decl@ | flag@ | carriers | V2 | V1 | verdict |
+  |---|---:|---:|---|---|---|---|
+  | `ShapiroGlue` · `groupCohomologyIsoExt_inv_naturality'` | 374 | 366 | `groupCohomology isoOfQuasiIsoAt HomotopyEquiv.ofIso` | **RED** | GREEN 2490j | **LEVER-WIN** |
+  | `TateResCorBridge` · `coindIso_zero_eq_homologyMap_coindBarShapiroCochainMap` | 129 | 109 | `groupCohomology Rep.barResolution HomologicalComplex.homologyMapIso` | **RED** | GREEN 2573j | **LEVER-WIN** |
+
+  Both V2 (flag removed, no seal) go **RED** → load-bearing. V1 (3-carrier seal) → **GREEN**. **Committed worktree
+  bytes certified:** `ShapiroGlue`'s committed bytes compose **4 seals** (§G28 @366 + 2 §G26 `groupCohomology`
+  @424/@444 + §G27 2-carrier @910) → **GREEN (2490 jobs)**; `TateResCorBridge`'s committed bytes compose the §G28
+  3-carrier seal @109 **+ a prior `erw`→`rw` split @236-238** → **GREEN (2573 jobs)**, V0 restored on both.
+
+- **Seamcheck corroboration (`--repo /tmp/g20scratch`, `--cache none`, `--jobs 1`, per-module serial).** Glue
+  target `groupCohomologyIsoExt_inv_naturality'` baseline-FAILs with **`needs={groupCohomology, isoOfQuasiIsoAt,
+  HomotopyEquiv.ofIso}` exactly** (3-element), `declared=True`, `default-ok`; `--assume` of those 3 **CLEARS** it,
+  `fail_declared` **7→4**, **no relocation**. TateResCorBridge target `coindIso_zero_eq_homologyMap_coindBarShapiroCochainMap`
+  baseline-FAILs with **`needs={groupCohomology, Rep.barResolution, HomologicalComplex.homologyMapIso}` exactly**;
+  `--assume` of those 3 **CLEARS** it, **no relocation**. 3-element needs sets ⇒ all three carriers genuinely
+  required per row (seamcheck min default).
+
+- **Honesty + ledger.** Both are **Prop-valued**; decl-scoped 3-carrier seals → **no downstream blast radius**
+  beyond the edited modules (proof-irrelevance). Flags are *sealed*, never deleted or `rfl`-cast. Mechanical gate
+  (`generate.py` source scan): `respectTransparency` **512→510** (−2 exactly, set_options 703→701), removable
+  **496→494**, upstream-mirrored held 16, **strict total 876→874** ([[verify-debt-reduction-before-claiming]]).
+  Build is the arbiter ([[implicit-reducible-honest-seam]]).
+
+- **Disposition.** Eighth per-carrier reshape, committed directly onto `debt/g20-build-certifiable` (PR #58).
+  Cumulative genuine L0 reduction now **34** (1 `Rep.ihom` + 15 qtif + 5 CharacterModule + 3 ihom +
+  2 shortComplexH0 + 2 FiniteGrp.of + 2 groupCohomology + 2 `[groupCohomology, Rep.barResolution]` +
+  2 `[groupCohomology, {isoOfQuasiIsoAt, HomotopyEquiv.ofIso} / {Rep.barResolution, HomologicalComplex.homologyMapIso}]`).
+  The `groupCohomology` multi-carrier in≤3 family is now **4-of-6 sealed** (§G27 ×2 + §G28 ×2); the last 2 rows
+  (`ShapiroUnitBridge::functor_map_unit_comp_coindIso`@143 → `groupCohomology.functor`,
+  `TateResCorBridge::tateCohomologyCoindIso_zero_opcyclesSeam`@658 → `tateComplexFunctor`) stay counted debt
+  (NOT-CLEAN-SEAL / bundled projection). **HELD** unmerged to `main` until v4.36.0 on both repos. See
+  [[implicit-reducible-lever-reach]], [[implicit-reducible-honest-seam]], [[freewin-build-is-arbiter]],
+  [[l0-actual-removal-landscape]].
+
+---
+
 ## H. Decl-scoped `Fintype.ofFinite` — file-wide `attribute [local instance] Fintype.ofFinite` narrowed to the declarations that use it (branch `refactor/decl-scoped-fintype`, HELD for review, 2026-10-13)
 
 A distinct upstream-prep campaign (debt-neutral, so no `roadmap.json` milestone — nothing moved in

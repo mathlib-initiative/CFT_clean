@@ -363,7 +363,7 @@ theorem barResolution_extIso_hom_naturality {H : Type u} [Group H]
           HomologicalComplex.homologyMap (linYonedaMap (Rep.barComplex k H) f) n := by
         rw [Category.assoc, Iso.inv_hom_id, Category.comp_id]
 
-set_option backward.isDefEq.respectTransparency false in
+attribute [local implicit_reducible] groupCohomology isoOfQuasiIsoAt HomotopyEquiv.ofIso in
 /-- **General Ext-comparison naturality (isoExt-Ext square) over the bar resolution.**
 The comparison `groupCohomologyIsoExt : Hⁿ(H, -) ≅ Extⁿ(k, -)` is natural in the
 coefficient module. Stated for a plain group `H`. Assembled from the chain-level

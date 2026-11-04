@@ -2303,7 +2303,7 @@ theorem conjInvariantsDimShiftEquiv_resToInvariantsHigher (n : ℕ) (hn : 0 < n)
     resToInvariantsHigher_apply_val]
   with_implicit exact hval
 
-set_option backward.isDefEq.respectTransparency false in
+attribute [local implicit_reducible] Rep.quotientToInvariantsFunctor in
 /-- **Recursion equation for `transgressionHigher` at `n = m + 2`.**
 Unfolds the `noncomputable def TateCohomology.transgressionHigher` on its
 `m + 2` branch, exposing the degree-`(m+2)` transgression for `A` as the

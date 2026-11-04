@@ -7823,6 +7823,67 @@ entries to the live path; a tree-wide `remap_annotations.py`-style pass would cl
 
 ---
 
+### G21. L0 lever-candidate catalogue — first per-carrier reshape: `Rep.quotientToInvariantsFunctor` sole-blocker family — **15 honest seals**, `respectTransparency` 544→529, strict total 974→959 (branch `debt/g21-qtif-seal`, stacked on `debt/g20-l0-catalogue` = PR #59, **HELD for v4.36.0**, 2026-11-04)
+
+- **The catalogue (PR #59, the map).** `dashboard/g20-l0-catalogue.md` (the §G21 deliverable) screens all **245**
+  RT-flagged modules at `.implicit` (`seamcheck.py --repo /tmp/g20scratch`, min-mode): **407 flag-guarded,
+  load-bearing, default-ok `respectTransparency` lever candidates** (428 declared&default-ok seam rows; 407 carry a
+  removable flag), **clustered on a small recurring carrier set** — overturning the prior "nearly dry" verdict. (The
+  earlier §G19 scout-pilot found the *deletion* approach over-counts — scout-DEAD rows are default-build-green, not
+  `.implicit`-dead — and was abandoned; the §G20 build-certifiable track established the V2-first gate on an isolated
+  worktree; both are folded into the §G21 catalogue.) The single highest-leverage carrier is
+  `Rep.quotientToInvariantsFunctor` — **15 sole-blocker rows / 58 total** — which the OLD screening wrongly wrote off
+  as an un-taggable *structure projection*. This PR is the first per-carrier reduction derived from that map.
+
+- **Build-certification (the V2-FIRST gate).** Each of the 15 sole-blocker sites passed, on the frozen-safe
+  `/tmp/g20scratch` symlink-mirror (warm oleans, operator-run, never on the frozen `/tmp/reshape-proof` substrate),
+  reverting between tests: **V0** (flag present) → green baseline; **V2** (flag removed, NO seal) → **RED** = genuinely
+  load-bearing (a green here would be a DEAD easy-removal, out of scope); **V1** (flag removed + `attribute [local
+  implicit_reducible] Rep.quotientToInvariantsFunctor in` above the decl) → **GREEN** = honest seal; harness positive
+  control (`theorem _ : False := by trivial` → RED) proves the toolchain re-elaborates (not a cache hit); and
+  `seamcheck --assume Rep.quotientToInvariantsFunctor` clears the site with **no relocation** (no new FAIL rows). What
+  this certifies: the `implicit_reducible` lever reaches upstream **named defs** broadly — `Rep.quotientToInvariantsFunctor`
+  is a plain functor `def`, not a structure projection, so Lean accepts the attribute and the seal holds. This reverses
+  the prior "ours-thin-wrapper-only / `quotientToInvariantsFunctor` blocked" thesis ([[implicit-reducible-lever-reach]]).
+
+- **The 15 sites (12 modules; decl line, seal is the `… in` attribute guarding it).**
+
+  | module | decl | line |
+  |---|---|---:|
+  | `ClassFormations/IhomDimShiftDeflationDelta` | `genuineDeflationTransport_tateδ_naturality` | 227 |
+  | `ClassFormations/TateProfiniteSeamZeroDeltaLayerIndep` | `tateProfiniteTransition_comp_δPSeamFixedLayer` | 103 |
+  | `ContCohomology/ContinuousInfResDimShiftSES` | `layerInfResSESaX1CohMap_refl` | 1832 |
+  | `ContCohomology/ContinuousInfResDimShiftSES` | `layerInfResSESaX1CohMap_comp` | 1842 |
+  | `ContCohomology/Cup/CompatDeflLayerBothProfinite` | `deflLayer_chainLeibniz_both_profinite` | 496 |
+  | `ContCohomology/Cup/CompatDeflLayerBothProfiniteNegOne` | `deflLayer_chainLeibniz_both_profinite_negOne` | 335 |
+  | `ContCohomology/Cup/TatePosDeltaReconcile` | `tateProfiniteι_comp_δPosDisc_layer` (lemma) | 155 |
+  | `ContCohomology/TateConnecting` | `tateProfiniteNormGen_delta_layer_res_naturality` | 1331 |
+  | `ContCohomology/TateConnecting` | `tateProfinitePadicLES_comp_zero₃_seamZero` | 1811 |
+  | `ContCohomology/TateLES` | `tateProfinitePadicLES_comp_zero₃` | 959 |
+  | `ContCohomology/TateSeamH1System` | `tateδ_tateInflationMapH1_range_eq_layerδ` | 492 |
+  | `ContCohomology/TateSeamH1System` | `seamConnectingNatTrans_app_range_eq_layerδ` | 511 |
+  | `TateCohomology/Duality/GeneralBijectivityOnePrimaryLowerExactRows` | `tateProfiniteMap_g_comp_π_comp_layerδ` | 270 |
+  | `TateCohomology/InflationRestriction` | `transgressionHigher_succ` | 2324 |
+  | `ContCohomology/TateDeltaDeflationZeroOne` | `tateδ_comp_deflationTateZero_inflation` (crux) | 119 |
+
+- **Honesty gate + ledger.** All 15 are **Prop-valued** `theorem`/`lemma`s. A decl-scoped `[local implicit_reducible]
+  <def> in <decl>` seal grants implicit transparency on one upstream def for one decl — strictly weaker than the global
+  `respectTransparency false` flag — and affects **only that decl's proof elaboration**; by proof-irrelevance the
+  exported statement is unchanged, so there is **no downstream blast radius** beyond the 12 edited modules. Each module
+  builds green with its seal(s); the 3 multi-site modules (`ContinuousInfResDimShiftSES`, `TateConnecting`,
+  `TateSeamH1System`) build green with both seals combined. For a sealed retirement the **build is the arbiter, not
+  seamcheck** ([[implicit-reducible-honest-seam]]). Mechanical gate: `generate.py` (which counts `respectTransparency`
+  by scanning source) recomputes the dashboard **544→529** (−15 exactly), removable **528→513**, strict total
+  **974→959** — the honest count ([[verify-debt-reduction-before-claiming]]). Flags are *sealed*, never deleted or
+  `rfl`-cast; deletion of a CFT-local flag remains hiding and out of scope.
+
+- **Disposition.** First of the per-carrier reshape PRs the §G21 catalogue recommends, ranked by leverage (next:
+  `CharacterModule`, `CategoryTheory.ihom`). **HELD** unmerged until the Lean v4.36.0 bump on both CFT_clean and
+  local-cft, stacked on `debt/g20-l0-catalogue` (#59). See [[implicit-reducible-lever-reach]],
+  [[implicit-reducible-honest-seam]], [[l0-actual-removal-landscape]], [[verify-debt-reduction-before-claiming]].
+
+---
+
 ## H. Decl-scoped `Fintype.ofFinite` — file-wide `attribute [local instance] Fintype.ofFinite` narrowed to the declarations that use it (branch `refactor/decl-scoped-fintype`, HELD for review, 2026-10-13)
 
 A distinct upstream-prep campaign (debt-neutral, so no `roadmap.json` milestone — nothing moved in

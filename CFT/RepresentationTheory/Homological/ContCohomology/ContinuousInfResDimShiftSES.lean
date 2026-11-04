@@ -1825,7 +1825,7 @@ noncomputable def layerInfResSESaX1CohMap {V V' : LayerInfResIndexCat U}
     (layerInfResLeftIso (A := A) (V := (V'.obj.unop : Subgroup G)) (U := (U : Subgroup G))
       V'.property (n + 1)).inv
 
-set_option backward.isDefEq.respectTransparency false in
+attribute [local implicit_reducible] Rep.quotientToInvariantsFunctor in
 /-- Identity law for the SES-(a) first-term cohomology transition map (both
 left isos coincide, `Iso.hom_inv_id`). -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29)
@@ -1835,7 +1835,7 @@ theorem layerInfResSESaX1CohMap_refl {V : LayerInfResIndexCat U} :
   have : (U : Subgroup G).Normal := U.isNormal'
   simp only [layerInfResSESaX1CohMap, Iso.hom_inv_id]
 
-set_option backward.isDefEq.respectTransparency false in
+attribute [local implicit_reducible] Rep.quotientToInvariantsFunctor in
 /-- Composition law for the SES-(a) first-term cohomology transition map
 (transitivity for `W ≤ V' ≤ V`; the middle left iso cancels, `Iso.inv_hom_id`). -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29)

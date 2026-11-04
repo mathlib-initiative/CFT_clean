@@ -948,7 +948,7 @@ theorem tateProfinitePadicLES_comp_zero₃_pos (S : ShortComplex (Rep ℤ G)) (h
   exact key
 
 omit [TotallyDisconnectedSpace G] in
-set_option backward.isDefEq.respectTransparency.types false in
+attribute [local implicit_reducible] Rep.quotientToInvariantsFunctor in
 /-- **Composite-zero at the `Ĥⁱ(G,A'')(p)` spot** of the `p`-primary Tate
 sequence, for **all** `i : ℤ`: `g(p) ≫ δ_p = 0`. This is the `w` shared by the
 middle-spot exactness triple `tateProfinitePadicLES_exact₃` and its seam case;

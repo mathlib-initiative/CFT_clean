@@ -298,7 +298,7 @@ open groupCohomology TateCohomology ContinuousCohomology
 variable {G : Type} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
   [CompactSpace G] [TotallyDisconnectedSpace G]
 
-set_option backward.isDefEq.respectTransparency.types false in
+attribute [local implicit_reducible] Rep.quotientToInvariantsFunctor in
 omit [TotallyDisconnectedSpace G] in
 /-- **Profinite-ambient reconciliation of the degree-`-1` norm-kernel level-`W`
 two-sided chain δ-Leibniz heart** (the `N = 0` analog of

@@ -8391,6 +8391,67 @@ strict 974→907, then the 15 seals −15 → 892.) ([[verify-debt-reduction-bef
 
 ---
 
+### G29. L0 per-carrier reshape #9 (new carriers `Representation.trivial` + `Representation.tprod`, mixed sole + multi-carrier in≤3): — **4 honest seals LEVER-WIN + 1 NOT-CLEAN-SEAL kept as debt**, `respectTransparency` 510→506, strict total 874→870 (on `debt/g20-build-certifiable` = PR #58, **HELD for v4.36.0**, 2026-11-04)
+
+- **The carriers (catalogue §5).** The two §5 `projected (plain def — likely sealable)` rows, now **build-certified
+  sealable** — `Representation.trivial` (1 sole / 2 in≤3 / 30 total) and `Representation.tprod` (1 sole / 3 in≤3 /
+  50 total). This cycle also **build-certifies three new co-carriers** as sealable plain `def`s: `LinearMap.ofClass`,
+  `CategoryTheory.Functor.mapProjectiveResolution`, and confirms `Rep.barResolution` in a fresh bundle. **New wrinkle:**
+  3 of the 5 guarding flags are the **`respectTransparency.types`** variant (vs §G24–G28's plain variant); both variants
+  are counted strict debt and the `implicit_reducible` seal retires either.
+
+- **V2-FIRST gate (operator-run on `/tmp/g20scratch`, frozen substrate never mutated).** Five sites across five
+  import-independent modules. decl@ / flag@ are frozen-substrate lines.
+
+  | module · decl | decl@ | flag@ | flag kind | carriers | V2 | V1 | verdict |
+  |---|---:|---:|---|---|---|---|---|
+  | `HomologyMackeyCoinvariantsBaseChar` · `indTraceCoinv_mk_indVMk` | 223 | 207 | `.types` | `Representation.trivial` | **RED** | GREEN 3281j | **LEVER-WIN** |
+  | `DeflationCupProjectionNegOne` · `deflCupProj_negOne_cochain` | 331 | 317 | `.types` | `LinearMap.ofClass Representation.tprod` | **RED** | GREEN 3860j | **LEVER-WIN** |
+  | `DeflationCupProjectionNegSucc` · `pull_tateNegCupCochain` | 471 | 451 | `.types` | `LinearMap.ofClass Representation.tprod` | **RED** | GREEN 3860j | **LEVER-WIN** |
+  | `HomologyRestrictionShapiroDesc` · `stepCRhsComm` | 2407 | 2405 | plain | `CategoryTheory.Functor.mapProjectiveResolution Rep.barResolution Representation.trivial` | **RED** | GREEN 2513j | **LEVER-WIN** |
+  | `CompatDeflLayerBothProfinite` · `botFwdCoeff_cochainCup` | 349 | 345 | `.types` | `Representation.tprod` | **RED** | **RED** `387:2: No goals to be solved` | **NOT-CLEAN-SEAL** |
+
+  All five V2 (flag removed, no seal) go **RED** → every flag load-bearing (no DEAD / easy-removal). Four V1 seals →
+  **GREEN**. The fifth (`botFwdCoeff_cochainCup`, the `Representation.tprod` *sole* row): the attribute **is accepted**
+  but the seal makes `rw [DiagonalApprox.botRelabel]`@386 fully close the goal, so the trailing `rfl`@387 over-solves —
+  identical signature to `groupCohomology.functor` (§3 NOT-CLEAN-SEAL). Retirable only with greenlight-gated proof
+  surgery (seal **+** drop the now-redundant terminal `rfl`); **kept as counted debt** this cycle.
+
+- **Committed-bytes cert.** All four sealed modules' worktree bytes materialized into `/tmp/g20scratch` and built
+  serially: `HomologyMackeyCoinvariantsBaseChar` **GREEN 3281j**, `DeflationCupProjectionNegOne` **GREEN 3860j**,
+  `DeflationCupProjectionNegSucc` **GREEN 3860j**, `HomologyRestrictionShapiroDesc` **GREEN 2513j**; diff vs frozen is
+  exactly the four seal lines, V0 symlink + olean restored on all.
+
+- **Seamcheck corroboration (`--repo /tmp/g20scratch`, `--cache none`, `--jobs 1`, per-module serial).** Each target
+  baseline-FAILs with its exact minimized needs-set (`declared=True`, `default-ok`); `--assume` of those carriers
+  **CLEARS** it with **no relocation**: `indTraceCoinv_mk_indVMk` `needs={Representation.trivial}` (fail_declared 3→2);
+  `deflCupProj_negOne_cochain` `needs={LinearMap.ofClass, Representation.tprod}` (2→1); `pull_tateNegCupCochain`
+  `needs={LinearMap.ofClass, Representation.tprod}` (2→1). For `stepCRhsComm` the `--assume` corroboration is **still
+  elaborating at commit time** — `HomologyRestrictionShapiroDesc` is pathologically slow for seamcheck (>20 min on the
+  baseline probe alone), so it is left running in the background; its **build-arbiter** cert (V2 red / V1 green 2513j +
+  committed-bytes GREEN 2513j) already certifies the seal per [[implicit-reducible-honest-seam]], and its needs-set
+  `{CategoryTheory.Functor.mapProjectiveResolution, Rep.barResolution, Representation.trivial}` is pinned from the
+  population screen. The `--assume` result will be recorded by amendment. Multi-element needs ⇒ all carriers per row
+  genuinely required (seamcheck min default).
+
+- **Honesty + ledger.** All four sealed decls are **Prop-valued**; decl-scoped seals → **no downstream blast radius**
+  beyond the edited modules (proof-irrelevance). Flags are *sealed*, never deleted or `rfl`-cast. Mechanical gate
+  (`generate.py` source scan): `respectTransparency` **510→506** (−4 exactly, set_options 701→697), removable
+  **494→490**, upstream-mirrored held 16, **strict total 874→870** ([[verify-debt-reduction-before-claiming]]).
+  Build is the arbiter ([[implicit-reducible-honest-seam]]).
+
+- **Disposition.** Ninth per-carrier reshape, committed directly onto `debt/g20-build-certifiable` (PR #58).
+  Cumulative genuine L0 reduction now **38** (1 `Rep.ihom` + 15 qtif + 5 CharacterModule + 3 ihom + 2 shortComplexH0 +
+  2 FiniteGrp.of + 2 groupCohomology + 2 `[groupCohomology, Rep.barResolution]` + 2 3-carrier `groupCohomology` rows +
+  1 `Representation.trivial` sole + 2 `[LinearMap.ofClass, Representation.tprod]` + 1
+  `[mapProjectiveResolution, Rep.barResolution, Representation.trivial]`). The `Representation.tprod` **sole** row
+  (`botFwdCoeff_cochainCup`) is **NOT-CLEAN-SEAL** (over-solve), queued as a greenlight candidate for proof surgery in
+  `dashboard/upstream-suggestions.md` §3. **HELD** unmerged to `main` until v4.36.0 on both repos. See
+  [[implicit-reducible-lever-reach]], [[implicit-reducible-honest-seam]], [[freewin-build-is-arbiter]],
+  [[l0-actual-removal-landscape]].
+
+---
+
 ## H. Decl-scoped `Fintype.ofFinite` — file-wide `attribute [local instance] Fintype.ofFinite` narrowed to the declarations that use it (branch `refactor/decl-scoped-fintype`, HELD for review, 2026-10-13)
 
 A distinct upstream-prep campaign (debt-neutral, so no `roadmap.json` milestone — nothing moved in

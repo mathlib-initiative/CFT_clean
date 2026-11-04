@@ -129,6 +129,10 @@ stored-term oracle), `g20_rt_triage.py`, `scan_flag_seams.py`, and the §G21 har
 | `groupCohomology.shortComplexH0` | upstream `def` | **LEVER-WIN** | V2 red / V1 g 3620 jobs (Inflation:173) |
 | `isoOfQuasiIsoAt`, `HomotopyEquiv.ofIso` | upstream `def`s (co-carriers) | **LEVER-WIN** | **landed §G28** as part of a 3-carrier seal with `groupCohomology` (ShapiroGlue:374, V2 red / V1 g 2490 jobs) |
 | `HomologicalComplex.homologyMapIso` | upstream `def` (co-carrier) | **LEVER-WIN** | **landed §G28** as part of a 3-carrier seal with `groupCohomology`+`Rep.barResolution` (TateResCorBridge:129, V2 red / V1 g 2573 jobs) |
+| `Representation.trivial` | upstream `def` | **LEVER-WIN** | **landed §G29** — sole `indTraceCoinv_mk_indVMk` (HomologyMackeyCoinvariantsBaseChar:223, V2 red / V1 g 3281j) + 3-carrier in≤3 `stepCRhsComm` |
+| `Representation.tprod` | upstream `def` | **LEVER-WIN** (in≤3) | **landed §G29** — 2 in≤3 rows `[LinearMap.ofClass, Representation.tprod]` (DeflationCupProjectionNegOne:331 + NegSucc:471, V2 red / V1 g 3860j); sole row NOT-CLEAN-SEAL (below) |
+| `LinearMap.ofClass` | upstream `def` (co-carrier) | **LEVER-WIN** | **landed §G29** as co-carrier in the two `Representation.tprod` in≤3 seals |
+| `CategoryTheory.Functor.mapProjectiveResolution` | upstream `def` (co-carrier) | **LEVER-WIN** | **landed §G29** as co-carrier in the 3-carrier `stepCRhsComm` seal (HomologyRestrictionShapiroDesc:2407, V2 red / V1 g 2513j) |
 | 7-carrier bundle | our thin wrappers | **LEVER-WIN** | §G candidate #2 CompleteStandardComplexContractible (V2 red / V1 g) |
 | ladderMapF1/F3/F4, `residualNonposHomLayerCompatMor` | our `def`s | **LEVER-WIN** | `@[implicit_reducible]`-on-def, landed §G4+ |
 
@@ -137,6 +141,7 @@ stored-term oracle), `g20_rt_triage.py`, `scan_flag_seams.py`, and the §G21 har
 | carrier / site | why | verdict |
 |---|---|---|
 | `groupCohomology.functor@Compat:598` | attr accepted, proof over-solves (`No goals`) | NOT-CLEAN-SEAL |
+| `botFwdCoeff_cochainCup@CompatDeflLayerBothProfinite:349` (`Representation.tprod` sole) | attr accepted, seal makes `rw`@386 close the goal → trailing `rfl`@387 over-solves (`No goals`) | NOT-CLEAN-SEAL (§G29; greenlight candidate — seal + drop redundant `rfl`) |
 | `standardCochain` → `(HomologicalComplex.op …).X` | bundled-structure projection; V1 red both forms | UPSTREAM-BLOCKED |
 | `linearYoneda@TateNegModel:706` | V2 green — flag not load-bearing | DEAD (easy-removal) |
 | ResCupCompat `profiniteCup_compat_res` &c. | `comp_id`/`Eq.refl` category-law; `--assume` still FAIL | UPSTREAM-BLOCKED |
@@ -202,8 +207,8 @@ pending a spot-cert.
 | `CategoryTheory.linearYoneda` | 2 | 10 | 52 | ✅ tested row **DEAD** (row-dependent; see §3) |
 | `groupCohomology` | 2 | 8 | 61 | ✅ **LEVER-WIN** (landed §G26 2 single-carrier sole; +§G27/§G28 4 multi-carrier in≤3 rows sealed, 4-of-6 of the in≤3 family; only **2 remain** counted debt — extra carriers `groupCohomology.functor`/`tateComplexFunctor`) |
 | `HomologicalComplex.shortComplexFunctor` | 1 | 3 | 60 | projected UPSTREAM-BLOCKED (bundled functor field) |
-| `Representation.tprod` | 1 | 3 | 50 | projected (plain def — likely sealable) |
-| `Representation.trivial` | 1 | 2 | 30 | projected (plain def — likely sealable) |
+| `Representation.tprod` | 1 | 3 | 50 | ✅ **LEVER-WIN** (2 in≤3 sealed §G29, `[LinearMap.ofClass, Representation.tprod]`; **sole** row `botFwdCoeff_cochainCup` NOT-CLEAN-SEAL, over-solve) |
+| `Representation.trivial` | 1 | 2 | 30 | ✅ **LEVER-WIN** (landed §G29 — sole `indTraceCoinv_mk_indVMk` + 1 in≤3 `stepCRhsComm`) |
 | `groupHomology.functor` | 1 | 5 | 14 | projected NOT-CLEAN-SEAL (mirror of groupCohomology.functor) |
 | `HomologicalComplex.single` | 1 | 3 | 14 | ✅ LEVER-WIN (already landed, §4) |
 | `Rep.barResolution` | 1 | 15 | 37 | ✅ LEVER-WIN (already landed §4; +§G27, 2 multi-carrier rows jointly with `groupCohomology`) |

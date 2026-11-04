@@ -448,7 +448,7 @@ theorem Phi_pull (π : Γ' →* Γ) (D : Rep ℤ Γ) (q : ℕ)
   simp only [groupCohomology.Phi, groupCohomology.pull_id_apply, LinearMap.coe_mk, AddHom.coe_mk,
     hpp']
 
-set_option backward.isDefEq.respectTransparency.types false in
+attribute [local implicit_reducible] LinearMap.ofClass Representation.tprod in
 open scoped Classical in
 open groupCohomology in
 omit [DecidableEq Γ'] in

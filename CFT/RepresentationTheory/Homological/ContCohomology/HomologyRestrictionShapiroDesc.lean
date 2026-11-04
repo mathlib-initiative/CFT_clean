@@ -2402,7 +2402,7 @@ private lemma stepC_barMapψ_covers_aug :
       erw [barPi_f0_single, barPi_f0_single]
       rfl
 
-set_option backward.isDefEq.respectTransparency false in
+attribute [local implicit_reducible] CategoryTheory.Functor.mapProjectiveResolution Rep.barResolution Representation.trivial in
 /-- **STEP C.2 DELIVERABLE 3: RHS lifts `f`.** -/
 theorem stepCRhsComm :
     (ProjectiveResolution.lift (𝟙 (Rep.trivial k S₁ k)) (stepCSourceP₁ ψ) (barResolution k S₁)

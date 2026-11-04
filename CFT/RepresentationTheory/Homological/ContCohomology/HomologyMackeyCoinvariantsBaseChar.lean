@@ -204,7 +204,7 @@ lemma coinvTensorTrivialIso_hom_coinvariantsTensorMk {Γ : Type u} [Group Γ] [D
 
 -- BUMP: A.1 — `indTraceCoinv` is *defined* through the `Rep.res S.subtype (Rep.trivial k H k)`
 -- ≡ `Rep.trivial k S k` seam, so `ModuleCat.hom_comp` cannot split the composite at `implicit`.
-set_option backward.isDefEq.respectTransparency.types false in
+attribute [local implicit_reducible] Representation.trivial in
 set_option linter.unusedDecidableInType false in
 -- blueprint.tex profinite-cohom:functor-limit (b) (Shapiro base-degree trace on generators)
 /-- **The Shapiro trace `indTraceCoinv` on an induced-module generator.**  On the

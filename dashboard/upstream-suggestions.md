@@ -28,6 +28,9 @@ be wrong); they are handled by the per-carrier reshape PRs on #58:
 multi-carrier in≤3 bundle rows sealed, all LEVER-WIN; **only 2 remain** counted debt, the `groupCohomology.functor`
 / `tateComplexFunctor`-touching ones), `isoOfQuasiIsoAt`, `HomotopyEquiv.ofIso`, `HomologicalComplex.homologyMapIso`
 (landed §G28 as co-carriers in 3-carrier seals — all plain `def`s, sealable, no upstream change needed),
+`Representation.trivial` (landed §G29 — sole row + 3-carrier in≤3), `Representation.tprod` (landed §G29 — 2
+`[LinearMap.ofClass, Representation.tprod]` in≤3 rows; its *sole* row is NOT-CLEAN-SEAL, see §3), `LinearMap.ofClass`
+and `CategoryTheory.Functor.mapProjectiveResolution` (landed §G29 as co-carriers — plain `def`s, no upstream change needed),
 `Rep.ihom` (landed §G20 Cycle 6), `HomologicalComplex.single`, `Rep.barResolution` (landed §4 + §G27 multi-carrier).
 The boundary is **plain `def` vs structure-projection**
 — only the latter (below) needs upstream help.
@@ -72,7 +75,9 @@ this is diffuse and low-yield; likely stays counted debt. Pin the exact laws bef
 
 ---
 
-## 3. `groupCohomology.functor` — NOT-CLEAN-SEAL (proof over-solves)
+## 3. NOT-CLEAN-SEAL (attr accepted, proof over-solves) — per-decl surgery, greenlight-gated
+
+### 3a. `groupCohomology.functor`
 
 V2 red, and `attribute [local implicit_reducible] groupCohomology.functor in` **is accepted**, but the
 seal makes a downstream tactic over-solve (`groupCohomology.functor@Compat:598` → `637:7: No goals to be
@@ -82,6 +87,16 @@ projected the same (1 sole / 14 total). **Candidate upstream change:** an API sh
 `groupCohomology.functor` / `groupHomology.functor` whose stored term is defeq-clean at reducible
 transparency (so the flag is unneeded without the over-solve). Needs a Mathlib beneficiary + design;
 until then, per-decl proof surgery is the only local route and is held.
+
+### 3b. `botFwdCoeff_cochainCup` (`Representation.tprod` sole row, §G29)
+
+`CompatDeflLayerBothProfinite::botFwdCoeff_cochainCup` (decl@349, flag@345 `.types`). V2 red (load-bearing),
+`attribute [local implicit_reducible] Representation.tprod in` **is accepted**, but with the flag removed +
+seal the preceding `rw [DiagonalApprox.botRelabel]`@386 now fully closes the goal, so the **trailing `rfl`@387
+over-solves** (`387:2: No goals to be solved`). Unlike §3a this is a *redundant terminal `rfl`*: the honest
+retirement is `seal + drop the now-dead rfl` (the seal — not the `rfl` — is the lever, so this is **not** the
+reverted §G20-Cycle-5 "add-a-rfl-to-hide" pattern). A 2-line edit, not a pure 1-line seal ⇒ **greenlight-gated
+per-decl surgery**; kept as counted debt until Edison greenlights. No upstream change needed if greenlit.
 
 ---
 

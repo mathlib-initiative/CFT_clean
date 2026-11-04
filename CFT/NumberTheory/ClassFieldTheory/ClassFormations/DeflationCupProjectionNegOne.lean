@@ -314,7 +314,7 @@ theorem sum_comp_eq_sum_ker {M : Type*} [AddCommMonoid M] (π : Γ' →* Γ)
 
 section
 
-set_option backward.isDefEq.respectTransparency.types false in
+attribute [local implicit_reducible] LinearMap.ofClass Representation.tprod in
 open groupCohomology in
 -- blueprint.tex eq:finrec-infl-cup — residual q = -1 deflation–cup cochain identity
 omit [DecidableEq Γ'] [DecidableEq Γ] in

@@ -8426,13 +8426,12 @@ strict 974→907, then the 15 seals −15 → 892.) ([[verify-debt-reduction-bef
   baseline-FAILs with its exact minimized needs-set (`declared=True`, `default-ok`); `--assume` of those carriers
   **CLEARS** it with **no relocation**: `indTraceCoinv_mk_indVMk` `needs={Representation.trivial}` (fail_declared 3→2);
   `deflCupProj_negOne_cochain` `needs={LinearMap.ofClass, Representation.tprod}` (2→1); `pull_tateNegCupCochain`
-  `needs={LinearMap.ofClass, Representation.tprod}` (2→1). For `stepCRhsComm` the `--assume` corroboration is **still
-  elaborating at commit time** — `HomologyRestrictionShapiroDesc` is pathologically slow for seamcheck (>20 min on the
-  baseline probe alone), so it is left running in the background; its **build-arbiter** cert (V2 red / V1 green 2513j +
-  committed-bytes GREEN 2513j) already certifies the seal per [[implicit-reducible-honest-seam]], and its needs-set
-  `{CategoryTheory.Functor.mapProjectiveResolution, Rep.barResolution, Representation.trivial}` is pinned from the
-  population screen. The `--assume` result will be recorded by amendment. Multi-element needs ⇒ all carriers per row
-  genuinely required (seamcheck min default).
+  `needs={LinearMap.ofClass, Representation.tprod}` (2→1); `stepCRhsComm`
+  `needs={CategoryTheory.Functor.mapProjectiveResolution, Rep.barResolution, Representation.trivial}` **CLEARED**,
+  fail_declared 12→8, **no relocation** (confirmed post-commit — `HomologyRestrictionShapiroDesc` is pathologically slow
+  for seamcheck, 82 Prop decls checked, >20 min per probe; its build-arbiter cert V2 red / V1 green 2513j + committed-bytes
+  GREEN 2513j already certified the seal per [[implicit-reducible-honest-seam]]). Multi-element needs ⇒ all carriers per
+  row genuinely required (seamcheck min default).
 
 - **Honesty + ledger.** All four sealed decls are **Prop-valued**; decl-scoped seals → **no downstream blast radius**
   beyond the edited modules (proof-irrelevance). Flags are *sealed*, never deleted or `rfl`-cast. Mechanical gate

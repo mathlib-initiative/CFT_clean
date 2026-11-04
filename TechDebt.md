@@ -8289,6 +8289,59 @@ strict 974→907, then the 15 seals −15 → 892.) ([[verify-debt-reduction-bef
 
 ---
 
+### G27. L0 per-carrier reshape #7 (FIRST multi-carrier): `[groupCohomology, Rep.barResolution]` — **2 honest seals (both 2-carrier in≤3 rows LEVER-WIN, no DEAD)**, `respectTransparency` 514→512, strict total 878→876 (on `debt/g20-build-certifiable` = PR #58, **HELD for v4.36.0**, 2026-11-04)
+
+- **The carriers (catalogue §5).** First **multi-carrier** reshape: a 2-carrier seal `attribute [local
+  implicit_reducible] groupCohomology Rep.barResolution in`. Both carriers are already-landed single-carrier
+  LEVER-WINs (`groupCohomology` §G26; `Rep.barResolution` §G20/§4). This cycle seals the 2 rows whose `.implicit`
+  seam needs **exactly** `{groupCohomology, Rep.barResolution}` (2-element needs set ⇒ both carriers genuinely
+  required, seamcheck `--upstream` min default). Both LEVER-WIN, neither DEAD.
+
+- **V2-FIRST gate (operator-run on `/tmp/g20scratch`, frozen substrate never mutated).** Sites in two
+  import-independent modules (`ShapiroGlue` imports neither `ShapiroResidual` nor vice versa); both guarding flags
+  the non-`.types` variant.
+
+  | module · decl | decl@ | flag@ | V2 (no seal) | V1 (2-carrier seal) | verdict |
+  |---|---:|---:|---|---|---|
+  | `ShapiroGlue` · `barResolution_homologyπ_comp_groupCohomologyIso_inv_H0Iso` | 929 | 910 | **RED** | GREEN 2490j | **LEVER-WIN → sealed** |
+  | `ShapiroResidual` · `homologyMap_Theta_comp_barComparison_residual` | 71 | 51 | **RED** | GREEN 2569j | **LEVER-WIN → sealed** |
+
+  Both V2 (flag removed, no seal) go **RED** → load-bearing. V1 (2-carrier seal) → **GREEN**. **Committed worktree
+  bytes certified:** `ShapiroGlue`'s committed bytes compose **3 seals** (the 2 §G26 `groupCohomology` seals @424 /
+  @444 + this §G27 2-carrier seal @910) → **GREEN (2490 jobs)**; `ShapiroResidual`'s committed bytes compose the
+  §G27 2-carrier seal @51 **+ the prior `erw`→`rw` divergence @242** → **GREEN (2569 jobs)**, V0 restored on both.
+
+- **Seamcheck corroboration (`--repo /tmp/g20scratch`, `--cache none`, `--jobs 1` serial — modules are
+  import-independent but run serially per the §G25 dependency-ordering rule).** Baseline: both decls FAIL at
+  `.implicit` with **`needs={groupCohomology, Rep.barResolution}` exactly** (2-element), `declared=True`,
+  `default-ok`. What-if `--assume groupCohomology,Rep.barResolution`: both §G27 targets **CLEAR**, `fail_declared`
+  **9→5**, **no relocation** (`[]`). (The other 2 cleared rows — `groupCohomologyIso_inv_naturality_general`,
+  `map_eq_groupCohomologyIso` — are the §G26 single-carrier seals, cleared because the assumed set contains
+  `groupCohomology`; the frozen substrate is pre-#58 so they still read as declared-fail there.) The residual
+  declared-fails (`barChangeOfGroupComp_comm`, `groupCohomologyIso_barResolution_hom`,
+  `groupCohomologyIsoExt_inv_naturality'`, `barResolution_augmentation_single`, `tateSh_hom_comp_iso`) are **larger
+  multi-carrier / bundled-functor** rows (need `HomotopyEquiv.ofIso` / `isoOfQuasiIsoAt` / `tateComplexFunctor` /
+  `HomologicalComplex.single` / … in addition), identical in both runs — counted debt.
+
+- **Honesty + ledger.** Both are **Prop-valued**; decl-scoped 2-carrier seals → **no downstream blast radius**
+  beyond the edited modules (proof-irrelevance). Flags are *sealed*, never deleted or `rfl`-cast. Mechanical gate
+  (`generate.py` source scan): `respectTransparency` **514→512** (−2 exactly, set_options 705→703), removable
+  **498→496**, upstream-mirrored held 16, **strict total 878→876** ([[verify-debt-reduction-before-claiming]]).
+  Build is the arbiter ([[implicit-reducible-honest-seam]]).
+
+- **Disposition.** Seventh per-carrier reshape — **first multi-carrier** — committed directly onto
+  `debt/g20-build-certifiable` (PR #58). Cumulative genuine L0 reduction now **32** (1 `Rep.ihom` + 15 qtif +
+  5 CharacterModule + 3 ihom + 2 shortComplexH0 + 2 FiniteGrp.of + 2 groupCohomology +
+  2 `[groupCohomology, Rep.barResolution]`). The remaining 4 multi-carrier `groupCohomology` in≤3 bundle rows
+  (`ShapiroGlue`::`groupCohomologyIsoExt_inv_naturality'`; `ShapiroUnitBridge`::`functor_map_unit_comp_coindIso`;
+  `TateResCorBridge`::{`coindIso_zero_eq_homologyMap_coindBarShapiroCochainMap`,
+  `tateCohomologyCoindIso_zero_opcyclesSeam`}) remain counted debt — two touch `groupCohomology.functor`
+  (NOT-CLEAN-SEAL) / `tateComplexFunctor` (bundled projection), needing per-row carrier selection not a blanket
+  seal. **HELD** unmerged to `main` until v4.36.0 on both repos. See [[implicit-reducible-lever-reach]],
+  [[implicit-reducible-honest-seam]], [[freewin-build-is-arbiter]], [[l0-actual-removal-landscape]].
+
+---
+
 ## H. Decl-scoped `Fintype.ofFinite` — file-wide `attribute [local instance] Fintype.ofFinite` narrowed to the declarations that use it (branch `refactor/decl-scoped-fintype`, HELD for review, 2026-10-13)
 
 A distinct upstream-prep campaign (debt-neutral, so no `roadmap.json` milestone — nothing moved in

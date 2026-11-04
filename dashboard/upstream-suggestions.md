@@ -24,9 +24,11 @@ be wrong); they are handled by the per-carrier reshape PRs on #58:
 (landed, §G23 — 3 sealed, 2 of the catalogue "sole" rows were DEAD easy-removals),
 `groupCohomology.shortComplexH0` (landed, §G24 — 2 sealed, both sole rows LEVER-WIN),
 `FiniteGrp.of` (landed, §G25 — 2 sealed, both sole rows LEVER-WIN, plain bundled-category constructor),
-`groupCohomology` (landed, §G26 — 2 single-carrier sole rows sealed, both LEVER-WIN; its multi-carrier in≤3
-bundle rows remain counted debt pending a multi-carrier sub-cycle), `Rep.ihom` (landed §G20 Cycle 6),
-`HomologicalComplex.single`, `Rep.barResolution`. The boundary is **plain `def` vs structure-projection**
+`groupCohomology` (landed §G26 single-carrier + §G27 multi-carrier — 2 single-carrier sole rows + 2
+`[groupCohomology, Rep.barResolution]` multi-carrier rows sealed, all LEVER-WIN; 4 of its multi-carrier in≤3
+bundle rows remain counted debt, incl. the `groupCohomology.functor` / `tateComplexFunctor`-touching ones),
+`Rep.ihom` (landed §G20 Cycle 6), `HomologicalComplex.single`, `Rep.barResolution` (landed §4 + §G27 multi-carrier).
+The boundary is **plain `def` vs structure-projection**
 — only the latter (below) needs upstream help.
 
 ---

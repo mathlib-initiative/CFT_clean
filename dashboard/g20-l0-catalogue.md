@@ -198,13 +198,13 @@ pending a spot-cert.
 | `FiniteGrp.of` | 2 | 2 | 8 | ✅ **LEVER-WIN** (landed §G25, both sole; 3894/3887 jobs) |
 | `groupCohomology.shortComplexH0` | 2 | 2 | 16 | ✅ **LEVER-WIN** (Inflation:173, 3620 jobs) |
 | `CategoryTheory.linearYoneda` | 2 | 10 | 52 | ✅ tested row **DEAD** (row-dependent; see §3) |
-| `groupCohomology` | 2 | 8 | 61 | ✅ **LEVER-WIN** (landed §G26, 2 single-carrier sole; ShapiroGlue:452+:432, 2490 jobs; multi-carrier in≤3 rows remain) |
+| `groupCohomology` | 2 | 8 | 61 | ✅ **LEVER-WIN** (landed §G26, 2 single-carrier sole; +§G27, 2 multi-carrier `[groupCohomology, Rep.barResolution]` rows; 4 in≤3 bundle rows remain counted debt — two touch `groupCohomology.functor`/`tateComplexFunctor`) |
 | `HomologicalComplex.shortComplexFunctor` | 1 | 3 | 60 | projected UPSTREAM-BLOCKED (bundled functor field) |
 | `Representation.tprod` | 1 | 3 | 50 | projected (plain def — likely sealable) |
 | `Representation.trivial` | 1 | 2 | 30 | projected (plain def — likely sealable) |
 | `groupHomology.functor` | 1 | 5 | 14 | projected NOT-CLEAN-SEAL (mirror of groupCohomology.functor) |
 | `HomologicalComplex.single` | 1 | 3 | 14 | ✅ LEVER-WIN (already landed, §4) |
-| `Rep.barResolution` | 1 | 15 | 37 | ✅ LEVER-WIN (already landed, §4) |
+| `Rep.barResolution` | 1 | 15 | 37 | ✅ LEVER-WIN (already landed §4; +§G27, 2 multi-carrier rows jointly with `groupCohomology`) |
 
 Reading: the top three certified carriers (`quotientToInvariantsFunctor` + `CharacterModule` +
 `ihom`) alone account for **25 sole-blocker rows / 110 total candidate rows**. That is the bulk of the

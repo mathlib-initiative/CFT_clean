@@ -48,7 +48,7 @@ namespace TateCohomology
 
 variable {k G : Type u} [CommRing k] [Group G] [Finite G]
 
-set_option backward.isDefEq.respectTransparency false in
+attribute [local implicit_reducible] groupCohomology Rep.barResolution in
 /-- **CRUX2 bar-level residual.**  The genuine cross-group / yoneda-transport core
 of `homologyMap_Theta_comp_completeStandardHomComplexIsoGroupCohomology` *after*
 the Tate machinery has been eliminated on both sides via the single-group

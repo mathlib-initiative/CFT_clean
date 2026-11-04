@@ -907,7 +907,7 @@ theorem map_subtype_eq_glue (B : Rep k G) (H : Subgroup G) (n : ℕ) :
   congr 1
   exact cochainsMap_subtype_chainId B H
 
-set_option backward.isDefEq.respectTransparency false in
+attribute [local implicit_reducible] groupCohomology Rep.barResolution in
 /-- **Degree-0 comparison glue for the bar resolution.** The transported
 comparison map
 `(groupCohomologyIso A 0 (barResolution k G)).inv ≫ (H0Iso A).hom`, precomposed

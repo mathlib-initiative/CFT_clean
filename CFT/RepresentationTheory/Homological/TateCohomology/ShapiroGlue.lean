@@ -421,7 +421,7 @@ theorem groupCohomologyIsoExt_inv_naturality_general {A B : Rep k G} (f : A ⟶ 
         HomologicalComplex.homologyMap (groupCohomology.cochainsMap (MonoidHom.id _) f) n :=
   groupCohomologyIsoExt_inv_naturality' f n
 
-set_option backward.isDefEq.respectTransparency false in
+attribute [local implicit_reducible] groupCohomology in
 /-- **General `groupCohomologyIso` naturality.** `groupCohomologyIso` for an
 arbitrary projective resolution `P` is natural in the coefficient module `A`: the
 postcomposition map `linYonedaMap` on `Hom(P, -)` corresponds, across the inverse
@@ -441,7 +441,7 @@ theorem groupCohomologyIso_inv_naturality_general
   rw [reassoc_of% hii]
   rw [hi]
 
-set_option backward.isDefEq.respectTransparency false in
+attribute [local implicit_reducible] groupCohomology in
 /-- **G-side glue (identity group map), general resolution.** For any group `G`,
 any projective resolution `P` of the trivial representation, coefficient
 representations `A B : Rep k G` and `f : A ⟶ B`, the coefficient functoriality

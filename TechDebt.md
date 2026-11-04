@@ -8243,6 +8243,50 @@ strict 974→907, then the 15 seals −15 → 892.) ([[verify-debt-reduction-bef
   — each re-certified before sealing. See [[implicit-reducible-lever-reach]], [[implicit-reducible-honest-seam]],
   [[freewin-build-is-arbiter]], [[l0-actual-removal-landscape]].
 
+### G26. L0 per-carrier reshape #6: `groupCohomology` (single-carrier sole rows) — **2 honest seals (both catalogue "sole" rows LEVER-WIN, no DEAD)**, `respectTransparency` 516→514, strict total 880→878 (on `debt/g20-build-certifiable` = PR #58, **HELD for v4.36.0**, 2026-11-04)
+
+- **The carrier (catalogue §5).** `groupCohomology` (Mathlib's group-cohomology `def`, not a structure projection) —
+  catalogue listed **2 sole / 8 in≤3 / 61 total**. This cycle seals the **2 single-carrier sole rows** only; both
+  LEVER-WIN, neither DEAD. (Distinct from `groupCohomology.functor`, which is NOT-CLEAN-SEAL / over-solves,
+  upstream-suggestions §3 — not touched here.)
+
+- **V2-FIRST gate (operator-run on `/tmp/g20scratch`, frozen substrate never mutated).** Both sites are in the
+  `ShapiroGlue` module; both guarding flags are the **non-`.types`** variant; file byte-identical to frozen.
+
+  | module · decl | decl@ | flag@ | V2 (no seal) | V1 (seal) | verdict |
+  |---|---:|---:|---|---|---|
+  | `ShapiroGlue` · `map_eq_groupCohomologyIso` | 452 | 444 | **RED** | GREEN 2490j | **LEVER-WIN → sealed** |
+  | `ShapiroGlue` · `groupCohomologyIso_inv_naturality_general` | 432 | 424 | **RED** | GREEN 2490j | **LEVER-WIN → sealed** |
+
+  Both V2 (flag removed, no seal) go **RED** → load-bearing. V1 (`attribute [local implicit_reducible]
+  groupCohomology in` above the decl) → **GREEN**. Positive control established §G22. **Committed worktree bytes
+  certified:** both seals are in the same module, so the exact committed bytes (**both seals composed**) were
+  re-built **GREEN (2490 jobs)**, V0 restored.
+
+- **Seamcheck corroboration (`--repo /tmp/g20scratch`, `--cache none`, `--jobs 1`).** Baseline: both decls FAIL at
+  `.implicit` with **`needs=['groupCohomology']` exactly**, `declared=True`, `default-ok` — sole upstream carrier.
+  What-if `--assume groupCohomology`: both PASS, **`fail_declared` 7→5**, **no relocation**. The 5 residual declared
+  fails in `ShapiroGlue` (`barChangeOfGroupComp_comm`, `groupCohomologyIso_barResolution_hom`,
+  `groupCohomologyIsoExt_inv_naturality'`, `barResolution_homologyπ_comp_groupCohomologyIso_inv_H0Iso`,
+  `barResolution_augmentation_single`) are **multi-carrier** rows (need `Rep.barResolution` / `HomotopyEquiv.ofIso` /
+  `isoOfQuasiIsoAt` / … in addition), identical in both runs — counted debt for a later multi-carrier sub-cycle.
+
+- **Honesty + ledger.** Both are **Prop-valued**; decl-scoped `[local implicit_reducible] groupCohomology in` seals →
+  **no downstream blast radius** beyond the edited module (proof-irrelevance). Flags are *sealed*, never deleted or
+  `rfl`-cast. Mechanical gate (`generate.py` source scan): `respectTransparency` **516→514** (−2 exactly, set_options
+  707→705), removable **500→498**, upstream-mirrored held 16, **strict total 880→878**
+  ([[verify-debt-reduction-before-claiming]]). Build is the arbiter ([[implicit-reducible-honest-seam]]).
+
+- **Disposition.** Sixth per-carrier reshape, committed directly onto `debt/g20-build-certifiable` (PR #58).
+  Cumulative genuine L0 reduction now **30** (1 `Rep.ihom` + 15 qtif + 5 CharacterModule + 3 ihom +
+  2 shortComplexH0 + 2 FiniteGrp.of + 2 groupCohomology). The 6 multi-carrier `groupCohomology` in≤3 bundle rows
+  (`ShapiroGlue`/`ShapiroResidual`/`ShapiroUnitBridge`/`TateResCorBridge`) remain counted debt — two of them touch
+  `groupCohomology.functor` (NOT-CLEAN-SEAL) / `tateComplexFunctor` (bundled projection), so they need per-row carrier
+  selection, not a blanket seal. **HELD** unmerged to `main` until v4.36.0 on both repos. Next: the multi-carrier
+  `[groupCohomology, Rep.barResolution]` sub-cycle (both carriers are landed single-carrier LEVER-WINs), each
+  re-certified before sealing. See [[implicit-reducible-lever-reach]], [[implicit-reducible-honest-seam]],
+  [[freewin-build-is-arbiter]], [[l0-actual-removal-landscape]].
+
 ---
 
 ## H. Decl-scoped `Fintype.ofFinite` — file-wide `attribute [local instance] Fintype.ofFinite` narrowed to the declarations that use it (branch `refactor/decl-scoped-fintype`, HELD for review, 2026-10-13)

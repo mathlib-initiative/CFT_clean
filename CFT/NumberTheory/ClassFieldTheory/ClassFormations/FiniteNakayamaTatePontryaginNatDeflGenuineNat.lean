@@ -323,7 +323,7 @@ theorem nakayamaTateDualIso_deflationGenuine_zmodQZ_content (π : Γ' →* Γ)
 
 /-! ## The `CharacterModule`-level content lemma (proven via reduction) -/
 
-set_option backward.isDefEq.respectTransparency.types false in
+attribute [local implicit_reducible] CharacterModule in
 /-- **CharacterModule-level genuine-fine deflation naturality of `nakayamaTateDualIso`**
 (mathematical content of the deliverable, stripped of all Pontryagin-dual
 bookkeeping).  The `CharacterModule`-form NT duality iso for `(C, c)` over `Γ`

@@ -179,7 +179,7 @@ theorem nakayamaTateDualIso_deflMor_zmodQZ_content (π : Γ' →* Γ)
 
 -- `respectTransparency.types`: `nakayamaTateDualIso`'s `CharacterModule` carrier seam
 -- (`rw [AddMonoidHom.comp_apply]` finds no occurrence without it).
-set_option backward.isDefEq.respectTransparency.types false in
+attribute [local implicit_reducible] CharacterModule in
 /-- **`CharacterModule`-level deflation+forward-morphism naturality of
 `nakayamaTateDualIso`** (`i ≤ 0` combined change-of-group core, mathematical content
 stripped of Pontryagin bookkeeping).  The `CharacterModule`-form duality iso for

@@ -307,7 +307,7 @@ theorem nakayamaTateDualIso_deflation_zmodQZ_content (π : Γ' →* Γ)
 
 /-! ## The `CharacterModule`-level content lemma (proven via reduction) -/
 
-set_option backward.isDefEq.respectTransparency.types false in
+attribute [local implicit_reducible] CharacterModule in
 /-- **CharacterModule-level deflation naturality of `nakayamaTateDualIso`**
 (the mathematical content of the deliverable, stripped of all Pontryagin-dual
 bookkeeping).  For a surjection `π : Γ' ↠ Γ`, `i ≤ 0`, class module `C` on `Γ`

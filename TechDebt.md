@@ -8067,6 +8067,53 @@ strict 974→907, then the 15 seals −15 → 892.) ([[verify-debt-reduction-bef
   local-cft, stacked on `debt/g20-l0-catalogue` (#59). See [[implicit-reducible-lever-reach]],
   [[implicit-reducible-honest-seam]], [[l0-actual-removal-landscape]], [[verify-debt-reduction-before-claiming]].
 
+### G22. L0 per-carrier reshape #2: `CharacterModule` sole-blocker family — **5 honest seals**, `respectTransparency` 528→523, strict total 892→887 (on `debt/g20-build-certifiable` = PR #58, **HELD for v4.36.0**, 2026-11-04)
+
+- **The carrier (catalogue §5).** `CharacterModule` (Mathlib's Pontryagin-dual functor `A ↦ (A →+ ℚ/ℤ)` — a
+  plain `def`, not a structure projection) is the second-ranked per-carrier lever: **5 sole-blocker rows / 11
+  total**. All 5 sole sites are `nakayamaTateDualIso_*_naturality` naturality lemmas in
+  `CFT/NumberTheory/ClassFieldTheory/ClassFormations/`, each guarded by a `respectTransparency.types false in` flag.
+
+- **The 5 sites (decl line in the merged tree; the seal is the `… in` attribute replacing the flag that guarded it).**
+
+  | module | decl | line |
+  |---|---|---:|
+  | `ClassFormations/DeflationForwardMorphismNTNat` | `nakayamaTateDualIso_deflMor_naturality` | 193 |
+  | `ClassFormations/FiniteNakayamaTatePontryaginNatDefl` | `nakayamaTateDualIso_deflation_naturality` | 325 |
+  | `ClassFormations/FiniteNakayamaTatePontryaginNatDeflGenuineNat` | `nakayamaTateDualIso_deflationGenuine_naturality` | 340 |
+  | `ClassFormations/FiniteNakayamaTatePontryaginNatInfl` | `nakayamaTateDualIso_inflation_naturality` | 168 |
+  | `ClassFormations/InflationForwardMorphismNTNat` | `nakayamaTateDualIso_infMor_naturality` | 270 |
+
+- **Build-certification (V2-FIRST gate, operator-run on `/tmp/g20scratch`, frozen substrate never mutated).** For
+  every site: **V0** (flag present) green; **V2** (flag removed, no seal) → **RED** (load-bearing, not a DEAD
+  easy-removal); **V1** (`attribute [local implicit_reducible] CharacterModule in` above the decl) → **GREEN**
+  (3864–3877 jobs). Positive control: `theorem _ : False := by trivial` injected into site 1 → **RED** (`Tactic
+  assumption failed, ⊢ False`), proving the toolchain genuinely re-elaborates (GREEN is not a cache hit). The exact
+  committed worktree bytes were then re-built green against warm oleans (3864–3877 jobs each; site 3 differs from the
+  frozen base by the §G20 Cycle-4 dead-flag deletion, so its bytes were certified directly). V0 restored green after
+  each.
+
+- **Seamcheck corroboration (`--repo /tmp/g20scratch`, min-mode).** Baseline (no `--assume`): all 5 FAIL at
+  `.implicit` with **`needs = ['CharacterModule']` exactly**, `declared = True`, `needs_ours = []` — CharacterModule
+  is the sole upstream carrier, no CFT-local lever involved; `top_unfolded_consts` ranks `CharacterModule` #1.
+  What-if `--assume CharacterModule`: all 5 **PASS** with **no relocation** (`fail_declared` 4→0; the residual
+  `fail_hidden` rows are pre-existing intrinsic seams in sibling decls — `LinearMap.toAddMonoidHom`,
+  `AddMonoidHom.toMultiplicative` — untouched by this seal).
+
+- **Honesty + ledger.** All 5 are **Prop-valued**; a decl-scoped `[local implicit_reducible] CharacterModule in`
+  seal is strictly weaker than the global flag and affects only that decl's proof elaboration → **no downstream blast
+  radius** beyond the 5 edited modules (proof-irrelevance). Flags are *sealed*, never deleted or `rfl`-cast. Mechanical
+  gate: `generate.py` source-scan recomputes the dashboard **`respectTransparency` 528→523** (−5 exactly), removable
+  **512→507**, upstream-mirrored held 16, **strict total 892→887** ([[verify-debt-reduction-before-claiming]]). For a
+  sealed retirement the **build is the arbiter** ([[implicit-reducible-honest-seam]]).
+
+- **Disposition.** Second per-carrier reshape, committed directly onto `debt/g20-build-certifiable` (PR #58) on top
+  of the 2026-11-04 consolidation. Cumulative genuine L0 reduction now **21** (1 `Rep.ihom` §G20 Cycle 6 + 15 qtif
+  §G21 + 5 CharacterModule §G22). The other 6 `CharacterModule` rows (in≤3 / multi-carrier, not sole-blocker) remain
+  counted debt. **HELD** unmerged to `main` until the Lean v4.36.0 bump on both repos. Next catalogue target:
+  `CategoryTheory.ihom` (5 sole / 41 total). See [[implicit-reducible-lever-reach]],
+  [[implicit-reducible-honest-seam]], [[l0-actual-removal-landscape]].
+
 ---
 
 ## H. Decl-scoped `Fintype.ofFinite` — file-wide `attribute [local instance] Fintype.ofFinite` narrowed to the declarations that use it (branch `refactor/decl-scoped-fintype`, HELD for review, 2026-10-13)

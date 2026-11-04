@@ -145,7 +145,7 @@ theorem nakayamaTateDualIso_inflation_zmodQZ_content (π : Γ' →* Γ)
   simp only [← ModuleCat.comp_apply, eqToHom_trans, eqToHom_refl,
     Category.assoc, Category.comp_id]
 
-set_option backward.isDefEq.respectTransparency.types false in
+attribute [local implicit_reducible] CharacterModule in
 /-- **CharacterModule-level inflation naturality of `nakayamaTateDualIso`**
 (the mathematical content of deliverable 4, stripped of all Pontryagin-dual
 bookkeeping).  For a surjection `π : Γ' ↠ Γ`, `i ≥ 2`, class module `C` on `Γ`

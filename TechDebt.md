@@ -8195,6 +8195,54 @@ strict 974→907, then the 15 seals −15 → 892.) ([[verify-debt-reduction-bef
   [[implicit-reducible-lever-reach]], [[implicit-reducible-honest-seam]], [[freewin-build-is-arbiter]],
   [[l0-actual-removal-landscape]].
 
+### G25. L0 per-carrier reshape #5: `FiniteGrp.of` — **2 honest seals (both catalogue "sole" rows LEVER-WIN, no DEAD)**, `respectTransparency` 518→516, strict total 882→880 (on `debt/g20-build-certifiable` = PR #58, **HELD for v4.36.0**, 2026-11-04)
+
+- **The carrier (catalogue §5).** `FiniteGrp.of` (Mathlib's bundled-object constructor for the category of
+  finite groups — a plain `def`, not a structure projection) — catalogue listed **2 sole-blocker / 2 declared /
+  8 total**. Both sole rows certified LEVER-WIN; neither was DEAD. Confirms the [[implicit-reducible-lever-reach]]
+  plain-`def` reach once more, this time on a bundled-category constructor.
+
+- **V2-FIRST gate (operator-run on `/tmp/g20scratch`, frozen substrate never mutated).** Both sites are the A-side
+  layer-dual *functor-form* naturality lemmas in the cofinal / per-`U` positive-layer Nakayama–Tate cluster; both
+  guarding flags are the **`.types`** variant; both files **byte-identical to the frozen substrate** (so the
+  frozen cert == worktree cert).
+
+  | module | decl | line | flag@ | V2 (no seal) | V1 (seal) | verdict |
+  |---|---|---:|---:|---|---|---|
+  | `ClassFormations/CofinalLayerHomTNPos` | `cofinalHomSidePosLayerASideEquiv_naturality_aSide` | 491 | 485 | **RED** | GREEN 3894j | **LEVER-WIN → sealed** |
+  | `ClassFormations/LayerHomTNPosPerU` | `homSidePosLayerASideEquiv_naturality_aSide` | 469 | 462 | **RED** | GREEN 3887j | **LEVER-WIN → sealed** |
+
+  Both V2 (flag removed, no seal) go **RED** → load-bearing (not DEAD easy-removals). V1
+  (`attribute [local implicit_reducible] FiniteGrp.of in` above the decl) → **GREEN**. Positive control for the
+  toolchain's re-elaboration was established §G22; each V2-RED independently demonstrates it. **Committed worktree
+  bytes certified:** `CofinalLayerHomTNPos` `public import`s `LayerHomTNPosPerU`, so the exact committed bytes —
+  **both seals composed** — were re-built by compiling the downstream module **GREEN (3894 jobs)** against warm
+  oleans, V0 symlinks + oleans restored after.
+
+- **Seamcheck corroboration (`--repo /tmp/g20scratch`, `--cache none`).** Baseline (no `--assume`): each decl FAILs
+  at `.implicit` with **`needs=['FiniteGrp.of']` exactly**, `declared=True`, `default-ok` — sole upstream carrier,
+  no CFT-local lever. What-if `--assume FiniteGrp.of`: each decl PASSes, `fail_declared` for its module **1→0**,
+  **no relocation**. *(Note: the first combined two-module run under `--jobs 2` gave `CofinalLayerHomTNPos`
+  `checked=0` — a dependency-ordering artifact, the downstream module's import olean not ready when its concurrent
+  check fired; re-running that module **alone under `--jobs 1`** measured it correctly: declared-fail
+  `needs=['FiniteGrp.of']` → cleared, no relocation. Not a refutation — a non-measurement. Run import-dependent
+  module pairs serially for clean seamcheck corroboration.)*
+
+- **Honesty + ledger.** Both are **Prop-valued**; decl-scoped `[local implicit_reducible] FiniteGrp.of in` seals →
+  **no downstream blast radius** beyond the 2 edited modules (proof-irrelevance). Flags are *sealed*, never deleted
+  or `rfl`-cast. Mechanical gate (`generate.py` source scan): `respectTransparency` **518→516** (−2 exactly, set_options
+  709→707), removable **502→500**, upstream-mirrored held 16, **strict total 882→880**
+  ([[verify-debt-reduction-before-claiming]]). Build is the arbiter ([[implicit-reducible-honest-seam]]).
+
+- **Disposition.** Fifth per-carrier reshape, committed directly onto `debt/g20-build-certifiable` (PR #58).
+  Cumulative genuine L0 reduction now **28** (1 `Rep.ihom` + 15 qtif + 5 CharacterModule + 3 ihom +
+  2 shortComplexH0 + 2 FiniteGrp.of). The other 6 `FiniteGrp.of` rows (2 hidden `declared=False` + multi-carrier,
+  not sole-blocker) remain counted debt. **HELD** unmerged to `main` until v4.36.0 on both repos. Next catalogue
+  target: `groupCohomology` (2 sole: `ShapiroGlue::map_eq_groupCohomologyIso`,
+  `ShapiroGlue::groupCohomologyIso_inv_naturality_general`; + 6 in≤3 bundle rows that may need multi-carrier seals)
+  — each re-certified before sealing. See [[implicit-reducible-lever-reach]], [[implicit-reducible-honest-seam]],
+  [[freewin-build-is-arbiter]], [[l0-actual-removal-landscape]].
+
 ---
 
 ## H. Decl-scoped `Fintype.ofFinite` — file-wide `attribute [local instance] Fintype.ofFinite` narrowed to the declarations that use it (branch `refactor/decl-scoped-fintype`, HELD for review, 2026-10-13)

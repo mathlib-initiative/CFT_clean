@@ -122,7 +122,7 @@ stored-term oracle), `g20_rt_triage.py`, `scan_flag_seams.py`, and the §G21 har
 |---|---|---|---|
 | `Rep.quotientToInvariantsFunctor` | upstream functor `def` | **LEVER-WIN** | crux: V0 g / V2 red (seam mismatch) / V1 g 3463 jobs / `--assume` 1→0 no reloc / poscontrol red |
 | `CharacterModule` | upstream `def` | **LEVER-WIN** | V2 red / V1 g 3877 jobs (DeflationForwardMorphismNTNat:193) |
-| `FiniteGrp.of` | upstream `def` | **LEVER-WIN** | V2 red / V1 g 3894 jobs (CofinalLayerHomTNPos:491) |
+| `FiniteGrp.of` | upstream `def` | **LEVER-WIN** | **landed §G25** (2 sole sealed on #58); V2 red / V1 g 3894 jobs (CofinalLayerHomTNPos:491) + 3887 jobs (LayerHomTNPosPerU:469) |
 | `CategoryTheory.ihom` | upstream internal-hom `def` | **LEVER-WIN** | V2 red / V1 g 4606 jobs (TateLESDeltaRungOneSquare:149) |
 | `Rep.ihom` | upstream `def` | **LEVER-WIN** | §G20 Cycle-6 `hApp_nsmul` landed on #58; re-certified CofinalLayerHomTNNonposResidualPrimalMatch:402 (3971 jobs) |
 | `groupCohomology` | upstream `def` | **LEVER-WIN** | V2 red / V1 g 2490 jobs (ShapiroGlue:452) |
@@ -195,7 +195,7 @@ pending a spot-cert.
 | `CategoryTheory.ihom` | 5 | 5 | 41 | ✅ **LEVER-WIN** |
 | `groupCohomology.functor` | 4 | 8 | 16 | ✅ **NOT-CLEAN-SEAL** (proof over-solves) |
 | `Rep.ihom` | 2 | 2 | 41 | ✅ **LEVER-WIN** (CofinalLayerHomTNNonposResidualPrimalMatch:402, 3971 jobs) |
-| `FiniteGrp.of` | 2 | 2 | 8 | ✅ **LEVER-WIN** |
+| `FiniteGrp.of` | 2 | 2 | 8 | ✅ **LEVER-WIN** (landed §G25, both sole; 3894/3887 jobs) |
 | `groupCohomology.shortComplexH0` | 2 | 2 | 16 | ✅ **LEVER-WIN** (Inflation:173, 3620 jobs) |
 | `CategoryTheory.linearYoneda` | 2 | 10 | 52 | ✅ tested row **DEAD** (row-dependent; see §3) |
 | `groupCohomology` | 2 | 8 | 61 | ✅ **LEVER-WIN** (ShapiroGlue:452, 2490 jobs) |

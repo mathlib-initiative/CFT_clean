@@ -1,6 +1,6 @@
 # Technical debt — live summary
 
-Generated **2026-11-04** at `d427c2918` · interactive dashboard: `dashboard/index.html` in your checkout (self-contained — just open it in a browser) · playbook, ledger & log: [`TechDebt.md`](../TechDebt.md)
+Generated **2026-11-04** at `9ce90c423` · interactive dashboard: `dashboard/index.html` in your checkout (self-contained — just open it in a browser) · playbook, ledger & log: [`TechDebt.md`](../TechDebt.md)
 
 > This file is regenerated together with the dashboard (`python3 dashboard/generate.py`); GitHub renders it for everyone with read access.
 
@@ -9,28 +9,28 @@ Generated **2026-11-04** at `d427c2918` · interactive dashboard: `dashboard/ind
 | class | open | files |
 |---|---:|---:|
 | change *(soft)* | 1696 | 428 |
-| respectTransparency | 520 | 231 |
+| respectTransparency | 518 | 231 |
 | erw | 173 | 52 |
 | linter | 141 | 61 |
 | maxHeartbeats | 33 | 24 |
 | maxRecDepth | 14 | 12 |
 | synth maxHeartbeats | 2 | 2 |
 | other | 1 | 1 |
-| **total (strict)** | **884** | **304** |
+| **total (strict)** | **882** | **304** |
 
-Severity: 376 medium · 508 low · 1696 soft
+Severity: 374 medium · 508 low · 1696 soft
 
 *soft = recommended cleanup, not strict debt (`change` restates a goal up to defeq); excluded from the strict total.*
 
 ### respectTransparency — removable vs. upstream-mirrored
 
-Of the **520** strict `respectTransparency` flags, **16** are **upstream-mirrored**: Mathlib itself guards the identical carrier with `set_option backward.isDefEq.respectTransparency false in` (4184 such flags across 1469 Mathlib files; see [`TechDebt.md`](../TechDebt.md) §G17). Those fail the sweep's own premise — they are standard Mathlib idiom, not removable CFT debt — so they are kept visible in source but **moved out of the removable count** (the strict total above still counts them).
+Of the **518** strict `respectTransparency` flags, **16** are **upstream-mirrored**: Mathlib itself guards the identical carrier with `set_option backward.isDefEq.respectTransparency false in` (4184 such flags across 1469 Mathlib files; see [`TechDebt.md`](../TechDebt.md) §G17). Those fail the sweep's own premise — they are standard Mathlib idiom, not removable CFT debt — so they are kept visible in source but **moved out of the removable count** (the strict total above still counts them).
 
 | respectTransparency | flags |
 |---|---:|
-| strict total (in source) | 520 |
+| strict total (in source) | 518 |
 | — upstream-mirrored (not removable) | 16 |
-| — **removable** (open to honest removal) | **504** |
+| — **removable** (open to honest removal) | **502** |
 
 ## How the debt has moved
 

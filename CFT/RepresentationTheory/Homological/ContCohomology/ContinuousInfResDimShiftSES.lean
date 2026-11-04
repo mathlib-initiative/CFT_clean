@@ -1449,7 +1449,7 @@ theorem layerInfResSESbGApp_eq (V : LayerInfResIndexCat U) :
 -- Mathlib states `map_H0Iso_hom_f` on `(shortComplexH0 B).f`, whose source `(shortComplexH0 B).X₁`
 -- is `↧B.ρ.invariants` only after unfolding `groupCohomology.shortComplexH0` (Mathlib declares the
 -- lemma under the same flag); the `cancel_mono` rewrite needs that unfolding.
-set_option backward.isDefEq.respectTransparency false in
+attribute [local implicit_reducible] groupCohomology.shortComplexH0 in
 /-- Degree-`0` functoriality read through `H0Iso⁻¹`: a map `g` of invariants compatible with a
 coefficient morphism `φ` along the invariants inclusions satisfies
 `g ≫ (H0Iso C).inv = (H0Iso B).inv ≫ map f φ 0`. The inverse form of Mathlib's

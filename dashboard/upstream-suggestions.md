@@ -21,8 +21,9 @@ certified — **no Mathlib change required**. So the following are **not** upstr
 be wrong); they are handled by the per-carrier reshape PRs on #58:
 
 `Rep.quotientToInvariantsFunctor` (landed, §G21), `CharacterModule` (landed, §G22), `CategoryTheory.ihom`
-(landed, §G23 — 3 sealed, 2 of the catalogue "sole" rows were DEAD easy-removals), `Rep.ihom` (landed §G20
-Cycle 6), `FiniteGrp.of`, `groupCohomology`, `groupCohomology.shortComplexH0`,
+(landed, §G23 — 3 sealed, 2 of the catalogue "sole" rows were DEAD easy-removals),
+`groupCohomology.shortComplexH0` (landed, §G24 — 2 sealed, both sole rows LEVER-WIN), `Rep.ihom` (landed §G20
+Cycle 6), `FiniteGrp.of`, `groupCohomology`,
 `HomologicalComplex.single`, `Rep.barResolution`. The boundary is **plain `def` vs structure-projection**
 — only the latter (below) needs upstream help.
 

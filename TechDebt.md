@@ -8154,6 +8154,47 @@ strict 974→907, then the 15 seals −15 → 892.) ([[verify-debt-reduction-bef
   unmerged to `main` until v4.36.0 on both repos. See [[implicit-reducible-lever-reach]],
   [[implicit-reducible-honest-seam]], [[freewin-build-is-arbiter]], [[l0-actual-removal-landscape]].
 
+### G24. L0 per-carrier reshape #4: `groupCohomology.shortComplexH0` — **2 honest seals (both catalogue "sole" rows LEVER-WIN, no DEAD)**, `respectTransparency` 520→518, strict total 884→882 (on `debt/g20-build-certifiable` = PR #58, **HELD for v4.36.0**, 2026-11-04)
+
+- **The carrier (catalogue §5, rank-6).** `groupCohomology.shortComplexH0` (Mathlib's degree-`0` short-complex
+  `def`, not a structure projection) — catalogue listed **2 sole-blocker / 16 total**. Both sole rows certified
+  LEVER-WIN; unlike §G23, neither was DEAD.
+
+- **V2-FIRST gate (operator-run on `/tmp/g20scratch`, frozen substrate never mutated).**
+
+  | module | decl | line | V2 (no seal) | V1 (seal) | verdict |
+  |---|---|---:|---|---|---|
+  | `FiniteReciprocity/Inflation` | `inf_zero_eq` | 173 | **RED** | GREEN 3620j | **LEVER-WIN → sealed** |
+  | `ContCohomology/ContinuousInfResDimShiftSES` | `H0Iso_inv_comp_map` | 1457 | **RED** | GREEN 2628j | **LEVER-WIN → sealed** |
+
+  Both V2 (flag removed, no seal) go **RED** → load-bearing (not DEAD easy-removals). V1
+  (`attribute [local implicit_reducible] groupCohomology.shortComplexH0 in` above the decl) → **GREEN**. Positive
+  control for the toolchain's re-elaboration was established §G22; each V2-RED independently demonstrates it.
+  **Committed worktree bytes certified:** site 1's bytes are byte-identical to the frozen V1 (no divergence); site 2
+  diverges from frozen only at L1828/L1838 (two §G20 `quotientToInvariantsFunctor` seals, downstream-independent of
+  the L1452 seal), so its exact committed bytes — all three seals composed — were re-built **GREEN (2628 jobs)**
+  against warm oleans, V0 restored.
+
+- **Seamcheck corroboration (`--repo /tmp/g20scratch`).** Baseline (no `--assume`): both decls FAIL at `.implicit`
+  with **`needs=['groupCohomology.shortComplexH0']` exactly**, `declared=True`, `needs_ours=[]` — sole upstream
+  carrier, no CFT-local lever. What-if `--assume groupCohomology.shortComplexH0`: **`fail_declared` 7→5**, both
+  decls PASS, **no relocation** (the residual declared fail `layerInfResSESbGApp_naturality_H0` is a pre-existing
+  ~85-carrier intrinsic seam present identically in both runs — assuming one of its 85 carriers does not clear it).
+
+- **Honesty + ledger.** Both are **Prop-valued**; decl-scoped `[local implicit_reducible]
+  groupCohomology.shortComplexH0 in` seals → **no downstream blast radius** beyond the 2 edited modules
+  (proof-irrelevance). Flags are *sealed*, never deleted or `rfl`-cast. Mechanical gate (`generate.py` source scan):
+  `respectTransparency` **520→518** (−2 exactly), removable **504→502**, upstream-mirrored held 16, **strict total
+  884→882** ([[verify-debt-reduction-before-claiming]]). Build is the arbiter ([[implicit-reducible-honest-seam]]).
+
+- **Disposition.** Fourth per-carrier reshape, committed directly onto `debt/g20-build-certifiable` (PR #58).
+  Cumulative genuine L0 reduction now **26** (1 `Rep.ihom` + 15 qtif + 5 CharacterModule + 3 ihom +
+  2 shortComplexH0). The other 14 `groupCohomology.shortComplexH0` rows (multi-carrier, not sole-blocker) remain
+  counted debt. **HELD** unmerged to `main` until v4.36.0 on both repos. Next catalogue targets: `FiniteGrp.of`
+  (2 sole) and `groupCohomology` (2 sole / 8 in≤3) — each re-certified before sealing. See
+  [[implicit-reducible-lever-reach]], [[implicit-reducible-honest-seam]], [[freewin-build-is-arbiter]],
+  [[l0-actual-removal-landscape]].
+
 ---
 
 ## H. Decl-scoped `Fintype.ofFinite` — file-wide `attribute [local instance] Fintype.ofFinite` narrowed to the declarations that use it (branch `refactor/decl-scoped-fintype`, HELD for review, 2026-10-13)

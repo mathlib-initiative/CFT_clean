@@ -165,7 +165,7 @@ theorem invariantsQuotientIso_hom_comp_f :
   apply ModuleCat.hom_ext; apply LinearMap.ext; intro y; rfl
 
 -- blueprint.tex rem:finrec-inflation-lean (degree-0 inflation iso)
-set_option backward.isDefEq.respectTransparency false in
+attribute [local implicit_reducible] groupCohomology.shortComplexH0 in
 /-- **The degree-`0` inflation map is an isomorphism** (`rem:finrec-inflation-lean`):
 `inf B H 0 : H⁰(Γ/Δ, B^Δ) → H⁰(Γ, B)` is an iso, being — under the
 `groupCohomology.H0Iso` identifications — the invariants identification

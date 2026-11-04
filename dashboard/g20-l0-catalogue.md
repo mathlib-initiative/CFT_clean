@@ -124,7 +124,7 @@ stored-term oracle), `g20_rt_triage.py`, `scan_flag_seams.py`, and the §G21 har
 | `CharacterModule` | upstream `def` | **LEVER-WIN** | V2 red / V1 g 3877 jobs (DeflationForwardMorphismNTNat:193) |
 | `FiniteGrp.of` | upstream `def` | **LEVER-WIN** | **landed §G25** (2 sole sealed on #58); V2 red / V1 g 3894 jobs (CofinalLayerHomTNPos:491) + 3887 jobs (LayerHomTNPosPerU:469) |
 | `CategoryTheory.ihom` | upstream internal-hom `def` | **LEVER-WIN** | V2 red / V1 g 4606 jobs (TateLESDeltaRungOneSquare:149) |
-| `Rep.ihom` | upstream `def` | **LEVER-WIN** | §G20 Cycle-6 `hApp_nsmul` landed on #58; re-certified CofinalLayerHomTNNonposResidualPrimalMatch:402 (3971 jobs) |
+| `Rep.ihom` | upstream `def` | **LEVER-WIN** | §G20 Cycle-6 `hApp_nsmul` + **landed §G30** `ihom_apply_eq_self_of_apply_eq_one` CofinalLayerHomTNNonposResidualPrimalMatch:402 (V2 red / V1 g 3971j) |
 | `groupCohomology` | upstream `def` | **LEVER-WIN** | **landed §G26** (2 single-carrier sole sealed on #58); V2 red / V1 g 2490 jobs (ShapiroGlue:452 + :432) |
 | `groupCohomology.shortComplexH0` | upstream `def` | **LEVER-WIN** | V2 red / V1 g 3620 jobs (Inflation:173) |
 | `isoOfQuasiIsoAt`, `HomotopyEquiv.ofIso` | upstream `def`s (co-carriers) | **LEVER-WIN** | **landed §G28** as part of a 3-carrier seal with `groupCohomology` (ShapiroGlue:374, V2 red / V1 g 2490 jobs) |
@@ -201,7 +201,7 @@ pending a spot-cert.
 | `CharacterModule` | 5 | 7 | 11 | ✅ **LEVER-WIN** |
 | `CategoryTheory.ihom` | 5 | 5 | 41 | ✅ **LEVER-WIN** |
 | `groupCohomology.functor` | 4 | 8 | 16 | ✅ **NOT-CLEAN-SEAL** (proof over-solves) |
-| `Rep.ihom` | 2 | 2 | 41 | ✅ **LEVER-WIN** (CofinalLayerHomTNNonposResidualPrimalMatch:402, 3971 jobs) |
+| `Rep.ihom` | 2 | 2 | 41 | ✅ **LEVER-WIN** (**landed §G30** — `ihom_apply_eq_self_of_apply_eq_one` CofinalLayerHomTNNonposResidualPrimalMatch:402, V2 red / V1 g 3971j; §G20 Cycle-6 `hApp_nsmul` already landed) |
 | `FiniteGrp.of` | 2 | 2 | 8 | ✅ **LEVER-WIN** (landed §G25, both sole; 3894/3887 jobs) |
 | `groupCohomology.shortComplexH0` | 2 | 2 | 16 | ✅ **LEVER-WIN** (Inflation:173, 3620 jobs) |
 | `CategoryTheory.linearYoneda` | 2 | 10 | 52 | ✅ tested row **DEAD** (row-dependent; see §3) |

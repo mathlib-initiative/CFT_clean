@@ -31,7 +31,7 @@ multi-carrier in≤3 bundle rows sealed, all LEVER-WIN; **only 2 remain** counte
 `Representation.trivial` (landed §G29 — sole row + 3-carrier in≤3), `Representation.tprod` (landed §G29 — 2
 `[LinearMap.ofClass, Representation.tprod]` in≤3 rows; its *sole* row is NOT-CLEAN-SEAL, see §3), `LinearMap.ofClass`
 and `CategoryTheory.Functor.mapProjectiveResolution` (landed §G29 as co-carriers — plain `def`s, no upstream change needed),
-`Rep.ihom` (landed §G20 Cycle 6), `HomologicalComplex.single`, `Rep.barResolution` (landed §4 + §G27 multi-carrier).
+`Rep.ihom` (landed §G20 Cycle 6 + §G30 — `ihom_apply_eq_self_of_apply_eq_one` sole row), `HomologicalComplex.single`, `Rep.barResolution` (landed §4 + §G27 multi-carrier).
 The boundary is **plain `def` vs structure-projection**
 — only the latter (below) needs upstream help.
 
@@ -107,6 +107,18 @@ lever — local or upstream — helps; these need a genuinely different stored t
 reducibility ask. Recorded here only so they are not mistaken for projection cases. (Reducibility
 levers `implicit_reducible`/`local irreducible` cannot clear a DEFAULT-FAIL, see
 [[intrinsic-seam-keep-flag-in-source]].)
+
+**Pinned sites (§G30, `CofinalLayerHomTNNonposResidualPrimalMatch.lean`).** Of this module's four
+`respectTransparency` flags, one (`ihom_apply_eq_self_of_apply_eq_one` flag@391) was the `Rep.ihom` sole
+LEVER-WIN landed §G30; the other three stay as **counted debt**, each for a *build-certified* reason — and
+the §G30 investigation corrected two population-screen labels (the `default` field is a prediction, the
+**build is the arbiter**, [[freewin-build-is-arbiter]]):
+
+| decl | flag@ | build verdict | disposition |
+|---|---:|---|---|
+| `cofinalNonposHomSideLayerResidualPrimalMatch` | 1015 | **DEAD** (V2 flag-removed builds GREEN 3971j — not load-bearing) | left as counted debt per the operator *no-easy-removals* rule; population mislabelled it DEFAULT-FAIL, caught by V2-FIRST (the §G19 over-count trap) |
+| `cofinalNonposHomSideLayerResidualPrimalMatchPRE` | 641 | **V2 RED + V1 RED** (§G30c — load-bearing; `Rep.ihom` seal leaves `unsolved goals` @730) | counted debt — load-bearing but not single-carrier `Rep.ihom`-sealable (population DEFAULT-FAIL, ~95-carrier seam) |
+| `cofinalNonposHomSideLayerResidualPrimalMatchPOST` | 819 | **V2 RED + V1 RED** (§G30c — load-bearing; `Rep.ihom` seal leaves `unsolved goals` + type-mismatch @879/955) | counted debt — load-bearing but not single-carrier `Rep.ihom`-sealable (population DEFAULT-FAIL, ~75-carrier seam) |
 
 ---
 

@@ -8451,6 +8451,60 @@ strict 974→907, then the 15 seals −15 → 892.) ([[verify-debt-reduction-bef
 
 ---
 
+### G30. L0 per-carrier reshape #10 (`Rep.ihom` sole row in `CofinalLayerHomTNNonposResidualPrimalMatch`): — **1 honest seal LEVER-WIN; 3 non-targets build-classified (1 DEAD, 2 DEFAULT-FAIL) kept as debt**, `respectTransparency` 506→505, strict total 870→869 (on `debt/g20-build-certifiable` = PR #58, **HELD for v4.36.0**, 2026-11-05)
+
+- **The carrier (catalogue §5).** `Rep.ihom` (2 sole / 2 in≤3 / 41 total; upstream `def`). Its §G20 Cycle-6
+  `hApp_nsmul` seal already landed in a *different* module (ModuleCat / HomRepPrimeToPTorsion); this cycle lands the
+  **second** sole-blocker row, `ihom_apply_eq_self_of_apply_eq_one` (internal-hom triviality from factor triviality),
+  guarded by a `respectTransparency.types` flag. The module `CofinalLayerHomTNNonposResidualPrimalMatch.lean` has four
+  such flags; the other three are **not** lever targets (classified below), so this is a one-seal cycle.
+
+- **V2-FIRST gate (operator-run on `/tmp/g20scratch`, frozen substrate never mutated).** decl@ / flag@ are
+  frozen-substrate lines (worktree == frozen, byte-identical, confirmed by diff).
+
+  | module · decl | decl@ | flag@ | flag kind | carriers | V2 | V1 | verdict |
+  |---|---:|---:|---|---|---|---|---|
+  | `CofinalLayerHomTNNonposResidualPrimalMatch` · `ihom_apply_eq_self_of_apply_eq_one` | 402 | 391 | `.types` | `Rep.ihom` | **RED** | GREEN 3971j | **LEVER-WIN** |
+
+  V2 (flag removed, no seal) → **RED** (load-bearing); V1 (`attribute [local implicit_reducible] Rep.ihom in`) → **GREEN**.
+
+- **The other three flags — build-classified, kept as counted debt (maximum-effort investigation, `--assume` lead).**
+  The §G30 seamcheck `--assume Rep.ihom` incidentally cleared `cofinalNonposHomSideLayerResidualPrimalMatch` (decl@1059,
+  flag@1015) at the `.implicit` oracle even though the population screen labelled it `DEFAULT-FAIL`. The oracle is a
+  lead, not the arbiter, so I certified it: **V2 GREEN** (flag-removed builds 3971j) ⇒ it is a **DEAD easy-removal**, not
+  load-bearing — the population label was wrong for load-bearingness and V2-FIRST caught the §G19 over-count trap. Left
+  untouched as counted debt per the operator *no-easy-removals* rule (removal = hiding / a free −1 for zero insight). The
+  remaining two (`…PRE` decl@662 flag@641, `…POST` decl@840 flag@819) were **not** cleared by `--assume Rep.ihom`; §G30c
+  certified both **V2 RED** (load-bearing) **+ V1 RED** with a `Rep.ihom` seal (`unsolved goals` @730 / `unsolved goals`
+  + application-type-mismatch @879/955) — i.e. load-bearing and **not single-carrier `Rep.ihom`-sealable** (population
+  `DEFAULT-FAIL`, deeply-bundled ~75–95-carrier seams); kept as counted debt.
+
+- **Committed-bytes cert.** The sealed module's worktree bytes materialized into `/tmp/g20scratch` and built **GREEN
+  3971j**; diff vs frozen is exactly the one seal line @391; V0 symlink + olean restored. Binding arbiter per
+  [[implicit-reducible-honest-seam]].
+
+- **Seamcheck corroboration (`--repo /tmp/g20scratch`, `--cache none`, `--jobs 1`).** Baseline: `ihom_apply_eq_self_of_apply_eq_one`
+  `needs={Rep.ihom}` (`declared=True`, `default-ok`), fail_declared=4. `--assume Rep.ihom`: **TARGET CLEARED**,
+  fail_declared 4→2, **no relocation** (the second cleared row, `cofinalNonposHomSideLayerResidualPrimalMatch`, is the
+  DEAD flag@1015 above — an oracle side effect, not a new removal).
+
+- **Honesty + ledger.** The sealed decl is **Prop-valued**; decl-scoped seal → no downstream blast radius
+  (proof-irrelevance). Flag *sealed*, never deleted or `rfl`-cast. Mechanical gate (`generate.py` source scan):
+  `respectTransparency` **506→505** (−1 exactly), removable **490→489**, upstream-mirrored held 16, **strict total
+  870→869** ([[verify-debt-reduction-before-claiming]]). Build is the arbiter ([[implicit-reducible-honest-seam]],
+  [[freewin-build-is-arbiter]]).
+
+- **Disposition.** Tenth per-carrier reshape, committed directly onto `debt/g20-build-certifiable` (PR #58).
+  Cumulative genuine L0 reduction now **39** (1 `Rep.ihom` §G20 + 15 qtif + 5 CharacterModule + 3 ihom + 2 shortComplexH0 +
+  2 FiniteGrp.of + 2 groupCohomology + 2 `[groupCohomology, Rep.barResolution]` + 2 3-carrier `groupCohomology` rows +
+  1 `Representation.trivial` sole + 2 `[LinearMap.ofClass, Representation.tprod]` + 1
+  `[mapProjectiveResolution, Rep.barResolution, Representation.trivial]` + **1 `Rep.ihom` §G30**). The three non-target
+  flags stay as counted debt (1 DEAD + 2 DEFAULT-FAIL), pinned in `dashboard/upstream-suggestions.md` §4. **HELD** unmerged
+  to `main` until v4.36.0 on both repos. See [[implicit-reducible-lever-reach]], [[implicit-reducible-honest-seam]],
+  [[freewin-build-is-arbiter]], [[intrinsic-seam-keep-flag-in-source]].
+
+---
+
 ## H. Decl-scoped `Fintype.ofFinite` — file-wide `attribute [local instance] Fintype.ofFinite` narrowed to the declarations that use it (branch `refactor/decl-scoped-fintype`, HELD for review, 2026-10-13)
 
 A distinct upstream-prep campaign (debt-neutral, so no `roadmap.json` milestone — nothing moved in

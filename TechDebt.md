@@ -8110,9 +8110,49 @@ strict 974→907, then the 15 seals −15 → 892.) ([[verify-debt-reduction-bef
 - **Disposition.** Second per-carrier reshape, committed directly onto `debt/g20-build-certifiable` (PR #58) on top
   of the 2026-11-04 consolidation. Cumulative genuine L0 reduction now **21** (1 `Rep.ihom` §G20 Cycle 6 + 15 qtif
   §G21 + 5 CharacterModule §G22). The other 6 `CharacterModule` rows (in≤3 / multi-carrier, not sole-blocker) remain
-  counted debt. **HELD** unmerged to `main` until the Lean v4.36.0 bump on both repos. Next catalogue target:
-  `CategoryTheory.ihom` (5 sole / 41 total). See [[implicit-reducible-lever-reach]],
+  counted debt. **HELD** unmerged to `main` until the Lean v4.36.0 bump on both repos. Next catalogue target
+  landed as §G23 below. See [[implicit-reducible-lever-reach]],
   [[implicit-reducible-honest-seam]], [[l0-actual-removal-landscape]].
+
+### G23. L0 per-carrier reshape #3: `CategoryTheory.ihom` — **3 honest seals (of 5 catalogue "sole" rows; 2 were DEAD)**, `respectTransparency` 523→520, strict total 887→884 (on `debt/g20-build-certifiable` = PR #58, **HELD for v4.36.0**, 2026-11-04)
+
+- **The carrier (catalogue §5, rank-3).** `CategoryTheory.ihom` (Mathlib's internal-hom functor `def`, not a
+  structure projection) — catalogue listed **5 sole-blocker / 41 total**. All 5 "sole" rows are in the
+  `TateCohomology.Duality` / `TateCohomology.Nakayama.Duality` cluster.
+
+- **V2-FIRST gate found 2 of the 5 are DEAD, not lever-wins — a materially important re-measurement.** Full
+  per-site certification on `/tmp/g20scratch` (operator-run, frozen substrate never mutated):
+
+  | module | decl | line | V2 (no seal) | V1 (seal) | verdict |
+  |---|---|---:|---|---|---|
+  | `Duality/TateLESDeltaRungOneSquare` | `thetaOneDeltaLadderRung_lc` | 244 | **RED** | GREEN 4606j | **LEVER-WIN → sealed** |
+  | `Duality/TateLESDeltaRungOneSquare` | `thetaOneDeltaLadderRung` | 149 | **RED** | GREEN 4606j | **LEVER-WIN → sealed** |
+  | `Nakayama/Duality` | `evalPairing_map` | 135 | **RED** | GREEN 3009j | **LEVER-WIN → sealed** |
+  | `Duality/FiniteLayerCupTNAgreementPos` | `profiniteLayerCup_evalPairing_swapped_eq_nakayamaPairing` | 196 | **GREEN** | — | **DEAD (easy-removal) → skipped, out of scope** |
+  | `Nakayama/Duality` | `tateCup_delta_both_eval_step_shiftUp` (private) | 3458 | **GREEN** | — | **DEAD (easy-removal) → skipped, out of scope** |
+
+  The 2 DEAD rows build green with the flag simply removed (no seal needed): their `respectTransparency` flag is
+  **not load-bearing**. Per the binding rule "leave the easy removals", they are **neither sealed nor deleted** — the
+  flag stays in source as counted debt, surfaced here as a DEAD-easy-removal candidate. This reconfirms
+  [[freewin-build-is-arbiter]]: a `seamcheck .implicit` FAIL (the catalogue's "sole-blocker" signal) is **necessary
+  but not sufficient** for load-bearingness; the **V2 build is the arbiter**. The catalogue's per-carrier "sole"
+  counts are upper bounds on lever-wins until V2-certified.
+
+- **Corroboration (the 3 LEVER-WINs).** `seamcheck` baseline: all 3 FAIL at `.implicit` with
+  `needs=['CategoryTheory.ihom']` exactly, `declared=True`, `needs_ours=[]`. `--assume CategoryTheory.ihom`:
+  `fail_declared 12→7`, none of the 3 reappear → all PASS, **no relocation**. Positive control for the toolchain's
+  re-elaboration was established the same session (§G22) and each site's V2-RED independently demonstrates it.
+
+- **Honesty + ledger.** All 3 are **Prop-valued**; decl-scoped `[local implicit_reducible] CategoryTheory.ihom in`
+  seals → no downstream blast radius beyond the 2 edited modules (proof-irrelevance). Committed worktree bytes
+  re-built green against warm oleans (TateLESDeltaRungOneSquare 4606j with both seals; Nakayama/Duality 3009j).
+  Mechanical gate (`generate.py` source scan): `respectTransparency` **523→520** (−3 exactly), removable 507→504,
+  upstream-mirrored held 16, **strict total 887→884**. Build is the arbiter ([[implicit-reducible-honest-seam]]).
+
+- **Disposition.** Third per-carrier reshape, committed directly onto `debt/g20-build-certifiable` (PR #58).
+  Cumulative genuine L0 reduction now **24** (1 `Rep.ihom` + 15 qtif + 5 CharacterModule + 3 ihom). **HELD**
+  unmerged to `main` until v4.36.0 on both repos. See [[implicit-reducible-lever-reach]],
+  [[implicit-reducible-honest-seam]], [[freewin-build-is-arbiter]], [[l0-actual-removal-landscape]].
 
 ---
 

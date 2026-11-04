@@ -20,8 +20,9 @@ The §G21 breakthrough ([[implicit-reducible-lever-reach]]) is that `attribute [
 certified — **no Mathlib change required**. So the following are **not** upstream asks (filing them would
 be wrong); they are handled by the per-carrier reshape PRs on #58:
 
-`Rep.quotientToInvariantsFunctor` (landed, §G21), `CharacterModule` (landed, §G22), `CategoryTheory.ihom`,
-`Rep.ihom` (landed §G20 Cycle 6), `FiniteGrp.of`, `groupCohomology`, `groupCohomology.shortComplexH0`,
+`Rep.quotientToInvariantsFunctor` (landed, §G21), `CharacterModule` (landed, §G22), `CategoryTheory.ihom`
+(landed, §G23 — 3 sealed, 2 of the catalogue "sole" rows were DEAD easy-removals), `Rep.ihom` (landed §G20
+Cycle 6), `FiniteGrp.of`, `groupCohomology`, `groupCohomology.shortComplexH0`,
 `HomologicalComplex.single`, `Rep.barResolution`. The boundary is **plain `def` vs structure-projection**
 — only the latter (below) needs upstream help.
 

@@ -123,7 +123,7 @@ theorem evalPairing_hom_apply_tmul (A B : Rep ℤ G) (f : (Rep.ihom A).obj B) (a
     (evalPairing A B).hom (f ⊗ₜ[ℤ] a) = (show A.V →ₗ[ℤ] B.V from f) a :=
   rfl
 
-set_option backward.isDefEq.respectTransparency.types false in
+attribute [local implicit_reducible] CategoryTheory.ihom in
 omit [Finite G] in
 /-- **Naturality of the evaluation pairing in the coefficient.** For `g : X ⟶ Y`
 in `Rep ℤ G`, applying `Hom(A,-)` and pairing with `A` commutes with `g`:

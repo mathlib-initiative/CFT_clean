@@ -37,7 +37,12 @@ and `CategoryTheory.Functor.mapProjectiveResolution` (landed §G29 as co-carrier
 **both +§G31** co-carriers in 5/1 more multi-carrier Shapiro-descent rows),
 `Rep.ihom` (landed §G20 Cycle 6 + §G30 — `ihom_apply_eq_self_of_apply_eq_one` sole row), `HomologicalComplex.single`
 (landed §4 + **§G31** sole `groupHomologyIso_completeStandardRestricted_standardResolution_eq_homologyMap`),
-`Rep.barResolution` (landed §4 + §G27 multi-carrier + **§G31** sole `cochainsMap_unit_comp_shPhi` + 5 multi-carrier).
+`Rep.barResolution` (landed §4 + §G27 multi-carrier + **§G31** sole `cochainsMap_unit_comp_shPhi` + 5 multi-carrier),
+and — **§G32, the first sealable carrier found beyond the original 16** — the pair **`CategoryTheory.linearYoneda`**
+(`Mathlib/CategoryTheory/Linear/Yoneda.lean:38`) **`+ ChainComplex.linearYonedaObj`** (`Mathlib/CategoryTheory/Abelian/Ext.lean:56`),
+both plain upstream `def`s: 5 pure-pair `.types` rows sealed (CompatDeltaBothPosDiscStage2{NegFactor,NegFactorNegOne,Pass,PassNegOne},
+TateExplicit), V2 red / V1 g / committed-bytes cert g 3530j. (For these `.types` seals seamcheck `--assume` corroboration is
+partial — 2/4 cleared, the rest an `.implicit`-oracle blind spot — so the **committed-bytes build is the sole arbiter**, cf. [[implicit-reducible-honest-seam]].)
 The boundary is **plain `def` vs structure-projection**
 — only the latter (below) needs upstream help.
 
@@ -78,6 +83,14 @@ seal. Example cluster: `ResCupCompat` `profiniteCup_compat_res` &c. (§G20 RT-tr
 0/3; real block = reflexivity defeq). **Candidate upstream change:** stronger `@[simp]`/defeq normal
 form for the relevant category laws so the goal closes at reducible transparency without the flag — but
 this is diffuse and low-yield; likely stays counted debt. Pin the exact laws before proposing anything.
+
+**`CategoryTheory.eqToHom` / `Eq.mpr`-poisoned rows (§G32 frontier residue).** The §G32 re-screen found 2 row-clusters
+that carry the `[linearYoneda, linearYonedaObj]` sealable pair *plus* `eqToHom`/`Eq.mpr`: the 6-row
+`[eqToHom, linearYoneda, linearYonedaObj, Eq.mpr]` and the 5-row `[eqToHom, Eq.mpr]`. `CategoryTheory.eqToHom`
+(transport-along-equality morphism) and `Eq.mpr` (the propositional-equality eliminator) are not plain `def`s one can
+usefully tag — the real blocker is the same reflexivity/transport defeq as the `ResCupCompat` cluster above. These stay
+counted debt; the realistic ask is a stronger reducible normal form for `eqToHom` composites. Pin the exact sites before
+any upstream proposal.
 
 ---
 

@@ -133,7 +133,7 @@ private lemma homCochainComplex_d_hom₄ (A : Rep ℤ H) (i j : ℤ)
 end NegFactorAssembly
 
 open scoped Classical in
-set_option backward.isDefEq.respectTransparency.types false in
+attribute [local implicit_reducible] CategoryTheory.linearYoneda ChainComplex.linearYonedaObj in
 /-- **Finite-layer descent of the negative connecting factor (stage 2c crux,
 `N = 0` / norm-kernel).**  The layer-`W` class of the degree-`0` connecting cochain
 `b_conn` (`deflLayerClass … 0 b_conn hcb = homologyπ b_conn`) equals the

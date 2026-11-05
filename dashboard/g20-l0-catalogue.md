@@ -133,6 +133,8 @@ stored-term oracle), `g20_rt_triage.py`, `scan_flag_seams.py`, and the §G21 har
 | `Representation.tprod` | upstream `def` | **LEVER-WIN** (in≤3) | **landed §G29** — 2 in≤3 rows `[LinearMap.ofClass, Representation.tprod]` (DeflationCupProjectionNegOne:331 + NegSucc:471, V2 red / V1 g 3860j); sole row NOT-CLEAN-SEAL (below) |
 | `LinearMap.ofClass` | upstream `def` (co-carrier) | **LEVER-WIN** | **landed §G29** as co-carrier in the two `Representation.tprod` in≤3 seals; **+§G31** co-carrier in the 3-carrier `barChangeOfGroupComp_comm`@ShapiroGlue:581 seal (V2 red / V1 g 2490j) |
 | `CategoryTheory.Functor.mapProjectiveResolution` | upstream `def` (co-carrier) | **LEVER-WIN** | **landed §G29** as co-carrier in the 3-carrier `stepCRhsComm` seal (HomologyRestrictionShapiroDesc:2407, V2 red / V1 g 2513j); **+§G31** co-carrier in 5 `[mapProjectiveResolution, Rep.barResolution(, LinearMap.ofClass)]` rows (Desc:716/2032, ShapiroStdBarReshape:98, ShapiroStdChangeOfGroup:87, ShapiroGlue:581) |
+| `CategoryTheory.linearYoneda` | upstream `def`@`Linear/Yoneda.lean:38` | **LEVER-WIN** (pair) | **landed §G32** — **first sealable carrier beyond the original 16**; 5 pure `[linearYoneda, ChainComplex.linearYonedaObj]` `.types` rows, V2 red / V1 g 3020–3527j (CompatDeltaBothPosDiscStage2{NegFactor,NegFactorNegOne,Pass,PassNegOne}, TateExplicit:1269); committed-bytes cert g 3530j. One *other* row `@TateNegModel:706` is DEAD (§3). |
+| `ChainComplex.linearYonedaObj` | upstream `def`@`Abelian/Ext.lean:56` (co-carrier) | **LEVER-WIN** | **landed §G32** — paired with `linearYoneda` in all 5 seals |
 | 7-carrier bundle | our thin wrappers | **LEVER-WIN** | §G candidate #2 CompleteStandardComplexContractible (V2 red / V1 g) |
 | ladderMapF1/F3/F4, `residualNonposHomLayerCompatMor` | our `def`s | **LEVER-WIN** | `@[implicit_reducible]`-on-def, landed §G4+ |
 
@@ -206,7 +208,8 @@ pending a spot-cert.
 | `Rep.ihom` | 2 | 2 | 41 | ✅ **LEVER-WIN** (**landed §G30** — `ihom_apply_eq_self_of_apply_eq_one` CofinalLayerHomTNNonposResidualPrimalMatch:402, V2 red / V1 g 3971j; §G20 Cycle-6 `hApp_nsmul` already landed) |
 | `FiniteGrp.of` | 2 | 2 | 8 | ✅ **LEVER-WIN** (landed §G25, both sole; 3894/3887 jobs) |
 | `groupCohomology.shortComplexH0` | 2 | 2 | 16 | ✅ **LEVER-WIN** (Inflation:173, 3620 jobs) |
-| `CategoryTheory.linearYoneda` | 2 | 10 | 52 | ✅ tested row **DEAD** (row-dependent; see §3) |
+| `CategoryTheory.linearYoneda` | 2 | 10 | 52 | ✅ **LEVER-WIN** + row-dependent (**landed §G32** — 5 pure `[linearYoneda, ChainComplex.linearYonedaObj]` `.types` rows sealed, V2 red / V1 g 3020–3527j; one *other* row `@TateNegModel:706` is DEAD, see §3) |
+| `ChainComplex.linearYonedaObj` | 0 | 5 | ~10 | ✅ **LEVER-WIN** co-carrier (**landed §G32** — paired with `linearYoneda` in all 5 §G32 seals; plain `def`@`Mathlib/CategoryTheory/Abelian/Ext.lean:56`) |
 | `groupCohomology` | 2 | 8 | 61 | ✅ **LEVER-WIN** (landed §G26 2 single-carrier sole; +§G27/§G28 4 multi-carrier in≤3 rows sealed, 4-of-6 of the in≤3 family; only **2 remain** counted debt — extra carriers `groupCohomology.functor`/`tateComplexFunctor`) |
 | `HomologicalComplex.shortComplexFunctor` | 1 | 3 | 60 | projected UPSTREAM-BLOCKED (bundled functor field) |
 | `Representation.tprod` | 1 | 3 | 50 | ✅ **LEVER-WIN** (2 in≤3 sealed §G29, `[LinearMap.ofClass, Representation.tprod]`; **sole** row `botFwdCoeff_cochainCup` NOT-CLEAN-SEAL, over-solve) |

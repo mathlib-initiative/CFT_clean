@@ -8566,6 +8566,68 @@ strict 974→907, then the 15 seals −15 → 892.) ([[verify-debt-reduction-bef
 
 ---
 
+### G32. L0 per-carrier reshape #12 (first NEW sealable carrier beyond the 16 — the pair `CategoryTheory.linearYoneda` / `ChainComplex.linearYonedaObj`): — **5 honest seals LEVER-WIN across 5 modules; 0 DEAD**, `respectTransparency` 498→493, strict total 862→857 (on `debt/g20-build-certifiable` = PR #58, **HELD for v4.36.0**, 2026-11-05)
+
+- **The frontier (the needs⊆16 vein is dry — this opens a NEW carrier).** §G31 exhausted the 49 rows whose
+  `needs ⊆` the 16 certified-sealable carriers. Re-screening the remaining **379** declared-fail rows (frozen §G21
+  population) for the smallest non-blocked residue surfaced the pure signature **`[CategoryTheory.linearYoneda,
+  ChainComplex.linearYonedaObj]`** (5 rows). Its near-cousins are *poisoned* by a blocked co-carrier and stay debt:
+  the 6-row `[CategoryTheory.eqToHom, linearYoneda, linearYonedaObj, Eq.mpr]` and the 5-row `[eqToHom, Eq.mpr]`
+  carry `eqToHom`/`Eq.mpr` (category-law / reflexivity eliminator — upstream-suggestions §2, no carrier to seal).
+  Both pair carriers are plain upstream `def`s — `linearYoneda`@`Mathlib/CategoryTheory/Linear/Yoneda.lean:38`,
+  `ChainComplex.linearYonedaObj`@`Mathlib/CategoryTheory/Abelian/Ext.lean:56` — so `attribute [local
+  implicit_reducible] …` is **attr-eligible** ([[implicit-reducible-lever-reach]]). This is the **first sealable
+  carrier found outside the original 16** — the certified-sealable set is now **18**.
+
+- **V2-FIRST gate (operator-run, `/tmp/g20scratch`, frozen substrate byte-identical to worktree, confirmed by diff).**
+  All 5 flags are the `.types` (type-level) `respectTransparency` variant; carrier for every row is `[CategoryTheory.linearYoneda ChainComplex.linearYonedaObj]`.
+
+  | # | module · decl (`.types` flag) | decl@ | flag@ | V2 | V1 | verdict |
+  |---|---|---:|---:|---|---|---|
+  | 1 | `CompatDeltaBothPosDiscStage2NegFactorNegOne` · `negConn_layer_eq_tateδ_negOne` | 155 | 136 | **RED** | GREEN 3527j | **LEVER-WIN** |
+  | 2 | `CompatDeltaBothPosDiscStage2NegFactor` · `negConn_layer_eq_tateδ` | 221 | 201 | **RED** | GREEN 3524j | **LEVER-WIN** |
+  | 3 | `CompatDeltaBothPosDiscStage2Pass` · `profiniteCup_delta_both_posDisc_neg_stage2a` | 719 | 709 | **RED** | GREEN 3488j | **LEVER-WIN** |
+  | 4 | `CompatDeltaBothPosDiscStage2PassNegOne` · `profiniteCup_delta_both_posDisc_neg_stage2a_negOne` | 381 | 369 | **RED** | GREEN 3493j | **LEVER-WIN** |
+  | 5 | `TateExplicit` · `cochainCup_Dstd_negTwo_one_iCycles_apply` | 1269 | 1252 | **RED** | GREEN 3020j | **LEVER-WIN** |
+
+  V2 (flag removed, no seal) → **RED** = load-bearing. The V2 failure signature is uniform and diagnostic:
+  `Tactic rewrite failed: Did not find an occurrence of the pattern` / `Application type mismatch` — removing the
+  `.types` flag changes a *type-level* defeq so a downstream `rewrite` can no longer match its pattern; the seal
+  (both defs reducible) restores the match. V1 is clean GREEN (no `No goals` over-solve), so these are genuine
+  transparency levers, not NOT-CLEAN-SEALs.
+
+- **Committed-bytes cert (binding arbiter).** All 5 LEVER-WIN seals applied to the worktree (line-targeted 1:1 swap,
+  indent preserved, content-asserted via `g21_makevariant.py` v1); all 5 files' worktree bytes materialized into
+  `/tmp/g20scratch` and built together **GREEN 3530j**; V0 symlinks + oleans restored. Worktree-vs-frozen diff is
+  exactly the 5 seal lines (5 files, +5/−5). Arbiter per [[implicit-reducible-honest-seam]].
+
+- **Seamcheck corroboration (`--repo /tmp/g20scratch`, `--cache none`, `--jobs 1`) — MIXED, a documented oracle
+  blind spot.** Per sealed module, baseline vs `--assume CategoryTheory.linearYoneda,ChainComplex.linearYonedaObj`:
+  modules 3 & 4 **CLEARED** their target (fail_declared 4→3 / 3→2); modules 1 & 2 **did NOT** clear
+  (`CLEARED: False`) even though V2 is red and the committed-bytes build is green; **NO RELOCATION** in every module
+  (0 `WARNING`). All 5 flags are `.types`, yet only some clear — so this is a **per-row `.implicit`-oracle blind
+  spot**, not a clean `.types`-wide rule: `--assume` statically assumes the two named defs reducible but cannot
+  perform the transitive unfold the real elaborator does for rows 1 & 2. This is exactly the
+  [[implicit-reducible-honest-seam]] situation — seamcheck `declared:false` is a BLIND SPOT, not hiding; the
+  **committed-bytes build is the arbiter** ([[exact-tail-needs-seamcheck]] lead-not-arbiter), and it is GREEN with
+  V2 red + no relocation for all 5. (TateExplicit's seamcheck re-elaboration is long-running; its committed-bytes
+  build is green and it is V2-red — landed on the arbiter, seamcheck corroboration for it is non-blocking.)
+
+- **Honesty + ledger.** All 5 sealed decls are theorems (Prop-valued) → decl-scoped seals, no downstream blast
+  radius (proof-irrelevance). Flags *sealed*, never deleted or `rfl`-cast. Mechanical gate (`generate.py` source
+  scan): `respectTransparency` **498→493** (−5 exactly), removable **482→477**, upstream-mirrored held 16, **strict
+  total 862→857**, files 228→226 ([[verify-debt-reduction-before-claiming]]). Build is the arbiter
+  ([[implicit-reducible-honest-seam]], [[freewin-build-is-arbiter]]).
+
+- **Disposition.** Twelfth per-carrier reshape (a 5-seal batch), the **first to open a sealable carrier beyond the
+  original 16** (`[linearYoneda, linearYonedaObj]`, certified-sealable set now 18), committed directly onto
+  `debt/g20-build-certifiable` (PR #58). Cumulative genuine L0 reduction now **51** (46 at §G31 + 5). The poisoned
+  cousins (`eqToHom`/`Eq.mpr`) stay as counted debt, pinned in upstream-suggestions §2. **HELD** unmerged to `main`
+  until v4.36.0 on both repos. See [[implicit-reducible-lever-reach]], [[implicit-reducible-honest-seam]],
+  [[exact-tail-needs-seamcheck]], [[l0-actual-removal-landscape]].
+
+---
+
 ## H. Decl-scoped `Fintype.ofFinite` — file-wide `attribute [local instance] Fintype.ofFinite` narrowed to the declarations that use it (branch `refactor/decl-scoped-fintype`, HELD for review, 2026-10-13)
 
 A distinct upstream-prep campaign (debt-neutral, so no `roadmap.json` milestone — nothing moved in

@@ -1249,7 +1249,7 @@ theorem cochainCup_Dstd_negTwo_one_apply_gen [DecidableEq G] (A B C : Rep k G)
   refine Finset.sum_congr rfl (fun t _ => ?_)
   rw [Representation.IntertwiningMap.tensor_apply]
 
-set_option backward.isDefEq.respectTransparency.types false in
+attribute [local implicit_reducible] CategoryTheory.linearYoneda ChainComplex.linearYonedaObj in
 /-- **(-2,1) canonical-diagonal cup cochain value — block (C), the assembly**
 (deliverable of `cup-13-5-2-3-2-2-3-1-2-1-1-3-1-3-2-1-3`).  For the CANONICAL
 diagonal approximation `Dstd`, the underlying degree-`(-1)` cup cochain

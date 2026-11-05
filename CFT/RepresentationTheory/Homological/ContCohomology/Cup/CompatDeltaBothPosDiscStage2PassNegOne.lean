@@ -366,7 +366,7 @@ def Stage2aOutputNegOne
 
 open scoped Classical in
 -- BUMP: A.1 `homCochainComplex` `linearYonedaObj` carrier seam (BUMP.md A.1 translation 5).
-set_option backward.isDefEq.respectTransparency.types false in
+attribute [local implicit_reducible] CategoryTheory.linearYoneda ChainComplex.linearYonedaObj in
 /-- **Route-(1) final assembly, stage 2a — degree `-1` (`N = 0`) twin.**  Passing
 the stage-1 level-`W` `DeflLayerBothChainIdentityNegOne` cochain identity to
 layer-`W` `tateCohomology` classes yields, for the same open normal `W`, the

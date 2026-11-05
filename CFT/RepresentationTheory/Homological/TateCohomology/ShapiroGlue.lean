@@ -571,7 +571,7 @@ lemma barChangeOfGroupComp_apply (H : Subgroup G) (i : ℕ) (c : Fin i → ↥H)
     MonoidAlgebra.smul_single, smul_eq_mul, mul_one]
 
 open Finsupp in
-set_option backward.isDefEq.respectTransparency false in
+attribute [local implicit_reducible] CategoryTheory.Functor.mapProjectiveResolution LinearMap.ofClass Rep.barResolution in
 /-- **Commutativity of the change-of-group components with the bar differential.**
 This is the naturality of the bar differential formula (`Rep.barComplex.d_single`)
 under the monoid hom `H.subtype`: `H.subtype` is multiplicative (so commutes with

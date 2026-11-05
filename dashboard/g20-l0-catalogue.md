@@ -131,8 +131,8 @@ stored-term oracle), `g20_rt_triage.py`, `scan_flag_seams.py`, and the §G21 har
 | `HomologicalComplex.homologyMapIso` | upstream `def` (co-carrier) | **LEVER-WIN** | **landed §G28** as part of a 3-carrier seal with `groupCohomology`+`Rep.barResolution` (TateResCorBridge:129, V2 red / V1 g 2573 jobs) |
 | `Representation.trivial` | upstream `def` | **LEVER-WIN** | **landed §G29** — sole `indTraceCoinv_mk_indVMk` (HomologyMackeyCoinvariantsBaseChar:223, V2 red / V1 g 3281j) + 3-carrier in≤3 `stepCRhsComm` |
 | `Representation.tprod` | upstream `def` | **LEVER-WIN** (in≤3) | **landed §G29** — 2 in≤3 rows `[LinearMap.ofClass, Representation.tprod]` (DeflationCupProjectionNegOne:331 + NegSucc:471, V2 red / V1 g 3860j); sole row NOT-CLEAN-SEAL (below) |
-| `LinearMap.ofClass` | upstream `def` (co-carrier) | **LEVER-WIN** | **landed §G29** as co-carrier in the two `Representation.tprod` in≤3 seals |
-| `CategoryTheory.Functor.mapProjectiveResolution` | upstream `def` (co-carrier) | **LEVER-WIN** | **landed §G29** as co-carrier in the 3-carrier `stepCRhsComm` seal (HomologyRestrictionShapiroDesc:2407, V2 red / V1 g 2513j) |
+| `LinearMap.ofClass` | upstream `def` (co-carrier) | **LEVER-WIN** | **landed §G29** as co-carrier in the two `Representation.tprod` in≤3 seals; **+§G31** co-carrier in the 3-carrier `barChangeOfGroupComp_comm`@ShapiroGlue:581 seal (V2 red / V1 g 2490j) |
+| `CategoryTheory.Functor.mapProjectiveResolution` | upstream `def` (co-carrier) | **LEVER-WIN** | **landed §G29** as co-carrier in the 3-carrier `stepCRhsComm` seal (HomologyRestrictionShapiroDesc:2407, V2 red / V1 g 2513j); **+§G31** co-carrier in 5 `[mapProjectiveResolution, Rep.barResolution(, LinearMap.ofClass)]` rows (Desc:716/2032, ShapiroStdBarReshape:98, ShapiroStdChangeOfGroup:87, ShapiroGlue:581) |
 | 7-carrier bundle | our thin wrappers | **LEVER-WIN** | §G candidate #2 CompleteStandardComplexContractible (V2 red / V1 g) |
 | ladderMapF1/F3/F4, `residualNonposHomLayerCompatMor` | our `def`s | **LEVER-WIN** | `@[implicit_reducible]`-on-def, landed §G4+ |
 
@@ -146,6 +146,8 @@ stored-term oracle), `g20_rt_triage.py`, `scan_flag_seams.py`, and the §G21 har
 | `linearYoneda@TateNegModel:706` | V2 green — flag not load-bearing | DEAD (easy-removal) |
 | ResCupCompat `profiniteCup_compat_res` &c. | `comp_id`/`Eq.refl` category-law; `--assume` still FAIL | UPSTREAM-BLOCKED |
 | `ladderMapF2` (GeneralBijectivityNonposPrimaryRows) | flags are on a *different* def and DEAD | DEAD |
+| `profiniteLayerCup_evalPairing_swapped_eq_nakayamaPairing@FiniteLayerCupTNAgreementPos:196` (`CategoryTheory.ihom` carrier) | V2 green 4313j — flag not load-bearing, even though `CategoryTheory.ihom` *is* a sealable carrier (row-dependent, cf. §G19) | DEAD (easy-removal, §G31) |
+| `tateCup_delta_both_eval_step_shiftUp@Duality:3458` (`CategoryTheory.ihom` carrier, `.types` flag) | V2 green 3009j — flag not load-bearing (row-dependent) | DEAD (easy-removal, §G31) |
 
 **The genuinely-unreachable set:** structure projections (`.X`/`.d`/`.hom`/`.op` fields, e.g.
 `HomologicalComplex.op`, `Functor.mapHomologicalComplex`, `MonoidalClosed.pre`, `ConcreteCategory.hom`,
@@ -210,8 +212,8 @@ pending a spot-cert.
 | `Representation.tprod` | 1 | 3 | 50 | ✅ **LEVER-WIN** (2 in≤3 sealed §G29, `[LinearMap.ofClass, Representation.tprod]`; **sole** row `botFwdCoeff_cochainCup` NOT-CLEAN-SEAL, over-solve) |
 | `Representation.trivial` | 1 | 2 | 30 | ✅ **LEVER-WIN** (landed §G29 — sole `indTraceCoinv_mk_indVMk` + 1 in≤3 `stepCRhsComm`) |
 | `groupHomology.functor` | 1 | 5 | 14 | projected NOT-CLEAN-SEAL (mirror of groupCohomology.functor) |
-| `HomologicalComplex.single` | 1 | 3 | 14 | ✅ LEVER-WIN (already landed, §4) |
-| `Rep.barResolution` | 1 | 15 | 37 | ✅ LEVER-WIN (already landed §4; +§G27, 2 multi-carrier rows jointly with `groupCohomology`) |
+| `HomologicalComplex.single` | 1 | 3 | 14 | ✅ LEVER-WIN (already landed, §4; +§G31 sole row `groupHomologyIso_completeStandardRestricted_standardResolution_eq_homologyMap`@HomologyRestrictionShapiroStandardBridge:106, V2 red / V1 g 2528j) |
+| `Rep.barResolution` | 1 | 15 | 37 | ✅ LEVER-WIN (already landed §4; +§G27, 2 multi-carrier rows jointly with `groupCohomology`; +§G31 sole row `cochainsMap_unit_comp_shPhi`@ShapiroUnitBridge:113 + co-carrier in 5 multi-carrier §G31 rows) |
 
 Reading: the top three certified carriers (`quotientToInvariantsFunctor` + `CharacterModule` +
 `ihom`) alone account for **25 sole-blocker rows / 110 total candidate rows**. That is the bulk of the

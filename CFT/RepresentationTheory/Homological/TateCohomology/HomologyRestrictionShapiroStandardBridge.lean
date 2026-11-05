@@ -85,7 +85,7 @@ noncomputable abbrev completeStandardRestrictedComparisonMapDegOne :
     ((((Rep.coinvariantsTensor k ↥K).obj (Rep.res K.subtype A)).mapHomologicalComplex
         (ComplexShape.down ℕ)).map (completeStandardRestrictedComparison K)) 1
 
-set_option backward.isDefEq.respectTransparency false in
+attribute [local implicit_reducible] HomologicalComplex.single in
 omit [Finite G] [Finite ↥K] in
 /-- **Degree-1 restricted-complete-standard vs intrinsic-standard agreement on
 `H₁(K, C)` (categorical form).**

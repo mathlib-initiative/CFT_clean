@@ -21,7 +21,10 @@ certified — **no Mathlib change required**. So the following are **not** upstr
 be wrong); they are handled by the per-carrier reshape PRs on #58:
 
 `Rep.quotientToInvariantsFunctor` (landed, §G21), `CharacterModule` (landed, §G22), `CategoryTheory.ihom`
-(landed, §G23 — 3 sealed, 2 of the catalogue "sole" rows were DEAD easy-removals),
+(landed, §G23 — 3 sealed, 2 of the catalogue "sole" rows were DEAD easy-removals; **§G31** certified 2 *more*
+`CategoryTheory.ihom`-carrier rows **DEAD** — `profiniteLayerCup_evalPairing_swapped_eq_nakayamaPairing`@FiniteLayerCupTNAgreementPos:196
+and `tateCup_delta_both_eval_step_shiftUp`@Duality:3458 — V2 green, flag not load-bearing, **no upstream change
+needed**, left as counted debt per *no-easy-removals*; row-dependent even though the carrier is sealable, cf. §G19),
 `groupCohomology.shortComplexH0` (landed, §G24 — 2 sealed, both sole rows LEVER-WIN),
 `FiniteGrp.of` (landed, §G25 — 2 sealed, both sole rows LEVER-WIN, plain bundled-category constructor),
 `groupCohomology` (landed §G26 single-carrier + §G27/§G28 multi-carrier — 2 single-carrier sole rows + 4 of its 6
@@ -30,8 +33,11 @@ multi-carrier in≤3 bundle rows sealed, all LEVER-WIN; **only 2 remain** counte
 (landed §G28 as co-carriers in 3-carrier seals — all plain `def`s, sealable, no upstream change needed),
 `Representation.trivial` (landed §G29 — sole row + 3-carrier in≤3), `Representation.tprod` (landed §G29 — 2
 `[LinearMap.ofClass, Representation.tprod]` in≤3 rows; its *sole* row is NOT-CLEAN-SEAL, see §3), `LinearMap.ofClass`
-and `CategoryTheory.Functor.mapProjectiveResolution` (landed §G29 as co-carriers — plain `def`s, no upstream change needed),
-`Rep.ihom` (landed §G20 Cycle 6 + §G30 — `ihom_apply_eq_self_of_apply_eq_one` sole row), `HomologicalComplex.single`, `Rep.barResolution` (landed §4 + §G27 multi-carrier).
+and `CategoryTheory.Functor.mapProjectiveResolution` (landed §G29 as co-carriers — plain `def`s, no upstream change needed;
+**both +§G31** co-carriers in 5/1 more multi-carrier Shapiro-descent rows),
+`Rep.ihom` (landed §G20 Cycle 6 + §G30 — `ihom_apply_eq_self_of_apply_eq_one` sole row), `HomologicalComplex.single`
+(landed §4 + **§G31** sole `groupHomologyIso_completeStandardRestricted_standardResolution_eq_homologyMap`),
+`Rep.barResolution` (landed §4 + §G27 multi-carrier + **§G31** sole `cochainsMap_unit_comp_shPhi` + 5 multi-carrier).
 The boundary is **plain `def` vs structure-projection**
 — only the latter (below) needs upstream help.
 

@@ -703,7 +703,7 @@ attribute [implicit_reducible] barFreeMapφ barMapφ
   freeMapφ_single_single φ i x g r
 
 set_option backward.isDefEq.respectTransparency.instanceSearchTypes false in
-set_option backward.isDefEq.respectTransparency false in
+attribute [local implicit_reducible] CategoryTheory.Functor.mapProjectiveResolution Rep.barResolution in
 /-- **`D` is the `coinvariantsTensor` image of `(coeff, barMapφ)`, on generators.**
 
 The degreewise map `(D φ ψ hψ coeff).f i` acts on a coinvariants generator `⟦a ⊗ₜ b⟧`
@@ -2020,7 +2020,7 @@ variable {G₁ G₂ : Type u} [Group G₁] [Group G₂]
   (hψ : S₂.subtype.comp ψ = φ.comp S₁.subtype)
   {A₁ : Rep.{u} k S₁} {A₂ : Rep.{u} k S₂} (coeff : A₁ ⟶ Rep.res ψ A₂)
 
-set_option backward.isDefEq.respectTransparency false in
+attribute [local implicit_reducible] CategoryTheory.Functor.mapProjectiveResolution Rep.barResolution in
 /-- **DELIVERABLE 3(a): `D` is the generic `coinvChangeMap` of `barMapφ`.**
 
 The res-based cross-group normal-form chain map `D` is exactly the generic change-of-group

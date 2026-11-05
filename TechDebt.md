@@ -8505,6 +8505,67 @@ strict 974→907, then the 15 seals −15 → 892.) ([[verify-debt-reduction-bef
 
 ---
 
+### G31. L0 per-carrier reshape #11 (worktree-aware frontier batch, carriers `HomologicalComplex.single` / `Rep.barResolution` / `CategoryTheory.Functor.mapProjectiveResolution` / `LinearMap.ofClass`): — **7 honest seals LEVER-WIN across 6 modules; 2 non-targets certified DEAD and kept as debt**, `respectTransparency` 505→498, strict total 869→862 (on `debt/g20-build-certifiable` = PR #58, **HELD for v4.36.0**, 2026-11-05)
+
+- **The frontier (worktree-aware).** Re-screened the frozen §G21 population (49 candidate rows whose `needs ⊆` the
+  16 certified-sealable carriers) against the *current worktree* flags: 36 already landed, 3 not-found, **10 unlanded**;
+  minus 1 greenlight-pending (`botFwdCoeff_cochainCup`, §G29 NOT-CLEAN-SEAL, upstream-suggestions §3b) = **9 new
+  certifiable candidates**. All 9 batch-certified V2-FIRST on `/tmp/g20scratch` (frozen substrate, never mutated):
+  **7 LEVER-WIN + 2 DEAD**.
+
+- **V2-FIRST gate (operator-run, `/tmp/g20scratch`).** decl@ / flag@ are frozen-substrate lines (worktree == frozen,
+  byte-identical, confirmed by diff); all flags plain `respectTransparency` unless noted.
+
+  | # | module · decl | decl@ | flag@ | carriers | V2 | V1 | verdict |
+  |---|---|---:|---:|---|---|---|---|
+  | 1 | `FiniteLayerCupTNAgreementPos` · `profiniteLayerCup_evalPairing_swapped_eq_nakayamaPairing` | 196 | 174 | `CategoryTheory.ihom` | **GREEN** | — | **DEAD** |
+  | 2 | `HomologyRestrictionShapiroStandardBridge` · `groupHomologyIso_completeStandardRestricted_standardResolution_eq_homologyMap` | 106 | 88 | `HomologicalComplex.single` | **RED** | GREEN 2528j | **LEVER-WIN** |
+  | 3 | `Duality` · `tateCup_delta_both_eval_step_shiftUp` (`.types`) | 3458 | 3450 | `CategoryTheory.ihom` | **GREEN** | — | **DEAD** |
+  | 4 | `ShapiroUnitBridge` · `cochainsMap_unit_comp_shPhi` | 113 | 106 | `Rep.barResolution` | **RED** | GREEN 2491j | **LEVER-WIN** |
+  | 5 | `HomologyRestrictionShapiroDesc` · `D_eq_coinvChangeMap` | 2032 | 2023 | `[mapProjectiveResolution, Rep.barResolution]` | **RED** | GREEN 2513j | **LEVER-WIN** |
+  | 6 | `HomologyRestrictionShapiroDesc` · `D_eq_coinvariantsTensor_barMapφ_mk` | 716 | 706 | `[mapProjectiveResolution, Rep.barResolution]` | **RED** | GREEN 2513j | **LEVER-WIN** |
+  | 7 | `ShapiroStdBarReshape` · `stdChange_comp_res_isoStd_hom` | 98 | 92 | `[mapProjectiveResolution, Rep.barResolution]` | **RED** | GREEN 2566j | **LEVER-WIN** |
+  | 8 | `ShapiroStdChangeOfGroup` · `stdChangeOfGroupChainMap_f_zero` | 87 | 84 | `[mapProjectiveResolution, Rep.barResolution]` | **RED** | GREEN 2537j | **LEVER-WIN** |
+  | 9 | `ShapiroGlue` · `barChangeOfGroupComp_comm` | 581 | 574 | `[mapProjectiveResolution, LinearMap.ofClass, Rep.barResolution]` | **RED** | GREEN 2490j | **LEVER-WIN** |
+
+  V2 (flag removed, no seal) → **RED** = load-bearing (seal lands); **GREEN** = DEAD (flag not load-bearing).
+  V1 = `attribute [local implicit_reducible] <carriers> in`.
+
+- **The 2 DEAD — certified, kept as counted debt (`no-easy-removals`).** Rows 1 & 3 are `CategoryTheory.ihom`-carrier
+  flags whose V2 (flag-removed, no seal) builds **GREEN** (4313j / 3009j) ⇒ the flag is **not load-bearing** — a DEAD
+  easy-removal. `CategoryTheory.ihom` *is* a certified-sealable carrier (§G23), so this is **row-dependent**, not a
+  carrier verdict (cf. the §G19 over-count lesson). Left untouched in source as counted debt (removal = hiding / a free
+  −1 for zero insight); pinned in `dashboard/g20-l0-catalogue.md` §3 and `dashboard/upstream-suggestions.md` §0 as
+  **no upstream change needed**.
+
+- **Committed-bytes cert (binding arbiter).** The 7 LEVER-WIN seals applied to the worktree (line-targeted 1:1 swap,
+  indent preserved, content-asserted); all 6 sealed modules' worktree bytes materialized into `/tmp/g20scratch` and built
+  together **GREEN 2575j**; V0 symlinks + oleans restored. The worktree-vs-frozen diff is exactly the seal lines (plus
+  prior landed seals in `HomologyRestrictionShapiroDesc` — 1 `Representation.trivial`-bundle §G29 — and `ShapiroGlue` —
+  4 `groupCohomology`-family §G26–G28). Arbiter per [[implicit-reducible-honest-seam]].
+
+- **Seamcheck corroboration (`--repo /tmp/g20scratch`, `--cache none`, `--jobs 1`).** Per sealed module, baseline vs
+  `--assume <carriers>`: **all 7 target decls CLEARED** (6 modules; Desc's two targets both cleared under one
+  `--assume`), **no relocation** in any module (0 `WARNING`). Confirms each seal clears its target at the `.implicit`
+  oracle without displacing the blocker elsewhere — corroborating the committed-bytes build (which remains the arbiter,
+  §G30 lead-not-arbiter lesson).
+
+- **Honesty + ledger.** All 7 sealed decls are theorems/lemmas (Prop-valued) → decl-scoped seals, no downstream blast
+  radius (proof-irrelevance). Flags *sealed*, never deleted or `rfl`-cast. Mechanical gate (`generate.py` source scan):
+  `respectTransparency` **505→498** (−7 exactly), removable **489→482**, upstream-mirrored held 16, **strict total
+  869→862**, files 229→228 ([[verify-debt-reduction-before-claiming]]). Build is the arbiter
+  ([[implicit-reducible-honest-seam]], [[freewin-build-is-arbiter]]).
+
+- **Disposition.** Eleventh per-carrier reshape (a 7-seal batch), committed directly onto `debt/g20-build-certifiable`
+  (PR #58). Cumulative genuine L0 reduction now **46** (39 at §G30 + 7: 1 `HomologicalComplex.single` sole + 1
+  `Rep.barResolution` sole + 4 `[mapProjectiveResolution, Rep.barResolution]` + 1 `[mapProjectiveResolution,
+  LinearMap.ofClass, Rep.barResolution]`). The 2 DEAD stay as counted debt, pinned in the catalogue §3 and
+  upstream-suggestions §0. **HELD** unmerged to `main` until v4.36.0 on both repos. See
+  [[implicit-reducible-lever-reach]], [[implicit-reducible-honest-seam]], [[freewin-build-is-arbiter]],
+  [[l0-actual-removal-landscape]].
+
+---
+
 ## H. Decl-scoped `Fintype.ofFinite` — file-wide `attribute [local instance] Fintype.ofFinite` narrowed to the declarations that use it (branch `refactor/decl-scoped-fintype`, HELD for review, 2026-10-13)
 
 A distinct upstream-prep campaign (debt-neutral, so no `roadmap.json` milestone — nothing moved in

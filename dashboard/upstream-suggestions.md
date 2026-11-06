@@ -32,12 +32,16 @@ multi-carrier in≤3 bundle rows sealed, all LEVER-WIN; **only 2 remain** counte
 / `tateComplexFunctor`-touching ones), `isoOfQuasiIsoAt`, `HomotopyEquiv.ofIso`, `HomologicalComplex.homologyMapIso`
 (landed §G28 as co-carriers in 3-carrier seals — all plain `def`s, sealable, no upstream change needed),
 `Representation.trivial` (landed §G29 — sole row + 3-carrier in≤3), `Representation.tprod` (landed §G29 — 2
-`[LinearMap.ofClass, Representation.tprod]` in≤3 rows; its *sole* row is NOT-CLEAN-SEAL, see §3), `LinearMap.ofClass`
+`[LinearMap.ofClass, Representation.tprod]` in≤3 rows; its *sole* row is NOT-CLEAN-SEAL, see §3; **+§G35** the
+single-carrier sole row `tateCup_res_bottomBridge`@ResCupCompat:245 — a *different* row, LEVER-WIN, V2 red / V1 green),
+`LinearMap.ofClass`
 and `CategoryTheory.Functor.mapProjectiveResolution` (landed §G29 as co-carriers — plain `def`s, no upstream change needed;
 **both +§G31** co-carriers in 5/1 more multi-carrier Shapiro-descent rows),
 `Rep.ihom` (landed §G20 Cycle 6 + §G30 — `ihom_apply_eq_self_of_apply_eq_one` sole row), `HomologicalComplex.single`
 (landed §4 + **§G31** sole `groupHomologyIso_completeStandardRestricted_standardResolution_eq_homologyMap`),
-`Rep.barResolution` (landed §4 + §G27 multi-carrier + **§G31** sole `cochainsMap_unit_comp_shPhi` + 5 multi-carrier),
+`Rep.barResolution` (landed §4 + §G27 multi-carrier + **§G31** sole `cochainsMap_unit_comp_shPhi` + 5 multi-carrier
++ **§G35** 2 single-carrier sole rows `groupHomologyIso_barResolution_inv`@HomologyBarResolutionBridge:85 and
+`H0Iso_hom_eq_groupHomologyIso`@:201, both LEVER-WIN),
 and — **§G32, the first sealable carrier found beyond the original 16** — the pair **`CategoryTheory.linearYoneda`**
 (`Mathlib/CategoryTheory/Linear/Yoneda.lean:38`) **`+ ChainComplex.linearYonedaObj`** (`Mathlib/CategoryTheory/Abelian/Ext.lean:56`),
 both plain upstream `def`s: 5 pure-pair `.types` rows sealed (CompatDeltaBothPosDiscStage2{NegFactor,NegFactorNegOne,Pass,PassNegOne},

@@ -218,7 +218,7 @@ theorem tateComposite_eq_isoGC_layerRes (M : Rep k G) (H : Subgroup G)
   conv_rhs => rw [← Category.assoc]
   exact (Iso.eq_comp_inv _).mpr hmain
 
-set_option backward.isDefEq.respectTransparency.types false in
+attribute [local implicit_reducible] Representation.tprod in
 omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
 /-- **Res-side bottom-cup coefficient bridge (mirror of `tateCup_bottomBridge_B2`).**
 

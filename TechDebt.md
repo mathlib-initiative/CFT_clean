@@ -8742,6 +8742,43 @@ Tate-functor signatures** — sealable with one dominant carrier triple. This ca
   greenlight**. See [[implicit-reducible-lever-reach]], [[implicit-reducible-honest-seam]],
   [[freewin-build-is-arbiter]], [[seamcheck-tracked-json]].
 
+### G35. Post-`#45589` lever campaign, second increment (v4.36): `Rep.barResolution` + `Representation.tprod` single-carrier veins — **3 `respectTransparency` flags retired, build-certified (481 → 478; strict total 844 → 841); full build green 10654 jobs, 0 sorries** (on `debt/g20-build-certifiable` = PR #58, **HELD**, 2026-11-07)
+
+Continuation of the standing task ("keep attacking L0 goals at maximum effort"). After the §G34
+Tate-functor vein, a carrier-frequency re-scan of the v4.36 frontier surfaced two more sealable
+single-carrier veins that the #45589 bump exposed: `Rep.barResolution` (a plain upstream `def`, already
+a landed §G31/§G27 co-carrier) and `Representation.tprod` (plain upstream `def`, landed §G29 as a co-carrier —
+but here its *own* sole-ish row, distinct from the §3b `botFwdCoeff_cochainCup` NOT-CLEAN-SEAL row).
+
+- **The levers.** `attribute [local implicit_reducible] Rep.barResolution in` (single-carrier, 2 rows) and
+  `attribute [local implicit_reducible] Representation.tprod in` (single-carrier, 1 row). Both plain upstream
+  `def`s, attr-eligible.
+- **Method — V2-FIRST per row, build is the arbiter** ([[verify-debt-reduction-before-claiming]]). Same
+  V0/V2/V1 protocol as §G34: (V2) flag removed, no seal → **must go RED** (confirms load-bearing); (V1) flag
+  → single-carrier seal → **GREEN with no over-solve** ⇒ honest LEVER-WIN. Every row cleared V2-RED then
+  V1-GREEN; the committed-bytes full build decided all three.
+- **Per-module results (3 WIN / 0 NOT-CLEAN-SEAL / 0 DEAD).**
+
+  | module | carrier | flags before→after | retired (flag@→decl) | verdict |
+  |---|---|---|---|---|
+  | `HomologyBarResolutionBridge` | `Rep.barResolution` | 6 → 4 | 80→`groupHomologyIso_barResolution_inv` (L85), 195→`H0Iso_hom_eq_groupHomologyIso` (L201) | **2 WIN** |
+  | `Cup/ResCupCompat` | `Representation.tprod` | 13 → 12 | 221 (`.types`)→`tateCup_res_bottomBridge` (L245) | **1 WIN** |
+
+- **`ResCupCompat` note.** This module is historically hard ([[upstream-ready-reshape]] §2 category-law/reflexivity
+  residue; the §G19 intrinsic-seam over-count). The `tateCup_res_bottomBridge` row is a genuine `Representation.tprod`
+  signature (V2 RED @269 "rewrite failed: did not find pattern"; V1 GREEN, no over-solve), **distinct** from the
+  §3b `botFwdCoeff_cochainCup` sole row that stays NOT-CLEAN-SEAL (trailing-`rfl` over-solve). The remaining 12
+  flags in this module were not single-carrier `Representation.tprod`-sealable in this pass and stay counted debt.
+- **Debt movement (dashboard metric, `generate.py`).** `respectTransparency` **481 → 478** (−3); **strict total
+  844 → 841** (−3); upstream-mirrored unchanged at 13. 3 new `implicit_reducible` seal lines (decl prefixes,
+  not a counted dashboard class). **Zero new flags.**
+- **Honesty.** `lake build` **green, 10654 jobs, 0 sorries**; every WIN passed V2-RED then V1-GREEN-no-over-solve.
+  No deletion, no terminal-`rfl`-to-retire. `respectTransparency` recounted **−3** by the mechanical gate, not asserted.
+- **Disposition.** On `debt/g20-build-certifiable` (PR #58), **HELD** unmerged to `main` until v4.36.0 (non-rc)
+  lands on both repos. Cumulative genuine L0 carrier reduction since §G20: **+12 (§G34) +3 (§G35) = 15** under v4.36
+  (plus the §G20–§G32 seals, 29 since absorbed upstream by #45589). See [[implicit-reducible-lever-reach]],
+  [[implicit-reducible-honest-seam]], [[freewin-build-is-arbiter]].
+
 ---
 
 ## H. Decl-scoped `Fintype.ofFinite` — file-wide `attribute [local instance] Fintype.ofFinite` narrowed to the declarations that use it (branch `refactor/decl-scoped-fintype`, HELD for review, 2026-10-13)

@@ -30,6 +30,15 @@ CFT_clean and local-cft). Supersedes the ad-hoc candidate notes in `g20-triage-p
 > `.types`, V2 green = not load-bearing) left as counted debt. See TechDebt §G34, `upstream-suggestions.md`
 > §0b (the HELD #45589-followup ask).
 
+> **UPDATE — §G35: second post-#45589 increment (v4.36, 2026-11-07).** A carrier-frequency re-scan surfaced
+> two more single-carrier veins: `attribute [local implicit_reducible] Rep.barResolution in` retired 2 flags
+> in `HomologyBarResolutionBridge` (`groupHomologyIso_barResolution_inv`@85, `H0Iso_hom_eq_groupHomologyIso`@201),
+> and `attribute [local implicit_reducible] Representation.tprod in` retired 1 in `Cup/ResCupCompat`
+> (`tateCup_res_bottomBridge`@245 — distinct from the §3b `botFwdCoeff_cochainCup` NOT-CLEAN-SEAL row). All
+> **3 LEVER-WIN** (V2 red / V1 green, no over-solve); full build 10654 jobs green. `respectTransparency`
+> **481 → 478**, strict total 844 → 841. Both carriers already in `upstream-suggestions.md` §0 (plain upstream
+> `def`s, no upstream change needed). See TechDebt §G35.
+
 ---
 
 ## 0. The one-line answer — the vein is NOT dry; it is carrier-clustered

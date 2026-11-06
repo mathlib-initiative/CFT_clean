@@ -77,7 +77,7 @@ theorem groupHomologyIso_barResolution_hom (n : ℕ) :
     Iso.inv_hom_id, Category.comp_id, isoOfQuasiIsoAt_hom]
   rfl
 
-set_option backward.isDefEq.respectTransparency false in
+attribute [local implicit_reducible] Rep.barResolution in
 /-- The `.inv` companion of `groupHomologyIso_barResolution_hom`: for the bar
 resolution, `(groupHomologyIso A n (barResolution k G)).inv` is the homology map
 of `(inhomogeneousChainsIso A).inv`. -/
@@ -192,7 +192,7 @@ theorem H0Iso_hom_eq :
     HomologicalComplex.opcyclesMap_id, Category.id_comp]
   rfl
 
-set_option backward.isDefEq.respectTransparency false in
+attribute [local implicit_reducible] Rep.barResolution in
 /-- **Item (A), `groupHomologyIso` form.**  Using the landed bar normal form,
 the degree-`0` coinvariants presentation is the composite of the general
 bar-resolution homology presentation `groupHomologyIso A 0 (barResolution k G)`

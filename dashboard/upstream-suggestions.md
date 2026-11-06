@@ -43,6 +43,12 @@ and — **§G32, the first sealable carrier found beyond the original 16** — t
 both plain upstream `def`s: 5 pure-pair `.types` rows sealed (CompatDeltaBothPosDiscStage2{NegFactor,NegFactorNegOne,Pass,PassNegOne},
 TateExplicit), V2 red / V1 g / committed-bytes cert g 3530j. (For these `.types` seals seamcheck `--assume` corroboration is
 partial — 2/4 cleared, the rest an `.implicit`-oracle blind spot — so the **committed-bytes build is the sole arbiter**, cf. [[implicit-reducible-honest-seam]].)
+And — **§G34, the first post-#45589 vein under v4.36** — the Tate-functor family **`HomologicalComplex.homologyFunctor`
+`+ tateCohomologyFunctor + tateComplexFunctor`** (all plain upstream `def`s): 12 flags sealed across 5 modules
+(11 pure-dominant 3-carrier rows + 1 `[groupCohomology.cochainsFunctor, tateComplexFunctor]` 2-carrier row),
+all LEVER-WIN, full build 10654 jobs green. No Mathlib change needed to seal locally; the #45589-analogue
+upstream tag is the *optional* convenience in §0b above. (`#45589` dropping its carriers out of the `needs`
+sets is what EXPOSED these rows as pure Tate-functor signatures.)
 The boundary is **plain `def` vs structure-projection**
 — only the latter (below) needs upstream help.
 
@@ -63,6 +69,30 @@ carrier-instances** (`quotientToInvariantsFunctor` ×15, `groupCohomology` ×9, 
 `HomologicalComplex.homologyMapIso`) are preserved on re-added seal lines as **honest counted debt**. This
 is the lever Edison prototyped locally paying back the debt it was built on — build-certified, not hiding.
 See TechDebt §G33, [[implicit-reducible-lever-reach]], [[implicit-reducible-honest-seam]].
+
+### 0b. Tate-functor family — the natural `#45589` follow-up (sealed LOCALLY §G34; candidate upstream tag, **HELD for greenlight**)
+
+**§G34 (2026-11-07) build-certified** that the Tate-cohomology functor family is locally sealable exactly as
+#45589's family was: `attribute [local implicit_reducible] HomologicalComplex.homologyFunctor
+tateCohomologyFunctor tateComplexFunctor in` retired **12** `respectTransparency` flags across 5 modules
+(`Tate`, `TateResCorBridge`, `TateCohomologyZeroCoind`, `TateCorGroupIso`, `Deflation`), all LEVER-WIN (V2
+red / V1 green, full build 10654 jobs); plus a 2-carrier `[groupCohomology.cochainsFunctor,
+tateComplexFunctor]` seal. All plain upstream `def`s — **no Mathlib change is required to seal them locally**
+(they belong in §0, below). The *candidate upstream ask* is the #45589 analogue: tag
+**`tateComplexFunctor`**, **`tateCohomologyFunctor`**, **`TateCohomology.isoGroupCohomology`** (all in
+Mathlib `RepresentationTheory/Homological/TateCohomology/Basic.lean`) as upstream `@[implicit_reducible]`, so
+these 12 local seals are absorbed upstream (seal → no-seal, exactly the §G33 payoff).
+
+- **In-tree Mathlib beneficiary (to pin before filing).** Mathlib's own Tate-cohomology API — any naturality /
+  functoriality lemma about `tateComplexFunctor` / `tateCohomologyFunctor` (the §G34 wins are all Tate
+  res/cor/δ naturality squares; Mathlib will want the identical squares as its Tate theory grows). This is the
+  same beneficiary shape #45589 used for the `groupCohomology` family.
+- **`HomologicalComplex.homologyFunctor` — hold separately.** It is a general, high-frequency carrier (133
+  catalogue §6 sites) — tagging it `@[implicit_reducible]` upstream has broad unification reach and needs its
+  own spot-design + Mathlib beneficiary; **do not bundle it** into the Tate-family ask.
+- **Status: HELD for Edison's greenlight** before anything leaves the repo (filing policy §7). Sealed locally
+  and build-certified now; the upstream tag is a *convenience* (debt absorbed upstream), not a correctness need.
+  See TechDebt §G34, [[implicit-reducible-lever-reach]].
 
 ---
 

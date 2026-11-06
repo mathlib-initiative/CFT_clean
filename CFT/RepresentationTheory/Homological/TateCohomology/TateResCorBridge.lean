@@ -638,7 +638,7 @@ theorem tateCoindStd_barShapiro_opcyclesSeam [DecidableEq G] {H : Subgroup G}
   --            ≫ (tateComplexStandardHomIso B).inv`.
   exact tateCoindStd_barShapiro_opcyclesSeam_component (H := H) B
 
-set_option backward.isDefEq.respectTransparency false in
+attribute [local implicit_reducible] groupCohomology.cochainsFunctor tateComplexFunctor in
 /-- **Degree-`0` coinduced-bridge opcycles seam** (`foundations:tate-cor-res`,
 Prop. 1.20; degree-`0` seam residual).  This is the opcycles-level residual of
 `tateH0ToTateZero_comp_tateCohomologyCoindIso_zero` after the mono-cancellation
@@ -800,7 +800,7 @@ theorem tateRes_iso_bridge (A : Rep k G) (H : Subgroup G) [Finite ↥H]
   rw [hmap, hiso]
   exact key
 
-set_option backward.isDefEq.respectTransparency false in
+attribute [local implicit_reducible] HomologicalComplex.homologyFunctor tateCohomologyFunctor tateComplexFunctor in
 /-- **Agreement of Tate restriction with ordinary restriction for `n ≥ 1`**
 (`foundations:tate-cor-res`, Prop. 1.20).  For `n ≥ 1` the Tate `res^G_H`
 (`tateRes`, defined for all `n ∈ ℤ`) agrees with the ordinary restriction
@@ -833,7 +833,7 @@ attribute [local instance] Fintype.ofFinite in
 -- assembly `rw`/`exact` steps cross Mathlib functor-object spellings
 -- (`tateCohomologyFunctor`, `tateComplexFunctor`, `groupCohomology.functor`); the scoped
 -- transparency flag below is that upstream seam (annotated `cause: upstream`).
-set_option backward.isDefEq.respectTransparency false in
+attribute [local implicit_reducible] HomologicalComplex.homologyFunctor tateCohomologyFunctor tateComplexFunctor in
 /-- **Chain-level corestriction bridge / naturality lemma** (`foundations:tate-cor-res`,
 Prop. 1.20).  This is the reusable naturality statement that discharges
 `tateCor_comp_iso_hom` (`foundations-10-2-5-2-1`).
@@ -912,7 +912,7 @@ theorem tateCor_iso_bridge (A : Rep k G) (H : Subgroup G) [Finite ↥H]
   exact key
 
 attribute [local instance] Fintype.ofFinite in
-set_option backward.isDefEq.respectTransparency false in
+attribute [local implicit_reducible] HomologicalComplex.homologyFunctor tateCohomologyFunctor tateComplexFunctor in
 /-- **Agreement of Tate corestriction with ordinary corestriction for `n ≥ 1`**
 (`foundations:tate-cor-res`, Prop. 1.20).  For `n ≥ 1` the Tate `cor^H_G`
 (`tateCor`, defined for all `n ∈ ℤ`) agrees with the ordinary corestriction

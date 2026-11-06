@@ -958,7 +958,7 @@ theorem tateCohomologyIsoOfCompatiblePair_bridge (e : G₁ ≃* G₂) {A : Rep k
   rw [Iso.eq_inv_comp]
   exact tateCohomologyCoindIso_relabel_naturality e φ H₂ i
 
-set_option backward.isDefEq.respectTransparency false in
+attribute [local implicit_reducible] HomologicalComplex.homologyFunctor tateCohomologyFunctor tateComplexFunctor in
 /-- **Naturality of the finite Tate corestriction under group relabeling.**  For a
 group isomorphism `e : G₁ ≃* G₂`, a subgroup `H₂ : Subgroup G₂` with pullback
 `H₁ := H₂.comap e.toMonoidHom`, restricted group iso `e' := compatiblePairSubEquiv`,
@@ -1005,7 +1005,7 @@ theorem tateCor_comp_tateCohomologyIsoOfCompatiblePair (e : G₁ ≃* G₂) {A :
         ≫ HomologicalComplex.homologyMap (tateComplexIsoOfCompatiblePair e φ).hom i :=
         HomologicalComplex.homologyMap_comp _ _ i
 
-set_option backward.isDefEq.respectTransparency false in
+attribute [local implicit_reducible] HomologicalComplex.homologyFunctor tateCohomologyFunctor tateComplexFunctor in
 /-- **Naturality of the finite Tate restriction under group relabeling.**  For a
 group isomorphism `e : G₁ ≅* G₂`, a subgroup `H₂ : Subgroup G₂` with pullback
 `H₁ := H₂.comap e.toMonoidHom`, restricted group iso `e' := compatiblePairSubEquiv`,

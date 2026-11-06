@@ -1081,7 +1081,7 @@ lemma tateCoker0Iso_naturality {A B : Rep k G} (φ : A ⟶ B) :
   rw [show φ.toModuleCatHom = (forget₂ (Rep k G) (ModuleCat k)).map φ from rfl,
     (Rep.coinvariantsMk k G).naturality φ]
 
-set_option backward.isDefEq.respectTransparency false in
+attribute [local implicit_reducible] HomologicalComplex.homologyFunctor tateCohomologyFunctor tateComplexFunctor in
 -- blueprint.tex foundations:tate-def (Def. 1.11): naturality of the degree-(-1) tying map.
 /-- **Naturality of `tateNegOneToH0`.** For `φ : A ⟶ B` in `Rep k G`, the
 degree-`(-1)` tying map `Ĥ⁻¹(G,A) → H₀(G,A)` intertwines
@@ -1268,7 +1268,7 @@ lemma tateCohomologyIsoNormQuotient_hom_naturality {A B : Rep k G} (φ : A ⟶ B
 -- `tateH0ToTateZero` (foundations-16-1-4-1-4).
 -- GENUINE-DEFAULT flag (§G5): `rw`-keying on `homologyMap (tateComplex.map φ) 0` needs default;
 -- an `implicit_reducible` seam over-unfolds `ConnectData` and breaks the rw patterns. Keep.
-set_option backward.isDefEq.respectTransparency false in
+attribute [local implicit_reducible] HomologicalComplex.homologyFunctor tateCohomologyFunctor tateComplexFunctor in
 /-- **Naturality of `tateH0ToTateZero`.** The tying-sequence surjection
 `H⁰(G,A) → Ĥ⁰(G,A)` is natural in `A`: for `φ : A ⟶ B` in `Rep k G`,
 `homologyMap (cochainsMap (.id G) φ) 0 ≫ tateH0ToTateZero B
@@ -2152,7 +2152,7 @@ lemma pOpcycles_tateOpcyclesIsoNegOne_coinvariants (A : Rep k G) :
       = (chainsIso₀ A).hom ≫ (Rep.coinvariantsMk k G).app A := by
   rw [pOpcycles_tateOpcyclesIsoNegOne, tateCoker0Iso_pi]
 
-set_option backward.isDefEq.respectTransparency false in
+attribute [local implicit_reducible] HomologicalComplex.homologyFunctor tateCohomologyFunctor tateComplexFunctor in
 -- blueprint.tex foundations:tate-les (Thm. 1.12): comm₀₁ per-object seam at the (-1,0) window.
 /-- **Per-object `comm₀₁` seam square at the `(-1,0)` window.** At each
 representation `A`, the degree-`(-1)` tying map `tateNegOneToH0 A : Ĥ⁻¹ → H₀`

@@ -5289,7 +5289,7 @@ theorem normShortComplexHomologyToHomologyZero_homologyπ (A : Rep k G) (x : nor
         = Submodule.Quotient.mk x from rfl]
   exact modifiedHomologyZeroToHomologyZero_mk A x
 
-set_option backward.isDefEq.respectTransparency false in
+attribute [local implicit_reducible] HomologicalComplex.homologyFunctor tateCohomologyFunctor tateComplexFunctor in
 /-- **Seam factorization of the negative Tate-δ target composite.**
 
 The composite `(modifiedHomologyZeroIsoTateNegOne A).inv ≫

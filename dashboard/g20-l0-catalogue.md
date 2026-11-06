@@ -19,6 +19,17 @@ CFT_clean and local-cft). Supersedes the ad-hoc candidate notes in `g20-triage-p
 > the historical map; treat the quotientToInvariantsFunctor / groupCohomology-family rows as **absorbed
 > upstream**. See TechDebt §G33 and `upstream-suggestions.md` §0a.
 
+> **UPDATE — §G34: first post-#45589 vein harvested (v4.36, 2026-11-07).** #45589 dropping its carriers out
+> of the `needs` sets **exposed previously-mixed rows as pure Tate-functor signatures**. The dominant
+> 3-carrier seal `[HomologicalComplex.homologyFunctor, tateCohomologyFunctor, tateComplexFunctor]` (+ one
+> 2-carrier `[groupCohomology.cochainsFunctor, tateComplexFunctor]`) retired **12 flags, all LEVER-WIN**
+> (V2 red / V1 green), across `Tate` (×3), `TateResCorBridge` (×4), `TateCohomologyZeroCoind` (×2),
+> `TateCorGroupIso` (×2), `Deflation` (×1); full build 10654 jobs green. `respectTransparency` **493 → 481**,
+> strict total 856 → 844. **1 NOT-CLEAN-SEAL** (`tateCoindStd_barShapiro_opcyclesSeam`@TateResCorBridge:592 —
+> attr accepted but seal insufficient, build overrules the `.implicit` oracle) and **2 DEAD** (Compat L345/L440
+> `.types`, V2 green = not load-bearing) left as counted debt. See TechDebt §G34, `upstream-suggestions.md`
+> §0b (the HELD #45589-followup ask).
+
 ---
 
 ## 0. The one-line answer — the vein is NOT dry; it is carrier-clustered

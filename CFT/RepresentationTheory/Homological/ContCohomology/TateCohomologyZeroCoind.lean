@@ -950,7 +950,7 @@ attribute [implicit_reducible] restrictedTateZeroπ
 -- this proof need Mathlib's `tateCohomology`/`tateCohomologyFunctor` (Mathlib/RepresentationTheory/
 -- Homological/TateCohomology/Basic.lean) to unfold to `HomologicalComplex.homology`; see
 -- dashboard/annotations.json.
-set_option backward.isDefEq.respectTransparency false in
+attribute [local implicit_reducible] HomologicalComplex.homologyFunctor tateCohomologyFunctor tateComplexFunctor in
 /-- **Degree-`0` bridge compatibility.**  The honest invariants presentation
 `restrictedTateZeroπ A H` of the restricted Tate complex, followed by the
 resolution-independence / Tate–Shapiro bridge iso
@@ -1044,7 +1044,7 @@ goal to the invariants identity `coeffInvariantsMap_coindResTrace_eq`. -/
 -- suffix, and the source name is `_root_.TateCohomology.…`), so the declared seam would be
 -- invisible on the exported theorem below; the exported theorem is then a term alias, which
 -- needs no defeq step of its own.
-set_option backward.isDefEq.respectTransparency false in
+attribute [local implicit_reducible] HomologicalComplex.homologyFunctor tateCohomologyFunctor tateComplexFunctor in
 /-- Degree-`0` invariants form of `tateCor` — the proof of
 `TateCohomology.tateZeroπ_comp_tateCor_zero` below. -/
 -- blueprint.tex foundations:tate-cor-res (Prop. 1.20) — degree-0 invariants form of tateCor

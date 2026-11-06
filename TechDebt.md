@@ -8688,6 +8688,62 @@ stricter defeq/`simp` behaviour), and it **confirmed the prediction**: his own m
 
 ---
 
+### G34. First post-`#45589` lever campaign (v4.36): the dominant Tate-functor 3-carrier seal — **12 `respectTransparency` flags retired, build-certified (493 → 481; strict total 856 → 844); full build green 10654 jobs, 0 sorries** (on `debt/g20-build-certifiable` = PR #58, **HELD**, 2026-11-07)
+
+The standing task ("keep attacking L0 goals at maximum effort"). The §G33 bump exposed a new vein:
+once `#45589` tags its carrier family upstream-`@[implicit_reducible]`, those carriers **drop out of
+every load-bearing `needs` set** under v4.36, so rows that used to be mixed signatures are now **pure
+Tate-functor signatures** — sealable with one dominant carrier triple. This campaign harvests that vein.
+
+- **The lever.** `attribute [local implicit_reducible] HomologicalComplex.homologyFunctor tateCohomologyFunctor
+  tateComplexFunctor in` (all three plain upstream `def`s, attr-eligible) — the **pure-dominant 3-carrier
+  seal**, 11 rows; plus one 2-carrier variant `[groupCohomology.cochainsFunctor, tateComplexFunctor]` (1 row).
+- **Method — V2-FIRST per module, build is the arbiter** ([[verify-debt-reduction-before-claiming]],
+  [[exact-tail-needs-seamcheck]]). Per row: (V0) flag present → green baseline; (V2) flag removed, NO seal →
+  **must go RED** (red ⇒ load-bearing; green ⇒ DEAD easy-removal, left in place per *no-easy-removals*);
+  (V1) flag → 3-carrier seal → **GREEN with no over-solve** ⇒ honest LEVER-WIN. The frontier `.implicit`
+  `--assume` oracle (`/tmp/g34/frontier-v436.json`) was the candidate-finder; the **committed-bytes build
+  decided every row**.
+- **Per-module results (12 WIN / 1 NOT-CLEAN-SEAL / 2 DEAD).**
+
+  | module | flags before→after | retired (flag→decl) | verdict |
+  |---|---|---|---|
+  | `TateResCorBridge` | 10 → 6 | 803→`tateRes_comp_iso_hom`, 836→`tateCor_iso_bridge`, 915→`tateCor_comp_iso_hom` (3-carrier); 641→`tateCohomologyCoindIso_zero_opcyclesSeam` (2-carrier) | **4 WIN** |
+  | `TateCohomologyZeroCoind` | 7 → 5 | 953→`restrictedTateZeroπ_comp_restrictedTateComplexHomologyIso`, 1047→`tateZeroπ_comp_tateCor_zero_aux` | **2 WIN** |
+  | `TateCorGroupIso` | 5 → 3 | 961→`tateCor_comp_tateCohomologyIsoOfCompatiblePair`, 1008→`tateRes_comp_tateCohomologyIsoOfCompatiblePair` | **2 WIN** |
+  | `Tate` | 17 → 14 | 1084→`tateNegOneToH0_naturality`, 1271→`tateH0ToTateZero_naturality`, 2155→`tateNegOneToH0_H0Iso_hom` | **3 WIN** |
+  | `Deflation` | 15 → 14 | 5292→`modifiedHomologyZeroIsoTateNegOne_inv_comp_modifiedHomologyZeroToHomologyZero` | **1 WIN** |
+  | `Compat` | 23 → 23 | — (L345 `profiniteLayerCup_coeff_naturality`@flag330, L440 `profiniteLayerCupPos_coeff_naturality`@flag423) | **2 DEAD** |
+
+- **NOT-CLEAN-SEAL (kept as counted debt).** `TateResCorBridge::tateCoindStd_barShapiro_opcyclesSeam`
+  (flag@592): attr `[local implicit_reducible] CochainComplex.ConnectData.cochainComplex
+  groupCohomology.cochainsFunctor tateComplexFunctor]` **is accepted** (so `ConnectData.cochainComplex` is a
+  plain def, not a structure projection), but V1 is **RED** — the 3-carrier seal does not reproduce the
+  flag's effect (the `rewrite`@633 still fails to find its pattern, the same as V2). A textbook
+  **"`.implicit` oracle necessary-not-sufficient, build overrules the oracle"** ([[seamcheck-tracked-json]]).
+  Flag restored; row stays debt.
+- **DEAD easy-removals (left in place).** Compat L345/L440 (both `.types` flags): V2 builds **GREEN with both
+  flags removed and NO seal** — not load-bearing under v4.36 (the bump made the former explicit `rfl`
+  redundant, matching their own `BUMP (v4.36)` source comments). Per the operator *no-easy-removals* rule
+  (removal = a free-win cleanup, not a lever-win; cf. the §G19/§G30 over-count trap, [[freewin-build-is-arbiter]])
+  both flags are **restored and left as counted debt**.
+- **Debt movement (dashboard metric, `generate.py`).** `respectTransparency` **493 → 481** (−12); **strict
+  total 856 → 844** (−12); upstream-mirrored 16 → 13 (3 of the retired carriers were Mathlib-mirrored — still
+  honest local seals). 12 new `implicit_reducible` seal lines (11 three-carrier + 1 two-carrier; decl
+  prefixes, not a counted dashboard class). **Zero new flags.**
+- **Honesty.** The build is the arbiter: `lake build CFT` **green, 10654 jobs, 0 sorries**; every WIN passed
+  V2-RED then V1-GREEN-no-over-solve; the two DEAD rows were refused the seal and restored; the one
+  NOT-CLEAN-SEAL was restored. No deletion, no terminal-`rfl`-to-retire. `respectTransparency` recounted
+  **−12** by the mechanical gate, not asserted.
+- **Disposition.** On `debt/g20-build-certifiable` (PR #58), **HELD** unmerged to `main` until v4.36.0
+  (non-rc) lands on both repos. Cumulative genuine L0 carrier reduction: §G20–§G32 (51 seals, 29 since
+  absorbed upstream by #45589 per §G33) **+ 12 (§G34)**. The NSW #45589-followup ask (tag the Tate-functor
+  family upstream-`@[implicit_reducible]`) recorded in `upstream-suggestions.md` §0b, **HELD for Edison's
+  greenlight**. See [[implicit-reducible-lever-reach]], [[implicit-reducible-honest-seam]],
+  [[freewin-build-is-arbiter]], [[seamcheck-tracked-json]].
+
+---
+
 ## H. Decl-scoped `Fintype.ofFinite` — file-wide `attribute [local instance] Fintype.ofFinite` narrowed to the declarations that use it (branch `refactor/decl-scoped-fintype`, HELD for review, 2026-10-13)
 
 A distinct upstream-prep campaign (debt-neutral, so no `roadmap.json` milestone — nothing moved in

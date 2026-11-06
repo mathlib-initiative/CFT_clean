@@ -172,8 +172,8 @@ theorem tateInflationTransport_eq (U₀ : OpenNormalSubgroup G)
     rw [← hgmap, ← inf_comp_layerInfResLeftIso_inv (A := A) hVU₀ 1,
       ← Category.assoc, Iso.hom_inv_id, Category.id_comp]
     -- `canonicalInf` and `TateCohomology.inf` are the same map on the layer `U₀/V`.
+    -- Mathlib v4.36: the `rw` now closes the goal; the former terminal `rfl` is redundant.
     rw [canonicalInf, groupCohomology.infNatTrans_app]
-    rfl
   -- Assemble: unfold both Tate inflations, cancel the comparison isos via the
   -- compatible-pair/comparison compatibility, then use `mid`.  `hk` is `key`
   -- with the degree index displayed as the ℤ-literal `1` (defeq to `↑(1 : ℕ)`).

@@ -6815,9 +6815,15 @@ private lemma modHomIso_tateNegOneToH0_H0Iso_mk (A : Rep k G) [Finite G]
             ⟨(chainsIso₀ A).inv.hom a, hmemsc⟩ := by
     apply (ModuleCat.mono_iff_injective
       ((tateComplex A).sc' (-2) (-1) 0).iCycles).1 inferInstance
-    rw [← ModuleCat.comp_apply, ShortComplex.cyclesMap_i, ModuleCat.comp_apply,
-      ShortComplex.moduleCatCyclesIso_inv_iCycles_apply,
-      ShortComplex.moduleCatCyclesIso_inv_iCycles_apply]
+    -- Mathlib v4.36 (leanprover-community/mathlib4#45589) shifts the elementwise `iCycles`
+    -- spelling to `ModuleCat.Hom.hom`, so the `ConcreteCategory.hom`-keyed
+    -- `moduleCatCyclesIso_inv_iCycles_apply` no longer `rw`-matches the goal.  Restate it
+    -- goal-spelled as a ∀-`have` (defeq to the generated lemma) and fire it per short complex.
+    have hinv : ∀ (S : ShortComplex (ModuleCat k)) [S.HasHomology]
+        (x : LinearMap.ker S.g.hom),
+        S.iCycles.hom (S.moduleCatCyclesIso.inv.hom x) = (x : S.X₂) :=
+      fun S _ x => ShortComplex.moduleCatCyclesIso_inv_iCycles_apply S x
+    rw [← ModuleCat.comp_apply, ShortComplex.cyclesMap_i, ModuleCat.comp_apply, hinv, hinv]
     rfl
   have hBrel : (normShortComplex A).moduleCatHomologyIso.inv.hom
         (Submodule.Quotient.mk ⟨a, hcyc⟩)

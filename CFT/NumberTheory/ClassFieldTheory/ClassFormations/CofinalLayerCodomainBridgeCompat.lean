@@ -23,7 +23,7 @@ post-composed by `cofinalCodomainBridge U hAU`
 `pontryaginDualLayerCongr` of the A-side collapse iso
 `cofinalCodomainCollapseIso U : Ĥ²(G/U, ℤ) ≅ Ĥ²((G/U)/N, (ℤ^U)^N)` followed by the
 finite heart's `characterModulePontryaginDualEquiv`/`tnTargetDual` codomain bridge.
-So the assembled STEP B target reads as `Additive (Abelianization (G ⧸ U))`.
+So the assembled STEP B target reads as `Additive (Group.Abelianization (G ⧸ U))`.
 
 The proof is pure `MulEquiv` bookkeeping on top of the telescoping law
 `pontryaginDualLayerCongr_trans_symm` (`CofinalLayerCodomainBridge.lean`): both
@@ -118,7 +118,7 @@ attribute [implicit_reducible] cofinalCodomainCollapseIso
 /-- **STEP B `f3` residual codomain bridge.**  Bundled RHS of the codomain-square
 commutation: the A-side collapse iso `cofinalCodomainCollapseIso U` dualised, then
 the finite heart's codomain bridge (`characterModulePontryaginDualEquiv` +
-`tnTargetDual (G := G ⧸ U)`), landing on `Additive (Abelianization (G ⧸ U))`.  As a
+`tnTargetDual (G := G ⧸ U)`), landing on `Additive (Group.Abelianization (G ⧸ U))`.  As a
 `def` (finiteness `haveI` in the body) its *type* mentions no `tateCohomology`, so it
 stays globally well-formed and matches the codomain of `cofinalNonposASideFactor`. -/
 -- blueprint.tex tn:nakayama-tate, foundations:H-2-ab (f3 residual codomain bridge)
@@ -130,7 +130,7 @@ noncomputable def cofinalCodomainBridgeResidual (U : OpenNormalSubgroup G)
             (Rep.quotientToInvariants (Rep.quotientToInvariants (Rep.trivial ℤ G ℤ)
                 (U : Subgroup G))
               ((U : Subgroup G).map (QuotientGroup.mk' (U : Subgroup G))))))
-      ≃* Multiplicative (Additive (Abelianization (G ⧸ (U : Subgroup G)))) := by
+      ≃* Multiplicative (Additive (Group.Abelianization (G ⧸ (U : Subgroup G)))) := by
   classical
   letI : (U : Subgroup G).Normal := U.isNormal'
   haveI : Finite (G ⧸ (U : Subgroup G)) :=
@@ -158,7 +158,7 @@ by `cofinalCodomainBridge U hAU`, telescopes to `cofinalCodomainBridgeResidual U
 a single `pontryaginDualLayerCongr` of the A-side collapse iso
 `cofinalCodomainCollapseIso U`, followed by the finite heart's codomain bridge
 (`characterModulePontryaginDualEquiv` reconciliation + `tnTargetDual (G := G ⧸ U)`),
-landing on `Additive (Abelianization (G ⧸ U))`.
+landing on `Additive (Group.Abelianization (G ⧸ U))`.
 
 This is the codomain half of STEP B's final assembly (`-6`): it isolates all the
 change-of-group content of `f3` into the single collapse iso, and exhibits the tail

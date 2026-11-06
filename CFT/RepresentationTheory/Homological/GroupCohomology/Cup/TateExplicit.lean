@@ -1335,8 +1335,8 @@ theorem iCycles_tateNegOneHomCycle_hom_gen [DecidableEq G] (C : Rep k G) (E : C)
     rw [← ModuleCat.comp_apply, HomologicalComplex.cyclesIsoSc'_inv_iCycles]
   have hB : ((tateComplex C).iCycles (-1)).hom (tateNegOneTateCycle C E hv)
       = (groupHomology.chainsIso₀ C).inv.hom E := by
+    -- Mathlib v4.36: the `rw` chain now closes the goal; the former terminal `rfl` is redundant.
     rw [tateNegOneTateCycle, e1, ShortComplex.moduleCatCyclesIso_inv_iCycles_apply]
-    rfl
   rw [hB]
   -- Step C: the negative comparison component is `componentNeg C 0`.
   have hf : (tateComplexIsoLinearYoneda C).hom.f (-1)
@@ -2734,8 +2734,8 @@ theorem tateCup_explicit_pos_base (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
   simp only [ModuleCat.comp_apply]
   rw [hTL, hpsi_el, tateδ_hom_eqToHom hSC (d₁ := ((0 + 1 : ℕ) : ℤ)) (d₂ := (0 : ℤ) + 1)
     (by norm_num), hM]
+  -- Mathlib v4.36: the `simp only` now closes the goal; the former terminal `rfl` is redundant.
   simp only [← ModuleCat.comp_apply, Category.assoc, eqToHom_trans]
-  rfl
 
 /-! ### Dimension-shift step lemmas for the `p > 0` explicit formula
 
@@ -2901,8 +2901,8 @@ theorem tateCup_explicit_pos_step_left (p q : ℕ) [NeZero p] [NeZero q]
   rw [hL, hDLe, groupCohomology_δ_eq_comp_eqToHom hSC (p + q) (p + 1 + q) (by omega)]
   simp only [ModuleCat.comp_apply]
   rw [hTL, hpsi_el, tateδ_hom_eqToHom hSC (Nat.cast_add p q), hM]
+  -- Mathlib v4.36: the `simp only` now closes the goal; the former terminal `rfl` is redundant.
   simp only [← ModuleCat.comp_apply, Category.assoc, eqToHom_trans]
-  rfl
 
 -- Long proof (94 lines), the three questions: (1) necessary? Yes for the remaining part: dual of
 -- `tateCup_explicit_pos_step_left` in the second slot (`delta_right`, `cupH_delta_right`, plus the
@@ -3026,9 +3026,8 @@ theorem tateCup_explicit_pos_step_right (p q : ℕ) [NeZero p] [NeZero q]
   rw [map_smul, map_smul]
   simp only [Int.natAbs_natCast]
   congr 1
+  -- Mathlib v4.36: the `rw` chain now closes the goal; the former `simp only`/`rfl` are redundant.
   rw [tateδ_hom_eqToHom hSC (Nat.cast_add p q), hTL, hpsi_el]
-  simp only [← ModuleCat.comp_apply, Category.assoc, eqToHom_trans]
-  rfl
 
 /-! ## Left-unitality of the Tate cup product (`1̄ ∪ β = β`) -/
 

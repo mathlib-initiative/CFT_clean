@@ -46,6 +46,24 @@ partial — 2/4 cleared, the rest an `.implicit`-oracle blind spot — so the **
 The boundary is **plain `def` vs structure-projection**
 — only the latter (below) needs upstream help.
 
+### 0a. `#45589` **LANDED** — a carrier family went from *local seal* to *no seal needed* (v4.36.0-rc2 bump, §G33, 2026-11-06)
+
+Edison's own Mathlib PR **#45589** (merged; in master as of pin `6d23dfb543`) **upstreams the
+`implicit_reducible` lever** for a whole carrier family — it tags `Rep.quotientToInvariantsFunctor`, the
+`groupCohomology` family (`groupCohomology`, `groupCohomology.functor`, `groupCohomology.shortComplexH0`),
+and ShortComplex/HomologicalComplex cycles/homology (`moduleCatLeftHomologyData`) as upstream
+`@[implicit_reducible]`. The consequence on the v4.36.0-rc2 bump: once a carrier is upstream-reducible,
+**Lean REFUSES the redundant `attribute [local implicit_reducible] <carrier> in`**, so the local seals
+these carriers carried (landed §G21/§G24/§G26–§G28 above) are **removed — and the build stays green**, i.e.
+they need neither a flag *nor* a local seal any more. The bump retired **29 such local seal
+carrier-instances** (`quotientToInvariantsFunctor` ×15, `groupCohomology` ×9, `shortComplexH0` ×2,
+`moduleCatLeftHomologyData` ×2, `functor` ×1), net **23 seal lines (83→60)**, with `respectTransparency`
+**unchanged at 493** and 0 sorries. Non-#45589 co-carriers that shared a multi-carrier `… in` line
+(`Rep.barResolution`, `cochainsFunctor`, `isoOfQuasiIsoAt`, `HomotopyEquiv.ofIso`,
+`HomologicalComplex.homologyMapIso`) are preserved on re-added seal lines as **honest counted debt**. This
+is the lever Edison prototyped locally paying back the debt it was built on — build-certified, not hiding.
+See TechDebt §G33, [[implicit-reducible-lever-reach]], [[implicit-reducible-honest-seam]].
+
 ---
 
 ## 1. Structure projections / bundled-structure fields — `attribute [local implicit_reducible]` is REJECTED

@@ -243,8 +243,8 @@ theorem transportTailNormalForm_eq_map_coeffR (n : ℕ) [NeZero n] :
   -- Both sides are now the same five-factor chain; reassociate the folded triple and
   -- close (the leading `map (id)` factors match up to the associativity bracketing that
   -- `map_id_comp` introduced, so one `congr 1` discharges the residual defeq).
+  -- Mathlib v4.36: the `simp only` now closes the goal; the former terminal `congr 1` is redundant.
   simp only [Category.assoc]
-  congr 1
 
 /-- **The invariants→coinvariants seam** `σ : Res_L(A^U) ⟶ corLayerCoinvCoeff A U K`
 in `Rep k L` (`L := corLayerSubgroup K U`, `e := corLayerEquiv K U`,

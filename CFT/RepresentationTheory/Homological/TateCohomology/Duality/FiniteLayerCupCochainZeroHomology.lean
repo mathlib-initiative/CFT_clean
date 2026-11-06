@@ -164,7 +164,22 @@ theorem finiteLayerCupCochainMapZero_H2π
       cupCochain, LinearMap.mk₂_apply, cupCochainFun, cupPrefix, List.ofFn_zero,
       List.prod_nil, map_one, Module.End.one_apply]
     rfl
-  simp only [hcoceq]
+  -- BUMP (Mathlib v4.36 rc2): `simp only [hcoceq]` now bails ("made no progress") because the
+  -- goal carries the `fixedRepMap (homRep A C ⊗ A) C (evalPairing A C)` subterm, which is only
+  -- type-correct at `default` transparency (`homRep A C` must unfold to `A ⟹ C` to meet
+  -- `evalPairing`'s domain); v4.36 re-checks under `implicit` transparency and refuses.  So we
+  -- avoid `simp`/`rw` on the whole goal: peel the `π` class map with `congrArg`, reduce
+  -- `cocyclesMk = cocyclesMk` to an equality of the underlying cochains via `iCocycles`
+  -- injectivity (the idiom at `isoCocycles₂_inv_eq_cocyclesMk` above), then close with the
+  -- cochain bridge `hcoceq` term-mode — `exact` does the `MapZero`≡`…Raw` /
+  -- `zeroTateCoord`≡`deflZeroCyclesEquivIso` coe matching at `default` transparency.
+  refine congrArg (ModuleCat.Hom.hom
+    (groupCohomology.π (Rep.quotientToInvariants C (V : Subgroup G)) 2)) ?_
+  refine (ModuleCat.mono_iff_injective
+    (groupCohomology.iCocycles (Rep.quotientToInvariants C (V : Subgroup G)) 2)).1
+      inferInstance ?_
+  rw [groupCohomology.iCocycles_mk, groupCohomology.iCocycles_mk]
+  exact hcoceq
 
 /-- **The source Tate class of a degree-`0` cocycle** `z`, as an element of
 `Ĥ⁰(G/V, Hom(A,C)^V) = (tateCohomologyFunctor 0).obj (Rep.quotientToInvariants (homRep A C) V)`.

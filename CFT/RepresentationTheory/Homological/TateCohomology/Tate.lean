@@ -898,9 +898,11 @@ abstract cycle. -/
 private lemma moduleCatHomologyIso_inv_mk (S : ShortComplex (ModuleCat k)) [S.HasHomology]
     (x : LinearMap.ker S.g.hom) :
     S.moduleCatHomologyIso.inv.hom (Submodule.Quotient.mk x)
-      = S.homologyπ.hom (S.moduleCatCyclesIso.inv.hom x) := by
-  rw [ShortComplex.moduleCatCyclesIso_inv_π_apply]
-  rfl
+      = S.homologyπ.hom (S.moduleCatCyclesIso.inv.hom x) :=
+  -- Mathlib v4.36 (leanprover-community/mathlib4#45589) spells the elementwise
+  -- `moduleCatCyclesIso_inv_π` via `ConcreteCategory.hom`, so the former terminal `rw … ; rfl`
+  -- no longer keys against the goal's `ModuleCat.Hom.hom`; the goal is that lemma flipped.
+  (ShortComplex.moduleCatCyclesIso_inv_π_apply S x).symm
 
 set_option backward.isDefEq.respectTransparency false in
 -- blueprint.tex foundations:tate-def (Def. 1.11): the degree-(-1) tying map factored.
@@ -1010,7 +1012,14 @@ lemma tateNegOneToH0_moduleCatHomologyClass (A : Rep k G) (a : A.V)
     rw [tateCoker0Iso_pi]
     rw [Iso.inv_hom_id_assoc]
   -- Rewrite the input class, apply `happ`, reduce the cycle, and evaluate (up to defeq).
-  rw [moduleCatHomologyIso_inv_mk, happ, ShortComplex.moduleCatCyclesIso_inv_iCycles_apply]
+  -- Mathlib v4.36 (leanprover-community/mathlib4#45589) spells `moduleCatCyclesIso_inv_iCycles`
+  -- elementwise via `ConcreteCategory.hom`, so a direct `rw` misses the goal's `ModuleCat.Hom.hom`;
+  -- apply it through a goal-spelled ∀-`have` that `rw` keys against and instantiates by matching.
+  rw [moduleCatHomologyIso_inv_mk, happ]
+  have hcyc : ∀ (x : LinearMap.ker (tateSC1 A).g.hom),
+      (tateSC1 A).iCycles.hom ((tateSC1 A).moduleCatCyclesIso.inv.hom x) = (x : (tateSC1 A).X₂) :=
+    fun x => ShortComplex.moduleCatCyclesIso_inv_iCycles_apply (tateSC1 A) x
+  rw [hcyc]
   exact congrArg (groupHomology.H0Iso A).inv.hom (congrArg (fun m => m.hom a) hval0)
 
 /-- **Naturality of `ShortComplex.homologyIsoKernelDesc` in the short complex.** The

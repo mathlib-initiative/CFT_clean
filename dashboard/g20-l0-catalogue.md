@@ -8,6 +8,17 @@ Authored on `debt/g20-build-certifiable` evidence (PR #58, held for the Lean v4.
 CFT_clean and local-cft). Supersedes the ad-hoc candidate notes in `g20-triage-pilot.md` and
 `g20-upstream-carrier-reducibility-proposal.md` by unifying them into one classified enumeration.
 
+> **UPDATE — `#45589` LANDED (v4.36.0-rc2 bump, §G33, 2026-11-06).** The catalogue's single
+> highest-leverage carrier, **`Rep.quotientToInvariantsFunctor`** (15 sole-blocker rows, row below marked
+> **LEVER-WIN**), plus the `groupCohomology` family (`groupCohomology`, `.functor`, `.shortComplexH0`) and
+> `moduleCatLeftHomologyData`, are now tagged **upstream `@[implicit_reducible]`** by Edison's merged
+> Mathlib PR #45589. On the bump to mathlib `6d23dfb543`, Lean **rejects** the now-redundant local
+> `attribute [local implicit_reducible] <carrier> in` seals and they were **removed, build green** — so
+> these carriers need **neither a flag nor a local seal**. Net: **29 local seal carrier-instances retired,
+> 23 seal lines (83→60)**, `respectTransparency` unchanged at 493, 0 sorries. The rows below are kept for
+> the historical map; treat the quotientToInvariantsFunctor / groupCohomology-family rows as **absorbed
+> upstream**. See TechDebt §G33 and `upstream-suggestions.md` §0a.
+
 ---
 
 ## 0. The one-line answer — the vein is NOT dry; it is carrier-clustered

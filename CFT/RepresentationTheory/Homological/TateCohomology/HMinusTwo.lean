@@ -56,7 +56,7 @@ This module scaffolds the blueprint proposition `foundations:H-2-ab`:
 (`foundations-3`), the low-degree `groupCohomology.H1IsoOfIsTrivial`
 (`foundations:H1`), the foundations-local
 `ℚ/ℤ` trivial module `TateCohomology.QZMod` (`DimensionShift.lean`), and
-Mathlib's `groupHomology.H1AddEquivOfIsTrivial` / `Abelianization`. We do **not**
+Mathlib's `groupHomology.H1AddEquivOfIsTrivial` / `Group.Abelianization`. We do **not**
 redefine `Gᵃᵇ`, group homology, or `ℚ/ℤ` here.
 -/
 
@@ -186,17 +186,17 @@ theorem isZero_groupCohomology_trivial_rat_two :
 attribute [local instance] Fintype.ofFinite in
 /-- **`foundations:H-2-ab`, first clause (finite `G`).** `Ĥ⁻²(G, ℤ) ≅ Gᵃᵇ`.
 
-The target `Gᵃᵇ = G/[G,G]` is `Additive (Abelianization G)` viewed as a
+The target `Gᵃᵇ = G/[G,G]` is `Additive (Group.Abelianization G)` viewed as a
 `ℤ`-module. Proof route: `Ĥ⁻²(G, ℤ) ≅ H₁(G, ℤ) ≅ Gᵃᵇ ⊗[ℤ] ℤ ≅ Gᵃᵇ`. -/
 -- blueprint.tex foundations:H-2-ab (Prop. 1.20)
 noncomputable def tateHNegTwoIsoAbelianization :
     tateCohomology (Rep.trivial ℤ G ℤ) (-2) ≅
-      ModuleCat.of ℤ (Additive (Abelianization G)) :=
+      ModuleCat.of ℤ (Additive (Group.Abelianization G)) :=
   -- `Ĥ⁻²(G,ℤ) ≅ H₁(G,ℤ)` (Tate/homology comparison), then the trivial-module
   -- description `H₁(G,ℤ) ≅ Gᵃᵇ ⊗[ℤ] ℤ` (Mathlib), then the right-unitor.
   tateCohomologyIsoGroupHomology (Rep.trivial ℤ G ℤ) (-2) 1 (by norm_num) ≪≫
     (((groupHomology.H1AddEquivOfIsTrivial (Rep.trivial ℤ G ℤ)).toIntLinearEquiv.trans
-        (TensorProduct.rid ℤ (Additive (Abelianization G)))).toModuleIso)
+        (TensorProduct.rid ℤ (Additive (Group.Abelianization G)))).toModuleIso)
 
 /-- **`foundations:H-2-ab`, dual clause step 1 (finite `G`).**
 `H²(G, ℤ) ≅ H¹(G, ℚ/ℤ)` via the connecting map `δ` of the short exact sequence
@@ -223,24 +223,24 @@ theorem hTwoZIsoHOneQModZ_inv :
 
 set_option backward.isDefEq.respectTransparency false in
 /-- Additive homs from `G` into an abelian group `M` factor uniquely through the
-abelianization: `(Additive G →+ M) ≃+ (Additive (Abelianization G) →+ M)`.
-The backward map is precomposition with `Abelianization.of`; bijectivity is the
-universal property of abelianization (`Abelianization.lift`), transported across
+abelianization: `(Additive G →+ M) ≃+ (Additive (Group.Abelianization G) →+ M)`.
+The backward map is precomposition with `Group.Abelianization.of`; bijectivity is the
+universal property of abelianization (`Group.Abelianization.lift`), transported across
 the multiplicative/additive type-tag equivalences. -/
 noncomputable def homAbelianizationAddEquiv (M : Type) [AddCommGroup M] :
-    (Additive G →+ M) ≃+ (Additive (Abelianization G) →+ M) :=
-  let precomp : (Additive (Abelianization G) →+ M) →+ (Additive G →+ M) :=
-    { toFun := fun g => g.comp (Abelianization.of (G := G)).toAdditive
+    (Additive G →+ M) ≃+ (Additive (Group.Abelianization G) →+ M) :=
+  let precomp : (Additive (Group.Abelianization G) →+ M) →+ (Additive G →+ M) :=
+    { toFun := fun g => g.comp (Group.Abelianization.of (G := G)).toAdditive
       map_zero' := by ext; simp
       map_add' := fun g₁ g₂ => by ext; simp }
-  let E : (Additive G →+ M) ≃ (Additive (Abelianization G) →+ M) :=
+  let E : (Additive G →+ M) ≃ (Additive (Group.Abelianization G) →+ M) :=
     (MonoidHom.toAdditiveLeft (α := G) (β := M)).symm.trans
-      ((Abelianization.lift (A := Multiplicative M)).trans
-        (MonoidHom.toAdditiveLeft (α := Abelianization G) (β := M)))
+      ((Group.Abelianization.lift (A := Multiplicative M)).trans
+        (MonoidHom.toAdditiveLeft (α := Group.Abelianization G) (β := M)))
   (AddEquiv.ofBijective precomp (by
-    have hcoe : (precomp : (Additive (Abelianization G) →+ M) → (Additive G →+ M)) = E.symm := by
+    have hcoe : (precomp : (Additive (Group.Abelianization G) →+ M) → (Additive G →+ M)) = E.symm := by
       funext g; ext x
-      simp [precomp, E, Abelianization.lift]
+      simp [precomp, E, Group.Abelianization.lift]
     rw [hcoe]; exact E.symm.bijective)).symm
 
 /-- **`foundations:H-2-ab`, dual clause step 2 (finite `G`).**
@@ -250,7 +250,7 @@ noncomputable def homAbelianizationAddEquiv (M : Type) [AddCommGroup M] :
 -- blueprint.tex foundations:H-2-ab (Prop. 1.20)
 noncomputable def hOneQModZIsoHom :
     groupCohomology (QZMod (G := G)) 1 ≅
-      ModuleCat.of ℤ (Additive (Abelianization G) →ₗ[ℤ] (ℚ ⧸ Submodule.span ℤ {(1 : ℚ)})) :=
+      ModuleCat.of ℤ (Additive (Group.Abelianization G) →ₗ[ℤ] (ℚ ⧸ Submodule.span ℤ {(1 : ℚ)})) :=
   -- `H¹(G, ℚ/ℤ) ≅ (Additive G →+ ℚ/ℤ)` by `groupCohomology.H1IsoOfIsTrivial`, then every additive
   -- hom into the abelian group `ℚ/ℤ` factors uniquely through the abelianization
   -- (`homAbelianizationAddEquiv`), then `M →+ N = M →ₗ[ℤ] N` for `ℤ`-modules
@@ -446,18 +446,18 @@ the finite abelian group `Gᵃᵇ`, so `(Gᵃᵇ)** ≅ Gᵃᵇ`. -/
 -- blueprint.tex foundations:H-2-ab (Prop. 1.20)
 noncomputable def hTwoZDualIsoAbelianization :
     ModuleCat.of ℤ (CharacterModule (groupCohomology (Rep.trivial ℤ G ℤ) 2)) ≅
-      ModuleCat.of ℤ (Additive (Abelianization G)) :=
+      ModuleCat.of ℤ (Additive (Group.Abelianization G)) :=
   -- `H²(G,ℤ) ≃ₗ (Gᵃᵇ →ₗ[ℤ] ℚ/ℤ)` from the chain of the two prior steps.
   let chain : (groupCohomology (Rep.trivial ℤ G ℤ) 2 : Type) ≃ₗ[ℤ]
-      (Additive (Abelianization G) →ₗ[ℤ] (ℚ ⧸ Submodule.span ℤ {(1 : ℚ)})) :=
+      (Additive (Group.Abelianization G) →ₗ[ℤ] (ℚ ⧸ Submodule.span ℤ {(1 : ℚ)})) :=
     (hTwoZIsoHOneQModZ G ≪≫ hOneQModZIsoHom G).toLinearEquiv
   -- `(Gᵃᵇ →ₗ[ℤ] ℚ/ℤ) ≃ₗ CharacterModule Gᵃᵇ`, transporting `ℚ/ℤ` to `AddCircle`
   -- and identifying `→ₗ[ℤ]` with `→+`.
-  let toChar : (Additive (Abelianization G) →ₗ[ℤ] (ℚ ⧸ Submodule.span ℤ {(1 : ℚ)})) ≃ₗ[ℤ]
-      CharacterModule (Additive (Abelianization G)) :=
+  let toChar : (Additive (Group.Abelianization G) →ₗ[ℤ] (ℚ ⧸ Submodule.span ℤ {(1 : ℚ)})) ≃ₗ[ℤ]
+      CharacterModule (Additive (Group.Abelianization G)) :=
     (LinearEquiv.congrRight qModAddCircleEquiv).trans (addMonoidHomLequivInt ℤ).symm
-  haveI : Finite (Abelianization G) := Quotient.finite _
-  haveI : Finite (Additive (Abelianization G)) := ‹Finite (Abelianization G)›
+  haveI : Finite (Group.Abelianization G) := Quotient.finite _
+  haveI : Finite (Additive (Group.Abelianization G)) := ‹Finite (Group.Abelianization G)›
   -- Compose `CharacterModule.congr (…) : CharacterModule (H²) ≃ₗ (Gᵃᵇ)**` with the
   -- inverse reflexivity iso `(Gᵃᵇ)** ≃ₗ Gᵃᵇ` (`characterModuleReflexive`).
   -- The statement's `ModuleCat.of` uses the canonical `ℤ`-module structure on
@@ -469,7 +469,7 @@ noncomputable def hTwoZDualIsoAbelianization :
         (CharacterModule.instModule ℤ (groupCohomology (Rep.trivial ℤ G ℤ) 2)) from by
     congr 1; exact Subsingleton.elim _ _) ≪≫
   ((CharacterModule.congr (chain.trans toChar)).trans
-    (characterModuleReflexive (Additive (Abelianization G))).symm).toModuleIso
+    (characterModuleReflexive (Additive (Group.Abelianization G))).symm).toModuleIso
 
 /-!
 ## Profinite version (`foundations:H-2-ab`, third clause) — deferred

@@ -1215,11 +1215,10 @@ lemma reduceCycle_π_eq_zero_iff_boundary (A : Rep k G) (n : ℕ)
   -- Move through the homology iso and the mkQ description.
   change S.homologyπ.hom z = 0 ↔ _
   rw [← map_eq_zero_iff _ hmono, ShortComplex.π_moduleCatCyclesIso_hom_apply]
-  have hmk : (ConcreteCategory.hom S.moduleCatLeftHomologyData.π)
-        (S.moduleCatCyclesIso.hom.hom z) = 0
-      ↔ S.moduleCatCyclesIso.hom.hom z ∈ LinearMap.range S.moduleCatToCycles :=
-    Submodule.Quotient.mk_eq_zero _
-  rw [hmk, ← hexiv]
+  -- Mathlib v4.36 (leanprover-community/mathlib4#45589) shifts the `π` spelling so the explicit
+  -- `hmk` have no longer keys; rewrite the `mk ?x = 0` pattern directly (the submodule
+  -- `LinearMap.range S.moduleCatToCycles` is inferred from the quotient type).
+  rw [Submodule.Quotient.mk_eq_zero, ← hexiv]
   constructor
   · intro hc
     obtain ⟨w, hw⟩ := hc

@@ -187,14 +187,14 @@ theorem recProjection_naturality :
 /-! ## Group-iso relabel-invariance of `tnTargetDual` (`class-formations-9-1-4-2-4`)
 
 `tnTargetDual : (Ĥ²(G,ℤ))ᵛ ≅ Gᵃᵇ` is the target-end factor of `rho`
-(`NakayamaMap.lean`).  It is the factor where `Abelianization.map e` enters, so it
+(`NakayamaMap.lean`).  It is the factor where `Group.Abelianization.map e` enters, so it
 is the crux of the group-iso naturality of `rho`.  We first package the three
 shared relabel maps (`abMapModule`, `tateZDualGroupIso`, `charModuleTateZMap` —
 also used by `class-formations-9-1-4-2-3`/`-2-5`), then state and prove the
 naturality square. -/
 
-/-- **Abelianization relabel as a `ℤ`-linear `ModuleCat` hom.**  Packages
-`Abelianization.map e.toMonoidHom` (via `TateCohomology.abMap`) as a `ModuleCat ℤ`
+/-- **Group.Abelianization relabel as a `ℤ`-linear `ModuleCat` hom.**  Packages
+`Group.Abelianization.map e.toMonoidHom` (via `TateCohomology.abMap`) as a `ModuleCat ℤ`
 morphism `Additive (Ab G₁) ⟶ Additive (Ab G₂)`; the `Gᵃᵇ`-end edge of the
 `tnTargetDual` naturality square. -/
 -- blueprint.tex foundations:H-2-ab (Prop. 1.20): abelianization relabel under a group iso.
@@ -202,8 +202,8 @@ morphism `Additive (Ab G₁) ⟶ Additive (Ab G₂)`; the `Gᵃᵇ`-end edge of 
 -- (PORT_STANDARD.md rule 2).
 @[implicit_reducible]
 noncomputable def abMapModule (e : G₁ ≃* G₂) :
-    ModuleCat.of ℤ (Additive (Abelianization G₁)) ⟶
-      ModuleCat.of ℤ (Additive (Abelianization G₂)) :=
+    ModuleCat.of ℤ (Additive (Group.Abelianization G₁)) ⟶
+      ModuleCat.of ℤ (Additive (Group.Abelianization G₂)) :=
   TateCohomology.abMap e.toMonoidHom
 
 /-- **Group-iso relabel of `Ĥⁿ(G,ℤ)`** (trivial `ℤ` coefficients).  The compatible
@@ -318,7 +318,7 @@ theorem tnTargetDual_naturality (e : G₁ ≃* G₂) :
     exact hy
   -- Assemble the naturality square element-wise.
   -- `ext w : 2` (hom ext, then linear-map ext): an unbounded `ext` keeps applying the
-  -- `Additive`/`Abelianization` ext lemmas to the codomain and blows the recursion depth.
+  -- `Additive`/`Group.Abelianization` ext lemmas to the codomain and blows the recursion depth.
   ext w : 2
   rw [ModuleCat.comp_apply, ModuleCat.comp_apply]
   rw [charModuleTateZMap, ModuleCat.ofHom_apply, tnTargetDual_hom_apply,

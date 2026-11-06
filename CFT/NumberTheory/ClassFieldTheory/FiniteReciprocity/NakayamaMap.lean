@@ -431,7 +431,7 @@ reused, not re-derived. -/
 @[implicit_reducible]
 noncomputable def tnTargetDual :
     ModuleCat.of ℤ (CharacterModule (tateCohomology (Zrep (G := G)) 2)) ≅
-      ModuleCat.of ℤ (Additive (Abelianization G)) :=
+      ModuleCat.of ℤ (Additive (Group.Abelianization G)) :=
   -- `CharacterModule.congr` of ` Ĥ²(G,ℤ) ≅ H²(G,ℤ)` (Tate = group cohomology in
   -- degree 2), then `hTwoZDualIsoAbelianization`. The `eqToIso` mediates the
   -- `CharacterModule`/canonical `Module ℤ` diamond (as in `hTwoZDualIsoAbelianization`).
@@ -464,7 +464,7 @@ the characterizing identity. -/
 @[implicit_reducible]
 noncomputable def rho (hC : IsClassModule C)
     (hγ : IsFundamentalClass C (tateClassOfCocycle C c)) :
-    ModuleCat.of ℤ (Additive (Abelianization G)) ≅ tateCohomology C 0 :=
+    ModuleCat.of ℤ (Additive (Group.Abelianization G)) ≅ tateCohomology C 0 :=
   (tnTargetDual (G := G)).symm ≪≫ (tnZeroDual C c hC hγ).symm ≪≫ tateZeroEvalIso C
 
 /-- The blueprint's `Cᴳ/N_G C` packaging of `ρ_G`: `Gᵃᵇ ≅ Cᴳ/N_G C`, obtained by
@@ -473,7 +473,7 @@ post-composing `rho` with the norm-quotient description
 -- blueprint.tex thm:finrec-nakayama-map (ρ_G : Gᵃᵇ ≅ Cᴳ/N_G C)
 @[implicit_reducible] noncomputable def rhoNormQuot (hC : IsClassModule C)
     (hγ : IsFundamentalClass C (tateClassOfCocycle C c)) :
-    ModuleCat.of ℤ (Additive (Abelianization G)) ≅ cokernel (tateH0Norm C) :=
+    ModuleCat.of ℤ (Additive (Group.Abelianization G)) ≅ cokernel (tateH0Norm C) :=
   rho C c hC hγ ≪≫ tateCohomologyIsoNormQuotient C
 
 /-! ## The characterizing identity -/
@@ -585,7 +585,7 @@ omit [DecidableEq G] in
 identification `hOneQModZIsoHom` and evaluated at `σ`. -/
 -- blueprint.tex foundations:annihilation (Prop. 1.15) applied to χ(σ)
 lemma charValue_card_smul (χ : groupCohomology (QZMod (G := G)) 1)
-    (σ : Additive (Abelianization G)) :
+    (σ : Additive (Group.Abelianization G)) :
     (Nat.card G : ℤ) •
         ((hOneQModZIsoHom (G := G)).hom.hom χ σ) = 0 := by
   -- `#G` annihilates `H¹(G, ℚ/ℤ)`, transported from Tate cohomology.
@@ -615,7 +615,7 @@ lemma charValue_card_smul (χ : groupCohomology (QZMod (G := G)) 1)
 we pull it back along `zmodQZTorsionEquiv`. -/
 -- blueprint.tex thm:finrec-nakayama-map (χ(σ))
 noncomputable def charEval (χ : groupCohomology (QZMod (G := G)) 1)
-    (σ : Additive (Abelianization G)) : ZMod (Nat.card G) :=
+    (σ : Additive (Group.Abelianization G)) : ZMod (Nat.card G) :=
   (zmodQZTorsionEquiv (G := G)).symm
     ⟨(hOneQModZIsoHom (G := G)).hom.hom χ σ,
       (Submodule.mem_torsionBy_iff _ _).mpr (charValue_card_smul χ σ)⟩
@@ -644,7 +644,7 @@ hTwoZIsoHOneQModZ` presents `H²(G,ℤ) ≅ Hom(Gᵃᵇ, ℚ/ℤ)`; this is exac
 defining content of `hTwoZDualIsoAbelianization` (`characterModuleReflexive`). -/
 -- blueprint.tex foundations:H-2-ab (Prop. 1.20) — Pontryagin double-dual evaluation
 private theorem hTwoZDual_symm_apply_eval
-    (σ : Additive (Abelianization G))
+    (σ : Additive (Group.Abelianization G))
     (y : groupCohomology (Rep.trivial ℤ G ℤ) 2) :
     ((hTwoZDualIsoAbelianization G).toLinearEquiv.symm σ) y
       = qModAddCircleEquiv
@@ -662,7 +662,7 @@ omit [DecidableEq G] in
 `hTwoZDual_symm_apply_eval` at `y = comparison β`. -/
 -- blueprint.tex foundations:H-2-ab (target-end evaluation of tnTargetDual)
 private theorem tnTargetDual_symm_apply_eval
-    (σ : Additive (Abelianization G))
+    (σ : Additive (Group.Abelianization G))
     (β : tateCohomology (Zrep (G := G)) 2) :
     ((tnTargetDual (G := G)).symm.hom.hom σ) β
       = ((hTwoZDualIsoAbelianization G).toLinearEquiv.symm σ)
@@ -686,7 +686,7 @@ hypotheses; `γ` enters only through `inv`. -/
 -- blueprint.tex thm:finrec-nakayama-map (characterizing identity)
 theorem finrec_nakayama_map_spec (hC : IsClassModule C)
     (hγ : IsFundamentalClass C (tateClassOfCocycle C c))
-    (σ : Additive (Abelianization G)) (χ : groupCohomology (QZMod (G := G)) 1) :
+    (σ : Additive (Group.Abelianization G)) (χ : groupCohomology (QZMod (G := G)) 1) :
     charEval (G := G) χ σ =
       invTop C c hC hγ
         ((nakayamaCup C).hom

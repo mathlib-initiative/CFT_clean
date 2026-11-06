@@ -611,7 +611,10 @@ theorem negTwoCyclesIsoCycles₁_inv_iCycles (A : Rep k G) (z : groupHomology.cy
       groupHomology.isoCycles₁_inv_comp_iCycles_assoc,
       CochainComplex.ConnectData.restrictionLEIso_inv_f,
       HomologicalComplex.restrictionXIso, eqToIso.inv, eqToIso.hom]
-    exact Category.comp_id _
+    -- Mathlib v4.36 no longer folds the trailing `eqToHom ≫ eqToHom` degree composite to the
+    -- identity during the simp chain (the fold is type-incorrect at `implicit` transparency);
+    -- the composite is defeq to the identity, so close by `rfl` at default transparency.
+    rfl
   rw [← ModuleCat.comp_apply, key]
   rfl
 

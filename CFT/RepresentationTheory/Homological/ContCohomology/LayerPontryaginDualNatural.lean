@@ -19,7 +19,7 @@ The pointwise layer duality
 `ContinuousCohomology.layerPontryaginDualEquiv G U`
 (`CFT/ProfiniteCohomology/LayerPontryaginDual.lean`) provides, for each open
 normal subgroup `U`, a `ContinuousMulEquiv`
-`PontryaginDual (Multiplicative H²(G/U, ℤ)) ≃ₜ* Abelianization (G ⧸ U)`.
+`PontryaginDual (Multiplicative H²(G/U, ℤ)) ≃ₜ* Group.Abelianization (G ⧸ U)`.
 This module promotes that pointwise family to a **natural isomorphism** of
 functors `OpenNormalSubgroup G ⥤ FiniteGrp`:
 
@@ -32,7 +32,7 @@ functors `OpenNormalSubgroup G ⥤ FiniteGrp`:
   (`NatIso.ofComponents`). Its **naturality square** — for `f : U ⟶ K`,
   ```
      PD(H²(G/U)) --layerEquiv_U--> Ab(G/U)
-        | PontryaginDual.map(infl)     | Abelianization.map(quotmap)
+        | PontryaginDual.map(infl)     | Group.Abelianization.map(quotmap)
      PD(H²(G/K)) --layerEquiv_K--> Ab(G/K)
   ```
   — is proved (`layerPontryaginDualEquiv_naturality`) by reducing to the
@@ -63,7 +63,7 @@ noncomputable def finiteLayerPontryaginDualIsoComponent (U : OpenNormalSubgroup 
       (abelianizedFiniteQuotientFunctor G).obj U :=
   letI : TopologicalSpace
       ↥((finiteLayerSystem (Rep.trivial ℤ G ℤ) 2).obj (op U)) := ⊥
-  letI : TopologicalSpace (Abelianization (G ⧸ U.toSubgroup)) := ⊥
+  letI : TopologicalSpace (Group.Abelianization (G ⧸ U.toSubgroup)) := ⊥
   let e := (layerPontryaginDualEquiv G U).toMulEquiv
   { hom := FiniteGrp.ofHom e.toMonoidHom
     inv := FiniteGrp.ofHom e.symm.toMonoidHom
@@ -199,12 +199,12 @@ theorem layerPontryaginDualEquiv_naturality {U K : OpenNormalSubgroup G}
         ↥((finiteLayerSystem (Rep.trivial ℤ G ℤ) 2).obj (op U)) := ⊥
     letI : TopologicalSpace
         ↥((finiteLayerSystem (Rep.trivial ℤ G ℤ) 2).obj (op K)) := ⊥
-    letI : TopologicalSpace (Abelianization (G ⧸ U.toSubgroup)) := ⊥
-    letI : TopologicalSpace (Abelianization (G ⧸ K.toSubgroup)) := ⊥
+    letI : TopologicalSpace (Group.Abelianization (G ⧸ U.toSubgroup)) := ⊥
+    letI : TopologicalSpace (Group.Abelianization (G ⧸ K.toSubgroup)) := ⊥
     (layerPontryaginDualEquiv G K).toMulEquiv
         (PontryaginDual.map
           (layerHomToMulCont ((finiteLayerSystem (Rep.trivial ℤ G ℤ) 2).map f.op)) χ)
-      = Abelianization.map (QuotientGroup.map _ _ (.id _) (leOfHom f))
+      = Group.Abelianization.map (QuotientGroup.map _ _ (.id _) (leOfHom f))
           ((layerPontryaginDualEquiv G U).toMulEquiv χ) := by
   simp only [layerPontryaginDualEquiv_toMulEquiv]
   rw [layerPontryaginDualMulEquiv_apply, layerPontryaginDualMulEquiv_apply]

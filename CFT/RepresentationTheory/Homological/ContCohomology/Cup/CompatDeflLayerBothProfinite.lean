@@ -470,7 +470,7 @@ lemma botLayer_shortExact (T : ShortComplex (Rep ℤ G)) (W : OpenNormalSubgroup
     Limits.preservesFiniteColimits_of_natIso e
   exact hTW.map_of_exact (Rep.quotientToInvariantsFunctor (k := ℤ) (⊥ : Subgroup H))
 
-attribute [local implicit_reducible] Rep.quotientToInvariantsFunctor in
+-- `Rep.quotientToInvariantsFunctor` is `@[implicit_reducible]` upstream (Mathlib v4.36); seal retired.
 open groupCohomology in
 omit [TotallyDisconnectedSpace G] in
 /-- **Profinite-ambient reconciliation of the level-`W` two-sided chain δ-Leibniz

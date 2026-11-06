@@ -634,14 +634,16 @@ private theorem exists_primary_multiplier (G : Type*) [AddCommGroup G] [Finite G
       ∀ x : G, d • x ∈ AddCommGroup.primaryComponent G p := by
   set e := AddMonoid.exponent G with he_def
   have he : e ≠ 0 := AddMonoid.exponent_ne_zero_of_finite
-  set a := padicValNat p e with ha_def
+  -- Mathlib v4.36 unified `padicValNat` into `multiplicity` (the `padicValNat*` family is
+  -- deprecated, its lemmas now explicit-arg); use `multiplicity p e` for the p-adic valuation.
+  set a := multiplicity p e with ha_def
   set d := e / p ^ a with hd_def
-  have hpa : p ^ a ∣ e := pow_padicValNat_dvd
+  have hpa : p ^ a ∣ e := pow_multiplicity_dvd p e
   have hd : p ^ a * d = e := Nat.mul_div_cancel' hpa
   have hpd : ¬ p ∣ d := by
     rintro ⟨c, hc⟩
     have hdvd : p ^ (a + 1) ∣ e := ⟨c, by rw [← hd, hc, pow_succ]; ring⟩
-    exact pow_succ_padicValNat_not_dvd he hdvd
+    exact pow_succ_multiplicity_not_dvd he hdvd
   refine ⟨a, d, hd, hpd, fun x => ?_⟩
   rw [AddCommGroup.mem_primaryComponent]
   exact ⟨a, by rw [← mul_smul, hd]; exact AddMonoid.exponent_nsmul_eq_zero x⟩

@@ -37,12 +37,12 @@ a normal subgroup of `Γ` of finite index with
   hom equals `QuotientGroup.map U K id (leOfHom π)`.
 * `abelianizationMap_reciprocityQuotientEquiv_comp_pr` — the commuting square
   identifying `ClassFieldTheory.pr Δ`
-  (`Abelianization.map (mk' Δ)`) with `(abelianizedDiagram G).map π`
-  (`Abelianization.map (QuotientGroup.map U K id (leOfHom π))`), transported along
-  `Abelianization.map` of `reciprocityQuotientEquiv`.
+  (`Group.Abelianization.map (mk' Δ)`) with `(abelianizedDiagram G).map π`
+  (`Group.Abelianization.map (QuotientGroup.map U K id (leOfHom π))`), transported along
+  `Group.Abelianization.map` of `reciprocityQuotientEquiv`.
 * `abelianizedDiagram_map_apply` — unfolds the application of the inverse-system
   transition map `(abelianizedDiagram G).map π` to the underlying
-  `Abelianization.map`.
+  `Group.Abelianization.map`.
 
 These are reusable bridge lemmas; they depend only on Mathlib and Part-6/Part-7
 declarations, never on the reciprocity proof task `class-formations-9-1`.
@@ -105,29 +105,29 @@ theorem reciprocityQuotientEquiv_comp_mk' (U K : OpenNormalSubgroup G) (π : U �
 
 omit [IsTopologicalGroup G] in
 /-- **The inflation commuting square, on abelianizations.**  The finite-layer
-projection `pr Δ = Abelianization.map (mk' Δ) : Γᵃᵇ → (Γ ⧸ Δ)ᵃᵇ` of
-`ClassFieldTheory.pr`, transported along `Abelianization.map` of the third-iso
+projection `pr Δ = Group.Abelianization.map (mk' Δ) : Γᵃᵇ → (Γ ⧸ Δ)ᵃᵇ` of
+`ClassFieldTheory.pr`, transported along `Group.Abelianization.map` of the third-iso
 `reciprocityQuotientEquiv`, coincides with the inverse-system transition map
-`Abelianization.map (QuotientGroup.map U K id (leOfHom π)) : (G ⧸ U)ᵃᵇ → (G ⧸ K)ᵃᵇ`
+`Group.Abelianization.map (QuotientGroup.map U K id (leOfHom π)) : (G ⧸ U)ᵃᵇ → (G ⧸ K)ᵃᵇ`
 (the underlying map of `(abelianizedDiagram G).map π`).  This is the rec-form
 identification `pr Δ ↔ (abelianizedDiagram G).map π`. -/
 -- blueprint.tex prop:finrec-inflation (inflation square: pr Δ ↔ transition map)
 theorem abelianizationMap_reciprocityQuotientEquiv_comp_pr
     (U K : OpenNormalSubgroup G) (π : U ⟶ K) :
-    (Abelianization.map (reciprocityQuotientEquiv U K π).toMonoidHom).comp
-        (Abelianization.map (QuotientGroup.mk' (reciprocityDelta U K)))
-      = Abelianization.map
+    (Group.Abelianization.map (reciprocityQuotientEquiv U K π).toMonoidHom).comp
+        (Group.Abelianization.map (QuotientGroup.mk' (reciprocityDelta U K)))
+      = Group.Abelianization.map
           (QuotientGroup.map U.toSubgroup K.toSubgroup (MonoidHom.id G) (leOfHom π)) := by
-  rw [Abelianization.map_comp, reciprocityQuotientEquiv_comp_mk']
+  rw [Group.Abelianization.map_comp, reciprocityQuotientEquiv_comp_mk']
 
 omit [IsTopologicalGroup G] in
 /-- The same square evaluated at an element `z : Γᵃᵇ = (G ⧸ U)ᵃᵇ`. -/
 theorem abelianizationMap_reciprocityQuotientEquiv_pr_apply
     (U K : OpenNormalSubgroup G) (π : U ⟶ K)
-    (z : Abelianization (G ⧸ U.toSubgroup)) :
-    Abelianization.map (reciprocityQuotientEquiv U K π).toMonoidHom
-        (Abelianization.map (QuotientGroup.mk' (reciprocityDelta U K)) z)
-      = Abelianization.map
+    (z : Group.Abelianization (G ⧸ U.toSubgroup)) :
+    Group.Abelianization.map (reciprocityQuotientEquiv U K π).toMonoidHom
+        (Group.Abelianization.map (QuotientGroup.mk' (reciprocityDelta U K)) z)
+      = Group.Abelianization.map
           (QuotientGroup.map U.toSubgroup K.toSubgroup (MonoidHom.id G) (leOfHom π)) z :=
   DFunLike.congr_fun (abelianizationMap_reciprocityQuotientEquiv_comp_pr U K π) z
 
@@ -141,13 +141,13 @@ instance (U K : OpenNormalSubgroup G) :
 
 omit [TotallyDisconnectedSpace G] in
 /-- The application of the inverse-system transition map `(abelianizedDiagram G).map π`
-to an element `z : (G ⧸ U)ᵃᵇ`, unfolded to the underlying `Abelianization.map`
+to an element `z : (G ⧸ U)ᵃᵇ`, unfolded to the underlying `Group.Abelianization.map`
 of the quotient transition `QuotientGroup.map U K id (leOfHom π)`. -/
 -- blueprint.tex cf:rec (transition map of the abelianized inverse system)
 theorem abelianizedDiagram_map_apply (U K : OpenNormalSubgroup G) (π : U ⟶ K)
-    (z : Abelianization (G ⧸ U.toSubgroup)) :
+    (z : Group.Abelianization (G ⧸ U.toSubgroup)) :
     (ContinuousCohomology.profiniteAbelianization.abelianizedDiagram G).map π z
-      = Abelianization.map
+      = Group.Abelianization.map
           (QuotientGroup.map U.toSubgroup K.toSubgroup (MonoidHom.id G) (leOfHom π)) z :=
   rfl
 

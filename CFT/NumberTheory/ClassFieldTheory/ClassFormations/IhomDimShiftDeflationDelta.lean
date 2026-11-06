@@ -201,7 +201,7 @@ theorem genuineDeflation_tateδ_naturality {N : Subgroup Γ'} [N.Normal] [Finite
 -- Declared upstream seam: `tateδ hSfix` lives on `(S.map (quotientToInvariantsFunctor N)).Xᵢ`, the
 -- compatible-pair isos on `Sᵢ.quotientToInvariants N`; matching them unfolds Mathlib's
 -- `Rep.quotientToInvariantsFunctor` (dashboard/annotations.json).
-attribute [local implicit_reducible] Rep.quotientToInvariantsFunctor in
+-- `Rep.quotientToInvariantsFunctor` is `@[implicit_reducible]` upstream (Mathlib v4.36); seal retired.
 /-- **Transported genuine-deflation ↔ `tateδ` commutation (deliverable (2)).**  The
 genuine analogue of `deflationTransport_tateδ_naturality`
 (`CFT/ClassFormations/FiniteHeartADeflationDelta.lean`), keeping the coefficient

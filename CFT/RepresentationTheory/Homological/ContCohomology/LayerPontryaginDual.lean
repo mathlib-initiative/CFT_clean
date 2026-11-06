@@ -360,7 +360,7 @@ duality `TateCohomology.hTwoZDualIsoAbelianization (G ⧸ U)` repackaged as a ba
 @[implicit_reducible]
 noncomputable def layerDualAddEquiv :
     CharacterModule (groupCohomology (Rep.trivial ℤ (G ⧸ U.toSubgroup) ℤ) 2) ≃+
-      Additive (Abelianization (G ⧸ U.toSubgroup)) :=
+      Additive (Group.Abelianization (G ⧸ U.toSubgroup)) :=
   haveI := Fintype.ofFinite (G ⧸ U.toSubgroup)
   let f2 := TateCohomology.hTwoZDualIsoAbelianization (G ⧸ U.toSubgroup)
   { toFun := f2.hom
@@ -409,7 +409,7 @@ noncomputable def layerPontryaginDualMulEquiv :
         ↥((finiteLayerSystem (Rep.trivial ℤ G ℤ) 2).obj (Opposite.op U)) := ⊥
     PontryaginDual
       (Multiplicative ↥((finiteLayerSystem (Rep.trivial ℤ G ℤ) 2).obj (Opposite.op U))) ≃*
-      Abelianization (G ⧸ U.toSubgroup) :=
+      Group.Abelianization (G ⧸ U.toSubgroup) :=
   haveI : Finite ↥((finiteLayerSystem (Rep.trivial ℤ G ℤ) 2).obj (Opposite.op U)) :=
     finite_hTwoLayer G U
   letI : TopologicalSpace
@@ -420,13 +420,13 @@ noncomputable def layerPontryaginDualMulEquiv :
       ↥((finiteLayerSystem (Rep.trivial ℤ G ℤ) 2).obj (Opposite.op U))).symm.trans <|
   ((layerCongrAdd G U).toMultiplicative).trans <|
   ((layerDualAddEquiv G U).toMultiplicative).trans
-    (MulEquiv.multiplicativeAdditive (Abelianization (G ⧸ U.toSubgroup)))
+    (MulEquiv.multiplicativeAdditive (Group.Abelianization (G ⧸ U.toSubgroup)))
 
 /-- **Layer-level topological Pontryagin duality** (`foundations:H-2-ab`, profinite
 remark, per open-normal layer `U`). For a profinite group `G` and an open normal
 subgroup `U`, the topological Pontryagin dual of the finite discrete layer
 `H²(G ⧸ U, ℤ)` (as it appears in `finiteLayerSystem (Rep.trivial ℤ G ℤ) 2`) is
-topologically isomorphic to the abelianization `(G/U)ᵃᵇ = Abelianization (G ⧸ U)`
+topologically isomorphic to the abelianization `(G/U)ᵃᵇ = Group.Abelianization (G ⧸ U)`
 (the value of `abelianizedFiniteQuotientFunctor` at `U`).
 
 Both groups are finite discrete, so the group isomorphism
@@ -440,11 +440,11 @@ the finite-level duality `layerDualAddEquiv`, and the coefficient identification
 noncomputable def layerPontryaginDualEquiv :
     letI : TopologicalSpace
         ↥((finiteLayerSystem (Rep.trivial ℤ G ℤ) 2).obj (Opposite.op U)) := ⊥
-    letI : TopologicalSpace (Abelianization (G ⧸ U.toSubgroup)) := ⊥
+    letI : TopologicalSpace (Group.Abelianization (G ⧸ U.toSubgroup)) := ⊥
     ContinuousMulEquiv
       (PontryaginDual
         (Multiplicative ↥((finiteLayerSystem (Rep.trivial ℤ G ℤ) 2).obj (Opposite.op U))))
-      (Abelianization (G ⧸ U.toSubgroup)) :=
+      (Group.Abelianization (G ⧸ U.toSubgroup)) :=
   haveI : Finite ↥((finiteLayerSystem (Rep.trivial ℤ G ℤ) 2).obj (Opposite.op U)) :=
     finite_hTwoLayer G U
   letI : TopologicalSpace
@@ -453,8 +453,8 @@ noncomputable def layerPontryaginDualEquiv :
       ↥((finiteLayerSystem (Rep.trivial ℤ G ℤ) 2).obj (Opposite.op U)) := ⟨rfl⟩
   haveI : CompactSpace
       ↥((finiteLayerSystem (Rep.trivial ℤ G ℤ) 2).obj (Opposite.op U)) := Finite.compactSpace
-  letI : TopologicalSpace (Abelianization (G ⧸ U.toSubgroup)) := ⊥
-  haveI : DiscreteTopology (Abelianization (G ⧸ U.toSubgroup)) := ⟨rfl⟩
+  letI : TopologicalSpace (Group.Abelianization (G ⧸ U.toSubgroup)) := ⊥
+  haveI : DiscreteTopology (Group.Abelianization (G ⧸ U.toSubgroup)) := ⟨rfl⟩
   { layerPontryaginDualMulEquiv G U with
       continuous_toFun := continuous_of_discreteTopology
       continuous_invFun := continuous_of_discreteTopology }
@@ -465,7 +465,7 @@ factor chain `layerPontryaginDualMulEquiv`. -/
 @[simp] theorem layerPontryaginDualEquiv_toMulEquiv :
     letI : TopologicalSpace
         ↥((finiteLayerSystem (Rep.trivial ℤ G ℤ) 2).obj (Opposite.op U)) := ⊥
-    letI : TopologicalSpace (Abelianization (G ⧸ U.toSubgroup)) := ⊥
+    letI : TopologicalSpace (Group.Abelianization (G ⧸ U.toSubgroup)) := ⊥
     (layerPontryaginDualEquiv G U).toMulEquiv = layerPontryaginDualMulEquiv G U :=
   rfl
 
@@ -489,7 +489,7 @@ applied equiv transparent for the naturality proof `foundations-14-3-4-3-1-2`. -
           ↥((finiteLayerSystem (Rep.trivial ℤ G ℤ) 2).obj (Opposite.op U)) := ⊥
       haveI : DiscreteTopology
           ↥((finiteLayerSystem (Rep.trivial ℤ G ℤ) 2).obj (Opposite.op U)) := ⟨rfl⟩
-      MulEquiv.multiplicativeAdditive (Abelianization (G ⧸ U.toSubgroup))
+      MulEquiv.multiplicativeAdditive (Group.Abelianization (G ⧸ U.toSubgroup))
         ((layerDualAddEquiv G U).toMultiplicative
           ((layerCongrAdd G U).toMultiplicative
             ((characterModulePontryaginDualEquiv

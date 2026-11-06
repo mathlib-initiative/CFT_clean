@@ -154,7 +154,7 @@ theorem nakayamaTatePontryaginEquiv_zrep_zero_eq_reciprocityIso
           ((tateZeroNormIso C').toLinearEquiv (Multiplicative.toAdd x)) :=
     (congrArg
       (fun i : tateCohomology ((Rep.ihom (Zrep (G := Γ))).obj C') 0 ≅
-          ModuleCat.of ℤ (Additive (Abelianization Γ)) =>
+          ModuleCat.of ℤ (Additive (Group.Abelianization Γ)) =>
         i.toLinearEquiv (Multiplicative.toAdd x)) hiso).symm
   -- Assemble: expand the `trans`es, cancel `charDual`, reduce the `Multiplicative`
   -- bookkeeping, and finish with `key`.

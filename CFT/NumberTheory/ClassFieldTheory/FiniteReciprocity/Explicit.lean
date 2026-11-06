@@ -175,9 +175,9 @@ explicit formula is `ρ(σ̄) = Σ_τ c(τ,σ)` (**not** `Σ_τ c(τ,σ⁻¹)`).
 the two forces the reciprocity identification used by the connecting-map
 composite `ν` to send `σ̄` to the class represented by `single σ⁻¹`, i.e. to
 compose the raw Mathlib identification with the inversion automorphism of `Gᵃᵇ`.
-On the additive `ℤ`-module `Gᵃᵇ = Additive (Abelianization G)`, group inversion
+On the additive `ℤ`-module `Gᵃᵇ = Additive (Group.Abelianization G)`, group inversion
 `x ↦ x⁻¹` is exactly negation `x ↦ -x`
-(`Additive.ofMul (Abelianization.of σ⁻¹) = -Additive.ofMul (Abelianization.of σ)`),
+(`Additive.ofMul (Group.Abelianization.of σ⁻¹) = -Additive.ofMul (Group.Abelianization.of σ)`),
 so the inversion automorphism is `LinearEquiv.neg ℤ`.
 
 With this convention `δ₁(recipAbelianizationIso.inv σ̄) = δ₁([single σ⁻¹])
@@ -191,14 +191,14 @@ statement of `foundations:H-2-ab`. -/
 -- blueprint.tex thm:finrec-explicit / rem:finrec-explicit-lean (reciprocity id Ĥ⁻²≅Gᵃᵇ)
 @[implicit_reducible] noncomputable def recipAbelianizationIso :
     tateCohomology (Rep.trivial ℤ G ℤ) (-2) ≅
-      ModuleCat.of ℤ (Additive (Abelianization G)) :=
+      ModuleCat.of ℤ (Additive (Group.Abelianization G)) :=
   TateCohomology.tateHNegTwoIsoAbelianization G ≪≫
-    (LinearEquiv.neg ℤ : Additive (Abelianization G) ≃ₗ[ℤ]
-      Additive (Abelianization G)).toModuleIso
+    (LinearEquiv.neg ℤ : Additive (Group.Abelianization G) ≃ₗ[ℤ]
+      Additive (Group.Abelianization G)).toModuleIso
 
 /-- **`ν = δ₂ ∘ δ₁ : Gᵃᵇ → Ĥ⁰(G,C)`** (`rem:finrec-explicit-lean`).  The
 connecting-map composite `nuTate`, with its source `Ĥ⁻²(G,ℤ)` identified with the
-abelianisation `Gᵃᵇ = Additive (Abelianization G)` via the finrec reciprocity
+abelianisation `Gᵃᵇ = Additive (Group.Abelianization G)` via the finrec reciprocity
 identification `recipAbelianizationIso` (the Mathlib identification
 `tateHNegTwoIsoAbelianization` composed with the inversion automorphism of `Gᵃᵇ`;
 see its docstring for why the inversion is the faithful convention).  As a
@@ -206,7 +206,7 @@ composite of Tate connecting homomorphisms it is automatically a `ℤ`-linear
 (hence group) homomorphism on `Gᵃᵇ`. -/
 -- blueprint.tex thm:finrec-explicit / rem:finrec-explicit-lean (ν on Gᵃᵇ)
 @[implicit_reducible] noncomputable def nu :
-    ModuleCat.of ℤ (Additive (Abelianization G)) ⟶
+    ModuleCat.of ℤ (Additive (Group.Abelianization G)) ⟶
       tateCohomology C 0 :=
   (recipAbelianizationIso (G := G)).inv ≫ nuTate C c
 
@@ -326,7 +326,7 @@ and `deltaOne_augElt : δ₁(σ̄) = augEltCoinvKer σ` holds as stated.  Concre
 `-4` assembly feeds `negTwoSeamBottomMap` the `σ⁻¹`-cycle
 (`negTwoSeamBottomMap_singleOneCycle_inv`) after unfolding
 `recipAbelianizationIso.inv = neg.inv ≫ tateHNegTwoIsoAbelianization.inv` and
-`neg.inv σ̄ = -σ̄ = Additive.ofMul (Abelianization.of σ⁻¹)`. -/
+`neg.inv σ̄ = -σ̄ = Additive.ofMul (Group.Abelianization.of σ⁻¹)`. -/
 
 /-- The explicit `1`-cycle `z_σ ∈ cycles₁ (Rep.trivial ℤ G ℤ)` whose underlying
 chain is `Finsupp.single σ (1 : ℤ)`.  Since `X₃ = splittingSes1.X₃` is the trivial
@@ -424,7 +424,7 @@ omit [Finite G] [DecidableEq G] in
 `rem:finrec-explicit-lean`).  Under the inverse of Mathlib's trivial-module
 identification `H₁(G,ℤ) ≃+ Gᵃᵇ ⊗[ℤ] ℤ` (`groupHomology.H1AddEquivOfIsTrivial`),
 composed with the right-unitor `TensorProduct.rid`, the class
-`σ̄ = Additive.ofMul (Abelianization.of σ) ∈ Gᵃᵇ` is represented by the explicit
+`σ̄ = Additive.ofMul (Group.Abelianization.of σ) ∈ Gᵃᵇ` is represented by the explicit
 `1`-cycle `[Finsupp.single σ 1] = groupHomology.H1π (h1CycleSingle σ)`.
 
 This is exactly the H₁ side of the `-2 → -1` concrete seam feeding
@@ -434,8 +434,8 @@ module scalar `a = (1 : ℤ)`) through the right-unitor. -/
 -- blueprint.tex thm:finrec-explicit / rem:finrec-explicit-lean (H₁ representative of σ̄)
 theorem H1AddEquivOfIsTrivial_symm_ofMul (σ : G) :
     (groupHomology.H1AddEquivOfIsTrivial (Rep.trivial ℤ G ℤ)).symm
-        ((TensorProduct.rid ℤ (Additive (Abelianization G))).symm
-          (Additive.ofMul (Abelianization.of σ)))
+        ((TensorProduct.rid ℤ (Additive (Group.Abelianization G))).symm
+          (Additive.ofMul (Group.Abelianization.of σ)))
       = groupHomology.H1π (Rep.trivial ℤ G ℤ) (h1CycleSingle σ) := by
   rw [TensorProduct.rid_symm_apply,
     groupHomology.H1AddEquivOfIsTrivial_symm_tmul]
@@ -545,21 +545,21 @@ identifies the complete-resolution cycle with the inhomogeneous cycle `single σ
 (`reduceCycle_π_sigmaBarCocycle`). -/
 -- blueprint.tex thm:finrec-explicit / rem:finrec-explicit-lean (recip.inv σ̄ = tateNegClass x)
 lemma recipAbelianizationIso_inv_ofMul_eq_tateNegClass (σ : G) :
-    (recipAbelianizationIso (G := G)).inv.hom (Additive.ofMul (Abelianization.of σ))
+    (recipAbelianizationIso (G := G)).inv.hom (Additive.ofMul (Group.Abelianization.of σ))
       = groupCohomology.tateNegClass (Rep.trivial ℤ G ℤ) 1 (sigmaBarCocycle σ)
           (sigmaBarCocycle_isCocycle σ) := by
   -- Length (~45 lines): necessary. Two presentations of `Ĥ⁻²(G,ℤ)` (homological
   -- `H₁ ≅ Gᵃᵇ` vs the complete-resolution `tateNegClass`) are bridged by hand because no
   -- Mathlib/CFT lemma compares them; the general lemma would be that comparison for any
   -- trivial module (a `TateNegModel` API item), not a local extraction. Not circular.
-  -- `-Additive.ofMul (Abelianization.of σ) = Additive.ofMul (Abelianization.of σ⁻¹)`.
-  have hneg : Additive.ofMul (Abelianization.of σ⁻¹)
-      = -(Additive.ofMul (Abelianization.of σ)) := by
+  -- `-Additive.ofMul (Group.Abelianization.of σ) = Additive.ofMul (Group.Abelianization.of σ⁻¹)`.
+  have hneg : Additive.ofMul (Group.Abelianization.of σ⁻¹)
+      = -(Additive.ofMul (Group.Abelianization.of σ)) := by
     rw [map_inv, ofMul_inv]
   -- Source representative through `Ĥ⁻²(G,ℤ) ≅ H₁(G,ℤ)`: recip.inv σ̄ ↦ H1π (single σ⁻¹).
   have hsrc : (TateCohomology.tateCohomologyIsoGroupHomology
         (Rep.trivial ℤ G ℤ) (-2) 1 (by norm_num)).hom
-        ((recipAbelianizationIso (G := G)).inv.hom (Additive.ofMul (Abelianization.of σ)))
+        ((recipAbelianizationIso (G := G)).inv.hom (Additive.ofMul (Group.Abelianization.of σ)))
       = groupHomology.H1π (Rep.trivial ℤ G ℤ) (h1CycleSingle σ⁻¹) := by
     rw [recipAbelianizationIso, TateCohomology.tateHNegTwoIsoAbelianization]
     simp only [Iso.trans_inv, ModuleCat.hom_comp, LinearMap.comp_apply, Iso.inv_hom_id_apply]
@@ -590,7 +590,7 @@ lemma recipAbelianizationIso_inv_ofMul_eq_tateNegClass (σ : G) :
     rw [Finsupp.domLCongr_symm, Finsupp.domLCongr_single]
     rfl
   -- Assemble: apply `isoGH.inv` to `hsrc` and compare with `tateNegClass`.
-  have h2 : (recipAbelianizationIso (G := G)).inv.hom (Additive.ofMul (Abelianization.of σ))
+  have h2 : (recipAbelianizationIso (G := G)).inv.hom (Additive.ofMul (Group.Abelianization.of σ))
       = (TateCohomology.tateCohomologyIsoGroupHomology (Rep.trivial ℤ G ℤ) (-2) 1
             (by norm_num)).inv.hom
           (groupHomology.H1π (Rep.trivial ℤ G ℤ) (h1CycleSingle σ⁻¹)) := by
@@ -621,16 +621,16 @@ cancels the σ⁻¹ introduced by Mathlib's homology convention
 theorem deltaOne_augElt (σ : G) :
     (deltaOne (G := G)).hom
         ((recipAbelianizationIso (G := G)).inv.hom
-          (Additive.ofMul (Abelianization.of σ)))
+          (Additive.ofMul (Group.Abelianization.of σ)))
       = augEltCoinvKer σ := by
   -- Length (~50 lines): necessary. Steps: source representative through
   -- `Ĥ⁻² ≅ H₁`, the `-2 → -1` seam square, then the concrete seam value on the `σ`-cycle;
   -- each step is already a named lemma (`recipAbelianizationIso_inv_ofMul_eq_tateNegClass`,
   -- `negTwoSeamBottomMap_singleOneCycle_inv`), what remains is iso bookkeeping. No
   -- further extraction pays; strategy is the blueprint's, not circular.
-  -- `-Additive.ofMul (Abelianization.of σ) = Additive.ofMul (Abelianization.of σ⁻¹)`.
-  have hneg : Additive.ofMul (Abelianization.of σ⁻¹)
-      = -(Additive.ofMul (Abelianization.of σ)) := by
+  -- `-Additive.ofMul (Group.Abelianization.of σ) = Additive.ofMul (Group.Abelianization.of σ⁻¹)`.
+  have hneg : Additive.ofMul (Group.Abelianization.of σ⁻¹)
+      = -(Additive.ofMul (Group.Abelianization.of σ)) := by
     rw [map_inv, ofMul_inv]
   -- **Step 1** — source representative through `Ĥ⁻²(G,ℤ) ≅ H₁(G,ℤ)`
   -- (`tateCohomologyIsoGroupHomology`).  Unfolding `recipAbelianizationIso.inv`
@@ -639,14 +639,14 @@ theorem deltaOne_augElt (σ : G) :
   -- (`H1AddEquivOfIsTrivial_symm_ofMul` at `σ⁻¹`, `finrec-3-3-2-1-1-2`).
   have hsrc : (TateCohomology.tateCohomologyIsoGroupHomology
         (TateCohomology.splittingSes1 (G := G)).X₃ (-2) 1 (by norm_num)).hom
-        ((recipAbelianizationIso (G := G)).inv.hom (Additive.ofMul (Abelianization.of σ)))
+        ((recipAbelianizationIso (G := G)).inv.hom (Additive.ofMul (Group.Abelianization.of σ)))
       = groupHomology.H1π (TateCohomology.splittingSes1 (G := G)).X₃
           (singleOneCycle σ⁻¹) := by
     -- `splittingSes1.X₃ = Rep.trivial ℤ G ℤ` and `singleOneCycle = h1CycleSingle`
     -- definitionally; switch to the trivial-module presentation via `show`.
     change (TateCohomology.tateCohomologyIsoGroupHomology
           (Rep.trivial ℤ G ℤ) (-2) 1 (by norm_num)).hom
-          ((recipAbelianizationIso (G := G)).inv.hom (Additive.ofMul (Abelianization.of σ)))
+          ((recipAbelianizationIso (G := G)).inv.hom (Additive.ofMul (Group.Abelianization.of σ)))
         = groupHomology.H1π (Rep.trivial ℤ G ℤ) (h1CycleSingle σ⁻¹)
     rw [recipAbelianizationIso, TateCohomology.tateHNegTwoIsoAbelianization]
     simp only [Iso.trans_inv, ModuleCat.hom_comp, LinearMap.comp_apply, Iso.inv_hom_id_apply]
@@ -657,7 +657,7 @@ theorem deltaOne_augElt (σ : G) :
   have hsq := TateCohomology.tateCohomologyIsoGroupHomology_comp_tateNegTwoSeamBottom
     (hS := TateCohomology.splittingSes1_shortExact (G := G))
   have hsqe := congrArg (fun m => (ConcreteCategory.hom m)
-    ((recipAbelianizationIso (G := G)).inv.hom (Additive.ofMul (Abelianization.of σ)))) hsq
+    ((recipAbelianizationIso (G := G)).inv.hom (Additive.ofMul (Group.Abelianization.of σ)))) hsq
   -- RHS: cancel `isoKerNorm.hom ∘ isoKerNorm.inv` in `augEltCoinvKer`.
   rw [Iso.toLinearEquiv_apply, Iso.toLinearEquiv_apply, augEltCoinvKer,
     ModuleCat.hom_inv_apply]
@@ -666,12 +666,12 @@ theorem deltaOne_augElt (σ : G) :
   -- descent lemma, landing on the concrete seam value `[σ − 1]`.
   rw [show (TateCohomology.tateCohomologyNegOneIsoKerNorm
         (TateCohomology.splitAugIdeal (G := G))).hom ((deltaOne (G := G)).hom
-          ((recipAbelianizationIso (G := G)).inv.hom (Additive.ofMul (Abelianization.of σ))))
+          ((recipAbelianizationIso (G := G)).inv.hom (Additive.ofMul (Group.Abelianization.of σ))))
         = TateCohomology.tateNegTwoSeamBottom
             (TateCohomology.splittingSes1_shortExact (G := G))
             ((TateCohomology.tateCohomologyIsoGroupHomology
               (TateCohomology.splittingSes1 (G := G)).X₃ (-2) 1 (by norm_num)).hom
-              ((recipAbelianizationIso (G := G)).inv.hom (Additive.ofMul (Abelianization.of σ))))
+              ((recipAbelianizationIso (G := G)).inv.hom (Additive.ofMul (Group.Abelianization.of σ))))
         from hsqe.symm,
     hsrc, TateCohomology.tateNegTwoSeamBottom_H1π]
   -- `negTwoSeamBottomMap hS (single σ⁻¹) = ⟨[augElt σ], _⟩` (`[σ − 1]`).
@@ -2028,7 +2028,7 @@ theorem topSquareCupContraction_coinvMk_eq (σ : G)
             (sigmaBarCocycle σ) y))
       = ((Rep.coinvariantsMk ℤ G).app (TateCohomology.QZMod (G := G))).hom
           ((hOneQModZIsoHom (G := G)).hom.hom χ
-            (Additive.ofMul (Abelianization.of σ))) := by
+            (Additive.ofMul (Group.Abelianization.of σ))) := by
   -- Length (~95 lines): necessary as written. It evaluates the explicit
   -- `(-2,1)` cup element of `groupCohomology.tateNegTwoQ1CupElement` on the indicator cocycle; the
   -- sum collapses to the `τ = σ⁻¹` term and the left unitor reads it off. The general lemma
@@ -2063,7 +2063,7 @@ theorem topSquareCupContraction_coinvMk_eq (σ : G)
     · intro h; exact absurd (Finset.mem_univ σ⁻¹) h
   -- **Step 2.** The character value equals the same cocycle value `y(σ)`.
   have hstep2 : (hOneQModZIsoHom (G := G)).hom.hom χ
-        (Additive.ofMul (Abelianization.of σ)) = y (fun _ => σ) := by
+        (Additive.ofMul (Group.Abelianization.of σ)) = y (fun _ => σ) := by
     -- (i) `χ` is the class of the inhomogeneous cocycle `y`.
     have hχ : χ = (groupCohomology.π (TateCohomology.QZMod (G := G)) 1).hom
         (groupCohomology.cocyclesMk y hy) := by
@@ -2107,9 +2107,9 @@ theorem topSquareCupContraction_coinvMk_eq (σ : G)
       rfl
     -- assemble (ii)+(iii) through the trivial-module character presentation.
     have h1 := TateCohomology.hOneQModZIsoHom_apply (G := G) χ
-      (Additive.ofMul (Abelianization.of σ))
+      (Additive.ofMul (Group.Abelianization.of σ))
     rw [TateCohomology.homAbelianizationAddEquiv_apply_of] at h1
-    rw [show (hOneQModZIsoHom (G := G)).hom.hom χ (Additive.ofMul (Abelianization.of σ))
+    rw [show (hOneQModZIsoHom (G := G)).hom.hom χ (Additive.ofMul (Group.Abelianization.of σ))
         = (groupCohomology.H1IsoOfIsTrivial (TateCohomology.QZMod (G := G))).hom χ
             (Additive.ofMul σ) from h1,
       hχ, hpf, groupCohomology.H1IsoOfIsTrivial_H1π_apply_apply]
@@ -2152,17 +2152,17 @@ theorem topSquareCupContraction_eq_coinvClass (σ : G)
                   (sigmaBarCocycle σ) (sigmaBarCocycle_isCocycle σ) y hy)⟩))
       = ⟨((Rep.coinvariantsMk ℤ G).app (TateCohomology.QZMod (G := G))).hom
             ((hOneQModZIsoHom (G := G)).hom.hom χ
-              (Additive.ofMul (Abelianization.of σ))),
+              (Additive.ofMul (Group.Abelianization.of σ))),
           normCoinvariants_mk_eq_zero_of_sum_rho _ _ <| by
             have hconst : ∀ σ' : G,
                 (TateCohomology.QZMod (G := G)).ρ σ'
                     ((hOneQModZIsoHom (G := G)).hom.hom χ
-                      (Additive.ofMul (Abelianization.of σ)))
+                      (Additive.ofMul (Group.Abelianization.of σ)))
                   = (hOneQModZIsoHom (G := G)).hom.hom χ
-                      (Additive.ofMul (Abelianization.of σ)) := fun _ => rfl
+                      (Additive.ofMul (Group.Abelianization.of σ)) := fun _ => rfl
             rw [Finset.sum_congr rfl (fun σ' _ => hconst σ'), Finset.sum_const,
               Finset.card_univ]
-            have hz := charValue_card_smul χ (Additive.ofMul (Abelianization.of σ))
+            have hz := charValue_card_smul χ (Additive.ofMul (Group.Abelianization.of σ))
             rw [Nat.card_eq_fintype_card, natCast_zsmul] at hz
             exact hz⟩ := by
   -- Length (~60 lines): necessary; transports the element-level formula of
@@ -2208,7 +2208,7 @@ value `χ(σ) = hOneQModZIsoHom χ σ ∈ ℚ/ℤ`.  This is the standard fact t
 cup `Ĥ⁻²(G,ℤ) × Ĥ¹(G,ℚ/ℤ) → Ĥ⁻¹(G,ℚ/ℤ)` is the evaluation pairing. -/
 -- blueprint.tex thm:finrec-explicit (Ĥ⁻²(ℤ)×Ĥ¹(ℚ/ℤ)→Ĥ⁻¹(ℚ/ℤ) is σ̄∪χ = χ(σ))
 theorem topSquareCup_eq_coinvClass
-    (σ : Additive (Abelianization G))
+    (σ : Additive (Group.Abelianization G))
     (χ : groupCohomology (TateCohomology.QZMod (G := G)) 1) :
     (TateCohomology.tateCohomologyNegOneIsoKerNorm
           (TateCohomology.QZMod (G := G))).hom.hom
@@ -2237,12 +2237,12 @@ theorem topSquareCup_eq_coinvClass
   -- on `Gᵃᵇ × H¹`, a Cup API item. Not circular.
   classical
   -- Reduce the abstract abelianization class `σ` to a group element `g` (both
-  -- `Additive.ofMul` and `Abelianization.of = QuotientGroup.mk` are surjective).
-  obtain ⟨g, rfl⟩ : ∃ g : G, Additive.ofMul (Abelianization.of g) = σ := by
+  -- `Additive.ofMul` and `Group.Abelianization.of = QuotientGroup.mk` are surjective).
+  obtain ⟨g, rfl⟩ : ∃ g : G, Additive.ofMul (Group.Abelianization.of g) = σ := by
     obtain ⟨g, hg⟩ := QuotientGroup.mk_surjective (Additive.toMul σ)
     refine ⟨g, ?_⟩
-    show Additive.ofMul (Abelianization.of g) = σ
-    rw [show (Abelianization.of g : Abelianization G) = Additive.toMul σ from hg]
+    show Additive.ofMul (Group.Abelianization.of g) = σ
+    rw [show (Group.Abelianization.of g : Group.Abelianization G) = Additive.toMul σ from hg]
     rfl
   -- Represent `χ ∈ Ĥ¹(G, ℚ/ℤ)` by an inhomogeneous `1`-cocycle `y` (`π` is epi).
   obtain ⟨y, hy, hyχ⟩ :
@@ -2279,7 +2279,7 @@ theorem topSquareCup_eq_coinvClass
   -- equation lives in `Ĥ⁻²(ℤ) ⊗ Ĥ¹(ℚ/ℤ)`, so it has no `𝟙`/`sTwo.X₃` transparency
   -- issue and rewrites cleanly.
   have hslots :
-      (recipAbelianizationIso (G := G)).inv.hom (Additive.ofMul (Abelianization.of g))
+      (recipAbelianizationIso (G := G)).inv.hom (Additive.ofMul (Group.Abelianization.of g))
           ⊗ₜ[ℤ] (TateCohomology.tateCohomologyIsoGroupCohomology
               (TateCohomology.QZMod (G := G)) 1).inv.hom χ
         = groupCohomology.tateNegClass (Rep.trivial ℤ G ℤ) 1 (sigmaBarCocycle g)
@@ -2326,7 +2326,7 @@ the class carrying `ā = χ(σ)`, and `charEval χ σ = n mod #G` by the
 `(1/#G)ℤ/ℤ ≅ ZMod #G` identification (`zmodQZTorsionEquiv`). -/
 -- blueprint.tex thm:finrec-explicit / eq:finrec-top-square (concrete rep. of top-square output)
 theorem topSquareOutput_eq_deltaThreeSource
-    (σ : Additive (Abelianization G))
+    (σ : Additive (Group.Abelianization G))
     (χ : groupCohomology (TateCohomology.QZMod (G := G)) 1) :
     ∃ (a : ℚ) (n : ℤ) (hn : (n : ℚ) = Fintype.card G * a),
       ((tateCohomologyFunctor (-1)).map
@@ -2670,7 +2670,7 @@ by additivity the column lands on `n • [c]`; and `inv` normalises `[c]`
 theorem rightColumn_inv_eq (hC : TateCohomology.IsClassModule C)
     (hγ : TateCohomology.IsFundamentalClass C (TateCohomology.tateClassOfCocycle C c))
     (a : ℚ) (n : ℤ) (hn : (n : ℚ) = Fintype.card G * a)
-    (σ : Additive (Abelianization G))
+    (σ : Additive (Group.Abelianization G))
     (χ : groupCohomology (TateCohomology.QZMod (G := G)) 1)
     (hχ : charEval (G := G) χ σ = (n : ZMod (Nat.card G))) :
     invTop C c hC hγ
@@ -2804,7 +2804,7 @@ This is exactly the right-hand column of the (S1)–(S4) chase *below* the botto
 transport, and the graded sign of `alpha_cup_delta_middle`. -/
 -- blueprint.tex thm:finrec-explicit (augCup(α ⊗ δχ) = −δ₄(δ₃(deltaThreeSource)))
 theorem augCup_eq
-    (σ : Additive (Abelianization G))
+    (σ : Additive (Group.Abelianization G))
     (χ : groupCohomology (TateCohomology.QZMod (G := G)) 1) :
     ∃ (a : ℚ) (n : ℤ) (hn : (n : ℚ) = Fintype.card G * a),
       (augCup (G := G)).hom
@@ -2866,7 +2866,7 @@ evaluation `rightColumn_inv_eq` (`finrec-3-2-5-1`). -/
 -- blueprint.tex thm:finrec-explicit / eq:finrec-nu-goal (pairing identity for ν)
 theorem nu_pairing_identity (hC : TateCohomology.IsClassModule C)
     (hγ : TateCohomology.IsFundamentalClass C (TateCohomology.tateClassOfCocycle C c))
-    (σ : Additive (Abelianization G))
+    (σ : Additive (Group.Abelianization G))
     (χ : groupCohomology (TateCohomology.QZMod (G := G)) 1) :
     charEval (G := G) χ σ =
       invTop C c hC hγ
@@ -2991,7 +2991,7 @@ and the Tate–Nakayama pairing is non-degenerate. -/
 -- blueprint.tex thm:finrec-explicit (ν = ρ by non-degeneracy)
 theorem nu_eq_rho (hC : TateCohomology.IsClassModule C)
     (hγ : TateCohomology.IsFundamentalClass C (TateCohomology.tateClassOfCocycle C c))
-    (σ : Additive (Abelianization G)) :
+    (σ : Additive (Group.Abelianization G)) :
     (nu C c).hom σ = (rho C c hC hγ).hom.hom σ := by
   -- Both `ν(σ̄)` and `ρ(σ̄)` satisfy the same characterizing pairing identity
   -- `inv (X(σ̄) ∪ δχ) = χ(σ)` for every `χ` (`nu_pairing_identity` and
@@ -3140,16 +3140,16 @@ the column sum.  This is the cochain content of the diagram chase: unwinding
 -- blueprint.tex thm:finrec-explicit (cochain identification ν(σ̄) = [Σ_τ c(τ,σ)])
 theorem nu_eq_columnSumClass (σ : G) :
     (TateCohomology.tateCohomologyIsoNormQuotient C).hom.hom
-        ((nu C c).hom (Additive.ofMul (Abelianization.of σ))) =
+        ((nu C c).hom (Additive.ofMul (Group.Abelianization.of σ))) =
       cocycleColumnSumClass C c σ :=
   -- `ν = recipAbelianizationIso.inv ≫ δ₁ ≫ δ₂` (`nu_eq`, all tagged wrappers): push the
   -- δ₁ formula (`deltaOne_augElt`, σ̄ ↦ [σ − 1]) through `δ₂`, then apply the δ₂ formula
   -- (`deltaTwo_columnSum`, [σ − 1] ↦ [Σ_τ c(τ,σ)] mod N_G C; `augNegOneClass` is the
   -- tagged alias of `augEltCoinvKer`).
-  -- `a₁` is given with `Additive.ofMul` elaborated at `Abelianization G`, so the badly
+  -- `a₁` is given with `Additive.ofMul` elaborated at `Group.Abelianization G`, so the badly
   -- elaborated statement subterm of `deltaOne_augElt` never enters the proof term.
   (congrArg (a₁ := (deltaOne (G := G)).hom ((recipAbelianizationIso (G := G)).inv.hom
-      (Additive.ofMul (Abelianization.of σ) : Additive (Abelianization G))))
+      (Additive.ofMul (Group.Abelianization.of σ) : Additive (Group.Abelianization G))))
     (fun y => (TateCohomology.tateCohomologyIsoNormQuotient C).hom.hom
     ((deltaTwo C c).hom y)) (deltaOne_augElt σ)).trans (deltaTwo_columnSum C c σ)
 
@@ -3168,13 +3168,13 @@ The left-hand side is `rhoNormQuot`; the right-hand side is
 theorem finrec_explicit (hC : TateCohomology.IsClassModule C)
     (hγ : TateCohomology.IsFundamentalClass C (TateCohomology.tateClassOfCocycle C c))
     (σ : G) :
-    (rhoNormQuot C c hC hγ).hom.hom (Additive.ofMul (Abelianization.of σ)) =
+    (rhoNormQuot C c hC hγ).hom.hom (Additive.ofMul (Group.Abelianization.of σ)) =
       cocycleColumnSumClass C c σ :=
   -- `rhoNormQuot = rho ≪≫ tateCohomologyIsoNormQuotient` (tagged), so the LHS is the
   -- transport of `ρ(σ̄)`.  Replace `ρ(σ̄)` by `ν(σ̄)` (`nu_eq_rho`) and apply the
   -- cochain identification `nu_eq_columnSumClass`.
   (congrArg (TateCohomology.tateCohomologyIsoNormQuotient C).hom.hom
-    (nu_eq_rho C c hC hγ (Additive.ofMul (Abelianization.of σ))).symm).trans
+    (nu_eq_rho C c hC hγ (Additive.ofMul (Group.Abelianization.of σ))).symm).trans
     (nu_eq_columnSumClass C c σ)
 
 

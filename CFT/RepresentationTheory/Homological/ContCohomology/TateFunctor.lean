@@ -374,9 +374,9 @@ theorem tateProfiniteMap_comp (A B C : Rep k G) (f : A ⟶ B) (g : B ⟶ C) (i :
         = finiteLayerSystemNatTrans A B f i.toNat
           ≫ finiteLayerSystemNatTrans B C g i.toNat := by
       apply NatTrans.ext; funext U
+      -- Mathlib v4.36: the `simp only` now closes the goal; the former terminal `rfl` is redundant.
       simp only [finiteLayerSystemNatTrans_app, NatTrans.comp_app,
         fixedRepMap_comp, Functor.map_comp]
-      rfl
     rw [hnt, colimMap_comp']
     simp only [Category.assoc, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
 
@@ -421,9 +421,9 @@ theorem tateProfiniteMap_zero_all (A B : Rep k G) (i : ℤ) :
   · rw [tateProfiniteMap_of_pos A B 0 i hi]
     have hnt : finiteLayerSystemNatTrans A B (0 : A ⟶ B) i.toNat = 0 := by
       apply NatTrans.ext; funext U
+      -- Mathlib v4.36: the `rw` chain now closes the goal; the former terminal `rfl` is redundant.
       rw [finiteLayerSystemNatTrans_app, fixedRepMap_zero, Functor.map_zero,
         Limits.zero_app]
-      rfl
     have hcol : colimMap (finiteLayerSystemNatTrans A B (0 : A ⟶ B) i.toNat) = 0 := by
       rw [hnt]
       apply colimit.hom_ext

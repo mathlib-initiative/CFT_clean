@@ -1449,7 +1449,7 @@ theorem layerInfResSESbGApp_eq (V : LayerInfResIndexCat U) :
 -- Mathlib states `map_H0Iso_hom_f` on `(shortComplexH0 B).f`, whose source `(shortComplexH0 B).X₁`
 -- is `↧B.ρ.invariants` only after unfolding `groupCohomology.shortComplexH0` (Mathlib declares the
 -- lemma under the same flag); the `cancel_mono` rewrite needs that unfolding.
-attribute [local implicit_reducible] groupCohomology.shortComplexH0 in
+-- `groupCohomology.shortComplexH0` is `@[implicit_reducible]` upstream (Mathlib v4.36); seal retired.
 /-- Degree-`0` functoriality read through `H0Iso⁻¹`: a map `g` of invariants compatible with a
 coefficient morphism `φ` along the invariants inclusions satisfies
 `g ≫ (H0Iso C).inv = (H0Iso B).inv ≫ map f φ 0`. The inverse form of Mathlib's
@@ -1825,7 +1825,7 @@ noncomputable def layerInfResSESaX1CohMap {V V' : LayerInfResIndexCat U}
     (layerInfResLeftIso (A := A) (V := (V'.obj.unop : Subgroup G)) (U := (U : Subgroup G))
       V'.property (n + 1)).inv
 
-attribute [local implicit_reducible] Rep.quotientToInvariantsFunctor in
+-- `Rep.quotientToInvariantsFunctor` is `@[implicit_reducible]` upstream (Mathlib v4.36); seal retired.
 /-- Identity law for the SES-(a) first-term cohomology transition map (both
 left isos coincide, `Iso.hom_inv_id`). -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29)
@@ -1835,7 +1835,7 @@ theorem layerInfResSESaX1CohMap_refl {V : LayerInfResIndexCat U} :
   have : (U : Subgroup G).Normal := U.isNormal'
   simp only [layerInfResSESaX1CohMap, Iso.hom_inv_id]
 
-attribute [local implicit_reducible] Rep.quotientToInvariantsFunctor in
+-- `Rep.quotientToInvariantsFunctor` is `@[implicit_reducible]` upstream (Mathlib v4.36); seal retired.
 /-- Composition law for the SES-(a) first-term cohomology transition map
 (transitivity for `W ≤ V' ≤ V`; the middle left iso cancels, `Iso.inv_hom_id`). -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29)

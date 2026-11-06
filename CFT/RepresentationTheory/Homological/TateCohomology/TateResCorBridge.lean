@@ -106,7 +106,8 @@ noncomputable def coindBarShapiroCochainMap {H : Subgroup G} [Finite ↥H]
         (barChangeOfGroupChainMap H) B ≫
       (groupCohomology.inhomogeneousCochainsIso B).inv
 
-attribute [local implicit_reducible] groupCohomology Rep.barResolution HomologicalComplex.homologyMapIso in
+-- `groupCohomology` is `@[implicit_reducible]` upstream (Mathlib v4.36); seal retired.
+attribute [local implicit_reducible] Rep.barResolution HomologicalComplex.homologyMapIso in
 omit [Finite G] in
 /-- **The degree-`0` ordinary Shapiro transport realises `coindIso B 0` on
 homology** (`foundations:shapiro`, Prop. 1.13).  Mathlib's `groupCohomology.coindIso

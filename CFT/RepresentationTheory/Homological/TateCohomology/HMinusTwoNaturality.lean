@@ -29,7 +29,7 @@ morphism `res f A ⟶ B`, and the quotient projection `G/U ↠ G/K` that the
 downstream task `foundations-14-3-4-3-2` needs is the special case
 `φ = QuotientGroup.map …`. Working with a general `φ` keeps functoriality
 (`groupCohomology.map_comp`, `CharacterModule.dual_comp`,
-`Abelianization.map_comp`) directly available.
+`Group.Abelianization.map_comp`) directly available.
 
 ## Variance
 
@@ -39,7 +39,7 @@ group (`A →* B` induces `H²(B) → H²(A)`), so:
 * the induced map on `H²(-, ℤ)` and on `H¹(-, ℚ/ℤ)` runs `B → A` (inflation);
 * the induced map on `CharacterModule (H²(-))` runs `A → B` (dual of the above,
   `CharacterModule.dual`, is contravariant, so `dual ∘ (B→A) : A → B`);
-* `Additive (Abelianization.map φ)` runs `A → B`.
+* `Additive (Group.Abelianization.map φ)` runs `A → B`.
 
 Thus both routes of the main square go from `CharacterModule (H²(A))` /
 `Additive (Ab A)` on the left to the `B` versions on the right.
@@ -49,7 +49,7 @@ Thus both routes of the main square go from `CharacterModule (H²(A))` /
 `build` node. Consumes `groupCohomology.map` / `cochainsMap`
 (Mathlib `RepresentationTheory/Homological/GroupCohomology/Functoriality.lean`),
 `CharacterModule.dual` / `.congr` (Mathlib `Algebra/Module/CharacterModule.lean`),
-`Abelianization.map` / `MonoidHom.toAdditive`, and the finite-level isos
+`Group.Abelianization.map` / `MonoidHom.toAdditive`, and the finite-level isos
 `hTwoZIsoHOneQModZ`, `hOneQModZIsoHom`, `characterModuleReflexive`,
 `qModAddCircleEquiv`, `hTwoZDualIsoAbelianization` from
 `TateCohomology.HMinusTwo`. No object is redefined.
@@ -108,14 +108,14 @@ noncomputable def hOneQZInduced :
   groupCohomology.map φ (trivialResHom φ (ℚ ⧸ Submodule.span ℤ {(1 : ℚ)})) 1
 
 /-- The `ℤ`-linear map `Additive (Ab A) → Additive (Ab B)` induced by
-`Abelianization.map φ` (covariant). -/
+`Group.Abelianization.map φ` (covariant). -/
 -- blueprint.tex foundations:H-2-ab (Prop. 1.20), naturality — abelianization
 -- `@[implicit_reducible]`: transparent wrapper,
--- `(MonoidHom.toAdditive (Abelianization.map φ)).toIntLinearMap`.
+-- `(MonoidHom.toAdditive (Group.Abelianization.map φ)).toIntLinearMap`.
 @[implicit_reducible]
 noncomputable def abMapLin :
-    Additive (Abelianization A) →ₗ[ℤ] Additive (Abelianization B) :=
-  (MonoidHom.toAdditive (Abelianization.map φ)).toIntLinearMap
+    Additive (Group.Abelianization A) →ₗ[ℤ] Additive (Group.Abelianization B) :=
+  (MonoidHom.toAdditive (Group.Abelianization.map φ)).toIntLinearMap
 
 /-- The abelianization map as a `ModuleCat ℤ` morphism (the bottom edge of the main
 square). -/
@@ -123,8 +123,8 @@ square). -/
 -- `@[implicit_reducible]`: transparent wrapper, `ModuleCat.ofHom (abMapLin φ)`.
 @[implicit_reducible]
 noncomputable def abMap :
-    ModuleCat.of ℤ (Additive (Abelianization A)) ⟶
-      ModuleCat.of ℤ (Additive (Abelianization B)) :=
+    ModuleCat.of ℤ (Additive (Group.Abelianization A)) ⟶
+      ModuleCat.of ℤ (Additive (Group.Abelianization B)) :=
   ModuleCat.ofHom (abMapLin φ)
 
 /-- The induced map on the character modules of `H²(-,ℤ)`, `CharacterModule.dual`
@@ -146,8 +146,8 @@ in. -/
 -- `ModuleCat.ofHom (LinearMap.lcomp ℤ _ (abMapLin φ))`.
 @[implicit_reducible]
 noncomputable def homQZInduced :
-    ModuleCat.of ℤ (Additive (Abelianization B) →ₗ[ℤ] (ℚ ⧸ Submodule.span ℤ {(1 : ℚ)})) ⟶
-      ModuleCat.of ℤ (Additive (Abelianization A) →ₗ[ℤ] (ℚ ⧸ Submodule.span ℤ {(1 : ℚ)})) :=
+    ModuleCat.of ℤ (Additive (Group.Abelianization B) →ₗ[ℤ] (ℚ ⧸ Submodule.span ℤ {(1 : ℚ)})) ⟶
+      ModuleCat.of ℤ (Additive (Group.Abelianization A) →ₗ[ℤ] (ℚ ⧸ Submodule.span ℤ {(1 : ℚ)})) :=
   ModuleCat.ofHom (LinearMap.lcomp ℤ _ (abMapLin φ))
 
 /-- The induced map on the character modules of the abelianizations,
@@ -156,8 +156,8 @@ noncomputable def homQZInduced :
 -- `@[implicit_reducible]`: transparent wrapper, `CharacterModule.dual (abMapLin φ)`.
 @[implicit_reducible]
 noncomputable def charAbInduced :
-    CharacterModule (Additive (Abelianization B)) →ₗ[ℤ]
-      CharacterModule (Additive (Abelianization A)) :=
+    CharacterModule (Additive (Group.Abelianization B)) →ₗ[ℤ]
+      CharacterModule (Additive (Group.Abelianization A)) :=
   CharacterModule.dual (abMapLin φ)
 
 /-! ## The `toChar` reshuffle (coefficient bookkeeping)
@@ -174,13 +174,13 @@ Re-exposes the `let`-bound isomorphism used inside `hTwoZDualIsoAbelianization`:
 -- equivalences (`LinearEquiv.congrRight qModAddCircleEquiv`, `(addMonoidHomLequivInt ℤ).symm`).
 @[implicit_reducible]
 noncomputable def toCharEquiv (G : Type) [Group G] [Finite G] :
-    (Additive (Abelianization G) →ₗ[ℤ] (ℚ ⧸ Submodule.span ℤ {(1 : ℚ)})) ≃ₗ[ℤ]
-      CharacterModule (Additive (Abelianization G)) :=
+    (Additive (Group.Abelianization G) →ₗ[ℤ] (ℚ ⧸ Submodule.span ℤ {(1 : ℚ)})) ≃ₗ[ℤ]
+      CharacterModule (Additive (Group.Abelianization G)) :=
   (LinearEquiv.congrRight qModAddCircleEquiv).trans (addMonoidHomLequivInt ℤ).symm
 
 omit [Finite A] [Finite B] in
 /-- `abMap φ` applied to an element is `abMapLin φ` applied to it. -/
-theorem abMap_apply (y : ModuleCat.of ℤ (Additive (Abelianization A))) :
+theorem abMap_apply (y : ModuleCat.of ℤ (Additive (Group.Abelianization A))) :
     abMap φ y = abMapLin φ y := rfl
 
 omit [Finite A] [Finite B] in
@@ -192,7 +192,7 @@ theorem charDualInduced_apply
 
 omit [Finite A] [Finite B] in
 /-- `charAbInduced φ` is `CharacterModule.dual (abMapLin φ)` pointwise. -/
-theorem charAbInduced_apply (c : CharacterModule (Additive (Abelianization B))) :
+theorem charAbInduced_apply (c : CharacterModule (Additive (Group.Abelianization B))) :
     charAbInduced φ c = CharacterModule.dual (abMapLin φ) c := rfl
 
 /-! ## Intermediate naturality squares (proofs deferred)
@@ -275,13 +275,13 @@ theorem map_apply_H1IsoOfIsTrivial
 
 omit [Finite A] [Finite B] in
 /-- `abMapLin φ` on a generator: the class of `g` maps to the class of `φ g`
-(`Abelianization.map_of` under the additive type-tag). -/
+(`Group.Abelianization.map_of` under the additive type-tag). -/
 -- blueprint.tex foundations:H-2-ab (Prop. 1.20), naturality — abelianization on generators
 theorem abMapLin_ofMul_of (g : A) :
-    abMapLin φ (Additive.ofMul (Abelianization.of g))
-      = Additive.ofMul (Abelianization.of (φ g)) := by
-  change Additive.ofMul (Abelianization.map φ (Abelianization.of g)) = _
-  rw [Abelianization.map_of]
+    abMapLin φ (Additive.ofMul (Group.Abelianization.of g))
+      = Additive.ofMul (Group.Abelianization.of (φ g)) := by
+  change Additive.ofMul (Group.Abelianization.map φ (Group.Abelianization.of g)) = _
+  rw [Group.Abelianization.map_of]
 
 open groupCohomology in
 omit [Finite A] [Finite B] in
@@ -303,13 +303,13 @@ theorem hOneQModZIsoHom_naturality :
     (additive_abelianization_hom_ext A _ _ fun g => ?_)
   change (homQZInduced φ).hom
         ((hOneQModZIsoHom B).toLinearEquiv.toLinearMap (H1π (QZMod (G := B)) f))
-        (Additive.ofMul (Abelianization.of g))
+        (Additive.ofMul (Group.Abelianization.of g))
       = (hOneQModZIsoHom A).toLinearEquiv.toLinearMap
           (hOneQZInduced φ (H1π (QZMod (G := B)) f))
-          (Additive.ofMul (Abelianization.of g))
+          (Additive.ofMul (Group.Abelianization.of g))
   -- LHS: `homQZInduced` is precomposition with `abMapLin φ`; evaluate on the generator.
   change (hOneQModZIsoHom B).toLinearEquiv.toLinearMap (H1π (QZMod (G := B)) f)
-        (abMapLin φ (Additive.ofMul (Abelianization.of g)))
+        (abMapLin φ (Additive.ofMul (Group.Abelianization.of g)))
       = _
   rw [abMapLin_ofMul_of, hOneQModZIsoHom_apply, homAbelianizationAddEquiv_apply_of,
     H1IsoOfIsTrivial_H1π_apply_apply]
@@ -365,14 +365,14 @@ private theorem eqToHom_moduleCat_apply {T : Type} [AddCommGroup T]
 @[implicit_reducible]
 noncomputable def hTwoZCharEquiv (G : Type) [Group G] [Finite G] :
     (groupCohomology (Rep.trivial ℤ G ℤ) 2 : Type) ≃ₗ[ℤ]
-      CharacterModule (Additive (Abelianization G)) :=
+      CharacterModule (Additive (Group.Abelianization G)) :=
   ((hTwoZIsoHOneQModZ G ≪≫ hOneQModZIsoHom G).toLinearEquiv).trans (toCharEquiv G)
 
 theorem hTwoZDualIsoAbelianization_hom_apply (G : Type) [Group G] [Finite G]
-    [Finite (Abelianization G)]
+    [Finite (Group.Abelianization G)]
     (x : CharacterModule (groupCohomology (Rep.trivial ℤ G ℤ) 2)) :
     (hTwoZDualIsoAbelianization G).hom x =
-      (characterModuleReflexive (Additive (Abelianization G))).symm
+      (characterModuleReflexive (Additive (Group.Abelianization G))).symm
         (CharacterModule.congr (hTwoZCharEquiv G) x) := by
   rw [hTwoZDualIsoAbelianization]
   simp only [Iso.trans_hom, eqToIso.hom, ModuleCat.hom_comp, ModuleCat.hom_ofHom,
@@ -390,7 +390,7 @@ private theorem congr_apply_apply {M N : Type} [AddCommGroup M] [Module ℤ M]
 natural: its inverse intertwines the dual `charAbInduced φ` with inflation
 `hTwoZInduced φ`. Proved by pasting the three intermediate squares. -/
 theorem hTwoZCharEquiv_symm_naturality
-    (c : CharacterModule (Additive (Abelianization B))) :
+    (c : CharacterModule (Additive (Group.Abelianization B))) :
     (hTwoZCharEquiv A).symm (charAbInduced φ c)
       = (hTwoZInduced φ) ((hTwoZCharEquiv B).symm c) := by
   -- Pointwise form of the top square (δ iso).
@@ -430,17 +430,17 @@ theorem hTwoZCharEquiv_symm_naturality
 reflexivity) with the dual of inflation. -/
 theorem abMapLin_reflexive_symm_naturality
     (x : CharacterModule (groupCohomology (Rep.trivial ℤ A ℤ) 2)) :
-    abMapLin φ ((characterModuleReflexive (Additive (Abelianization A))).symm
+    abMapLin φ ((characterModuleReflexive (Additive (Group.Abelianization A))).symm
         (CharacterModule.congr (hTwoZCharEquiv A) x))
-      = (characterModuleReflexive (Additive (Abelianization B))).symm
+      = (characterModuleReflexive (Additive (Group.Abelianization B))).symm
           (CharacterModule.congr (hTwoZCharEquiv B)
             (CharacterModule.dual (hTwoZInduced φ).hom x)) := by
   -- Compare in the double dual via reflexivity (injective).
   rw [LinearEquiv.eq_symm_apply]
   ext c
   -- LHS: naturality of reflexivity, then cancel the inner symm.
-  rw [characterModuleReflexive_naturality (Additive (Abelianization A))
-      (Additive (Abelianization B)) (abMapLin φ) _ c,
+  rw [characterModuleReflexive_naturality (Additive (Group.Abelianization A))
+      (Additive (Group.Abelianization B)) (abMapLin φ) _ c,
     LinearEquiv.apply_symm_apply]
   -- Both sides are `congr _ _` evaluated at a character; unfold to `x (…)`.
   -- `dual (abMapLin φ) c = charAbInduced φ c`; then the key square.

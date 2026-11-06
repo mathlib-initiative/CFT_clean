@@ -363,7 +363,9 @@ theorem barResolution_extIso_hom_naturality {H : Type u} [Group H]
           HomologicalComplex.homologyMap (linYonedaMap (Rep.barComplex k H) f) n := by
         rw [Category.assoc, Iso.inv_hom_id, Category.comp_id]
 
-attribute [local implicit_reducible] groupCohomology isoOfQuasiIsoAt HomotopyEquiv.ofIso in
+-- `groupCohomology` is now `@[implicit_reducible]` upstream (Mathlib v4.36); the local seal
+-- for it is retired, keeping the still-needed `isoOfQuasiIsoAt HomotopyEquiv.ofIso`.
+attribute [local implicit_reducible] isoOfQuasiIsoAt HomotopyEquiv.ofIso in
 /-- **General Ext-comparison naturality (isoExt-Ext square) over the bar resolution.**
 The comparison `groupCohomologyIsoExt : Hⁿ(H, -) ≅ Extⁿ(k, -)` is natural in the
 coefficient module. Stated for a plain group `H`. Assembled from the chain-level
@@ -421,7 +423,7 @@ theorem groupCohomologyIsoExt_inv_naturality_general {A B : Rep k G} (f : A ⟶ 
         HomologicalComplex.homologyMap (groupCohomology.cochainsMap (MonoidHom.id _) f) n :=
   groupCohomologyIsoExt_inv_naturality' f n
 
-attribute [local implicit_reducible] groupCohomology in
+-- `groupCohomology` is `@[implicit_reducible]` upstream (Mathlib v4.36); local seal retired.
 /-- **General `groupCohomologyIso` naturality.** `groupCohomologyIso` for an
 arbitrary projective resolution `P` is natural in the coefficient module `A`: the
 postcomposition map `linYonedaMap` on `Hom(P, -)` corresponds, across the inverse
@@ -441,7 +443,7 @@ theorem groupCohomologyIso_inv_naturality_general
   rw [reassoc_of% hii]
   rw [hi]
 
-attribute [local implicit_reducible] groupCohomology in
+-- `groupCohomology` is `@[implicit_reducible]` upstream (Mathlib v4.36); local seal retired.
 /-- **G-side glue (identity group map), general resolution.** For any group `G`,
 any projective resolution `P` of the trivial representation, coefficient
 representations `A B : Rep k G` and `f : A ⟶ B`, the coefficient functoriality
@@ -907,7 +909,9 @@ theorem map_subtype_eq_glue (B : Rep k G) (H : Subgroup G) (n : ℕ) :
   congr 1
   exact cochainsMap_subtype_chainId B H
 
-attribute [local implicit_reducible] groupCohomology Rep.barResolution in
+-- `groupCohomology` is `@[implicit_reducible]` upstream (Mathlib v4.36); the local seal
+-- for it is retired, keeping `Rep.barResolution`.
+attribute [local implicit_reducible] Rep.barResolution in
 /-- **Degree-0 comparison glue for the bar resolution.** The transported
 comparison map
 `(groupCohomologyIso A 0 (barResolution k G)).inv ≫ (H0Iso A).hom`, precomposed

@@ -91,14 +91,10 @@ lemma moduleCatLeftHomologyMapData_φH :
     (moduleCatLeftHomologyMapData φ).φH = ModuleCat.ofHom (moduleCatHomologyMap φ) :=
   rfl
 
--- The statement composes `moduleCatHomologyIso.hom` (target `moduleCatLeftHomologyData.H`) with a
--- morphism out of `ker ⧸ range`; matching them needs Mathlib's plain-`def`
--- `moduleCatLeftHomologyData` to unfold its `.H` carrier. Tagging it `[local implicit_reducible]`
--- (a Lean-stdlib transparency attribute) unfolds `.H` at *implicit* transparency, so the terminal
--- `rw` finds its pattern and closes -- replacing the global
--- `backward.isDefEq.respectTransparency` escape hatch with a targeted, local, upstream-accepted
--- seam (`cause: upstream`; load-bearing: without it the final `rw` leaves unsolved goals).
-attribute [local implicit_reducible] moduleCatLeftHomologyData in
+-- Matching `moduleCatHomologyIso.hom` (target `moduleCatLeftHomologyData.H`) against a morphism out
+-- of `ker ⧸ range` needs `moduleCatLeftHomologyData` to unfold its `.H` carrier at implicit
+-- transparency. Mathlib ≥ v4.36 tags `moduleCatLeftHomologyData` `@[implicit_reducible]` upstream
+-- (leanprover-community/mathlib4#45589), so the terminal `rw` finds its pattern with no local seal.
 /-- `homologyMap φ` in the explicit module presentation `moduleCatHomologyIso`. -/
 @[reassoc]
 lemma homologyMap_comp_moduleCatHomologyIso_hom :
@@ -107,14 +103,9 @@ lemma homologyMap_comp_moduleCatHomologyIso_hom :
   rw [← moduleCatLeftHomologyMapData_φH, moduleCatHomologyIso, moduleCatHomologyIso,
     LeftHomologyMapData.homologyMap_comm]
 
--- The statement feeds `Submodule.Quotient.mk z : ker ⧸ range` to `moduleCatHomologyIso.inv`
--- (domain `moduleCatLeftHomologyData.H`) and the proof feeds `z : ker S₁.g` to
--- `moduleCatCyclesIso.inv` (domain `moduleCatLeftHomologyData.K`): matching the carriers needs
--- Mathlib's plain-`def` `moduleCatLeftHomologyData` to unfold. The same `[local
--- implicit_reducible]` seam unfolds `.H`/`.K` at *implicit* transparency, so every `rw` below
--- finds its pattern without the global `respectTransparency.types` escape hatch (`cause:
--- upstream`; load-bearing: without the attribute every `rw` below fails to find its pattern).
-attribute [local implicit_reducible] moduleCatLeftHomologyData in
+-- The `rw`s below match carriers of domain `moduleCatLeftHomologyData.H` / `.K`, which need
+-- `moduleCatLeftHomologyData` to unfold at implicit transparency. Mathlib ≥ v4.36 tags it
+-- `@[implicit_reducible]` upstream (leanprover-community/mathlib4#45589), so no local seal needed.
 /-- **The concrete `Z/B` description of `homologyMap`**, element-wise: transporting the class
 `mk z` of a cycle `z ∈ ker S₁.g` back to `S₁.homology` (`moduleCatHomologyIso.inv`), applying
 `homologyMap φ` and re-identifying with the explicit presentation of `S₂`

@@ -583,8 +583,9 @@ theorem layerInfl_naturalityGen (i : A' ⟶ A) (U : OpenNormalSubgroup G)
     rw [layerInfl, layerInfl, Category.assoc, Category.assoc,
       colimit_ι_comp_eqToHom_comp_tateProfiniteMap_oneGen, finiteLayerSystemNatTrans_app]
     simp only [Opposite.unop_op]
+    -- BUMP (Mathlib v4.36): `rw [reassoc_of% hnat]` now closes the goal by its own terminal
+    -- `rfl`; the former explicit `exact (Category.assoc _ _ _).symm` is redundant.
     rw [reassoc_of% hnat]
-    exact (Category.assoc _ _ _).symm
   have hc := DFunLike.congr_fun (congrArg ModuleCat.Hom.hom hmor) c
   simpa only [ModuleCat.hom_comp, LinearMap.comp_apply] using hc
 

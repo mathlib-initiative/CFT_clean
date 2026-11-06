@@ -8628,6 +8628,66 @@ strict 974→907, then the 15 seals −15 → 892.) ([[verify-debt-reduction-bef
 
 ---
 
+### G33. v4.36.0-rc2 bump + `#45589` harvest: Mathlib master repin upstreams the `implicit_reducible` lever for a carrier family — **29 local seal carrier-instances retired for free (23 net seal lines, 83→60); `respectTransparency` UNCHANGED (debt-neutral); build green 10654 jobs, 0 sorries** (on `debt/g20-build-certifiable` = PR #58, **HELD for v4.36.0 on both repos**, 2026-11-06)
+
+The task Edison set ("bump CFT_clean on #58 and see if #45589 helps us" → "bump to the newest mathlib
+master and you'll see it"). It turned into a **full v4.36 port** (63 files touched for the toolchain's
+stricter defeq/`simp` behaviour), and it **confirmed the prediction**: his own merged Mathlib PR
+**#45589** retires a whole family of local seals for free.
+
+- **The bump.** `lean-toolchain` v4.35.0 → **v4.36.0-rc2**; mathlib pin `b5d0cc06b3` (master 2026-10-14) →
+  **`6d23dfb543`** (master 2026-11-06, **includes #45589**). Isolated worktree `.lake` (never the shared
+  v4.35 Mathlib). Base = `ec604601d` (§G32, v4.35.0).
+- **The `#45589` mechanism (mechanically confirmed).** #45589 tags a carrier family as upstream
+  `@[implicit_reducible]` (the `groupCohomology` family + `Rep.quotientToInvariantsFunctor` +
+  ShortComplex/HomologicalComplex cycles/homology). Once a carrier is upstream-reducible, **Lean REFUSES**
+  `attribute [local implicit_reducible] <carrier> in` — the redundant local seal must be removed. The
+  build is still green with it gone, so the removal is **honest, build-certified** — the escalation
+  `respectTransparency flag (debt) → local implicit_reducible seal (counted, honest) → upstream-reducible,
+  no seal at all`. These are NOT easy-removals/hiding: the seals were present and load-bearing at HEAD
+  (v4.35, `ec604601d`); only the bump made them redundant.
+- **The harvest (`git diff ec604601d`, build-certified).** Seal lines **83 → 60** (−23 net: 29 removed,
+  6 re-added). The 29 retired carrier-instances, all in #45589's family:
+  - `Rep.quotientToInvariantsFunctor` ×15 (the §G21 crux carrier, 15 sole-blocker rows)
+  - `groupCohomology` ×9 (3 bare + 6 as a member of multi-carrier `… in` lines)
+  - `groupCohomology.shortComplexH0` ×2
+  - `ShortComplex.ModuleCat.moduleCatLeftHomologyData` ×2
+  - `groupCohomology.functor` ×1
+  The **6 re-added lines preserve non-#45589 survivors** that shared a multi-carrier `… in` line with a
+  retired carrier — `Rep.barResolution` (×4-ish), `groupCohomology.cochainsFunctor`, `isoOfQuasiIsoAt`,
+  `HomotopyEquiv.ofIso`, `HomologicalComplex.homologyMapIso` — **kept as honest counted debt** (not in
+  #45589's set; still load-bearing). No carrier was dropped that the build did not certify removable.
+- **Debt movement (dashboard metric, `generate.py`).** `respectTransparency` **493 → 493 — UNCHANGED**
+  (349 `backward.isDefEq.respectTransparency` + 142 `.types` + 2; the bump adds **zero** new flags). `erw`
+  **133 → 132** (−1: one redundant terminal `erw [Category.assoc]` deleted under v4.36's self-closing
+  `rw`/`simp`; see below). **Strict total 857 → 856** (−1, all from that `erw`). `implicit_reducible` seal
+  lines are decl prefixes, not a counted dashboard class — tracked here and in `g20-l0-catalogue.md`.
+- **Source fixes (all debt-neutral; no new flag).** The v4.36 port's dominant root cause: `simp`/`rw` now
+  type-check the goal under **reducible (`implicit`) transparency**, and many CFT goals are only
+  type-correct at **default** transparency — fixed with default-transparency tactics (`rfl`, term-mode
+  `exact`, `congrArg` + injectivity) or by deleting a now-redundant terminal tactic (the `rw`/`simp` chain
+  now self-closes). Representative sites: `Cup/Compat.lean` (6 redundant-terminal deletes incl. the `erw`),
+  `TateSeamH1System.lean:874` (`congr 2` now leaves an `inflationMap_refl`-induced `𝟙 ≫` — collapse with
+  `Category.id_comp` before the colimit-leg `exact`), `TateDeltaZeroConcreteGen.lean:587`,
+  `CompatDeltaBothPosDiscSeamZeroPackage.lean:134`, `ResCupCompat.lean:115`,
+  `GeneralBijectivityOnePrimaryDeltaSquare.lean:193`. #45589's upstream tags are **why** these close with
+  `rfl`/`simp`/`congr` rather than needing NEW flags under v4.36's stricter checking.
+- **Honesty ([[verify-debt-reduction-before-claiming]]).** The build is the arbiter: `lake build CFT`
+  **green, 10654 jobs, 0 errors**; **0 `declaration uses 'sorry'` warnings** (sorry-free); the seal
+  removals are `git diff`-attributed to the bump (present+load-bearing at v4.35, redundant at v4.36+#45589);
+  `respectTransparency` recounted **unchanged** (no flag smuggled in to paper over a seal). No deletion,
+  no terminal-rfl-to-retire — these are mechanical upstream-reducibility retirements.
+- **Disposition.** The bump milestone on `debt/g20-build-certifiable` (PR #58). Cumulative genuine L0
+  carrier reduction: the §G20–§G32 local-seal campaign (51 seals) now **capped by 29 of those seals being
+  absorbed upstream** via #45589 — the lever Edison upstreamed pays back the local debt it was prototyped
+  on. Still **HELD** unmerged to `main` until v4.36.0 (non-rc) lands on both CFT_clean and local-cft.
+  #45589 marked **LANDED** in `upstream-suggestions.md` §0 and `g20-l0-catalogue.md`. v4.36 deprecation
+  warnings (466+: `Module.End.mul_apply`→`mul_apply_eq_comp`, `one_apply`→`one_apply_eq_self`, long-line /
+  unused-tactic linters) deferred to upstream-polish ([[master-bump-deferred-deprecations]]). See
+  [[implicit-reducible-lever-reach]], [[implicit-reducible-honest-seam]], [[freewin-build-is-arbiter]].
+
+---
+
 ## H. Decl-scoped `Fintype.ofFinite` — file-wide `attribute [local instance] Fintype.ofFinite` narrowed to the declarations that use it (branch `refactor/decl-scoped-fintype`, HELD for review, 2026-10-13)
 
 A distinct upstream-prep campaign (debt-neutral, so no `roadmap.json` milestone — nothing moved in

@@ -314,8 +314,8 @@ theorem negSuccSrcClass_eq_tateNegClass (n : ℕ) [NeZero n]
     rw [groupCohomology.iCycles_tateNegTateCycle, negSuccTateValue_eq, reduce_expand]
     change (finiteLayerSc A C V (Int.negSucc n)).iCycles.hom
         ((finiteLayerSc A C V (Int.negSucc n)).moduleCatCyclesIso.inv.hom x) = _
+    -- Mathlib v4.36: the `rw` now closes the goal; the former terminal `rfl` is redundant.
     rw [ShortComplex.moduleCatCyclesIso_inv_iCycles_apply]
-    rfl
   -- Bridge the RHS homology projection to the concrete `moduleCatHomologyIso` model.
   have hrhs : ((tateComplex (Rep.quotientToInvariants (homRep A C) (V : Subgroup G))).homologyπ
           (Int.negSucc n)).hom

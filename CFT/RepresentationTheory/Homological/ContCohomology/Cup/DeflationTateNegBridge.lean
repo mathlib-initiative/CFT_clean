@@ -226,8 +226,8 @@ private lemma homologyπ_truncHomHomologyToHomology (m : ℕ) :
   rw [ShortComplex.homologyπ_naturality_assoc]
   -- `erw`: same as above for `π_homologyIsoSc'_inv` (`rw` finds no occurrence).
   erw [HomologicalComplex.π_homologyIsoSc'_inv]
+  -- Mathlib v4.36: the `simp only` now closes the goal; the former terminal `rfl` is redundant.
   simp only [Category.assoc]
-  rfl
 
 /-- **Homology-class transport** (`profinite-cup-1-1-1-4-1`), `n = m + 2`.
 The homology-duality iso `truncHomHomologyToHomology A m`

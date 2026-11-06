@@ -1868,7 +1868,6 @@ theorem profiniteLayerCup_deflation_square (C : Rep k G) (φ : A ⊗ B ⟶ C)
     have hn : i + m = ((i + m).toNat : ℤ) := (Int.toNat_of_nonneg (by omega)).symm
     rw [reassoc_of% hcast (fixedRepMap (A ⊗ B) C φ (V : Subgroup G)) hn,
         tateCohomologyFunctor_map_comp_isoGroupCohomology, groupCohomology.functor_map]
-    rfl
   -- Coefficient/inflation naturality of `fixedRepMap φ` (inline; cf. the later
   -- `functorMap_fixedRepMap_comp_inflationMap`), via `groupCohomology.map`
   -- bifunctoriality.

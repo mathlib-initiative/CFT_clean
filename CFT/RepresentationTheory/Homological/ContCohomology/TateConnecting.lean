@@ -281,12 +281,12 @@ theorem tateProfiniteδNeg_comp_π (S : ShortComplex (Rep k G)) (hS : S.ShortExa
         ≫ TateCohomology.δ (layerShortExact S hS U₀ h₁ h₂ h₃ V.1 V.2) i := by
     -- Reassociate and contract `limitIso.inv ≫ limit.π` *before* unfolding the component
     -- (`tateProfiniteConnectingNatTrans_app`): while the component is still `.app V` the composite
-    -- is type-correct at `.implicit` transparency, so plain `rw` matches. The closing `rfl` is
-    -- the statement's own spelling gap (`(tateProfiniteDiagram _ _ _).obj` vs the
-    -- `(S.map (quotientToInvariantsFunctor _ _)).X₁` objects of `TateCohomology.δ`).
+    -- is type-correct at `.implicit` transparency, so plain `rw` matches.
+    -- Mathlib v4.36: the final `rw` now closes the statement's spelling gap
+    -- (`(tateProfiniteDiagram _ _ _).obj` vs the `(S.map (quotientToInvariantsFunctor _ _)).X₁`
+    -- objects of `TateCohomology.δ`) by its own terminal `rfl`; the former explicit `rfl` is redundant.
     rw [limitIso_hom_pi, limMap_π, ← Category.assoc, limitIso_inv_pi,
       tateProfiniteConnectingNatTrans_app]
-    rfl
   rw [tateProfiniteδNeg, tateProfiniteπ, tateProfiniteπ]
   simp only [Category.assoc, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
   exact congrArg
@@ -1307,7 +1307,7 @@ theorem tateProfiniteNormGen_layerDeflationTateZero_eq
   rw [← hquot, ← key, hc]
 
 omit [TotallyDisconnectedSpace G] in
-attribute [local implicit_reducible] Rep.quotientToInvariantsFunctor in
+-- `Rep.quotientToInvariantsFunctor` is `@[implicit_reducible]` upstream (Mathlib v4.36); seal retired.
 /-- **Layer-restriction naturality of the finite Tate `δ` across `V ≤ U₀`**
 (child γ, task `profinite-cohom-16-5-3-2-2-1-1-2-4-2-1-1`).
 
@@ -1794,7 +1794,7 @@ noncomputable def tateProfiniteZeroLayerMap (S : ShortComplex (Rep ℤ G))
 
 
 omit [TotallyDisconnectedSpace G] in
-attribute [local implicit_reducible] Rep.quotientToInvariantsFunctor in
+-- `Rep.quotientToInvariantsFunctor` is `@[implicit_reducible]` upstream (Mathlib v4.36); seal retired.
 /-- **The corrected degree-`0` seam composite is zero** (deliverable 1):
 `g(p) ≫ δ_p = 0` in the corrected object `tateProfinitePadicZero`.
 

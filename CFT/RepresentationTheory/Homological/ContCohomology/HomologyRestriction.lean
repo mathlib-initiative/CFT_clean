@@ -134,8 +134,8 @@ lemma homologyRes_eq_map_unit_indIso :
         ≫ (groupHomology.indIso K (Rep.res K.subtype A) n).hom := by
   classical
   rw [homologyRes, homologyCoindIso, groupHomology.map_id_comp, Category.assoc]
+  -- Mathlib v4.36: the `simp only` now closes the goal; the former terminal `rfl` is redundant.
   simp only [Iso.trans_hom, Functor.mapIso_hom, Iso.symm_hom,
              groupHomology.functor_map]
-  rfl
 
 end ContinuousCohomology

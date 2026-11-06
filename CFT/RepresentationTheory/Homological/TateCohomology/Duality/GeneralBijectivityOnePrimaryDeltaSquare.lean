@@ -189,8 +189,8 @@ theorem tateProfiniteδSeam_seamCompactProj
     layerInfl_seamLayerClass_refine S.i S.j S.hexact S.hmono hWU (seamCompactVal a)
       (seamCompactVal_mem_invariants a) hmW (seamCompactVal_fix a),
     hkey, layerInfl]
+  -- BUMP (Mathlib v4.36): the `simp only` now closes the goal; the former explicit `rfl` is redundant.
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply]
-  rfl
 
 end
 

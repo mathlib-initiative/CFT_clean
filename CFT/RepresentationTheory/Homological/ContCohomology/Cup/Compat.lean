@@ -298,8 +298,9 @@ theorem tateCast_comp_groupCohomology_map {Q : Type u} [Group Q] [Finite Q] {X Y
     rw [Functor.congr_hom (congrArg (tateCohomologyFunctor (R := k) (G := Q)) hn'.symm) f]
     simp only [Category.assoc, eqToHom_trans, eqToHom_refl, Category.comp_id]
   rw [reassoc_of% heq]
+  -- BUMP (Mathlib v4.36): `rw [hnat]` now closes the goal by its own terminal `rfl`;
+  -- the former explicit `rfl` is redundant.
   rw [hnat]
-  rfl
 
 
 omit [TotallyDisconnectedSpace G] in
@@ -321,8 +322,9 @@ theorem tateProfiniteMap_comp_ι (A B : Rep k G) (f : A ⟶ B) (n : ℤ) (hn : �
   rw [tateProfiniteMap_of_pos A B f n hn, tateProfiniteι, tateProfiniteι]
   simp only [Category.assoc, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
   rw [ι_colimMap_assoc]
+  -- BUMP (Mathlib v4.36): `rw [finiteLayerSystemNatTrans_app]` now closes the goal by its own
+  -- terminal `rfl`; the former explicit `rfl` is redundant.
   rw [finiteLayerSystemNatTrans_app]
-  rfl
 
 omit [TotallyDisconnectedSpace G] in
 set_option backward.isDefEq.respectTransparency.types false in
@@ -403,17 +405,19 @@ theorem profiniteLayerCup_coeff_naturality
         MonoidalCategory.tensorHom
           ((tateCohomologyFunctor i).map (fixedRepMap A A' fA (U : Subgroup G)))
           ((tateCohomologyFunctor m).map (fixedRepMap B B' fB (U : Subgroup G))) := by
+    -- BUMP (Mathlib v4.36): the `rw` chain now closes the goal by its own terminal `rfl`;
+    -- the former explicit `rfl` is redundant.
     rw [MonoidalCategory.tensorHom_comp_tensorHom, MonoidalCategory.tensorHom_comp_tensorHom,
       Category.comp_id, Category.id_comp, hbrB]
-    rfl
   -- Expand both finite-layer cups and reduce to `hfun` via the two bridges.
   rw [profiniteLayerCup, profiniteLayerCup]
   erw [reassoc_of% hlead]
   erw [Category.assoc]
   rw [reassoc_of% hfun]
   rw [hbrC]
+  -- BUMP (Mathlib v4.36): `simp only [Category.assoc]` now closes the goal; the former
+  -- explicit `rfl` is redundant.
   simp only [Category.assoc]
-  rfl
 
 omit [TotallyDisconnectedSpace G] in
 set_option backward.isDefEq.respectTransparency.types false in
@@ -483,8 +487,9 @@ theorem profiniteLayerCupPos_coeff_naturality
             (fixedRepMap B B' fB (U : Subgroup G))) := by
     rw [MonoidalCategory.tensorHom_comp_tensorHom, MonoidalCategory.tensorHom_comp_tensorHom]
     erw [Category.comp_id]
+    -- BUMP (Mathlib v4.36): `rw [hbrA]` now closes the goal by its own terminal `rfl`;
+    -- the former explicit `rfl` is redundant.
     rw [hbrA]
-    rfl
   -- Expand `profiniteLayerCupPos` on both sides and reduce to `hcoeff` via `hlead`.
   simp only [profiniteLayerCupPos]
   erw [reassoc_of% hlead, Category.assoc]
@@ -633,8 +638,9 @@ theorem profiniteCup_compat_naturality (C A' B' C' : Rep k G)
   erw [MonoidalCategory.tensorHom_comp_tensorHom_assoc, Category.comp_id]
   rw [hπA, comp_tensorHom_id_fst]
   rw [Category.assoc]
+  -- BUMP (Mathlib v4.36): `erw [reassoc_of% hcoeff]` now closes the goal; the former trailing
+  -- `erw [Category.assoc]` is redundant.
   erw [reassoc_of% hcoeff]
-  erw [Category.assoc]
 
 omit [TotallyDisconnectedSpace G] in
 /-- **`prop:profinite-cup-compat` (ii), both-positive range** — functoriality /

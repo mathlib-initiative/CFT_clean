@@ -203,7 +203,7 @@ commutator lies in the kernel because `A` is abelian, and the kernel is closed
 because `A` is Hausdorff and `f` is continuous. -/
 theorem commutatorClosure_le_ker {f : G →* A} (hf : Continuous f) :
     commutatorClosure G ≤ f.ker := by
-  refine (commutator G).topologicalClosure_minimal (Abelianization.commutator_subset_ker f) ?_
+  refine (commutator G).topologicalClosure_minimal (Group.Abelianization.commutator_le_ker f) ?_
   have : (f.ker : Set G) = f ⁻¹' {1} := by ext x; simp [MonoidHom.mem_ker]
   rw [this]
   exact isClosed_singleton.preimage hf
@@ -262,7 +262,7 @@ assembly of the finite-layer `(G/U)^{ab}`):
 over the open normal subgroups `U` of `G`, where each `(G/U)ᵃᵇ` is the (finite,
 hence closure = itself) abelianization of the finite quotient `G/U`.  Stating
 this faithfully requires the cofiltered inverse system of the finite quotients
-`G/U` and their abelianizations `(G/U)^{ab}` (Mathlib `Abelianization` on the
+`G/U` and their abelianizations `(G/U)^{ab}` (Mathlib `Group.Abelianization` on the
 finite layers, `OpenNormalSubgroup G` indexing) together with the profinite
 inverse-limit packaging.  It is deferred to the follow-up task
 `foundations-14-3-1-2`; it is not stubbed here to avoid committing an unfaithful
@@ -279,21 +279,21 @@ variable (G : Type u) [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
   [CompactSpace G]
 
 /-- The **finite-layer inverse system of abelianizations**
-`U ↦ Abelianization (G ⧸ U)` of a profinite group `G`, as a functor from the
+`U ↦ Group.Abelianization (G ⧸ U)` of a profinite group `G`, as a functor from the
 poset of open normal subgroups (ordered by inclusion) to `FiniteGrp`.  For an
 open normal `U`, the finite quotient `G ⧸ U` has a finite abelianization
-`(G/U)ᵃᵇ = Abelianization (G ⧸ U)`; a morphism `U ⟶ K` (i.e. `U ≤ K`) is sent to
+`(G/U)ᵃᵇ = Group.Abelianization (G ⧸ U)`; a morphism `U ⟶ K` (i.e. `U ≤ K`) is sent to
 the map `(G/U)ᵃᵇ → (G/K)ᵃᵇ` induced by the quotient projection `G/U ↠ G/K`.
-This reuses Mathlib's `Abelianization` functoriality (`Abelianization.map`) and
+This reuses Mathlib's `Group.Abelianization` functoriality (`Group.Abelianization.map`) and
 the finite-layer poset `OpenNormalSubgroup G` already used in Part 7
 (`FiniteLayers`), matching `cf:rec`'s assembly of the finite-layer
 `(G/U)^{ab}`. -/
 -- blueprint.tex foundations:H-2-ab (profinite remark: the system `U ↦ (G/U)ᵃᵇ`)
 @[implicit_reducible]
 def abelianizedFiniteQuotientFunctor : OpenNormalSubgroup G ⥤ FiniteGrp where
-  obj U := FiniteGrp.of (Abelianization (G ⧸ U.toSubgroup))
+  obj U := FiniteGrp.of (Group.Abelianization (G ⧸ U.toSubgroup))
   map {U K} f :=
-    FiniteGrp.ofHom (Abelianization.map (QuotientGroup.map _ _ (.id _) (leOfHom f)))
+    FiniteGrp.ofHom (Group.Abelianization.map (QuotientGroup.map _ _ (.id _) (leOfHom f)))
   map_id U := by
     apply ConcreteCategory.ext
     ext x
@@ -326,8 +326,8 @@ map the finite-layer cone is built from. -/
 -- blueprint.tex foundations:H-2-ab (profinite remark: G ↠ G/U ↠ (G/U)ᵃᵇ)
 @[implicit_reducible]
 def abelianizedProjHom (U : OpenNormalSubgroup G) :
-    G →* Abelianization (G ⧸ U.toSubgroup) :=
-  (Abelianization.of).comp (QuotientGroup.mk' U.toSubgroup)
+    G →* Group.Abelianization (G ⧸ U.toSubgroup) :=
+  (Group.Abelianization.of).comp (QuotientGroup.mk' U.toSubgroup)
 
 omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
 /-- The open subgroup `U` is contained in the kernel of `G → (G/U)ᵃᵇ`. -/
@@ -349,7 +349,7 @@ open scoped Pointwise in
 /-- Every fiber of `G → (G/U)ᵃᵇ` is open: it is either empty or a left coset of
 the open kernel. -/
 theorem isOpen_abelianizedProjHom_fiber (U : OpenNormalSubgroup G)
-    (y : Abelianization (G ⧸ U.toSubgroup)) :
+    (y : Group.Abelianization (G ⧸ U.toSubgroup)) :
     IsOpen (abelianizedProjHom G U ⁻¹' {y}) := by
   by_cases h : ∃ a, abelianizedProjHom G U a = y
   · obtain ⟨a, rfl⟩ := h
@@ -378,15 +378,15 @@ factors through `Gᵃᵇ`. -/
 -- blueprint.tex foundations:H-2-ab (cone component Gᵃᵇ → (G/U)ᵃᵇ)
 @[implicit_reducible]
 def abelianizedProj (U : OpenNormalSubgroup G) :
-    Gᵃᵇ →* Abelianization (G ⧸ U.toSubgroup) :=
+    Gᵃᵇ →* Group.Abelianization (G ⧸ U.toSubgroup) :=
   QuotientGroup.lift (commutatorClosure G) (abelianizedProjHom G U) (by
     refine (commutator G).topologicalClosure_minimal
-      (Abelianization.commutator_subset_ker _) ?_
+      (Group.Abelianization.commutator_le_ker _) ?_
     exact (abelianizedProjHom G U).ker.isClosed_of_isOpen (isOpen_abelianizedProjHom_ker G U))
 
 omit [CompactSpace G] [TotallyDisconnectedSpace G] in
 @[simp] theorem abelianizedProj_mk (U : OpenNormalSubgroup G) (g : G) :
-    abelianizedProj G U (mk G g) = Abelianization.of (QuotientGroup.mk' U.toSubgroup g) := rfl
+    abelianizedProj G U (mk G g) = Group.Abelianization.of (QuotientGroup.mk' U.toSubgroup g) := rfl
 
 /-- **The finite-layer cone map** `Gᵃᵇ →* varprojlim_U (G/U)ᵃᵇ`, assembling the
 components `abelianizedProj U` into the projective limit. -/
@@ -433,7 +433,7 @@ theorem toAbelianizedLimit_continuous : Continuous (toAbelianizedLimit G) := by
 -- argument chains four independent inputs — kernel triviality, profinite separation of
 -- `x ≠ 1` by an open normal `Hbar ⊴ Gᵃᵇ`, the pullback `V = Hbar.comap (mk G) ⊴ G` with
 -- `commutator G ≤ V`, and the identification of `V`'s layer component with the class of
--- `g` in `Abelianization (G ⧸ V)`. None of them can be merged with another.
+-- `g` in `Group.Abelianization (G ⧸ V)`. None of them can be merged with another.
 -- Is there a general lemma to extract, or a construction to fix? One block was
 -- extractable and is now gone: the twelve-line `⁅mk p, mk q⁆ = 1` induction proving
 -- `commutator (G ⧸ V) = ⊥` is Mathlib's
@@ -480,9 +480,9 @@ theorem toAbelianizedLimit_injective : Function.Injective (toAbelianizedLimit G)
     Subgroup.Normal.quotient_commutative_iff_commutator_le.mpr hcommG
   have hbot : _root_.commutator (G ⧸ V.toSubgroup) = ⊥ := commutator_eq_bot _
   -- The `V`-component vanishing forces `g ∈ V`, i.e. `mk G g ∈ Hbar` — contradiction.
-  have hgker : Abelianization.of (QuotientGroup.mk' V.toSubgroup g) = 1 := hcomp V
+  have hgker : Group.Abelianization.of (QuotientGroup.mk' V.toSubgroup g) = 1 := hcomp V
   have hmem : QuotientGroup.mk' V.toSubgroup g ∈ _root_.commutator (G ⧸ V.toSubgroup) := by
-    rw [← Abelianization.ker_of]; exact hgker
+    rw [← Group.Abelianization.ker_of]; exact hgker
   rw [hbot, Subgroup.mem_bot] at hmem
   have hgV : g ∈ V.toSubgroup := (QuotientGroup.eq_one_iff g).mp hmem
   exact hxHbar hgV

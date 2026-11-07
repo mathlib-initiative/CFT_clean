@@ -498,7 +498,7 @@ theorem coindBarShapiroCochainMap_f_zero_default_sub_mem {H : Subgroup G} [Finit
   rw [harg, sub_self]
   exact ⟨0, map_zero B.ρ.norm⟩
 
-set_option backward.isDefEq.respectTransparency false in
+attribute [local implicit_reducible] LinearEquiv.funUnique Rep.tateNorm LinearEquiv.toModuleIso groupCohomology.cochainsIso₀ Rep.norm CochainComplex.ConnectData.cochainComplex Equiv.piUnique Equiv.funUnique Set.range CochainComplex.ConnectData.X AddEquiv.funUnique in
 /-- **Degree-`0` chain-map component identity of the two Shapiro transports (mod
 the Tate norm image)** (`foundations:tate-cor-res`, Prop. 1.20; degree-`0` seam
 residual).  This is the pure mathematical content extracted from
@@ -733,7 +733,7 @@ theorem tateH0ToTateZero_comp_tateCohomologyCoindIso_zero {H : Subgroup G} [Fini
   exact tateCohomologyCoindIso_zero_opcyclesSeam B
 
 attribute [local instance] Fintype.ofFinite in
-set_option backward.isDefEq.respectTransparency false in
+attribute [local implicit_reducible] HomologicalComplex.homologyFunctor Inhabited.default HMul.hMul Quiver.Hom CategoryTheory.ShortComplex.leftHomologyMap' CategoryTheory.Adjunction.mk' Subgroup.subtype tateComplexFunctor tateCohomologyFunctor in
 /-- **Chain-level restriction bridge / naturality lemma** (`foundations:tate-cor-res`,
 Prop. 1.20).  The reusable naturality statement that discharges
 `tateRes_comp_iso_hom` (`foundations-10-2-5-1`); res-side mirror of

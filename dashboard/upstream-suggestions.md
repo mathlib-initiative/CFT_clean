@@ -83,6 +83,22 @@ known-DEAD easy-removals (kept as counted debt per *no-easy-removals*), the one 
 (`TateResCorBridge:304`, §3 below), or residual ≥ 4 on the tensor/quotient/`DFunLike` core (§1). Further local wins
 need high-cost per-row maximal-seal probes against that core. See TechDebt §G37, [[implicit-reducible-lever-reach]].
 
+And — **§G38, the "hard boundary" falls (v4.36, 2026-11-07) — 10 more flags sealed, build-certified (447 → 437)**,
+all locally (**no upstream change needed**). The high-cost maximal-seal probes §G37 called for were run against the
+residual-≥4 rows, and **the build falsified the "genuinely blocked" claim.** 10 flags retired across 5 modules
+(`HomologyRestrictionShapiroDesc` ×5, `TateResCorBridge` ×2, `TateCohomologyZeroCoind`/`CochainDescent`/`TateCorGroupIso`
+×1), all LEVER-WIN (V2 red / V1 green, no over-solve), full build 10654 jobs green, 0 sorries.
+**MAJOR correction — §1's "genuinely-unreachable" core SEALS.** The tensor-product / quotient / coercion carriers §G36
+narrowed §1 to (`Quotient.mk`, `AddCon.lift`, `DFunLike.coe`, `TensorProduct.mk`, `LinearMap.mk₂'`) are now
+build-certified sealable: **`TensorProduct.mk`, `LinearMap.mk₂'`/`mk₂'ₛₗ`/`mk₂`, `Finsupp.lsingle`/`singleAddHom`,
+`DFunLike.coe`** all seal when named in the row's full `needs` set (so do the projections `Quiver.Hom`,
+`Inhabited.default`, `HMul.hMul`). The "over-unfolds elaboration" story was an untested assumption; the committed-bytes
+build — the sole arbiter — accepts them. §1 below is accordingly **superseded**: the genuine residual blocker is no longer
+*which carrier* but a row whose maximal seal still leaves `unsolved goals`
+(`tateCoindStd_transport_hom_f_zero_single`@TateResCorBridge:204, restored, counted debt) or a DEAD row
+(`CochainDescent:910`, restored, counted debt). **No upstream ask arises from §G38** — every win was a pure local seal.
+See TechDebt §G38, [[freewin-build-is-arbiter]], [[implicit-reducible-lever-reach]].
+
 ### 0a. `#45589` **LANDED** — a carrier family went from *local seal* to *no seal needed* (v4.36.0-rc2 bump, §G33, 2026-11-06)
 
 Edison's own Mathlib PR **#45589** (merged; in master as of pin `6d23dfb543`) **upstreams the
@@ -128,6 +144,18 @@ these 12 local seals are absorbed upstream (seal → no-seal, exactly the §G33 
 ---
 
 ## 1. Structure projections / bundled-structure fields — `attribute [local implicit_reducible]` is REJECTED
+
+> **⚠️ LARGELY SUPERSEDED (§G36 + §G38, 2026-11-07).** The premise of this section — "Lean refuses the
+> `implicit_reducible` attribute on a structure projection, so there is no local seal" — is **false in
+> combination**. §G36/§G38 build-certified that projections and the tensor/quotient/coercion core **DO seal**
+> when named alongside the row's companion carriers in a *maximal* `attribute [local implicit_reducible] … in`:
+> `Quiver.Hom`, `ConcreteCategory.hom`, `DFunLike.coe`, `Inhabited.default`, `HMul.hMul`, `CochainData.{X,d}`,
+> `SnakeInput.{L₁',L₂'}`, `π₃`, `ShortExact.δ`, plus `TensorProduct.mk` / `LinearMap.mk₂'`/`mk₂'ₛₗ`/`mk₂` /
+> `Finsupp.lsingle` are all now LANDED local seals, no upstream change needed. What remains genuinely blocked
+> is **per-row proof-brittleness** (maximal seal still leaves `unsolved goals`) and **DEAD-ness**, arbitrated
+> by the committed-bytes build — NOT a static "which carrier" distinction. The rows below are retained only as
+> the historical attempt-log; do **not** file them upstream without re-testing a maximal seal first. See §0's
+> §G36/§G38 notes, [[freewin-build-is-arbiter]].
 
 These are the genuinely-unreachable carriers (build-certified §G21 §3): Lean refuses the local
 `implicit_reducible` attribute on a structure projection, so there is no local seal. The `.implicit`

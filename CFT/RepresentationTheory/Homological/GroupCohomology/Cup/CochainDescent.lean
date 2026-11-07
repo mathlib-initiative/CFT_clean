@@ -213,7 +213,7 @@ lemma invariantsToHomCochainH0_eq_homologyπ (A : Rep k G) :
       = invariantsToHomCochainCyclesH0 A ≫ (homCochainComplex A).homologyπ 0 :=
   rfl
 
-set_option backward.isDefEq.respectTransparency.types false in
+attribute [local implicit_reducible] LinearEquiv.funUnique LinearEquiv.toModuleIso Representation.IntertwiningMap.comp ChainComplex.linearYonedaObj groupCohomology.cochainsIso₀ MulAction.toEndHom CochainComplex.ConnectData.cochainComplex MulEquiv.toMonoidHom Representation.ofMulAction classifyingSpaceUniversalCover Equiv.piUnique Rep.standardComplex.ε Submodule.subtype Rep.standardComplex Equiv.funUnique CategoryTheory.linearYoneda MonoidAlgebra.mapDomainLinearMap Function.Injective CochainComplex.ConnectData.X Action.ofMulAction AddEquiv.funUnique Representation.linearize TypeCat.endEquiv MonoidAlgebra.single in
 /-- **Degree-`0` cocycle↔augmentation-cochain identity for the Tate comparison.**
 The chain-level comparison `tateComplexIsoLinearYoneda A` sends, in degree `0`, a
 degree-`0` cocycle of the inhomogeneous cochains (i.e. an invariant `a ∈ Aᴳ`, read

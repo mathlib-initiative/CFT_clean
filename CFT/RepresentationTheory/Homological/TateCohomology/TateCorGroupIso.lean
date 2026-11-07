@@ -613,7 +613,7 @@ theorem resCoindYonedaIso_coindRelabelIso_relabelComponent (P : Rep k G₂) (Q :
   rfl
 
 attribute [local instance] Fintype.ofFinite in
-set_option backward.isDefEq.respectTransparency false in
+attribute [local implicit_reducible] TateCohomology.relabelStandardHomComplexXIso ComplexShape.down' CategoryTheory.Iso.op LinearEquiv.toModuleIso Subgroup.subtype TateCohomology.relabelStandardHomComplexIso MulAction.toEndHom CategoryTheory.NatIso.mapHomologicalComplex MulEquiv.toMonoidHom CategoryTheory.Linear.rightComp CategoryTheory.Linear.leftComp Representation.ofMulAction classifyingSpaceUniversalCover CategoryTheory.NatTrans.mapHomologicalComplex ComplexShape.up' HomologicalComplex.comp Rep.standardComplex CategoryTheory.linearYoneda MonoidAlgebra.mapDomainLinearMap ComplexShape.down Action.ofMulAction DFunLike.coe Representation.linearize ComplexShape.up TypeCat.endEquiv in
 /-- **First-factor chain square of the coind Tate/restricted-Hom bridge under
 group relabeling.**  The group-relabel Tate chain iso induced by the compatible
 pair `(e, coindRelabelIso e φ H₂)` intertwines, through the coinduced

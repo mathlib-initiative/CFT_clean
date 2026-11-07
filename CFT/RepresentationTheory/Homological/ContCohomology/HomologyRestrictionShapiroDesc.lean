@@ -917,7 +917,7 @@ lemma indChangeOfGroup_chainNaturality_gen [DecidableEq G₁] [DecidableEq G₂]
   exact crossIndHom_Df_gen φ ψ hψ coeff i h a g
 
 -- The change-of-group generator computation is heartbeat-heavy.
-set_option backward.isDefEq.respectTransparency false in
+attribute [local implicit_reducible] LinearMap.mk₂ CategoryTheory.Functor.mapProjectiveResolution Rep.barResolution LinearMap.mk₂'ₛₗ Finsupp.singleAddHom HomologicalComplex.comp LinearMap.mk₂' TensorProduct.mk Finsupp.lsingle in
 open Classical in
 /-- **Change-of-group chain-level naturality square for Shapiro's iso (on generators).**
 
@@ -969,7 +969,7 @@ theorem indChangeOfGroup_chainNaturality :
 end CrossGroupChainNaturality
 
 open Classical in
-set_option backward.isDefEq.respectTransparency.types false in
+attribute [local implicit_reducible] LinearMap.mk₂ CategoryTheory.Functor.mapProjectiveResolution Rep.barResolution LinearMap.mk₂'ₛₗ Finsupp.singleAddHom HomologicalComplex.comp LinearMap.mk₂' TensorProduct.mk Finsupp.lsingle in
 /-- **Chain-level naturality square for Shapiro's iso.**
 
 The chain map `chainsMap (id G) (indMap S.subtype f)` intertwines, at the level
@@ -2182,7 +2182,7 @@ noncomputable def stepCPsiRelabel :
 -- Transparent wrapper: `Rep.ofHom` of `LinearMap.id` with its equivariance proof.
 attribute [implicit_reducible] stepCPsiRelabel
 
-set_option backward.isDefEq.respectTransparency.types false in
+attribute [local implicit_reducible] Representation.Equiv.symm Representation.IntertwiningMap.comp MulAction.toEndHom MulEquiv.toMonoidHom Representation.Equiv.mk Representation.ofMulAction Representation.linearizeOfMulActionIso LinearEquiv.refl Representation.linearizeTrivialIso MonoidAlgebra.mapDomainLinearMap Action.ofMulAction Equiv.refl Representation.linearize TypeCat.endEquiv in
 /-- **Bar/standard iso on the degree-0 free generator: the tensor/`μ` structural step.**
 Unfolding `Rep.diagonalSuccIsoTensorTrivial` (`Mathlib/RepresentationTheory/Rep/Iso.lean`) and
 pushing the free generator `single g 1 ⊗ₜ single x r` through the reversed chain
@@ -2212,7 +2212,7 @@ private lemma barPi_f0_tensorStep {G : Type u} [Group G] (x : Fin 0 → G) (g : 
   -- type-change equivalences are `Representation.Equiv.mk (.refl ..) _`, so `.symm` is `rfl`.
   rfl
 
-set_option backward.isDefEq.respectTransparency false in
+attribute [local implicit_reducible] Representation.Equiv.symm MulAction.toEndHom MulEquiv.toMonoidHom Representation.Equiv.mk Representation.ofMulAction Representation.linearizeOfMulActionIso LinearEquiv.refl MonoidAlgebra.mapDomainLinearMap Action.ofMulAction Equiv.refl Representation.linearize TypeCat.endEquiv in
 /-- **Bar/standard iso on the degree-0 free generator: the `μ`-evaluation step.**
 Evaluates the monoidal multiplication `μ (single g 1 ⊗ₜ single x r) = single (g, x) (1 · r)`
 (`Representation.LinearizeMonoidal.μ_apply_single_single`), transports it along
@@ -2237,7 +2237,7 @@ private lemma barPi_f0_muStep {G : Type u} [Group G] (x : Fin 0 → G) (g : G) (
     Representation.linearizeMap_single, Rep.mkIso_inv_hom_apply]
   rfl
 
-set_option backward.isDefEq.respectTransparency.types false in
+attribute [local implicit_reducible] Rep.barResolution Representation.IntertwiningMap.comp MulAction.toEndHom Rep.standardComplex.εToSingle₀ MulEquiv.toMonoidHom Representation.ofMulAction classifyingSpaceUniversalCover Rep.standardComplex.ε Rep.barComplex.isoStandardComplex Rep.standardComplex MonoidAlgebra.mapDomainLinearMap Action.ofMulAction Representation.linearize HomologicalComplex.single TypeCat.endEquiv MonoidAlgebra.single in
 /-- **Degree-0 augmentation of the bar resolution on a free generator.**
 The augmentation `(barResolution k G).π.f 0 : free k G (Fin 0 → G) ⟶ trivial k G k` sends a
 generator `single x (single g r)` to `r` (it is `ε`, the coefficient-sum map, precomposed with

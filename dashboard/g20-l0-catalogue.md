@@ -60,6 +60,25 @@ CFT_clean and local-cft). Supersedes the ad-hoc candidate notes in `g20-triage-p
 > known-DEAD easy-removals or the one over-solve row (`TateResCorBridge:304`), left as counted debt; every other
 > live row is residual ≥ 4 on the tensor/quotient/`DFunLike` core. Cumulative since §G20: **+46**. See TechDebt §G37.
 
+> **UPDATE — §G38: the "hard boundary" falls (v4.36, 2026-11-07) — 10 more flags sealed, build-certified
+> (447 → 437).** §G37's "frontier exhausted / residual-≥4 is genuinely blocked" was an **untested assumption,
+> and the build falsified it.** Running V2-FIRST *maximal seals* (the full `needs` list named together) against
+> the residual-≥4 rows retired **10 flags** across 5 modules: `HomologyRestrictionShapiroDesc` ×5
+> (`barPi_f0_single`@2247, `indChangeOfGroup_chainNaturality`@942, `indIso_chainNaturality`@983,
+> `barPi_f0_tensorStep`@2196, `barPi_f0_muStep`@2227), `TateResCorBridge` ×2 (`tateRes_iso_bridge`@755,
+> `tateCoindStd_barShapiro_opcyclesSeam_component`@524), and ×1 each in `TateCohomologyZeroCoind`
+> (`standardHomEval_transported_zero_eq_shEval1Underlying`@522), `CochainDescent`
+> (`iCycles_comp_tateComplexIsoLinearYoneda_hom_f_zero`@235), `TateCorGroupIso`
+> (`tateComplexCoindHomIso_relabel_compat`@638). All LEVER-WIN (V2 red / V1 green, no over-solve). Full build
+> **10654 jobs green, 0 sorries**. `respectTransparency` **447 → 437**, strict 810 → 800 (−10, generate.py recount).
+> **MAJOR boundary correction:** the tensor/quotient/`DFunLike` core §G36/§G37 called "genuinely blocked"
+> **SEALS** — build-certified carriers now include **`TensorProduct.mk`, `LinearMap.mk₂'`/`mk₂'ₛₗ`/`mk₂`,
+> `Finsupp.lsingle`/`singleAddHom`, `DFunLike.coe`, `Quiver.Hom`, `Inhabited.default`, `HMul.hMul`**. The real
+> residual blocker is not *which carrier* but a row whose maximal seal still leaves `unsolved goals`
+> (`tateCoindStd_transport_hom_f_zero_single`@TateResCorBridge:204 — restored, counted debt) or a DEAD row
+> (`CochainDescent:910` — restored, counted debt). Cumulative since §G20: **+56**. See TechDebt §G38,
+> `upstream-suggestions.md` §0/§1, [[freewin-build-is-arbiter]], [[implicit-reducible-lever-reach]].
+
 ---
 
 ## 0. The one-line answer — the vein is NOT dry; it is carrier-clustered

@@ -8884,6 +8884,47 @@ over-solve).
 
 ---
 
+### G38. Maximal-seal campaign against the "hard boundary" (v4.36): the tensor/quotient/`DFunLike` core **is sealable** — **10 `respectTransparency` flags retired, build-certified (447 → 437; strict total 810 → 800); full build green 10654 jobs, 0 sorries** (on `debt/g20-build-certifiable` = PR #58, **HELD**, 2026-11-07)
+
+§G37 declared the clean-win frontier "exhausted" and the residual-≥4 rows "genuinely blocked" on the
+tensor/quotient/coercion core. **That was an untested assumption, and the build falsified it.** Applying
+the V2-FIRST discipline to the residual-≥4 rows with *maximal seals* (the full `needs` carrier list named
+together) retired **10 more flags** — including rows whose residual was the exact carriers §1 called
+"genuinely-unreachable". The build is the arbiter; the static def/projection distinction is dead.
+
+| module | decl (flag@) | key new carriers certified sealable | V1 | note |
+|---|---|---|---|---|
+| `TateResCorBridge` | `tateRes_iso_bridge`@755 | **`Quiver.Hom`** (structure projection!), **`Inhabited.default`**, **`HMul.hMul`**, `ShortComplex.leftHomologyMap'`, `Adjunction.mk'` | green 5167j | residual-4; **projections + class-method heads seal in combination** |
+| `ContCohomology/TateCohomologyZeroCoind` | `standardHomEval_transported_zero_eq_shEval1Underlying`@522 | `LinearEquiv.toModuleIso`, `NatIso.mapHomologicalComplex`, `NatTrans.mapHomologicalComplex`, `classifyingSpaceUniversalCover`, `Rep.standardComplex`, `Action.ofMulAction` | green 5135j | residual-6; `LinearEquiv.toModuleIso` sealed clean here (it over-solved at `:304` — **row-dependent, build decides**) |
+| `ContCohomology/HomologyRestrictionShapiroDesc` | `barPi_f0_single`@2247 | `MonoidAlgebra.{mapDomainLinearMap,single}`, `Representation.linearize`, `MulAction.toEndHom`, `standardComplex.{ε,εToSingle₀}`, `barComplex.isoStandardComplex`, `TypeCat.endEquiv` | green 5047j | residual-7 |
+| `TateResCorBridge` | `tateCoindStd_barShapiro_opcyclesSeam_component`@524 | `LinearEquiv.funUnique`, `Equiv.{piUnique,funUnique}`, `AddEquiv.funUnique`, `Rep.tateNorm`, `groupCohomology.cochainsIso₀`, `Rep.norm` | green 5167j | residual-6 (funUnique-equiv seam) |
+| `ContCohomology/HomologyRestrictionShapiroDesc` | `indChangeOfGroup_chainNaturality`@942, `indIso_chainNaturality`@983 | **`TensorProduct.mk`, `LinearMap.mk₂'`, `LinearMap.mk₂'ₛₗ`, `LinearMap.mk₂`, `Finsupp.lsingle`, `Finsupp.singleAddHom`** | green 5047j | **the raw tensor/Finsupp core — §1's canonical "over-unfolds elaboration" carriers — SEAL** |
+| `GroupCohomology/Cup/CochainDescent` | `iCycles_comp_tateComplexIsoLinearYoneda_hom_f_zero`@235 | 24-carrier maximal seal (fully-covered after the tier-10..14 expansion) | green 5381j | — |
+| `ContCohomology/HomologyRestrictionShapiroDesc` | `barPi_f0_tensorStep`@2196, `barPi_f0_muStep`@2227 | `Representation.{Equiv.symm,Equiv.mk,linearizeOfMulActionIso,linearizeTrivialIso}`, `LinearEquiv.refl`, `Equiv.refl` | green 5047j | — |
+| `TateCohomology/TateCorGroupIso` | `tateComplexCoindHomIso_relabel_compat`@638 | **`DFunLike.coe`**, `Iso.op`, `relabelStandardHomComplex{,X}Iso`, `Linear.rightComp` | green 5135j | **`DFunLike.coe` (the coercion head §1 flagged) seals** |
+
+- **Boundary claim REVERSED.** §G36/§G37 narrowed the "genuinely-blocked" set to the tensor-product /
+  quotient / coercion core (`Quotient.mk`, `AddCon.lift`, `DFunLike.coe`, `TensorProduct.mk`, `LinearMap.mk₂'`).
+  §G38 build-certifies that **`TensorProduct.mk`, `LinearMap.mk₂'`/`mk₂'ₛₗ`/`mk₂`, `Finsupp.lsingle`,
+  `DFunLike.coe`, `Quiver.Hom`, `Inhabited.default`, `HMul.hMul` all seal** when named in the row's full
+  `needs` set. The realistic residual blocker is **not** "which carrier" but **(a)** a row whose maximal seal
+  still leaves `unsolved goals` (the `needs` set underdetermines full elaboration — e.g.
+  `tateCoindStd_transport_hom_f_zero_single`@TateResCorBridge:204, V1 unsolved @211 → **restored**, counted
+  debt), and **(b)** DEAD rows (`CochainDescent:910` V2-green → **restored**, counted debt per *no-easy-removals*).
+  See [[freewin-build-is-arbiter]], [[implicit-reducible-lever-reach]].
+
+- **Honesty.** `lake build` **green, 10654 jobs, 0 sorries**; the diff is **exactly 10 clean seals** (10
+  `set_option … respectTransparency … false in` removed, 10 `attribute [local implicit_reducible] … in` added,
+  **zero** other `.lean` edits — mechanically verified). `respectTransparency` recounted **−10** by generate.py
+  (447 → 437; strict 810 → 800). No deletion, no terminal-`rfl`.
+
+- **Disposition.** On `debt/g20-build-certifiable` (PR #58), **HELD**. Cumulative genuine L0 carrier reduction
+  since §G20: **+12 (§G34) +3 (§G35) +29 (§G36) +2 (§G37) +10 (§G38) = 56** under v4.36. The maximal-seal method
+  has re-opened the residual-≥4 frontier — many of the big-residual rows (dominated by the now-sealable
+  tensor/quotient carriers) are fresh candidates. See [[implicit-reducible-lever-reach]], [[freewin-build-is-arbiter]].
+
+---
+
 ## H. Decl-scoped `Fintype.ofFinite` — file-wide `attribute [local instance] Fintype.ofFinite` narrowed to the declarations that use it (branch `refactor/decl-scoped-fintype`, HELD for review, 2026-10-13)
 
 A distinct upstream-prep campaign (debt-neutral, so no `roadmap.json` milestone — nothing moved in

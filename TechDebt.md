@@ -8919,9 +8919,29 @@ together) retired **10 more flags** — including rows whose residual was the ex
   (447 → 437; strict 810 → 800). No deletion, no terminal-`rfl`.
 
 - **Disposition.** On `debt/g20-build-certifiable` (PR #58), **HELD**. Cumulative genuine L0 carrier reduction
-  since §G20: **+12 (§G34) +3 (§G35) +29 (§G36) +2 (§G37) +10 (§G38) = 56** under v4.36. The maximal-seal method
-  has re-opened the residual-≥4 frontier — many of the big-residual rows (dominated by the now-sealable
-  tensor/quotient carriers) are fresh candidates. See [[implicit-reducible-lever-reach]], [[freewin-build-is-arbiter]].
+  since §G20: **+12 (§G34) +3 (§G35) +29 (§G36) +2 (§G37) +10 (§G38) = 56** under v4.36. See
+  [[implicit-reducible-lever-reach]], [[freewin-build-is-arbiter]].
+
+- **Post-landing frontier probe log (same session, no net source change — both rows restored & counted debt).**
+  After landing §G38 the scanner was corrected (a local-tool empty-set guard bug: a module whose flags are
+  *all* sealed, e.g. `TateCorGroupIso` after §G34/§G38, resurfaced *all* its snapshot rows as false
+  "still-flagged" candidates — fixed to treat a parsed module's flag set as authoritative even when empty).
+  Re-ranked by **total `needs`** (the real maximal-seal cost), the two cheapest genuinely-live rows were
+  probed V2-FIRST, and the remaining frontier proved to be NOT the broad fresh vein §G38's momentum
+  suggested — it splits into two non-win classes:
+  - `modHomIso_tateNegOneToH0_H0Iso_mk`@Deflation:6790 (needs 19): V2 **red** (load-bearing), V1 maximal
+    seal **NOT-CLEAN** — "No goals to be solved" @6866 (the quotient-eliminator carriers
+    `Submodule.Quotient.mk`/`Quot.map`/`Quotient.congr`/`Submodule.mkQ` over-unfold and the proof
+    over-solves). **Flag restored, counted debt** (proof-surgery greenlight-gated). The quotient-**eliminator**
+    regime behaves unlike §G38's tensor-**constructor** wins.
+  - `res_relabel_fixedInclRes_eq_layerRes`@ResCupCompat:137 (needs 20, zero eliminators — the §G38 winning
+    profile): V2 **green** = **DEAD-now**. The frontier-v436 snapshot is **stale** — §G34–§G38 seals in
+    dependency modules made this flag redundant. **Flag restored, counted debt** per *no-easy-removals*.
+  **Takeaway:** post-§G38 the clean-win vein is effectively exhausted — the live rows are either stale-DEAD
+  (easy-removals, left in place) or quotient-eliminator NOT-CLEAN (need greenlit proof-surgery). Future
+  mining should re-snapshot the frontier (the v436 JSON over-counts load-bearing) before probing, and target
+  the eliminator regime only under a proof-surgery greenlight. See [[verify-debt-reduction-before-claiming]],
+  [[freewin-build-is-arbiter]].
 
 ---
 

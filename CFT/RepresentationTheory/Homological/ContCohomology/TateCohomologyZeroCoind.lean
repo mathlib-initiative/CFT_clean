@@ -567,7 +567,7 @@ theorem standardHomEval_transported_zero_eq_shEval1Underlying :
     ((standardHomEvalZeroIso_hom_apply_single _ φ).symm.trans
       (Iso.inv_hom_id_apply (standardHomEvalZeroIso _) b))
 
-set_option backward.isDefEq.respectTransparency.types false in
+attribute [local implicit_reducible] ComplexShape.down ComplexShape.down' ComplexShape.up ComplexShape.up' in
 /-- **Degree-0 short-complex crux (`τ₂` form).**  The transported comparison lift
 `Ξ = (resCoindHomIso B).hom ≫ barCmpTransported`, induced on the degree-`0` norm
 short complexes through the two evaluation isos `completeStandardHomScZeroIso`,
@@ -620,7 +620,7 @@ theorem tateCohomologyZeroIsoCompleteStandardHom_inv_eq
 -- `Category.assoc` rewrite of `KEY'` and the `homologyMap_comp` rewrite of `hLHS`).  It is
 -- elaboration-only: seamcheck finds no seam in the finished proof term (entry
 -- `…::barCmpLift_transported_zero_eq_shEval1` in dashboard/annotations.json, with the error).
-set_option backward.isDefEq.respectTransparency false in
+attribute [local implicit_reducible] ComplexShape.down ComplexShape.down' ComplexShape.up ComplexShape.up' HomologicalComplex.homologyFunctor in
 /-- **Invariants-level identification of the barCmpLift-transported degree-0 map.**
 The explicit identity-covering comparison lift `barCmpLift H`, transported by
 `Hom_H(-, B)` to the restricted/standard Hom-complexes and read off at degree `0`

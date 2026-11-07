@@ -1,6 +1,6 @@
 # Technical debt — live summary
 
-Generated **2026-11-07** at `40f49ed0a` · interactive dashboard: `dashboard/index.html` in your checkout (self-contained — just open it in a browser) · playbook, ledger & log: [`TechDebt.md`](../TechDebt.md)
+Generated **2026-11-07** at `925fbd671` · interactive dashboard: `dashboard/index.html` in your checkout (self-contained — just open it in a browser) · playbook, ledger & log: [`TechDebt.md`](../TechDebt.md)
 
 > This file is regenerated together with the dashboard (`python3 dashboard/generate.py`); GitHub renders it for everyone with read access.
 
@@ -9,28 +9,28 @@ Generated **2026-11-07** at `40f49ed0a` · interactive dashboard: `dashboard/ind
 | class | open | files |
 |---|---:|---:|
 | change *(soft)* | 1696 | 428 |
-| respectTransparency | 478 | 226 |
+| respectTransparency | 449 | 226 |
 | erw | 172 | 52 |
 | linter | 141 | 61 |
 | maxHeartbeats | 33 | 24 |
 | maxRecDepth | 14 | 12 |
 | synth maxHeartbeats | 2 | 2 |
 | other | 1 | 1 |
-| **total (strict)** | **841** | **299** |
+| **total (strict)** | **812** | **299** |
 
-Severity: 346 medium · 495 low · 1696 soft
+Severity: 324 medium · 488 low · 1696 soft
 
 *soft = recommended cleanup, not strict debt (`change` restates a goal up to defeq); excluded from the strict total.*
 
 ### respectTransparency — removable vs. upstream-mirrored
 
-Of the **478** strict `respectTransparency` flags, **13** are **upstream-mirrored**: Mathlib itself guards the identical carrier with `set_option backward.isDefEq.respectTransparency false in` (4184 such flags across 1469 Mathlib files; see [`TechDebt.md`](../TechDebt.md) §G17). Those fail the sweep's own premise — they are standard Mathlib idiom, not removable CFT debt — so they are kept visible in source but **moved out of the removable count** (the strict total above still counts them).
+Of the **449** strict `respectTransparency` flags, **4** are **upstream-mirrored**: Mathlib itself guards the identical carrier with `set_option backward.isDefEq.respectTransparency false in` (4184 such flags across 1469 Mathlib files; see [`TechDebt.md`](../TechDebt.md) §G17). Those fail the sweep's own premise — they are standard Mathlib idiom, not removable CFT debt — so they are kept visible in source but **moved out of the removable count** (the strict total above still counts them).
 
 | respectTransparency | flags |
 |---|---:|
-| strict total (in source) | 478 |
-| — upstream-mirrored (not removable) | 13 |
-| — **removable** (open to honest removal) | **465** |
+| strict total (in source) | 449 |
+| — upstream-mirrored (not removable) | 4 |
+| — **removable** (open to honest removal) | **445** |
 
 ## How the debt has moved
 
@@ -165,7 +165,7 @@ Level 0 imports no debt-carrying file; fix those first (blast = transitive impor
 
 | L | module | open | blast | after |
 |---:|---|---:|---:|---|
-| 0 | `RepresentationTheory.Homological.TateCohomology.Tate` | 26 | 1063 | — |
+| 0 | `RepresentationTheory.Homological.TateCohomology.Tate` | 17 | 1063 | — |
 | 0 | `RepresentationTheory.Homological.TateCohomology.StandardResolution` | 7 | 1059 | — |
 | 0 | `RepresentationTheory.Homological.ContCohomology.TateCohomologyZero` | 3 | 970 | — |
 | 0 | `RepresentationTheory.Homological.TateCohomology.DiagonalHomEquivComp` | 5 | 968 | — |
@@ -178,7 +178,7 @@ Level 0 imports no debt-carrying file; fix those first (blast = transitive impor
 | 0 | `RepresentationTheory.Homological.TateCohomology.InvariantsIhom` | 1 | 572 | — |
 | 0 | `RepresentationTheory.Homological.ContCohomology.BilinearColimitDescent` | 1 | 442 | — |
 | 0 | `RepresentationTheory.Homological.ContCohomology.RestrictionLimit` | 3 | 413 | — |
-| 0 | `RepresentationTheory.Homological.ContCohomology.HomologyBarResolutionBridge` | 8 | 197 | — |
+| 0 | `RepresentationTheory.Homological.ContCohomology.HomologyBarResolutionBridge` | 6 | 197 | — |
 | 0 | `RepresentationTheory.Homological.ContCohomology.Cup.HomLayerFinGenRep` | 7 | 107 | — |
 | 1 | `RepresentationTheory.Homological.TateCohomology.Induced` | 23 | 1040 | Tate |
 | 1 | `RepresentationTheory.Homological.TateCohomology.CompleteStandardComplexContractible` | 2 | 978 | StandardResolution |

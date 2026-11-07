@@ -8779,6 +8779,77 @@ but here its *own* sole-ish row, distinct from the §3b `botFwdCoeff_cochainCup`
   (plus the §G20–§G32 seals, 29 since absorbed upstream by #45589). See [[implicit-reducible-lever-reach]],
   [[implicit-reducible-honest-seam]], [[freewin-build-is-arbiter]].
 
+### G36. Post-`#45589` lever campaign, third increment (v4.36): frontier-mining sweep across the Tate/Nakayama cluster — **29 `respectTransparency` flags retired, build-certified (478 → 449; strict total 841 → 812); full build green 10654 jobs, 0 sorries** (on `debt/g20-build-certifiable` = PR #58, **HELD**, 2026-11-07)
+
+Continuation of the standing task ("keep attacking L0 goals at maximum effort"). Where §G34/§G35 cleared
+single-carrier veins one at a time, this increment ran a **tight frontier-mining loop**: V2-FIRST probe a
+candidate → on a build-certified WIN, add its newly-proven carriers to the sealable set → re-scan the v4.36
+frontier (`/tmp/g36_scan.py` over `/tmp/g34/frontier-v436.json`, ranked by smallest residual-of-unsealable
+carriers) → take the next cheapest row. The loop drove the still-flagged declared frontier from ~75 → 37
+default-ok rows before the cheap tier was exhausted.
+
+- **Method — V2-FIRST per row, build is the sole arbiter** ([[verify-debt-reduction-before-claiming]],
+  [[freewin-build-is-arbiter]]). (V2) flag removed, **no** seal → **must go RED** (confirms load-bearing;
+  a GREEN here is a DEAD easy-removal → flag **restored**, left as counted debt, per the no-easy-removals
+  rule); (V1) flag → `attribute [local implicit_reducible] <carriers> in` seal → **GREEN with no over-solve
+  / no "No goals" / no `sorry`** ⇒ honest LEVER-WIN. The committed-bytes **full-repo** build is the final
+  arbiter (per-module green is necessary, not sufficient): all 29 seals hold together, 10654 jobs green.
+
+- **Per-module results (29 WIN / 0 NOT-CLEAN-SEAL).** Each cell is `respectTransparency` flags before→after.
+
+  | module | before→after | seals |
+  |---|---|---|
+  | `TateCohomology/Tate` | 14 → 5 | **9** |
+  | `TateCohomology/Nakayama/Duality` | 11 → 7 | **4** |
+  | `GroupCohomology/Cup/CochainDescent` | 8 → 5 | **3** |
+  | `ContCohomology/HomologyBarResolutionBridge` | 4 → 2 | **2** |
+  | `ContCohomology/TateCohomologyZeroCoind` | 5 → 3 | **2** |
+  | `TateCohomology/AcyclicResolution` | 10 → 8 | **2** |
+  | `TateCohomology/InflationRestriction` | 15 → 13 | **2** |
+  | `TateCohomology/TateCorGroupIso` | 3 → 1 | **2** |
+  | `TateCohomology/TateResCorBridge` | 6 → 4 | **2** |
+  | `ContCohomology/HomologyRestrictionShapiroDesc` | 15 → 14 | **1** |
+  | **total** | **485 → 456** (raw git) | **29** |
+
+- **Newly build-certified carriers (the valuable finding — the sealable landscape is far broader than §G34/§G35
+  believed).** Beyond the §G34/§G35 set (`homologyFunctor`, `ComplexShape.*`, `linearYoneda*`, `Rep.Tor`,
+  `groupHomologyIso*`, `Rep.barResolution`, `Representation.tprod`), this increment build-certified:
+  - **CFT-local functors:** `tateComplexFunctor`, `tateCohomologyFunctor`, `groupCohomology.cochainsFunctor`,
+    `groupCohomology.infNatTrans`, `tateComplexConnectData`, `Rep.coinvariantsMk`, `Rep.mkIso`.
+  - **Structure projections — seal IN COMBINATION (reverses the prior "projections non-sealable" belief):**
+    `CochainComplex.ConnectData.{cochainComplex,X,d}`, `CategoryTheory.ConcreteCategory.hom`,
+    `CategoryTheory.ShortComplex.SnakeInput.{L₁',L₂'}`, `CategoryTheory.ShortComplex.π₃`,
+    `CategoryTheory.ShortComplex.ShortExact.δ`, `CategoryTheory.ShortComplex.LeftHomologyData.ofHasKernelOfHasCokernel`,
+    `HomologicalComplex.HomologySequence.snakeInput`, `Submodule.subtype`, `Equiv.inv`, `Function.Involutive.toPerm`.
+  - **The deep `IntertwiningMap` vein IS sealable (maximal-seal probe, `Nakayama/Duality:1459`):**
+    `Representation.IntertwiningMap.comp` (a 20-row residual carrier), `LinearMap.compLeft`,
+    `LinearMap.intertwiningMap_of_isIntertwiningMap` — reversing the earlier fear this was the blocked boundary.
+  - **Bifunctor/graded + misc upstream defs:** `HomologicalComplex₂.ofGradedObject`,
+    `CategoryTheory.Functor.mapBifunctorHomologicalComplex{,Obj}`, `CategoryTheory.GradedObject.mapBifunctor`,
+    `HomotopyEquiv.ofIso`, `LinearMap.range`, `Set.range`, `Submodule.copy`, `Representation.norm`,
+    `Representation.linHom`. Most are plain upstream/local `def`s — **no upstream change needed to seal locally**.
+
+- **DEAD rows correctly left in place (no-easy-removals discipline).** V2-FIRST caught and **restored** flags that
+  went GREEN with no seal — not load-bearing, so removing them would be a hidden easy-removal: `ResCupCompat:927`
+  (`tateLayerRelabel_fixedInclRes_commute`, V2 green 8789 jobs), plus the standing `Duality:3458`,
+  `Deflation:{3028,3039,2926,2932}`, `AcyclicResolution:{2462,3015}`. These stay as counted debt.
+
+- **The genuine remaining boundary.** The 37 surviving default-ok rows are all residual ≥ 4 on the
+  **tensor-product / quotient / coercion core** — `Quotient.mk` (20 rows), `Quotient.liftOn'`/`AddCon.lift`
+  (16–17), `DFunLike.coe` (14), `TensorProduct.mk`/`LinearMap.mk₂'ₛₗ`/`LinearMap.mk₂'` (12–13) — the
+  proof-brittle boundary ([[implicit-reducible-lever-reach]]: projections + category-laws + DEFAULT-FAIL +
+  proof-brittle stay blocked). Sealing these over-unfolds tensor/quotient elaboration and breaks `rw`. The
+  cheap-cascade vein is exhausted; further wins here need per-row maximal-seal probes at high rebuild cost.
+
+- **Honesty.** `lake build` **green, 10654 jobs, 0 sorries**; the diff is **exactly 29 clean seals** (29
+  `set_option … respectTransparency … false in` removed, 29 `attribute [local implicit_reducible] … in` added,
+  **zero** other edits — mechanically verified). `respectTransparency` recounted **−29** by the generate.py gate
+  (478 → 449; strict 841 → 812), not asserted. No deletion, no terminal-`rfl`-to-retire.
+
+- **Disposition.** On `debt/g20-build-certifiable` (PR #58), **HELD** unmerged to `main` until v4.36.0 (non-rc)
+  lands on both repos. Cumulative genuine L0 carrier reduction since §G20: **+12 (§G34) +3 (§G35) +29 (§G36) = 44**
+  under v4.36. See [[implicit-reducible-lever-reach]], [[implicit-reducible-honest-seam]], [[freewin-build-is-arbiter]].
+
 ---
 
 ## H. Decl-scoped `Fintype.ofFinite` — file-wide `attribute [local instance] Fintype.ofFinite` narrowed to the declarations that use it (branch `refactor/decl-scoped-fintype`, HELD for review, 2026-10-13)

@@ -56,7 +56,7 @@ universe u
 
 variable {k G : Type u} [CommRing k] [Group G] [DecidableEq G] (A : Rep k G)
 
-set_option backward.isDefEq.respectTransparency false in
+attribute [local implicit_reducible] HomotopyEquiv.ofIso Rep.barResolution groupHomologyIso groupHomologyIsoTor in
 /-- **Bar-resolution normal form for `groupHomologyIso` (all degrees).**
 
 When the projective resolution is the bar resolution `barResolution k G`, the
@@ -280,7 +280,7 @@ theorem pOpcycles_comp_aug₀' :
   exact ProjectiveResolution.pOpcycles_comp_fromLeftDerivedZero'_assoc P
     ((coinvariantsTensor k G).obj A) (coinvTensorTrivialIso A).hom
 
-set_option backward.isDefEq.respectTransparency false in
+attribute [local implicit_reducible] HomologicalComplex.homologyFunctor Rep.Tor groupHomologyIso in
 /-- **Resolution-independence of the degree-`0` derived-functor comparison.**
 
 Composing the general homology presentation `(groupHomologyIso A 0 P).hom` with

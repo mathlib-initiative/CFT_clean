@@ -38,6 +38,18 @@ CFT_clean and local-cft). Supersedes the ad-hoc candidate notes in `g20-triage-p
 > **3 LEVER-WIN** (V2 red / V1 green, no over-solve); full build 10654 jobs green. `respectTransparency`
 > **481 → 478**, strict total 844 → 841. Both carriers already in `upstream-suggestions.md` §0 (plain upstream
 > `def`s, no upstream change needed). See TechDebt §G35.
+>
+> **UPDATE — §G36: frontier-mining sweep, third increment (v4.36, 2026-11-07) — the big one.** A tight
+> V2-FIRST mining loop (probe → certify → expand sealable set → re-scan) retired **29 flags** across 10 modules:
+> `Tate` ×9, `Nakayama/Duality` ×4, `CochainDescent` ×3, and ×2 each in `HomologyBarResolutionBridge`,
+> `TateCohomologyZeroCoind`, `AcyclicResolution`, `InflationRestriction`, `TateCorGroupIso`, `TateResCorBridge`,
+> ×1 `HomologyRestrictionShapiroDesc`. Full build **10654 jobs green, 0 sorries**. `respectTransparency`
+> **478 → 449**, strict total 841 → 812 (−29, mechanically recounted). **Key finding:** the sealable landscape
+> is far broader than §G34/§G35 believed — **structure projections seal in combination** (`ConnectData.{X,d}`,
+> `ConcreteCategory.hom`, `SnakeInput.{L₁',L₂'}`, `π₃`, `ShortExact.δ`), and a **maximal-seal probe proved the
+> deep `Representation.IntertwiningMap.comp` vein (a 20-row carrier) IS sealable**. DEAD rows (`ResCupCompat:927`
+> et al.) correctly restored. The genuine remaining boundary: 37 residual-≥4 rows on the tensor/quotient/`DFunLike`
+> core (proof-brittle). See TechDebt §G36.
 
 ---
 

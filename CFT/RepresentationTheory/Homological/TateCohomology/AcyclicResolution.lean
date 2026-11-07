@@ -565,7 +565,7 @@ lemma fixedPointsToRow_comp_inhomIso (q : ℕ) :
   rw [invariantToTrivialHom_hom_apply, one_smul]
   rfl
 
-set_option backward.isDefEq.respectTransparency false in
+attribute [local implicit_reducible] HomologicalComplex₂.ofGradedObject CategoryTheory.Functor.mapBifunctorHomologicalComplex CategoryTheory.Functor.mapBifunctorHomologicalComplexObj CategoryTheory.GradedObject.mapBifunctor ComplexShape.down ComplexShape.down' ComplexShape.up ComplexShape.up' Rep.barResolution ChainComplex.linearYonedaObj in
 -- blueprint.tex foundations:acyclic-resolution: degree-0 homology of the column augmentation
 theorem fixedPointsAugCol_quasiIsoAt_zero (q : ℕ) :
     QuasiIsoAt (R.fixedPointsAugCol q) 0 := by
@@ -1525,7 +1525,7 @@ noncomputable def h1CokerIso {X : ShortComplex (Rep k G)} (hX : X.ShortExact)
       (groupCohomology.H0Iso X.X₂) (groupCohomology.H0Iso X.X₃)
       (groupCohomology.map_id_comp_H0Iso_hom X.g)
 
-set_option backward.isDefEq.respectTransparency false in
+attribute [local implicit_reducible] HomologicalComplex.homologyFunctor HomologicalComplex.HomologySequence.snakeInput groupCohomology.cochainsFunctor CategoryTheory.ShortComplex.SnakeInput.L₁' CategoryTheory.ShortComplex.ShortExact.δ in
 lemma les_delta_comp_h1CokerIso_hom {X : ShortComplex (Rep k G)} (hX : X.ShortExact)
     (h1 : IsZero (groupCohomology X.X₂ 1)) :
     groupCohomology.δ hX 0 1 rfl ≫ (h1CokerIso hX h1).hom

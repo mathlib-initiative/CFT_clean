@@ -1214,7 +1214,7 @@ noncomputable def changeOfGroupNormalFormWitness
       (ProjectiveResolution.lift (𝟙 (Rep.trivial k G₂ k)) (barResolution k G₂) P₂)
 
 -- The change-of-group derived-functor/chain-level assembly is heartbeat-heavy.
-set_option backward.isDefEq.respectTransparency false in
+attribute [local implicit_reducible] HomologicalComplex.homologyFunctor groupHomologyIso Rep.barResolution CategoryTheory.ConcreteCategory.hom HomotopyEquiv.ofIso Rep.Tor groupHomologyIsoTor in
 open Classical in
 /-- **Non-existential change-of-group naturality of `groupHomologyIso` for the named
 witness `changeOfGroupNormalFormWitness`.** -/

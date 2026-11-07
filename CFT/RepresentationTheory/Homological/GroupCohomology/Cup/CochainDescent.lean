@@ -191,7 +191,7 @@ noncomputable def invariantsToHomCochainH0 (A : Rep k G) :
 
 -- BUMP: A.1 — `↑((homCochainComplex A).X p)` vs `X.X p ⟶ A` (`linearYonedaObj` carrier)
 -- is `default`-only defeq; per-declaration option (file-wide breaks 4 green declarations).
-set_option backward.isDefEq.respectTransparency.types false in
+attribute [local implicit_reducible] CategoryTheory.linearYoneda ChainComplex.linearYonedaObj groupCohomology.invariantsToHomCochainCyclesH0 in
 /-- **Cocycle-representative characterization (cycles level).** The cocycle
 representing `invariantsToHomCochainH0 A a` is `invariantCochainZero A a`:
 following `invariantsToHomCochainCyclesH0` by the inclusion of cycles recovers the
@@ -282,7 +282,7 @@ lemma iCycles_comp_tateComplexIsoLinearYoneda_hom_f_zero (A : Rep k G) :
   -- `invariantTrivialHom A a` is `x ↦ x • a.1`, so its value at `1` is `a.1`.
   rw [invariantTrivialHom_hom_apply, one_smul]
 
-set_option backward.isDefEq.respectTransparency false in
+attribute [local implicit_reducible] HomologicalComplex.homologyFunctor ChainComplex.linearYonedaObj CochainComplex.ConnectData.cochainComplex CochainComplex.ConnectData.X tateComplexFunctor tateCohomologyFunctor groupCohomology.cochainsFunctor CategoryTheory.linearYoneda in
 /-- **Degree-`0` comparison bridge = norm-quotient / invariants identification**
 (`cup:tate` (ii)).  In degree `0` the comparison bridge
 `tateCohomologyIsoLinearYonedaHomology A 0` (`Ĥ⁰(G,A) ≅ H⁰(homCochainComplex A)`)
@@ -977,7 +977,7 @@ theorem tateCohomologyIsoLinearYonedaHomology_naturality {A A' : Rep k G} (fA : 
   simp only [HomologicalComplex.homologyMap_comp] at h'
   rw [h']
 
-set_option backward.isDefEq.respectTransparency.types false in
+attribute [local implicit_reducible] CategoryTheory.linearYoneda ChainComplex.linearYonedaObj Function.Surjective in
 /-- **Naturality of the descended cochain cup** (`cup:tate` (i), helper).  For a
 commuting square of pairings `(fA ⊗ fB) ≫ φ' = φ ≫ fC`, the descent
 `linearYonedaCupHomology D` is natural in all three coefficient modules against

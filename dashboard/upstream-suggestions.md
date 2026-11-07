@@ -53,8 +53,25 @@ And — **§G34, the first post-#45589 vein under v4.36** — the Tate-functor f
 all LEVER-WIN, full build 10654 jobs green. No Mathlib change needed to seal locally; the #45589-analogue
 upstream tag is the *optional* convenience in §0b above. (`#45589` dropping its carriers out of the `needs`
 sets is what EXPOSED these rows as pure Tate-functor signatures.)
-The boundary is **plain `def` vs structure-projection**
-— only the latter (below) needs upstream help.
+And — **§G36, the frontier-mining third increment (v4.36, 2026-11-07) — 29 flags sealed across 10 modules**,
+build-certified (10654 jobs green, 0 sorries, `respectTransparency` 478 → 449). This increment **broadened the
+sealable landscape dramatically** and certified (all locally, **no upstream change needed**): the CFT-local
+functors `groupCohomology.cochainsFunctor` / `groupCohomology.infNatTrans` / `tateComplexConnectData` /
+`Rep.coinvariantsMk` / `Rep.mkIso`; the bifunctor/graded defs `HomologicalComplex₂.ofGradedObject` /
+`CategoryTheory.Functor.mapBifunctorHomologicalComplex{,Obj}` / `CategoryTheory.GradedObject.mapBifunctor`;
+and the upstream defs `LinearMap.range` / `Set.range` / `Submodule.copy` / `Representation.{norm,linHom}` /
+`Equiv.inv` / `Function.Involutive.toPerm` / `LinearMap.{compLeft,intertwiningMap_of_isIntertwiningMap}` /
+`Representation.IntertwiningMap.comp`.
+**MAJOR correction to the boundary claim.** §G36 build-certified that **structure projections DO seal — in
+combination with their companion defs**: `CochainComplex.ConnectData.{X,d}`, `CategoryTheory.ConcreteCategory.hom`,
+`CategoryTheory.ShortComplex.SnakeInput.{L₁',L₂'}`, `CategoryTheory.ShortComplex.π₃`,
+`CategoryTheory.ShortComplex.ShortExact.δ`, `HomologicalComplex.HomologySequence.snakeInput`, `Submodule.subtype`
+all seal when named alongside the row's other carriers. So the old boundary "plain `def` vs structure-projection"
+is **superseded**: the real boundary is **per-row proof-brittleness** (a seam that over-unfolds and breaks `rw`)
+and **DEAD-ness** — both arbitrated by the committed-bytes build, not by a static def/projection distinction. The
+genuinely-blocked carriers (§1 below) narrow to the **tensor-product / quotient / coercion core** (`Quotient.mk`,
+`AddCon.lift`, `DFunLike.coe`, `TensorProduct.mk`, `LinearMap.mk₂'`), whose reducibility over-unfolds elaboration.
+See TechDebt §G36, [[implicit-reducible-lever-reach]].
 
 ### 0a. `#45589` **LANDED** — a carrier family went from *local seal* to *no seal needed* (v4.36.0-rc2 bump, §G33, 2026-11-06)
 

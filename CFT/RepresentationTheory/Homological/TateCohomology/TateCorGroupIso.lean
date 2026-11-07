@@ -561,7 +561,7 @@ theorem resCoindYonedaIso_coindRelabelIso_app (P : Rep k G₂)
   change φ.hom.hom (f.hom (P.ρ (e (1 : G₁)) c)) = φ.hom.hom (f.hom c)
   simp only [map_one, Module.End.one_apply]
 
-set_option backward.isDefEq.respectTransparency false in
+attribute [local implicit_reducible] CategoryTheory.Linear.leftComp CategoryTheory.linearYoneda MulEquiv.toMonoidHom Subgroup.subtype in
 omit [Finite G₁] [Finite G₂] [DecidableEq G₁] [DecidableEq G₂] in
 /-- **Coefficient (Hom-side) square of the coind Tate/restricted-Hom relabel, degreewise.**
 For any `G₂`-representation `P`, `G₁`-representation `Q`, resolution-relabel iso
@@ -734,7 +734,7 @@ theorem restrictedHomComplexRelabelIso_factor [DecidableEq G₁] [DecidableEq G�
 -- synthesizes two non-defeq (data) Fintype terms across the transport splice. Section-scoped.
 section
 attribute [local instance 10000] Fintype.ofFinite in
-set_option backward.isDefEq.respectTransparency false in
+attribute [local implicit_reducible] HomologicalComplex.homologyFunctor ComplexShape.down ComplexShape.down' ComplexShape.up ComplexShape.up' tateComplexFunctor tateCohomologyFunctor in
 -- The many cross-shape (`up ℤ` / `(down ℤ).symm`) defeq checks in the three-factor
 -- transport splice are expensive; raise the heartbeat limit for this assembly.
 set_option maxHeartbeats 400000 in

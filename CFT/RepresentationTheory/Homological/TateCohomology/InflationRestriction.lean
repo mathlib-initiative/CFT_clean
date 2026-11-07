@@ -76,7 +76,7 @@ open groupCohomology CategoryTheory
 
 variable (A : Rep k G) (H : Subgroup G) [H.Normal] (σ : G) (n : ℕ)
 
-set_option backward.isDefEq.respectTransparency false in
+attribute [local implicit_reducible] LinearMap.ofClass MonoidHom.mk' Subgroup.subtype Representation.IntertwiningMap.comp Subgroup.inclusion Representation.IntertwiningMap.id in
 omit [H.Normal] in
 /-- Restriction `res^G_H` factors through the top subgroup: it is the map
 `Hⁿ(G, A) → Hⁿ(⊤, A|_⊤)` followed by the internal restriction `⊤ ⊇ H`. This is

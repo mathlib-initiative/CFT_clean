@@ -8852,6 +8852,38 @@ default-ok rows before the cheap tier was exhausted.
 
 ---
 
+### G37. Frontier-mining tail (v4.36): the last two clean residual rows before the tensor/quotient boundary — **2 `respectTransparency` flags retired, build-certified (449 → 447; strict total 812 → 810); full build green 10654 jobs, 0 sorries** (on `debt/g20-build-certifiable` = PR #58, **HELD**, 2026-11-07)
+
+A short continuation of §G36's frontier-mining loop: after the 29-win increment, completing the
+scan's SEALABLE set with the historical §G20–§G33 carriers exposed two more clean rows, and probing
+the last residual-3 row landed a sixth new carrier family. Both LEVER-WINS (V2 red / V1 green, no
+over-solve).
+
+| module | decl (flag@) | seal carriers | V2 | V1 | note |
+|---|---|---|---|---|---|
+| `ContCohomology/HomologyRestrictionShapiroDesc` | `stepCLhsComm`@2312 (`.types`) | `CategoryTheory.Functor.mapProjectiveResolution Rep.barResolution Representation.trivial Representation.IntertwiningMap.comp HomologicalComplex.comp Function.Injective HomologicalComplex.single` | red | green 5047j | residual-2 after full SEALABLE set (the `comp` suffix masked `HomologicalComplex.comp`); build certified both carriers |
+| `TateCohomology/InflationRestriction` | `res_eq_top_comp`@84 | `LinearMap.ofClass MonoidHom.mk' Subgroup.subtype Representation.IntertwiningMap.comp Subgroup.inclusion Representation.IntertwiningMap.id` | red | green 5069j | last clean residual-3 row; **new carriers certified**: `MonoidHom.mk'` (constructor), `Subgroup.inclusion`, `Representation.IntertwiningMap.id` |
+
+- **Frontier now genuinely exhausted for clean wins.** Post-§G37 re-scan: the only remaining residual-1/2/3
+  rows are the known-**DEAD** easy-removals (`Duality:3458`, `Deflation:{2932,3039}`, `AcyclicResolution:{2462,3015}`,
+  `ResCupCompat:927` — all V2-green, flag not load-bearing, kept as counted debt per *no-easy-removals*) plus the
+  one **NOT-CLEAN-SEAL** over-solve row (`TateResCorBridge:304`, the category-iso vein `LinearEquiv.toModuleIso` /
+  `inhomogeneousCochainsIso` that over-unfolds — kept as counted debt, greenlight-gated). Every other live row is
+  residual ≥ 4 on the **tensor-product / quotient / coercion core** (`Quotient.mk` ×20, `AddCon.lift` ×16,
+  `DFunLike.coe` ×14, `TensorProduct.mk`/`LinearMap.mk₂'` ×12), whose reducibility over-unfolds elaboration —
+  the documented hard boundary; further wins need high-cost per-row maximal-seal probes.
+
+- **Honesty.** `lake build` **green, 10654 jobs, 0 sorries**; the diff is **exactly 2 clean seals** (2
+  `set_option … respectTransparency … false in` removed, 2 `attribute [local implicit_reducible] … in` added,
+  **zero** other edits — mechanically verified). `respectTransparency` recounted **−2** by the generate.py gate
+  (449 → 447; strict 812 → 810), not asserted.
+
+- **Disposition.** On `debt/g20-build-certifiable` (PR #58), **HELD**. Cumulative genuine L0 carrier reduction
+  since §G20: **+12 (§G34) +3 (§G35) +29 (§G36) +2 (§G37) = 46** under v4.36.
+  See [[implicit-reducible-lever-reach]], [[implicit-reducible-honest-seam]], [[freewin-build-is-arbiter]].
+
+---
+
 ## H. Decl-scoped `Fintype.ofFinite` — file-wide `attribute [local instance] Fintype.ofFinite` narrowed to the declarations that use it (branch `refactor/decl-scoped-fintype`, HELD for review, 2026-10-13)
 
 A distinct upstream-prep campaign (debt-neutral, so no `roadmap.json` milestone — nothing moved in

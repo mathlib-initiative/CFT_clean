@@ -2301,7 +2301,7 @@ lemma stepCSourceP₁π_f0_single (x : Fin 0 → G₁) (g : G₁) (r : k) :
     singleMapHC_down_hom_app_f0]
   exact barPi_f0_single x g r
 
-set_option backward.isDefEq.respectTransparency.types false in
+attribute [local implicit_reducible] CategoryTheory.Functor.mapProjectiveResolution Rep.barResolution Representation.trivial Representation.IntertwiningMap.comp HomologicalComplex.comp Function.Injective HomologicalComplex.single in
 /-- **STEP C.2 DELIVERABLE 2: LHS lifts `f`.** -/
 -- Long proof (~45 lines; rule 7). Necessary? Yes: both sides are maps into a
 -- `ChainComplex.single₀`, so the proof must pass through `ChainComplex.toSingle₀Equiv` and then

@@ -73,6 +73,16 @@ genuinely-blocked carriers (§1 below) narrow to the **tensor-product / quotient
 `AddCon.lift`, `DFunLike.coe`, `TensorProduct.mk`, `LinearMap.mk₂'`), whose reducibility over-unfolds elaboration.
 See TechDebt §G36, [[implicit-reducible-lever-reach]].
 
+And — **§G37, the frontier-mining tail (v4.36, 2026-11-07) — 2 more flags sealed, build-certified (449 → 447)**,
+all locally (**no upstream change needed**): `stepCLhsComm`@HomologyRestrictionShapiroDesc:2312 and
+`res_eq_top_comp`@InflationRestriction:84. The latter certified three further upstream carriers as sealable —
+**`MonoidHom.mk'`** (a bundled-structure *constructor*, not just a projection), **`Subgroup.inclusion`**, and
+**`Representation.IntertwiningMap.id`** — reinforcing the §G36 correction that the def/projection distinction is
+superseded (constructors seal too). **The clean-win frontier is now exhausted**: all remaining live rows are either
+known-DEAD easy-removals (kept as counted debt per *no-easy-removals*), the one NOT-CLEAN-SEAL over-solve row
+(`TateResCorBridge:304`, §3 below), or residual ≥ 4 on the tensor/quotient/`DFunLike` core (§1). Further local wins
+need high-cost per-row maximal-seal probes against that core. See TechDebt §G37, [[implicit-reducible-lever-reach]].
+
 ### 0a. `#45589` **LANDED** — a carrier family went from *local seal* to *no seal needed* (v4.36.0-rc2 bump, §G33, 2026-11-06)
 
 Edison's own Mathlib PR **#45589** (merged; in master as of pin `6d23dfb543`) **upstreams the

@@ -51,6 +51,15 @@ CFT_clean and local-cft). Supersedes the ad-hoc candidate notes in `g20-triage-p
 > et al.) correctly restored. The genuine remaining boundary: 37 residual-≥4 rows on the tensor/quotient/`DFunLike`
 > core (proof-brittle). See TechDebt §G36.
 
+> **UPDATE — §G37: frontier-mining tail (v4.36, 2026-11-07).** Completing the scan's SEALABLE set with the
+> historical §G20–§G33 carriers exposed **2 more clean rows** — `stepCLhsComm`@HomologyRestrictionShapiroDesc:2312
+> (the `comp` suffix had masked `HomologicalComplex.comp`) and `res_eq_top_comp`@InflationRestriction:84 (last
+> clean residual-3 row; new carriers **`MonoidHom.mk'`, `Subgroup.inclusion`, `Representation.IntertwiningMap.id`**
+> certified). Both LEVER-WIN (V2 red / V1 green). Full build **10654 jobs green, 0 sorries**. `respectTransparency`
+> **449 → 447**, strict 812 → 810. **Frontier now exhausted for clean wins**: remaining residual-1/2/3 rows are all
+> known-DEAD easy-removals or the one over-solve row (`TateResCorBridge:304`), left as counted debt; every other
+> live row is residual ≥ 4 on the tensor/quotient/`DFunLike` core. Cumulative since §G20: **+46**. See TechDebt §G37.
+
 ---
 
 ## 0. The one-line answer — the vein is NOT dry; it is carrier-clustered

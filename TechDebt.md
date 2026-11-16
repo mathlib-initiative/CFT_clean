@@ -8945,6 +8945,87 @@ together) retired **10 more flags** — including rows whose residual was the ex
 
 ---
 
+### G39. Mathlib bump to **v4.36.0 master** (`#44011`/`#45277` homology `implicit_reducible`) — forced bump-repair + Edison-authorized deprecation cleanup; **`respectTransparency` debt-NEUTRAL (437 → 437), strict total 800 → 798 (erw −1), full build green 10674 jobs, 0 sorries** (on `debt/g20-build-certifiable` = PR #58, **HELD**, 2026-11-16)
+
+Edison: *"Mathlib is now on v4.36.0, can you now bump CFT_clean to the newest main on #58 and then re-run
+tech debt removal? (Note that there has been many PRs about Algebra/Homology like #44011) Maximum effort."*
+Then, when asked how to sequence: *"Also fix 307 deprecations now"* — expanding the bump to clear every
+v4.36.0 deprecation warning as part of the repair (overriding the earlier defer-to-upstream-polish policy,
+[[master-bump-deferred-deprecations]]).
+
+This is **not** a seal campaign — no new flags were retired, so cumulative genuine L0 carrier reduction
+stays **56** (§G34–§G38). It is bump-repair (operational, act-then-report) + one Edison-authorized elective
+cleanup (the deprecations). The point of record is that the bump is **`respectTransparency`-neutral**: the
+`#44011`/`#45277` homology `implicit_reducible` work did **not** dissolve any CFT flag.
+
+- **The bump.** `lean-toolchain` → `leanprover/lean4:v4.36.0`; Mathlib `rev` → master HEAD
+  `0bc832dfa228bafe8cac2f81ad11b79c210aad1f` (2026-11-16, includes `#44011` + `#45277`). Shared Mathlib at
+  `~/workspace/cft/.lake/packages/mathlib` **untouched** — the worktree's `.lake/packages/mathlib` is isolated.
+
+- **`#44011`/`#45277` — the homology `implicit_reducible` work (the exact §G34–§G38 lever, now upstream).**
+  Upstream made `ShortComplex.homology`/`leftHomology` and `HomologicalComplex.homology`
+  `local implicit_reducible`. Consequence for CFT: a CFT seal `attribute [local implicit_reducible] <carrier> in`
+  **collides** (errors) when `<carrier>` is now already upstream-`[implicit_reducible]`. Fix = drop the
+  now-redundant carrier from the seal. Applied across ~43 seal sites (AcyclicResolution, InflationRestriction,
+  Deflation, HomologyBarResolutionBridge, HomologyRestrictionShapiroDesc, TateCohomologyZeroCoind,
+  CochainDescent, Nakayama/Duality, ShapiroGlue, Tate, TateCorGroupIso, TateResCorBridge, …). **These are
+  carrier-set edits to EXISTING seals — no flag added or removed**, so `respectTransparency` is unchanged.
+
+- **DecidableEq-API migration (forced bump-repair, 8 files).** Upstream dropped `[DecidableEq G]` from the
+  whole `groupHomology` API (`groupHomologyIso`, `groupHomology.indIso`, `groupHomology.indIso_naturality`,
+  `coinflationHomology`'s `[DecidableEq (Q ⧸ N)]`). Migration: `@`-form call sites drop the decEq slot;
+  non-`@` sites infer and still compile; the decEq-canonicalization machinery (`…_decEq_irrel` theorems,
+  `hdec`/`Subsingleton.elim`/`Classical.propDecidable` normalization `rw` blocks) went **DEAD → deleted**.
+  Files: CompleteStandardHomIntertwiner, CorLayerCoeffTransport{,Delta}, HomologyRestrictionDelta,
+  HomologyRestrictionShapiroCoeffAlignmentDegOne{,NaturalityPushMid}, HomologyCoindIsoCoinf, NaturalityPush.
+  One site needed an explicit `(Classical.decEq ↥K)` where the rewritten LHS no longer carried a decEq term
+  for `_` to unify (PushMid:203). Touches **no** `respectTransparency` flag.
+
+- **3 bump-dissolution tactic removals (forced bump-repair).** `#44011`/`#45277` dissolved three defeq
+  bridges that previously needed an explicit tactic step, each now an over-solve ("No goals to be solved"):
+  - `ContinuousInfResExact:1692` — `erw [Iso.hom_inv_id_assoc, Category.assoc]` deleted (the preceding
+    `rw [reassoc_of% hc]` now closes the goal; the homology carrier being `implicit_reducible` upstream
+    dissolved the homology-vs-`forgottenContCohomologyFunctor` diamond). **This is the only debt-count
+    delta: erw 172 → 170** (−1 here, −1 pre-existing committed-SUMMARY staleness corrected by generate.py).
+  - `LayerTransportTermHomologyIdentify:309` — redundant trailing `rfl` deleted.
+  - `HomologyRestrictionShapiroCoeffAlignmentDegOneNaturalityPushMid` — `_` → `(Classical.decEq ↥K)` fix.
+
+- **Deprecation cleanup (Edison-authorized elective, 83 files, 284 source occurrences / 307 compiler
+  warnings).** v4.36.0 deprecated the `Module.End` apply lemmas in favour of the FunLike-class-generalized
+  forms (`+typeChanged`, since 2026-10-26):
+  - `Module.End.mul_apply` → `mul_apply_eq_comp` (189 occurrences, 57 files)
+  - `Module.End.one_apply` → `one_apply_eq_self` (95 occurrences, 52 files)
+
+  **Safety of the swap (build-verified, not assumed).** Despite the `+typeChanged` deprecation marker, the
+  *propositional statements are identical* — old `Module.End.mul_apply : (f*g) x = f (g x)` ≡ new
+  `mul_apply_eq_comp : (f*g) x = f (g x)`; old `Module.End.one_apply : (1) x = x` ≡ new
+  `one_apply_eq_self : (1) x = x`. The "type change" is generalization to the `IsMulApplyEqComp` /
+  `IsOneApplyEqSelf` classes (instances exist for `Module.End`, `End.lean:54`), and the aliases keep the
+  **same explicit arg structure** `(f g x)` / `(x)`, so the two term-mode call sites
+  (`mul_apply_eq_comp (P.ρ …) (P.ρ …)` in CorestrictionTransfer:124, RestrictionLimit:459) line up
+  positionally. All other sites are bare names in `rw`/`simp` lists (`←` preserved). Build-certified green.
+  (No `coe_sub`/`coe_one`/`coe_mul`/bare-`End.` sites exist in CFT.)
+
+- **Debt accounting (the mechanical gate — generate.py recount on the final tree).** `respectTransparency`
+  **437 → 437 (NEUTRAL** — confirmed 3 ways: raw grep working-tree == HEAD, zero flag-lines in the diff,
+  generate.py identical). Only count delta: **erw 172 → 170**. **Strict total 800 → 798.** No seal added or
+  removed; no deletion; no terminal-`rfl`/cast flag retirement (verified: 0 `respectTransparency` lines and
+  0 `set_option` lines in the `.lean` diff).
+
+- **Catalogued, decision pending (not fixed in this commit).** v4.36.0's `unusedDecidableInType` linter now
+  flags **99** CFT lemmas that still declare a now-unused `[DecidableEq G]` param (post-DecidableEq-API
+  migration: `groupHomologyIso_comparison_eq_homologyMap`, `deflTransfer_reduce`,
+  `tensorIndChain_mk_tmul_single`, …). These are *warnings*, not errors; cleaning them (drop the param +
+  `classical` in the proof, per the linter hint) is a separate elective pass — **held for an Edison call**,
+  tracked here as a known post-bump warning class.
+
+- **Disposition.** On `debt/g20-build-certifiable` (PR #58), **HELD** (do not merge to main without explicit
+  confirmation). No upstream ask arises (`#44011`/`#45277` already upstream; the deprecations are upstream's
+  own renames). See [[master-bump-deferred-deprecations]], [[implicit-reducible-lever-reach]],
+  [[implicit-reducible-honest-seam]], [[verify-debt-reduction-before-claiming]].
+
+---
+
 ## H. Decl-scoped `Fintype.ofFinite` — file-wide `attribute [local instance] Fintype.ofFinite` narrowed to the declarations that use it (branch `refactor/decl-scoped-fintype`, HELD for review, 2026-10-13)
 
 A distinct upstream-prep campaign (debt-neutral, so no `roadmap.json` milestone — nothing moved in

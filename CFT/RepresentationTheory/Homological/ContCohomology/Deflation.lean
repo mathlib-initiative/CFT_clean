@@ -136,7 +136,7 @@ lemma normEndo_mem_invariants (x : A.V) :
   refine (mem_invariants _ _).2 fun u => ?_
   simp only [MonoidHom.comp_apply, Subgroup.coe_subtype, normEndo_apply, map_sum]
   refine Fintype.sum_bijective (fun τ : U => u * τ) (Equiv.mulLeft u).bijective _ _ fun τ => ?_
-  simp only [Subgroup.coe_mul, ← Module.End.mul_apply, ← map_mul]
+  simp only [Subgroup.coe_mul, ← mul_apply_eq_comp, ← map_mul]
 
 omit [U.Normal] in
 /-- Right `U`-translation invariance of the norm: `N_U (ρ u x) = N_U x` for `u ∈ U`. -/
@@ -144,7 +144,7 @@ lemma normEndo_comp_rho (u : U) (x : A.V) :
     normEndo A U (A.ρ (u : G) x) = normEndo A U x := by
   simp only [normEndo_apply]
   refine Fintype.sum_bijective (fun τ : U => τ * u) (Equiv.mulRight u).bijective _ _ fun τ => ?_
-  simp only [Subgroup.coe_mul, ← Module.End.mul_apply, ← map_mul]
+  simp only [Subgroup.coe_mul, ← mul_apply_eq_comp, ← map_mul]
 
 /-- Equivariance of the norm under the full group (uses normality of `U`):
 `ρ g ∘ N_U = N_U ∘ ρ g`. -/
@@ -158,7 +158,7 @@ lemma rho_comp_normEndo (g : G) (x : A.V) :
   · refine (Equiv.mk _ (fun σ : U => ⟨g * σ * g⁻¹, ‹U.Normal›.conj_mem σ σ.2 g⟩) ?_ ?_).bijective
     · intro τ; ext; simp [mul_assoc]
     · intro σ; ext; simp [mul_assoc]
-  · rw [← Module.End.mul_apply, ← Module.End.mul_apply, ← map_mul, ← map_mul]
+  · rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul]
     congr 2
     group
 
@@ -672,7 +672,7 @@ theorem normToInvariants_mem_normKer (c : normKer A) :
       refine ⟨⟨g₀⁻¹ * h, ?_⟩, ?_⟩
       · exact QuotientGroup.eq.1 hh.symm
       · exact Subtype.ext (by simp)
-  · simp only [← Module.End.mul_apply, ← map_mul]
+  · simp only [← mul_apply_eq_comp, ← map_mul]
 
 /-- The coefficient norm restricted to norm kernels,
 `N_U : {}_{N_G}A → {}_{N_{G/U}}(A^U)` (`\label{profinite-cohom:deflation}`
@@ -1439,9 +1439,9 @@ theorem deflHomDeg_homNorm (i : ℕ) (z : (negTerm k G i).V →ₗ[k] A.V) :
       = (negTerm k G i).ρ g₀⁻¹ (alphaNegD U i x) := by
     intro u
     -- `u·(g₀⁻¹·v) = g₀⁻¹·((g₀ u g₀⁻¹)·v)` and `g₀ u g₀⁻¹ ∈ U` fixes `v = α x`.
-    rw [← Module.End.mul_apply, ← map_mul]
+    rw [← mul_apply_eq_comp, ← map_mul]
     have hconj : (u : G) * g₀⁻¹ = g₀⁻¹ * (g₀ * (u : G) * g₀⁻¹) := by group
-    rw [hconj, map_mul, Module.End.mul_apply]
+    rw [hconj, map_mul, mul_apply_eq_comp]
     have hmem : g₀ * (u : G) * g₀⁻¹ ∈ U := by
       simpa using (‹U.Normal›).conj_mem (u : G) u.2 g₀
     rw [alphaNegD_mem_invariants U i ⟨g₀ * (u : G) * g₀⁻¹, hmem⟩ x]
@@ -1475,13 +1475,13 @@ theorem deflHomDeg_homNorm (i : ℕ) (z : (negTerm k G i).V →ₗ[k] A.V) :
       · exact QuotientGroup.eq.1 hh.symm
       · exact Subtype.ext (by simp)
   · -- `ρ(g₀)ρ(u)(z w₀) = ρ(g₀u)(z(ρ((g₀u)⁻¹)(α x)))`
-    rw [← Module.End.mul_apply, ← map_mul]
+    rw [← mul_apply_eq_comp, ← map_mul]
     congr 1
     -- The `z`-arguments agree because `ρ(g₀⁻¹)(α x)` is `U`-invariant.
     have : (negTerm k G i).ρ (g₀ * (u : G))⁻¹ (alphaNegD U i x)
         = (negTerm k G i).ρ g₀⁻¹ (alphaNegD U i x) := by
       have huinv : ((u : G))⁻¹ ∈ U := U.inv_mem u.2
-      rw [mul_inv_rev, map_mul, Module.End.mul_apply,
+      rw [mul_inv_rev, map_mul, mul_apply_eq_comp,
         hinv ⟨((u : G))⁻¹, huinv⟩]
     rw [this]
 
@@ -1580,7 +1580,7 @@ lemma norm_fixedRep_normToInvariants (x : A.V) :
       refine ⟨⟨g₀⁻¹ * h, ?_⟩, ?_⟩
       · exact QuotientGroup.eq.1 hh.symm
       · exact Subtype.ext (by simp)
-  · simp only [← Module.End.mul_apply, ← map_mul]
+  · simp only [← mul_apply_eq_comp, ← map_mul]
 
 /-- Compatibility of the coefficient identity with the norms: the identity
 `A^G → (A^U)^{G/U}` sends `N_G x` (as an element of `A^G`) to `N_{G/U}(N_U x)`
@@ -1848,7 +1848,7 @@ theorem normEndo_of_le (H K : Subgroup G) (hHK : H ≤ K) [(H.subgroupOf K).Norm
     ?_ (fun τ : H => A.ρ ((Quotient.out q : K) : G) (A.ρ (τ : G) x))
     (fun σ => A.ρ ((σ : K) : G) x) (fun τ => by
       -- The summand identity `ρ((q.out · ιτ)) x = ρ(q.out) (ρ(τ) x)`.
-      rw [← Module.End.mul_apply, ← map_mul]
+      rw [← mul_apply_eq_comp, ← map_mul]
       congr 2)).symm
   · constructor
     · intro τ σ h
@@ -2014,7 +2014,7 @@ theorem normToInvariants_layer_mul (x : (Rep.quotientToInvariants A W).V) :
   simp only [hy]
   -- Push `A.ρ` through the inner sum and combine the two group elements.
   simp only [map_sum]
-  simp only [← Module.End.mul_apply, ← map_mul]
+  simp only [← mul_apply_eq_comp, ← map_mul]
   -- Reindex the double coset sum `∑_{U/V} ∑_{V/W}` as `∑_{U/W}`.
   rw [← Fintype.sum_prod_type
     (f := fun p : (U ⧸ V.subgroupOf U) × (V ⧸ W.subgroupOf V) =>
@@ -2113,7 +2113,7 @@ theorem normToInvariants_layer_mul (x : (Rep.quotientToInvariants A W).V) :
         = ((Quotient.out (QuotientGroup.mk a : U ⧸ W.subgroupOf U) : U) : G)
           * (((Quotient.out (QuotientGroup.mk a : U ⧸ W.subgroupOf U))⁻¹ * a : U) : G) := by
       rw [← Subgroup.coe_mul, ← haeq]
-    rw [haG2, map_mul, Module.End.mul_apply, hxW _ hwG]
+    rw [haG2, map_mul, mul_apply_eq_comp, hxW _ hwG]
 
 open TateCohomology in
 /-- **Third-isomorphism norm-shift on coefficients** (support for
@@ -2267,7 +2267,7 @@ theorem normToInvariants_layer_shift
           (quotOfQuot V W) ⧸ (quotOfQuot V U).subgroupOf (quotOfQuot V W)) :
             quotOfQuot V W) : G ⧸ V) (y : (Rep.quotientToInvariants A V).V) := by
       conv_lhs => rw [hws_eq]
-      rw [Subgroup.coe_mul, map_mul, Module.End.mul_apply,
+      rw [Subgroup.coe_mul, map_mul, mul_apply_eq_comp,
         hyP ⟨(((Quotient.out (QuotientGroup.mk ws :
               (quotOfQuot V W) ⧸ (quotOfQuot V U).subgroupOf (quotOfQuot V W)))⁻¹ * ws :
             quotOfQuot V W) : G ⧸ V), Subgroup.mem_subgroupOf.1 hp⟩]
@@ -2310,7 +2310,7 @@ private lemma norm_quot_layer_mul (X Y : Subgroup G) [X.Normal] [Y.Normal]
         (∑ r : Y ⧸ X.subgroupOf Y, A.ρ ((Quotient.out r : Y) : G) v)
       = ∑ p : G ⧸ X, A.ρ (Quotient.out p) v := by
   classical
-  simp only [map_sum, ← Module.End.mul_apply, ← map_mul]
+  simp only [map_sum, ← mul_apply_eq_comp, ← map_mul]
   rw [← Fintype.sum_prod_type
     (f := fun p : (G ⧸ Y) × (Y ⧸ X.subgroupOf Y) =>
       A.ρ (Quotient.out p.1 * ((Quotient.out p.2 : Y) : G)) v)]
@@ -2381,7 +2381,7 @@ private lemma norm_quot_layer_mul (X Y : Subgroup G) [X.Normal] [Y.Normal]
         * ((Quotient.out (QuotientGroup.mk a : G ⧸ X))⁻¹ * a) := by
       rw [mul_inv_cancel_left]
     conv_lhs => rw [haeq]
-    rw [map_mul, Module.End.mul_apply, hv _ hcoset]
+    rw [map_mul, mul_apply_eq_comp, hv _ hcoset]
 
 /-- **Generic nested norm-image inclusion** `N_{G/X} A^X ⊆ N_{G/Y} A^Y` for
 nested normal `X ≤ Y` (`\label{profinite-cohom:def-comp-def}`, degree-`0`
@@ -4501,7 +4501,7 @@ theorem normToInvariants_layer_shift_profinite
           (quotOfQuot V W) ⧸ (quotOfQuot V U).subgroupOf (quotOfQuot V W)) :
             quotOfQuot V W) : G ⧸ V) (y : (Rep.quotientToInvariants A V).V) := by
       conv_lhs => rw [hws_eq]
-      rw [Subgroup.coe_mul, map_mul, Module.End.mul_apply,
+      rw [Subgroup.coe_mul, map_mul, mul_apply_eq_comp,
         hyP ⟨(((Quotient.out (QuotientGroup.mk ws :
               (quotOfQuot V W) ⧸ (quotOfQuot V U).subgroupOf (quotOfQuot V W)))⁻¹ * ws :
             quotOfQuot V W) : G ⧸ V), Subgroup.mem_subgroupOf.1 hp⟩]
@@ -5289,7 +5289,7 @@ theorem normShortComplexHomologyToHomologyZero_homologyπ (A : Rep k G) (x : nor
         = Submodule.Quotient.mk x from rfl]
   exact modifiedHomologyZeroToHomologyZero_mk A x
 
-attribute [local implicit_reducible] HomologicalComplex.homologyFunctor tateCohomologyFunctor tateComplexFunctor in
+attribute [local implicit_reducible] tateCohomologyFunctor tateComplexFunctor in
 /-- **Seam factorization of the negative Tate-δ target composite.**
 
 The composite `(modifiedHomologyZeroIsoTateNegOne A).inv ≫

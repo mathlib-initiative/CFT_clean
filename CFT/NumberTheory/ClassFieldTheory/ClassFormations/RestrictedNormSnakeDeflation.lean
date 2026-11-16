@@ -273,7 +273,7 @@ private lemma norm_normToInvariants_coe {H : Type u} [Group H] [Finite H]
       refine ⟨⟨g₀⁻¹ * hh, ?_⟩, ?_⟩
       · exact QuotientGroup.eq.1 hhh.symm
       · exact Subtype.ext (by simp)
-  · simp only [← Module.End.mul_apply, ← map_mul]
+  · simp only [← mul_apply_eq_comp, ← map_mul]
 
 omit [Finite ↥(quotOfQuot V.toSubgroup U.toSubgroup)] [Finite (G ⧸ V.toSubgroup)] in
 /-- Underlying-vector value of the `subrepUD`-norm (specialisation of

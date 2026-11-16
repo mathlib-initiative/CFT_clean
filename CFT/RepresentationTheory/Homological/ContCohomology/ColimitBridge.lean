@@ -958,7 +958,7 @@ theorem covBackLin_ρ (A : Rep k G) (n : ℕ) (φ : (Fin n → G) → A) (g : G)
   have harg : (fun i : Fin n => (g⁻¹ * x i.castSucc)⁻¹ * (g⁻¹ * x i.succ))
       = (fun i : Fin n => (x i.castSucc)⁻¹ * x i.succ) := by
     funext i; group
-  rw [harg, ← Module.End.mul_apply, ← map_mul, mul_inv_cancel_left]
+  rw [harg, ← mul_apply_eq_comp, ← map_mul, mul_inv_cancel_left]
 
 section Bridge
 
@@ -1067,17 +1067,17 @@ noncomputable def covBack (A : Rep k G) (_hA : IsDiscrete A) (n : ℕ) :
         rw [hδγv, hcoset γ v hvmem]
         -- Absorb the head twist `A.ρ ((σ * u) 0)` using `U`-invariance of `↑c γ`.
         have h0 : (σ * u) 0 = σ 0 * u 0 := rfl
-        rw [h0, map_mul, Module.End.mul_apply, hval γ (u 0) (hu 0)]
+        rw [h0, map_mul, mul_apply_eq_comp, hval γ (u 0) (hu 0)]
       · intro σ g hg
         simp only [LinearMap.comp_apply, Submodule.subtype_apply, covBackLin_apply]
         set γ : Fin n → G := fun i => (σ i.castSucc)⁻¹ * σ i.succ with hγ
-        rw [← Module.End.mul_apply, ← map_mul]
+        rw [← mul_apply_eq_comp, ← map_mul]
         have hconj : (σ 0)⁻¹ * g * σ 0 ∈ U := by
           have hc := hnormal.conj_mem g hg (σ 0)⁻¹
           rw [inv_inv] at hc
           exact hc
         rw [show g * σ 0 = σ 0 * ((σ 0)⁻¹ * g * σ 0) by group,
-          map_mul, Module.End.mul_apply, hval γ _ hconj])
+          map_mul, mul_apply_eq_comp, hval γ _ hconj])
 
 omit [TopologicalSpace k] [IsTopologicalGroup G] [CompactSpace G]
   [TotallyDisconnectedSpace G] in

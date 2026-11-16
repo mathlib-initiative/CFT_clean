@@ -864,7 +864,7 @@ noncomputable def tateNegOneToH0 (A : Rep k G) :
 attribute [implicit_reducible] tateNegOneToH0
 
 
-attribute [local implicit_reducible] CategoryTheory.ShortComplex.RightHomologyData.ofHasCokernelOfHasKernel CategoryTheory.ShortComplex.homologyIsoKernelDesc CategoryTheory.ShortComplex.rightHomologyIsoKernelDesc in
+attribute [local implicit_reducible] CategoryTheory.ShortComplex.homologyIsoKernelDesc CategoryTheory.ShortComplex.rightHomologyIsoKernelDesc in
 /-- Generic homological fact: the composite
 `homology → kernel(cokernel.desc S.f S.g S.zero) → cokernel S.f`, precomposed with
 the homology projection `homologyπ`, is the tautological cycle-to-cokernel map
@@ -904,7 +904,7 @@ private lemma moduleCatHomologyIso_inv_mk (S : ShortComplex (ModuleCat k)) [S.Ha
   -- no longer keys against the goal's `ModuleCat.Hom.hom`; the goal is that lemma flipped.
   (ShortComplex.moduleCatCyclesIso_inv_π_apply S x).symm
 
-attribute [local implicit_reducible] HomologicalComplex.homologyFunctor tateComplexFunctor tateCohomologyFunctor CochainComplex.ConnectData.cochainComplex CochainComplex.ConnectData.X in
+attribute [local implicit_reducible] tateComplexFunctor tateCohomologyFunctor CochainComplex.ConnectData.cochainComplex CochainComplex.ConnectData.X in
 -- blueprint.tex foundations:tate-def (Def. 1.11): the degree-(-1) tying map factored.
 /-- **`tateNegOneToH0` factored through the front homology identifications.** Peels
 `tateCohomologyNegOneIso` down to the leading `homologyIsoSc'`,
@@ -952,7 +952,7 @@ private lemma tateNegOneToH0_eq (A : Rep k G) :
   -- `(inhomogeneousCochains A).X 0` (`ConnectData.X`); plain `rw [kernelIsIsoComp_hom, …]` too
   rw [reassoc_of% hk3, reassoc_of% hk2]
 
-attribute [local implicit_reducible] HomologicalComplex.homologyFunctor tateComplexFunctor tateCohomologyFunctor CochainComplex.ConnectData.cochainComplex CochainComplex.ConnectData.X in
+attribute [local implicit_reducible] tateComplexFunctor tateCohomologyFunctor CochainComplex.ConnectData.cochainComplex CochainComplex.ConnectData.X in
 -- blueprint.tex foundations:tate-def (Def. 1.11): value of the tying map on the
 -- `Ĥ⁻¹`-class of a norm-kernel cycle.
 /-- **`tateNegOneToH0` on a norm-kernel cycle class.** For `a : A.V` with
@@ -1081,7 +1081,7 @@ lemma tateCoker0Iso_naturality {A B : Rep k G} (φ : A ⟶ B) :
   rw [show φ.toModuleCatHom = (forget₂ (Rep k G) (ModuleCat k)).map φ from rfl,
     (Rep.coinvariantsMk k G).naturality φ]
 
-attribute [local implicit_reducible] HomologicalComplex.homologyFunctor tateCohomologyFunctor tateComplexFunctor in
+attribute [local implicit_reducible] tateCohomologyFunctor tateComplexFunctor in
 -- blueprint.tex foundations:tate-def (Def. 1.11): naturality of the degree-(-1) tying map.
 /-- **Naturality of `tateNegOneToH0`.** For `φ : A ⟶ B` in `Rep k G`, the
 degree-`(-1)` tying map `Ĥ⁻¹(G,A) → H₀(G,A)` intertwines
@@ -1143,7 +1143,7 @@ private lemma homologyπ_homologyIsoCokernelLift_hom {C : Type*} [Category C]
           ≫ cokernel.π (kernel.lift S.g S.f S.zero) := by
   exact (ShortComplex.LeftHomologyData.ofHasKernelOfHasCokernel S).homologyπ_comp_homologyIso_hom
 
-attribute [local implicit_reducible] HomologicalComplex.homologyFunctor tateComplexFunctor tateCohomologyFunctor CochainComplex.ConnectData.cochainComplex CochainComplex.ConnectData.X ComplexShape.up ComplexShape.up' CategoryTheory.ShortComplex.LeftHomologyData.ofHasKernelOfHasCokernel in
+attribute [local implicit_reducible] tateComplexFunctor tateCohomologyFunctor CochainComplex.ConnectData.cochainComplex CochainComplex.ConnectData.X ComplexShape.up ComplexShape.up' in
 -- blueprint.tex foundations:tate-def (Def. 1.11): value of the degree-0
 -- identification on the class of an explicit invariant cocycle.
 -- Consumed by finrec-3-2-1-3-1-1-2-1-2-3 (target-side column value lemma).
@@ -1225,7 +1225,7 @@ attribute [implicit_reducible] tateH0ToTateZero
 
 -- blueprint.tex foundations:tate-def (Def. 1.11): naturality of the degree-0
 -- identification `tateCohomologyIsoNormQuotient` (foundations-16-1-4-1-4).
-attribute [local implicit_reducible] HomologicalComplex.homologyFunctor tateComplexFunctor tateCohomologyFunctor CochainComplex.ConnectData.cochainComplex CochainComplex.ConnectData.X in
+attribute [local implicit_reducible] tateComplexFunctor tateCohomologyFunctor CochainComplex.ConnectData.cochainComplex CochainComplex.ConnectData.X in
 /-- **Naturality of `tateCohomologyIsoNormQuotient` (hom direction).** For
 `φ : A ⟶ B`, the degree-0 identification `Ĥ⁰(G,A) ≅ Aᴳ / N_G A` intertwines
 `homologyMap (tateComplex.map φ) 0` with the `cokernel.map` induced by the
@@ -1268,7 +1268,7 @@ lemma tateCohomologyIsoNormQuotient_hom_naturality {A B : Rep k G} (φ : A ⟶ B
 -- `tateH0ToTateZero` (foundations-16-1-4-1-4).
 -- GENUINE-DEFAULT flag (§G5): `rw`-keying on `homologyMap (tateComplex.map φ) 0` needs default;
 -- an `implicit_reducible` seam over-unfolds `ConnectData` and breaks the rw patterns. Keep.
-attribute [local implicit_reducible] HomologicalComplex.homologyFunctor tateCohomologyFunctor tateComplexFunctor in
+attribute [local implicit_reducible] tateCohomologyFunctor tateComplexFunctor in
 /-- **Naturality of `tateH0ToTateZero`.** The tying-sequence surjection
 `H⁰(G,A) → Ĥ⁰(G,A)` is natural in `A`: for `φ : A ⟶ B` in `Rep k G`,
 `homologyMap (cochainsMap (.id G) φ) 0 ≫ tateH0ToTateZero B
@@ -2152,7 +2152,7 @@ lemma pOpcycles_tateOpcyclesIsoNegOne_coinvariants (A : Rep k G) :
       = (chainsIso₀ A).hom ≫ (Rep.coinvariantsMk k G).app A := by
   rw [pOpcycles_tateOpcyclesIsoNegOne, tateCoker0Iso_pi]
 
-attribute [local implicit_reducible] HomologicalComplex.homologyFunctor tateCohomologyFunctor tateComplexFunctor in
+attribute [local implicit_reducible] tateCohomologyFunctor tateComplexFunctor in
 -- blueprint.tex foundations:tate-les (Thm. 1.12): comm₀₁ per-object seam at the (-1,0) window.
 /-- **Per-object `comm₀₁` seam square at the `(-1,0)` window.** At each
 representation `A`, the degree-`(-1)` tying map `tateNegOneToH0 A : Ĥ⁻¹ → H₀`

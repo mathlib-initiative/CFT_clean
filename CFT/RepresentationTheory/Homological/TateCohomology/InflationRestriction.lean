@@ -2031,7 +2031,7 @@ theorem resTgComplex_exact : (resTgComplex A H).Exact := by
   have hz1 : (↑(z (1 : G ⧸ H)) : A.V) = 0 := by
     have h := hinfz 1 1
     rw [hP11] at h
-    simpa [map_one, Module.End.one_apply] using h
+    simpa [map_one, one_apply_eq_self] using h
   -- The corrected global 1-cochain `X σ = y σ − ↑(z (σH))` is a genuine `G`-1-cocycle.
   have hXmem : (fun σ => extendedCochain s hs hdatum.choose hdatum.choose_spec.choose σ
       - (↑(z (mk' H σ)) : A.V)) ∈ cocycles₁ A := by
@@ -4003,7 +4003,7 @@ lemma kerInfShiftKerCompπ_codomain (A : Rep k G) (H : Subgroup G) [H.Normal] (m
 -- `HomologicalComplex.HomologySequence.snakeInput` / `groupCohomology` to unfold; no `CFT.*`
 -- definition is load-bearing any more (`TateCohomology.shiftUpShortComplex` is
 -- `@[implicit_reducible]`).
-attribute [local implicit_reducible] HomologicalComplex.homologyFunctor CategoryTheory.ShortComplex.SnakeInput.L₂' HomologicalComplex.HomologySequence.snakeInput groupCohomology.cochainsFunctor in
+attribute [local implicit_reducible] HomologicalComplex.HomologySequence.snakeInput groupCohomology.cochainsFunctor in
 /-- The composite `kerInfShiftKerCompMono ≫ kerInfShiftKerCompπ = 0`. -/
 lemma kerInfShiftKerComp_comp_zero (A : Rep k G) (H : Subgroup G) [H.Normal] (m : ℕ) :
     kerInfShiftKerCompMono A H m ≫ kerInfShiftKerCompπ A H m = 0 := by
@@ -4436,7 +4436,7 @@ noncomputable def kerInfShiftKeyRHSNatTrans (H : Subgroup G) [H.Normal] (m : ℕ
 -- identity unfolds Mathlib's `groupCohomology.functor` / `cochainsFunctor` /
 -- `HomologicalComplex.homologyFunctor`; the `CFT.*` wrappers (`shiftUpFunctor`,
 -- `shiftUpShortComplex`) are `@[implicit_reducible]`.
-attribute [local implicit_reducible] HomologicalComplex.homologyFunctor CategoryTheory.ShortComplex.SnakeInput.L₂' HomologicalComplex.HomologySequence.snakeInput CategoryTheory.ShortComplex.π₃ groupCohomology.infNatTrans groupCohomology.cochainsFunctor in
+attribute [local implicit_reducible] HomologicalComplex.HomologySequence.snakeInput groupCohomology.infNatTrans groupCohomology.cochainsFunctor in
 /-- **The compatibility square of the dimension-shift reduction, natural in `A`.**
 
 The categorical upgrade of `kerInfShift_key A H m` from a per-`A` identity to an

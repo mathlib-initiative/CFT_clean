@@ -348,7 +348,7 @@ theorem coeffTraceLinAux_mem
     simpa [Rep.res, MonoidHom.comp_apply] using this
   -- Combine: `A.ρ u (A.ρ w.out a) = A.ρ ((u•w).out) a`.
   conv_rhs => rw [hsmul, hh, Subgroup.coe_mul, Subgroup.coe_mul, map_mul,
-    Module.End.mul_apply, hfix, map_mul, Module.End.mul_apply]
+    mul_apply_eq_comp, hfix, map_mul, mul_apply_eq_comp]
   rfl
 
 /-- The coefficient **trace** `A^{H∩W} → A^W` as a `k`-linear map (the
@@ -454,10 +454,10 @@ noncomputable def coeffTraceRes :
       simpa [Rep.res, MonoidHom.comp_apply] using this
     -- Combine: `A.ρ h (A.ρ (e w).out a) = A.ρ (w.out * h) a`.
     rw [hew, hc]
-    simp only [Subgroup.coe_mul, hφmem, map_mul, Module.End.mul_apply, hcfix]
+    simp only [Subgroup.coe_mul, hφmem, map_mul, mul_apply_eq_comp, hcfix]
     -- RHS is `A.ρ h (A.ρ h⁻¹ (…))`, which cancels to the LHS.
-    rw [← Module.End.mul_apply (A.ρ (H.subtype h)) (A.ρ (H.subtype h)⁻¹), ← map_mul,
-      mul_inv_cancel, map_one, Module.End.one_apply]⟩ -- blueprint.tex foundations:res-sylow
+    rw [← mul_apply_eq_comp (A.ρ (H.subtype h)) (A.ρ (H.subtype h)⁻¹), ← map_mul,
+      mul_inv_cancel, map_one, one_apply_eq_self]⟩ -- blueprint.tex foundations:res-sylow
 
 /-- The **retraction identity**: `coeffTraceRes ∘ fixedInclRes = m • 𝟙` in the
 category of `H/(H∩W)`-representations, where `m = [W : H∩W] = card (W/(H∩W))`.

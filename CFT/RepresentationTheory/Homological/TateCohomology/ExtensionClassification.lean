@@ -363,7 +363,7 @@ theorem cocycleOfSection_change_section (cns' : S.ContinuousNormalizedSection)
         (Multiplicative.ofAdd ((cocycleOfSection cns' : G × G → A) (σ, τ))))
       (secFun cns' (σ * τ))
   rw [S.toGroupExtension.rightHom_inl, secFun_rightHom cns' (σ * τ), aOf_inl,
-    toAdd_ofAdd, map_one, Module.End.one_apply, cocycleOfSection_one_left] at h2
+    toAdd_ofAdd, map_one, one_apply_eq_self, cocycleOfSection_one_left] at h2
   -- Combine: `x'(σ,τ) + aOf cns (s'(στ)) = aOf cns (s'σ) + ρσ (aOf cns (s'τ)) + x(σ,τ)`.
   rw [hprod, h2, add_zero] at h1
   rw [eq_sub_iff_add_eq]
@@ -675,12 +675,12 @@ instance : Group x.Extension :=
   Group.ofLeftAxioms
     (fun p q r => by
       ext
-      · simp only [mul_fst, mul_snd, map_add, map_mul, Module.End.mul_apply]
+      · simp only [mul_fst, mul_snd, map_add, map_mul, mul_apply_eq_comp]
         linear_combination (norm := abel) x.cocycle p.snd q.snd r.snd
       · simp only [mul_snd, mul_assoc])
     (fun p => by
       ext
-      · simp only [mul_fst, one_fst, one_snd, map_one, x.map_one_fst, Module.End.one_apply,
+      · simp only [mul_fst, one_fst, one_snd, map_one, x.map_one_fst, one_apply_eq_self,
           zero_add, add_zero]
       · simp only [mul_snd, one_snd, one_mul])
     (fun p => by
@@ -695,11 +695,11 @@ instance : Group x.Extension :=
 omit [TopologicalSpace G] [TopologicalSpace A] in
 /-- The action `A.ρ` is a two-sided involution across `σ, σ⁻¹`. -/
 private theorem rho_inv_apply (σ : G) (y : A) : A.ρ σ (A.ρ σ⁻¹ y) = y := by
-  rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+  rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
 
 omit [TopologicalSpace G] [TopologicalSpace A] in
 private theorem rho_inv_apply' (σ : G) (y : A) : A.ρ σ⁻¹ (A.ρ σ y) = y := by
-  rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+  rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
 
 /-! #### Monoid homomorphisms of the extension -/
 
@@ -709,7 +709,7 @@ def inlHom : Multiplicative A →* x.Extension where
   map_one' := rfl
   map_mul' m n := by
     ext
-    · simp only [mul_fst, x.normalized, map_one, Module.End.one_apply, toAdd_mul, zero_add]
+    · simp only [mul_fst, x.normalized, map_one, one_apply_eq_self, toAdd_mul, zero_add]
     · simp only [mul_snd, mul_one]
 
 /-- The projection `A × G ↠ G`, `(a, σ) ↦ σ`. -/
@@ -1161,7 +1161,7 @@ noncomputable def equivOfCoboundary {E' : Type u} [Group E']
   have ht1 : t 1 = 0 := by
     have h := ht 1 1
     rw [cocycleOfSection_one_one cns, cocycleOfSection_one_one cns', mul_one] at h
-    simp only [sub_zero, map_one, Module.End.one_apply] at h
+    simp only [sub_zero, map_one, one_apply_eq_self] at h
     have : (0 : A) = t 1 := by rw [h]; abel
     exact this.symm
   refine

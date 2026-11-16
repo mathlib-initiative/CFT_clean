@@ -1,6 +1,6 @@
 # Technical debt — live summary
 
-Generated **2026-11-07** at `10a4af661` · interactive dashboard: `dashboard/index.html` in your checkout (self-contained — just open it in a browser) · playbook, ledger & log: [`TechDebt.md`](../TechDebt.md)
+Generated **2026-11-16** at `acc160f6f` · interactive dashboard: `dashboard/index.html` in your checkout (self-contained — just open it in a browser) · playbook, ledger & log: [`TechDebt.md`](../TechDebt.md)
 
 > This file is regenerated together with the dashboard (`python3 dashboard/generate.py`); GitHub renders it for everyone with read access.
 
@@ -10,15 +10,15 @@ Generated **2026-11-07** at `10a4af661` · interactive dashboard: `dashboard/ind
 |---|---:|---:|
 | change *(soft)* | 1696 | 428 |
 | respectTransparency | 437 | 225 |
-| erw | 172 | 52 |
+| erw | 170 | 51 |
 | linter | 141 | 61 |
 | maxHeartbeats | 33 | 24 |
 | maxRecDepth | 14 | 12 |
 | synth maxHeartbeats | 2 | 2 |
 | other | 1 | 1 |
-| **total (strict)** | **800** | **299** |
+| **total (strict)** | **798** | **299** |
 
-Severity: 318 medium · 482 low · 1696 soft
+Severity: 318 medium · 480 low · 1696 soft
 
 *soft = recommended cleanup, not strict debt (`change` restates a goal up to defeq); excluded from the strict total.*
 
@@ -195,7 +195,7 @@ Level 0 imports no debt-carrying file; fix those first (blast = transitive impor
 
 `–` = no dependency level: the module carries no core `set_option` flag (its debt is `erw`, `change` or linter suppressions only), which does not propagate through imports.
 
-## erw defeq bridges — 172 sites in 52 files
+## erw defeq bridges — 170 sites in 51 files
 
 Each `erw` marks statements that differ up to defeq; removal recipe in [`TechDebt.md`](../TechDebt.md) §10. Densest files:
 

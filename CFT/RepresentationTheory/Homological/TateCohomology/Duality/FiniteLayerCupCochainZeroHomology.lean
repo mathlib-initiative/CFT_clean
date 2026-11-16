@@ -162,7 +162,7 @@ theorem finiteLayerCupCochainMapZero_H2π
     funext g
     simp only [finiteLayerCupCochainZeroRaw, finiteLayerCupCoeff,
       cupCochain, LinearMap.mk₂_apply, cupCochainFun, cupPrefix, List.ofFn_zero,
-      List.prod_nil, map_one, Module.End.one_apply]
+      List.prod_nil, map_one, one_apply_eq_self]
     rfl
   -- BUMP (Mathlib v4.36 rc2): `simp only [hcoceq]` now bails ("made no progress") because the
   -- goal carries the `fixedRepMap (homRep A C ⊗ A) C (evalPairing A C)` subterm, which is only

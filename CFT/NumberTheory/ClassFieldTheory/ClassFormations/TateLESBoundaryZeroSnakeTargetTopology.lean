@@ -394,7 +394,7 @@ theorem continuous_invariantsInclToFixed_base (A' : Rep k G) (hA' : IsLevelCompa
       rw [Function.comp_apply, sigmaMap_apply, Function.comp_apply, layerEquiv_apply_coe,
         Function.comp_apply, invariantsEquivTop, invariantsEquivTop, LinearEquiv.coe_ofEq_apply,
         LinearEquiv.coe_ofEq_apply, invariantsOfInvariantsEquiv_symm_apply_coe, map_one,
-        Module.End.one_apply])
+        one_apply_eq_self])
 
 omit [TotallyDisconnectedSpace G] in
 /-- **The deg-`0` norm-presentation quotient of `(A')^U` is Hausdorff.**  The quotient of

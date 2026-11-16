@@ -578,7 +578,7 @@ lemma phi0KerCompare_eq_kernelTateToKerNorm (A : Rep k G) :
   rw [← TateCohomology.tateCohomologyNegOneIso_trans_kernelTateToKerNorm,
     ← Category.assoc, Iso.inv_hom_id, Category.id_comp]
 
-attribute [local implicit_reducible] HomologicalComplex.homologyFunctor tateComplexFunctor tateCohomologyFunctor CochainComplex.ConnectData.cochainComplex CochainComplex.ConnectData.X Rep.coinvariantsMk in
+attribute [local implicit_reducible] tateComplexFunctor tateCohomologyFunctor CochainComplex.ConnectData.cochainComplex CochainComplex.ConnectData.X Rep.coinvariantsMk in
 /-- **Second-slot transport: `phi0KerCompare` on the explicit norm-kernel class**
 (`tate-nakayama-1-1-1-1-1-2-3-3-2-1`; blueprint.tex `tn:duality-QZ`, Case i = 0,
 ~L3494–3533). For `a : A.V` with `A.ρ.norm a = 0`, the norm-kernel class `y ∈

@@ -312,7 +312,7 @@ lemma Psi_rho (B : Rep k G) (m : ℕ) (y : (Fin m → G) → B) (g : G)
     (h : Fin (m + 1) → G) :
     B.ρ g (Psi B m y h) = Psi B m y (fun i => g * h i) := by
   change B.ρ g (B.ρ (h 0) _) = B.ρ (g * h 0) _
-  rw [← Module.End.mul_apply, ← map_mul]
+  rw [← mul_apply_eq_comp, ← map_mul]
   refine congrArg (B.ρ (g * h 0)) (congrArg y (funext fun i => ?_))
   group
 

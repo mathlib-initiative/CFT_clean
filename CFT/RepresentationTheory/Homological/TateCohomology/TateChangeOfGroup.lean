@@ -251,7 +251,7 @@ noncomputable def coindResTrace (A : Rep k G) (H : Subgroup G) :
     simpa [hσ, Rep.coe_res_obj_ρ'] using this
   rw [hfac] at hmemv
   -- Both sides are `A.ρ (g * (e q).out⁻¹) (v.1 (e q).out)`.
-  rw [hmemv, ← Module.End.mul_apply, ← map_mul, ← Module.End.mul_apply, ← map_mul]
+  rw [hmemv, ← mul_apply_eq_comp, ← map_mul, ← mul_apply_eq_comp, ← map_mul]
   congr 2
   have hcoe : (hh : G) = q.out * g * ((e q).out)⁻¹ := rfl
   rw [hcoe]
@@ -984,10 +984,10 @@ noncomputable def corInvariants (A : Rep k G) (H : Subgroup G) [Finite ↥H] :
     simp [hhh, mul_assoc]
   -- rewrite the source term `A.ρ g (A.ρ q.out⁻¹ xv)` as `A.ρ (q.out g⁻¹)⁻¹ xv`.
   have hg : A.ρ g (A.ρ (q.out)⁻¹ xv) = A.ρ ((q.out * g⁻¹)⁻¹) xv := by
-    rw [← Module.End.mul_apply, ← map_mul]
+    rw [← mul_apply_eq_comp, ← map_mul]
     congr 2
     group
-  rw [hg, ← hfac, mul_inv_rev, map_mul, Module.End.mul_apply]
+  rw [hg, ← hfac, mul_inv_rev, map_mul, mul_apply_eq_comp]
   -- `↑hh ∈ H` invariance kills the twist.
   have hinv : A.ρ ((hh : G)⁻¹) xv = xv := by
     have := hxinv hh⁻¹
@@ -1078,7 +1078,7 @@ lemma coindResTrace_comp_unit (A : Rep k G) (H : Subgroup G) :
   have hterm : ∀ q : Quotient (QuotientGroup.rightRel H),
       A.ρ (q.out)⁻¹ ((u.hom c).1 q.out) = c := by
     intro q
-    rw [hunit q.out, ← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one]
+    rw [hunit q.out, ← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one]
     rfl
   rw [Finset.sum_congr rfl (fun q _ => hterm q), Finset.sum_const, Finset.card_univ,
     Rep.nsmul_hom, hidx, Nat.card_eq_fintype_card]
@@ -1535,9 +1535,9 @@ of `A.V` with inverse `a ↦ σ⁻¹·a`. -/
 noncomputable def rhoLinearEquiv (σ : G) : A.V ≃ₗ[k] A.V :=
   LinearEquiv.ofLinearMap (A.ρ σ) (A.ρ σ⁻¹)
     (by ext v; simp only [LinearMap.coe_comp, Function.comp_apply, LinearMap.id_coe, id_eq,
-        ← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply])
+        ← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self])
     (by ext v; simp only [LinearMap.coe_comp, Function.comp_apply, LinearMap.id_coe, id_eq,
-        ← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply])
+        ← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self])
 
 -- PORT (PORT_STANDARD.md §3 rule 3 / §5, task port-profinitecohomology-l01-6-1-1): transparent
 -- wrapper — `LinearEquiv.ofLinearMap` of the two known maps `A.ρ σ`, `A.ρ σ⁻¹` (the fields
@@ -1567,7 +1567,7 @@ noncomputable def conjNormalCoeff [H.Normal] (σ : G) :
     rw [LinearEquiv.coe_coe, rhoLinearEquiv_apply, rhoLinearEquiv_apply,
       show ((MulAut.conjNormal σ).symm τ : G) = σ⁻¹ * (τ : G) * σ from
         MulAut.conjNormal_symm_apply σ τ,
-      ← Module.End.mul_apply, ← Module.End.mul_apply, ← map_mul, ← map_mul]
+      ← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul]
     congr 2
     group
 
@@ -1630,7 +1630,7 @@ noncomputable def conjCoeffIso (σ : G) :
     rw [LinearEquiv.coe_coe, rhoLinearEquiv_apply, rhoLinearEquiv_apply,
       show (((MulAut.conj σ).subgroupMap H).symm τ' : G) = σ⁻¹ * (τ' : G) * σ from by
         simp [MulEquiv.subgroupMap_symm_apply, MulAut.conj_symm_apply],
-      ← Module.End.mul_apply, ← Module.End.mul_apply, ← map_mul, ← map_mul]
+      ← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul]
     congr 2
     group
 
@@ -2038,7 +2038,7 @@ lemma tateConj_mul_mem [Finite ↥H] [H.Normal] (σ : G) (η : G) (hη : η ∈ 
           ext v
           simp only [
             Representation.IntertwiningMap.coe_toLinearMap, LinearEquiv.coe_coe,
-            rhoLinearEquiv_apply, map_mul, Module.End.mul_apply]
+            rhoLinearEquiv_apply, map_mul, mul_apply_eq_comp]
           rfl
     _ = tateCohomologyIsoOfCompatiblePair (MulAut.conjNormal η).symm
               (conjNormalCoeff A H η) n

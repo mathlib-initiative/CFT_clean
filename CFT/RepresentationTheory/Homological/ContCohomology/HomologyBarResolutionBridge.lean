@@ -280,7 +280,7 @@ theorem pOpcycles_comp_aug₀' :
   exact ProjectiveResolution.pOpcycles_comp_fromLeftDerivedZero'_assoc P
     ((coinvariantsTensor k G).obj A) (coinvTensorTrivialIso A).hom
 
-attribute [local implicit_reducible] HomologicalComplex.homologyFunctor Rep.Tor groupHomologyIso in
+attribute [local implicit_reducible] Rep.Tor groupHomologyIso in
 /-- **Resolution-independence of the degree-`0` derived-functor comparison.**
 
 Composing the general homology presentation `(groupHomologyIso A 0 P).hom` with

@@ -1154,7 +1154,7 @@ lemma reduce_surjective (A : Rep k G) (n : ℕ) :
     have hdiff : (fun i : Fin n => (g * τ i.castSucc)⁻¹ * (g * τ i.succ))
         = fun i : Fin n => (τ i.castSucc)⁻¹ * τ i.succ := by
       funext i; group
-    rw [hdiff, map_mul, Module.End.mul_apply]
+    rw [hdiff, map_mul, mul_apply_eq_comp]
   · -- the section values recover `w`
     rw [reduce_apply_single_sum]
     have hval : ∀ y : Fin n → G,

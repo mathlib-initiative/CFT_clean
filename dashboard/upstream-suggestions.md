@@ -99,6 +99,17 @@ build — the sole arbiter — accepts them. §1 below is accordingly **supersed
 (`CochainDescent:910`, restored, counted debt). **No upstream ask arises from §G38** — every win was a pure local seal.
 See TechDebt §G38, [[freewin-build-is-arbiter]], [[implicit-reducible-lever-reach]].
 
+And — **§G39, the v4.36.0-master bump (2026-11-16) — `respectTransparency` debt-NEUTRAL (437 → 437)**,
+build-certified green (10674 jobs, 0 sorries). The `#44011`/`#45277` homology `implicit_reducible` work (the exact
+§G34–§G38 lever, now upstream) did **not** dissolve any CFT flag; it only forced carrier-set edits to ~43 existing
+seals (dropping now-redundant upstream-`[implicit_reducible]` carriers — no flag added/removed), a DecidableEq-API
+migration (upstream dropped `[DecidableEq G]` from the `groupHomology` API), and 3 bump-dissolution tactic removals
+(erw 172 → 170, the sole debt delta; strict 800 → 798). The 307 v4.36.0 deprecation warnings
+(`Module.End.mul_apply`/`one_apply` → `mul_apply_eq_comp`/`one_apply_eq_self`, propositionally identical) were cleared
+across 83 files per Edison's elective call. **No upstream ask arises from §G39.** Catalogued for a later pass: 99
+`unusedDecidableInType` warnings on CFT lemmas still declaring a now-unused `[DecidableEq G]` (held for an Edison call).
+See TechDebt §G39, [[master-bump-deferred-deprecations]], [[implicit-reducible-lever-reach]].
+
 ### 0a. `#45589` **LANDED** — a carrier family went from *local seal* to *no seal needed* (v4.36.0-rc2 bump, §G33, 2026-11-06)
 
 Edison's own Mathlib PR **#45589** (merged; in master as of pin `6d23dfb543`) **upstreams the

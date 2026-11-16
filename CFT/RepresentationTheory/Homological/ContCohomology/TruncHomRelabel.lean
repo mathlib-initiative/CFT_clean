@@ -412,7 +412,7 @@ theorem infTransShifted_f_eq (m : ℕ) :
       = (if x = fun j => e.symm (z j) then a else 0) := by
     rw [hg'def, truncHomTermLEquiv_symm_apply,
       Representation.IntertwiningMap.coe_toLinearMap, diagonalHomEquiv_symm_apply, hw0]
-    simp only [map_one, Module.End.one_apply]
+    simp only [map_one, one_apply_eq_self]
     rw [hΔ, Finsupp.linearEquivFunOnFinite_apply, Finsupp.single_apply]
   rw [hinner]
   -- Distribute the coefficient iso over the `if`.

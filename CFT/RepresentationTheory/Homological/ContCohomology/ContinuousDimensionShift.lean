@@ -168,11 +168,11 @@ def repStab (A : Rep k G) (x : A) : Subgroup G where
   one_mem' := by simp
   mul_mem' {g h} hg hh := by
     rw [Set.mem_ofPred_eq] at hg hh ⊢
-    rw [map_mul, Module.End.mul_apply, hh, hg]
+    rw [map_mul, mul_apply_eq_comp, hh, hg]
   inv_mem' {g} hg := by
     rw [Set.mem_ofPred_eq] at hg ⊢
     conv_lhs => rw [← hg]
-    rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
 
 omit [TopologicalSpace G] [IsTopologicalGroup G] in
 theorem mem_repStab {A : Rep k G} {x : A} {g : G} : g ∈ repStab A x ↔ A.ρ g x = x :=
@@ -236,7 +236,7 @@ theorem isDiscrete_contInd {A : Rep k G} (hA : IsDiscrete A) : IsDiscrete (contI
   set T : Set G := ⋂ a ∈ Set.range (xc : G → A), {g : G | A.ρ g a = a} with hT
   have hTopen : IsOpen T := hFfin.isOpen_biInter (fun a _ => hA a)
   have hT1 : (1 : G) ∈ T := by
-    simp only [hT, Set.mem_iInter, Set.mem_ofPred_eq, map_one, Module.End.one_apply,
+    simp only [hT, Set.mem_iInter, Set.mem_ofPred_eq, map_one, one_apply_eq_self,
       implies_true]
   -- The working neighbourhood `W = u ∩ T` of `1`.
   have hWopen : IsOpen (u ∩ T) := huo.inter hTopen

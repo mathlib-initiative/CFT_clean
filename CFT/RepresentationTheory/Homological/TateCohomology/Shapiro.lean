@@ -651,7 +651,7 @@ noncomputable def shCounit :
         rw [mul_inv_rev]
         have harg : ((t : G)⁻¹ * g⁻¹ * σ) = (H.subtype t⁻¹ : G) * (g⁻¹ * σ) := by
           simp [mul_assoc]
-        rw [harg, hx, Rep.coe_res_obj_ρ', ← Module.End.mul_apply, ← map_mul]
+        rw [harg, hx, Rep.coe_res_obj_ρ', ← mul_apply_eq_comp, ← map_mul]
         congr 2
         simp [mul_assoc]
       -- Rewrite both sides as coset sums of `F` and apply the invariance lemma.
@@ -666,7 +666,7 @@ noncomputable def shCounit :
           = ∑ q : G ⧸ H, F (σ * (q.out : G)) := by
         refine Finset.sum_congr rfl (fun q _ => ?_)
         simp only [hFdef]
-        rw [← Module.End.mul_apply, ← map_mul]
+        rw [← mul_apply_eq_comp, ← map_mul]
         congr 2
         simp [mul_assoc]
       rw [lhs, rhs]
@@ -947,7 +947,7 @@ theorem coindResTrace_eq_shCounit (B : Rep k G) (H : Subgroup G) [Finite G]
       have hmem2 := (Representation.mem_coindV H.subtype σ w.1).1 w.2 (m⁻¹) ((q.out : G)⁻¹)
       rw [hfac]
       simpa [hσ, Rep.coe_res_obj_ρ'] using hmem2
-    rw [hw, hinv, ← Module.End.mul_apply, ← map_mul]
+    rw [hw, hinv, ← mul_apply_eq_comp, ← map_mul]
     congr 2
     rw [Subgroup.coe_inv]
     group
@@ -1598,7 +1598,7 @@ theorem cor_comp_sh_eq_zero (B : Rep k G) (H : Subgroup G) [Finite (G ⧸ H)] :
     -- Factor the corestriction representative through `q.out` and cancel `H`.
     have hfac : (corRep H (e q))⁻¹
         = (q.out : G) * ((q.out : G)⁻¹ * (corRep H (e q))⁻¹) := by group
-    rw [hfac, map_mul, Module.End.mul_apply]
+    rw [hfac, map_mul, mul_apply_eq_comp]
     congr 1
     have hha := ha x ⟨(q.out : G)⁻¹ * (corRep H (e q))⁻¹, hmem⟩
     rwa [Rep.coe_res_obj_ρ'] at hha

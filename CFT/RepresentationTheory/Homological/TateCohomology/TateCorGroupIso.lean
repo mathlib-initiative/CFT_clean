@@ -285,7 +285,7 @@ lemma coindResTrace_comp_coindRelabelIso [Finite ↥H₂]
   -- The φ-intertwining moves `B.ρ (e ·)` to `A.ρ ·`.
   have hφ := Rep.hom_comm_apply φ.hom ((q.out)⁻¹) (x.1 (e q.out))
   simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom] at hφ
-  rw [hxeq, ← Module.End.mul_apply, ← map_mul]
+  rw [hxeq, ← mul_apply_eq_comp, ← map_mul]
   have hcoe : ((δ q).out)⁻¹ * (hh : G₂)⁻¹ = (e q.out)⁻¹ := by
     have : (hh : G₂) * (δ q).out = e q.out := by
       simp only [hhh]; group
@@ -559,7 +559,7 @@ theorem resCoindYonedaIso_coindRelabelIso_app (P : Rep k G₂)
   -- `coeffRelabelHomEquiv.symm` post-composes `φ`.  All category/`ModuleCat`/`Rep`
   -- wrappers are definitional, so the goal reduces to the underlying value.
   change φ.hom.hom (f.hom (P.ρ (e (1 : G₁)) c)) = φ.hom.hom (f.hom c)
-  simp only [map_one, Module.End.one_apply]
+  simp only [map_one, one_apply_eq_self]
 
 attribute [local implicit_reducible] CategoryTheory.Linear.leftComp CategoryTheory.linearYoneda MulEquiv.toMonoidHom Subgroup.subtype in
 omit [Finite G₁] [Finite G₂] [DecidableEq G₁] [DecidableEq G₂] in
@@ -734,7 +734,7 @@ theorem restrictedHomComplexRelabelIso_factor [DecidableEq G₁] [DecidableEq G�
 -- synthesizes two non-defeq (data) Fintype terms across the transport splice. Section-scoped.
 section
 attribute [local instance 10000] Fintype.ofFinite in
-attribute [local implicit_reducible] HomologicalComplex.homologyFunctor ComplexShape.down ComplexShape.down' ComplexShape.up ComplexShape.up' tateComplexFunctor tateCohomologyFunctor in
+attribute [local implicit_reducible] ComplexShape.down ComplexShape.down' ComplexShape.up ComplexShape.up' tateComplexFunctor tateCohomologyFunctor in
 -- The many cross-shape (`up ℤ` / `(down ℤ).symm`) defeq checks in the three-factor
 -- transport splice are expensive; raise the heartbeat limit for this assembly.
 set_option maxHeartbeats 400000 in
@@ -958,7 +958,7 @@ theorem tateCohomologyIsoOfCompatiblePair_bridge (e : G₁ ≃* G₂) {A : Rep k
   rw [Iso.eq_inv_comp]
   exact tateCohomologyCoindIso_relabel_naturality e φ H₂ i
 
-attribute [local implicit_reducible] HomologicalComplex.homologyFunctor tateCohomologyFunctor tateComplexFunctor in
+attribute [local implicit_reducible] tateCohomologyFunctor tateComplexFunctor in
 /-- **Naturality of the finite Tate corestriction under group relabeling.**  For a
 group isomorphism `e : G₁ ≃* G₂`, a subgroup `H₂ : Subgroup G₂` with pullback
 `H₁ := H₂.comap e.toMonoidHom`, restricted group iso `e' := compatiblePairSubEquiv`,
@@ -1005,7 +1005,7 @@ theorem tateCor_comp_tateCohomologyIsoOfCompatiblePair (e : G₁ ≃* G₂) {A :
         ≫ HomologicalComplex.homologyMap (tateComplexIsoOfCompatiblePair e φ).hom i :=
         HomologicalComplex.homologyMap_comp _ _ i
 
-attribute [local implicit_reducible] HomologicalComplex.homologyFunctor tateCohomologyFunctor tateComplexFunctor in
+attribute [local implicit_reducible] tateCohomologyFunctor tateComplexFunctor in
 /-- **Naturality of the finite Tate restriction under group relabeling.**  For a
 group isomorphism `e : G₁ ≅* G₂`, a subgroup `H₂ : Subgroup G₂` with pullback
 `H₁ := H₂.comap e.toMonoidHom`, restricted group iso `e' := compatiblePairSubEquiv`,

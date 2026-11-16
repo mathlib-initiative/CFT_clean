@@ -569,7 +569,7 @@ lemma tateComplexIsoLinearYoneda.componentNegEquiv_transposeComm_zero (A : Rep k
     simp only [Finsupp.add_apply, Finsupp.finsetSum_apply, Finsupp.smul_apply,
       Finsupp.single_apply, eq_iff_true_of_subsingleton, ite_true]
     rw [map_add, map_mul]
-    simp only [Module.End.mul_apply]
+    simp only [mul_apply_eq_comp]
     rw [Fin.sum_univ_one]
     simp only [Fin.val_zero, zero_add, pow_one, neg_one_smul, map_neg]
 

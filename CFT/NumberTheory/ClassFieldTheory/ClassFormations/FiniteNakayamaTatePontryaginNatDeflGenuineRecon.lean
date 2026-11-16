@@ -100,7 +100,7 @@ theorem genuineFixedComp_mem (π : H' →* H) (A : Rep k H) (D : Rep k H')
         ((Rep.res π A).ρ ((s : H'))⁻¹ x))
       = ((invariants (D.ρ.comp π.ker.subtype)).subtype ∘ₗ g) x
   rw [hres]
-  simp only [Module.End.one_apply, LinearMap.comp_apply, Submodule.subtype_apply]
+  simp only [one_apply_eq_self, LinearMap.comp_apply, Submodule.subtype_apply]
   simpa using (Representation.mem_invariants _ _).mp (g x).2 s
 
 /-- The forward `k`-linear map from `ihom(res e A, D^{ker π})` (viewed as the plain

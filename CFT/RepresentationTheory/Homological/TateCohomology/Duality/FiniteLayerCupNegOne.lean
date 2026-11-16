@@ -391,8 +391,8 @@ theorem finiteLayerCupCoeffEval_continuous
   have hιinj : Function.Injective (sigmaMap C (1 : G) hincl) := by
     intro x y h
     have hxy := congrArg (Subtype.val) h
-    rw [sigmaMap_apply, sigmaMap_apply, map_one, Module.End.one_apply,
-      Module.End.one_apply] at hxy
+    rw [sigmaMap_apply, sigmaMap_apply, map_one, one_apply_eq_self,
+      one_apply_eq_self] at hxy
     exact Subtype.ext hxy
   have hemb : Topology.IsClosedEmbedding (sigmaMap C (1 : G) hincl) :=
     hιcont.isClosedEmbedding hιinj
@@ -405,7 +405,7 @@ theorem finiteLayerCupCoeffEval_continuous
       = fun m => ∑ i, n i • homRepEv A C hA V.toOpenSubgroup m i := by
     funext m
     apply Subtype.ext
-    rw [Function.comp_apply, sigmaMap_apply, map_one, Module.End.one_apply]
+    rw [Function.comp_apply, sigmaMap_apply, map_one, one_apply_eq_self]
     -- LHS underlying value of `φ(m ⊗ c)` in `C` is `m (c) = homRepApply m c`;
     -- expand `c = ∑ nᵢ aᵢ` and use `homRepLM`-linearity of `m` in the `A`-argument.
     -- pass to the `A.hV2`/`C.hV2`-pinned additive hom to avoid the ℤ-module diamond;

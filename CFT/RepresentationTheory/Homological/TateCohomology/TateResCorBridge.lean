@@ -685,7 +685,7 @@ theorem tateCohomologyCoindIso_zero_opcyclesSeam [DecidableEq G] {H : Subgroup G
   rw [hseam, reassoc_of% hnat]
 
 attribute [local instance] Fintype.ofFinite in
-attribute [local implicit_reducible] HomologicalComplex.homologyFunctor ComplexShape.down ComplexShape.down' ComplexShape.up ComplexShape.up' tateComplexFunctor tateCohomologyFunctor groupCohomology.cochainsFunctor in
+attribute [local implicit_reducible] ComplexShape.down ComplexShape.down' ComplexShape.up ComplexShape.up' tateComplexFunctor tateCohomologyFunctor groupCohomology.cochainsFunctor in
 /-- **Degree-`0` Tate–Shapiro / coinduced-bridge compatibility of the tying
 surjection** (`foundations:tate-cor-res`, Prop. 1.20; `foundations:restr-complete`,
 Lemma 1.19; degree-`0` seam).  This is the degree-`0` analogue of
@@ -733,7 +733,7 @@ theorem tateH0ToTateZero_comp_tateCohomologyCoindIso_zero {H : Subgroup G} [Fini
   exact tateCohomologyCoindIso_zero_opcyclesSeam B
 
 attribute [local instance] Fintype.ofFinite in
-attribute [local implicit_reducible] HomologicalComplex.homologyFunctor Inhabited.default HMul.hMul Quiver.Hom CategoryTheory.ShortComplex.leftHomologyMap' CategoryTheory.Adjunction.mk' Subgroup.subtype tateComplexFunctor tateCohomologyFunctor in
+attribute [local implicit_reducible] Inhabited.default HMul.hMul Quiver.Hom CategoryTheory.ShortComplex.leftHomologyMap' CategoryTheory.Adjunction.mk' Subgroup.subtype tateComplexFunctor tateCohomologyFunctor in
 /-- **Chain-level restriction bridge / naturality lemma** (`foundations:tate-cor-res`,
 Prop. 1.20).  The reusable naturality statement that discharges
 `tateRes_comp_iso_hom` (`foundations-10-2-5-1`); res-side mirror of
@@ -800,7 +800,7 @@ theorem tateRes_iso_bridge (A : Rep k G) (H : Subgroup G) [Finite ↥H]
   rw [hmap, hiso]
   exact key
 
-attribute [local implicit_reducible] HomologicalComplex.homologyFunctor tateCohomologyFunctor tateComplexFunctor in
+attribute [local implicit_reducible] tateCohomologyFunctor tateComplexFunctor in
 /-- **Agreement of Tate restriction with ordinary restriction for `n ≥ 1`**
 (`foundations:tate-cor-res`, Prop. 1.20).  For `n ≥ 1` the Tate `res^G_H`
 (`tateRes`, defined for all `n ∈ ℤ`) agrees with the ordinary restriction
@@ -833,7 +833,7 @@ attribute [local instance] Fintype.ofFinite in
 -- assembly `rw`/`exact` steps cross Mathlib functor-object spellings
 -- (`tateCohomologyFunctor`, `tateComplexFunctor`, `groupCohomology.functor`); the scoped
 -- transparency flag below is that upstream seam (annotated `cause: upstream`).
-attribute [local implicit_reducible] HomologicalComplex.homologyFunctor tateCohomologyFunctor tateComplexFunctor in
+attribute [local implicit_reducible] tateCohomologyFunctor tateComplexFunctor in
 /-- **Chain-level corestriction bridge / naturality lemma** (`foundations:tate-cor-res`,
 Prop. 1.20).  This is the reusable naturality statement that discharges
 `tateCor_comp_iso_hom` (`foundations-10-2-5-2-1`).
@@ -912,7 +912,7 @@ theorem tateCor_iso_bridge (A : Rep k G) (H : Subgroup G) [Finite ↥H]
   exact key
 
 attribute [local instance] Fintype.ofFinite in
-attribute [local implicit_reducible] HomologicalComplex.homologyFunctor tateCohomologyFunctor tateComplexFunctor in
+attribute [local implicit_reducible] tateCohomologyFunctor tateComplexFunctor in
 /-- **Agreement of Tate corestriction with ordinary corestriction for `n ≥ 1`**
 (`foundations:tate-cor-res`, Prop. 1.20).  For `n ≥ 1` the Tate `cor^H_G`
 (`tateCor`, defined for all `n ∈ ℤ`) agrees with the ordinary corestriction

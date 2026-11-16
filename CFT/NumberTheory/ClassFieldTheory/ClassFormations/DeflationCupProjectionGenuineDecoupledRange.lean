@@ -625,7 +625,7 @@ theorem deflCupGenuine'_negOne_cochain_eq (π : Γ' →* Γ) (hπ : Function.Sur
     intro t
     rw [normEndo_apply, map_sum]
     refine Finset.sum_congr rfl (fun u _ => ?_)
-    rw [← Module.End.mul_apply, ← map_mul]
+    rw [← mul_apply_eq_comp, ← map_mul]
   -- `π` through a prepended argument.
   have hcons : ∀ (x : Γ') (v : Fin (m + 1) → Γ'),
       (fun j => π ((Fin.cons x v : Fin (m + 2) → Γ') j))

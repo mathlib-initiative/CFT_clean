@@ -501,7 +501,7 @@ theorem cupH_zero_zero (A B : Rep k G) (a : A.ρ.invariants) (b : B.ρ.invariant
   funext g
   rw [cupCochain_apply, cup00_apply_coe,
     show cupPrefix 0 0 g = 1 from by simp [cupPrefix, List.ofFn_zero], map_one,
-    Module.End.one_apply]
+    one_apply_eq_self]
   rfl
 
 end CupH
@@ -1172,7 +1172,7 @@ theorem cupCochain_assoc_apply (A B D : Rep k G) (p q r : ℕ)
       = fun kk : Fin r => g (Fin.natAdd p (Fin.natAdd q kk)) := by
     funext kk; apply hgc; simp; omega
   simp only [cupCochain_apply]
-  rw [assoc_tmul, hpb, hpd, map_mul, Module.End.mul_apply, argA, argB, argC]
+  rw [assoc_tmul, hpb, hpd, map_mul, mul_apply_eq_comp, argA, argB, argC]
   rw [Rep.tensor_ρ, Representation.tprod_apply, TensorProduct.map_tmul]
 
 /-- **Associativity of the cup product** (blueprint `cup:assoc-comm`). For

@@ -146,7 +146,7 @@ theorem eq_top_of_jointEigenvectors_mem {V : Type v} [NormedAddCommGroup V]
   have hρc : ∀ a b, Commute (ρ a) (ρ b) := by
     intro a b
     ext x
-    simp only [Module.End.mul_apply]
+    simp only [mul_apply_eq_comp]
     rw [← hmul, ← hmul, add_comm]
   let S : Bool × G → Module.End ℂ V := fun i =>
     if i.1 then ρ i.2 + ρ (-i.2) else Complex.I • (ρ i.2 - ρ (-i.2))
@@ -200,7 +200,7 @@ theorem fixed_of_finiteDimensional (τ : G → E →ₗᵢ[ℂ] E)
     (fun a x z => by
       simp only [Submodule.coe_inner, hρ, inner_apply_left_of_add τ hmul])
     (LinearMap.ker (ρ y - 1)) (fun x hx => by
-      simp only [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+      simp only [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
       by_cases hx0 : x = 0
       · rw [hx0, map_zero]
       have hc : ∀ a, ∃ c : ℂ, τ a x = c • (x : E) := fun a =>
@@ -212,7 +212,7 @@ theorem fixed_of_finiteDimensional (τ : G → E →ₗᵢ[ℂ] E)
       simp)
   intro w hw
   have : (⟨w, hw⟩ : W) ∈ LinearMap.ker (ρ y - 1) := hF ▸ Submodule.mem_top
-  simp only [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at this
+  simp only [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at this
   exact congrArg Subtype.val this
 
 theorem exists_character_of_compactOperator [CompleteSpace E]

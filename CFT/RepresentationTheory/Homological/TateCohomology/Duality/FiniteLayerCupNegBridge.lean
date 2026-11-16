@@ -82,7 +82,7 @@ noncomputable def expand (A : Rep k H) (n : ℕ) :
       have hdiff : (fun i : Fin n => (g * τ i.castSucc)⁻¹ * (g * τ i.succ))
           = fun i : Fin n => (τ i.castSucc)⁻¹ * τ i.succ := by
         funext i; group
-      rw [hdiff, map_mul, Module.End.mul_apply]⟩
+      rw [hdiff, map_mul, mul_apply_eq_comp]⟩
   map_add' w₁ w₂ := by
     refine Subtype.ext (funext fun τ => ?_)
     simp only [Submodule.coe_add, Pi.add_apply, Finsupp.add_apply, map_add]

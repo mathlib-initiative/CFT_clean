@@ -126,7 +126,7 @@ theorem componentNegEquiv_zero_chainsIso₀_inv_gen (C : Rep k G) (E : C) :
       (MonoidAlgebra.single (fun _ : Fin 1 => (1 : G)) (1 : k)) = E := by
     rw [TateCohomology.diagonalHomEquiv_symm_apply, Finsupp.linearEquivFunOnFinite_apply]
     -- value = `C.ρ ((fun _ => 1) 0) ((chainsIso₀ C).inv E) g` with `g : Fin 0 → G`.
-    simp only [map_one, Module.End.one_apply]
+    simp only [map_one, one_apply_eq_self]
     -- `((chainsIso₀ C).inv E) g = single default E g = E` (`Fin 0 → G` is a subsingleton).
     simp only [groupHomology.chainsIso₀, LinearEquiv.toModuleIso_inv, ModuleCat.hom_ofHom,
       LinearEquiv.coe_coe, Finsupp.uniqueLinearEquiv_symm_apply_apply]

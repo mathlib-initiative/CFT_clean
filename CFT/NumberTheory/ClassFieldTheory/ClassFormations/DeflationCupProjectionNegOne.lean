@@ -283,7 +283,7 @@ theorem normEndo_ker_normCoinvariants_eq_zero (π : Γ' →* Γ)
     (fun u _ => ?_)
   -- Summand match: both reduce to `A.ρ (π g₀) α` (since `π u = 1`).
   change A.ρ (π g₀) (A.ρ (π (u : Γ')) α) = A.ρ (π (g₀ * (u : Γ'))) α
-  rw [map_mul, map_mul, Module.End.mul_apply]
+  rw [map_mul, map_mul, mul_apply_eq_comp]
 
 end
 
@@ -365,7 +365,7 @@ theorem deflCupProj_negOne_cochain (π : Γ' →* Γ) (hπ : Function.Surjective
         rw [normEndo_apply, map_sum, TensorProduct.sum_tmul, map_sum]
         refine Finset.sum_congr rfl (fun u _ => ?_)
         have hu : (Rep.res π A).ρ (u : Γ') α = α := by
-          rw [Rep.coe_res_obj_ρ', MonoidHom.mem_ker.1 u.2, map_one, Module.End.one_apply]
+          rw [Rep.coe_res_obj_ρ', MonoidHom.mem_ker.1 u.2, map_one, one_apply_eq_self]
         rw [hu]
 
 end

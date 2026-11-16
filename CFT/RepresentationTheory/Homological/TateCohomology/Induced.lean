@@ -127,7 +127,7 @@ noncomputable def indRep (A : Rep k G) : Representation k G (G → A) where
     simp
   map_mul' σ σ' := by
     ext x τ
-    simp only [Module.End.mul_apply, LinearMap.comp_apply, LinearMap.compLeft_apply,
+    simp only [mul_apply_eq_comp, LinearMap.comp_apply, LinearMap.compLeft_apply,
       Function.comp_apply, LinearMap.funLeft_apply, map_mul, mul_inv_rev, mul_assoc]
 
 @[simp]
@@ -309,7 +309,7 @@ lemma indInvariants_liftOn_wellDefined (A : Rep k G) (H : Subgroup G) [H.Normal]
     have key := indInvariants_smul_apply A H x hconj σ
     have h2 : σ' * σ⁻¹ * σ = σ' := by group
     rwa [h2] at key
-  rw [hval, ← Module.End.mul_apply, ← map_mul,
+  rw [hval, ← mul_apply_eq_comp, ← map_mul,
     show σ'⁻¹ * (σ' * σ⁻¹) = σ⁻¹ from by group]
 
 /-- The comparison map `Map(G/H, A) → (Ind_G(A))^H`, `y ↦ (σ ↦ σ · y(σ̄))`,
@@ -328,7 +328,7 @@ noncomputable def indQuotInvOfMap (A : Rep k G) (H : Subgroup G) [H.Normal] :
       have h2 := ‹H.Normal›.conj_mem g hg τ⁻¹
       have heq : τ⁻¹ * g * τ⁻¹⁻¹ = (g⁻¹ * τ)⁻¹ * τ := by group
       rwa [heq] at h2
-    simp only [ind_ρ_apply, hcoset, ← Module.End.mul_apply, ← map_mul, mul_inv_cancel_left]⟩
+    simp only [ind_ρ_apply, hcoset, ← mul_apply_eq_comp, ← map_mul, mul_inv_cancel_left]⟩
   map_add' y y' := by
     apply Subtype.ext; funext σ
     change A.ρ σ ((y + y') σ) = A.ρ σ (y σ) + A.ρ σ (y' σ)
@@ -363,15 +363,15 @@ theorem isInduced_quotientToInvariants_ind (A : Rep k G) (H : Subgroup G) [H.Nor
         have hval := congrArg (fun z => z.val σ) hyy
         simp only [indQuotInvOfMap, LinearMap.coe_mk, AddHom.coe_mk] at hval
         have h3 := congrArg (A.ρ σ⁻¹) hval
-        simpa only [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one,
-          Module.End.one_apply] using h3
+        simpa only [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one,
+          one_apply_eq_self] using h3
     · intro x
       refine ⟨fun q => q.liftOn' (fun σ => A.ρ σ⁻¹ (x.val σ)) ?_, ?_⟩
       · intro σ σ' hσσ'
         exact indInvariants_liftOn_wellDefined A H x (QuotientGroup.leftRel_apply.mp hσσ')
       · apply Subtype.ext; funext σ
         change A.ρ σ (A.ρ σ⁻¹ (x.val σ)) = x.val σ
-        rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+        rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
   -- Equivariance of the comparison map (stated in the `Map(G/H,A) → (…)^H` direction).
   have he : ∀ q : G ⧸ H,
       (LinearEquiv.ofBijective (indQuotInvOfMap A H) hbij) ∘ₗ
@@ -386,7 +386,7 @@ theorem isInduced_quotientToInvariants_ind (A : Rep k G) (H : Subgroup G) [H.Nor
       simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.ofBijective_apply,
         indQuotInvOfMap, LinearMap.coe_mk, AddHom.coe_mk,
         quotientToInvariants_ind_mk_val, ind_ρ_apply, indRep_apply, Representation.trivial_apply]
-      rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel_left]
+      rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel_left]
       congr 2
   -- Assemble into a `G ⧸ H`-representation equivalence, then a `Rep` isomorphism.
   exact (Representation.Equiv.mk (LinearEquiv.ofBijective (indQuotInvOfMap A H) hbij) he).symm
@@ -423,7 +423,7 @@ theorem isInduced_res_ind (A : Rep.{u} k G) (H : Subgroup G) :
   let B : Representation k H (T → A.V) :=
     { toFun := fun h => (A.ρ (H.subtype h)).compLeft T
       map_one' := by ext f t; simp
-      map_mul' := fun h h' => by ext f t; simp [Module.End.mul_apply] }
+      map_mul' := fun h h' => by ext f t; simp [mul_apply_eq_comp] }
   -- The `k`-linear bijection `Φ : Map(G,A) ≃ Map(H, Map(T,A))`, `Φ(x)(η)(t) = x(η·t)`.
   let Φ : (G → A.V) ≃ₗ[k] (H → T → A.V) :=
     { toFun := fun x η t => x ((η : G) * (t : G))
@@ -477,11 +477,11 @@ noncomputable def indUntwist (A : Rep k G) : (G → A) ≃ₗ[k] (G → A) where
   map_smul' c x := by ext g; simp
   invFun x g := A.ρ g (x g⁻¹)
   left_inv x := by
-    ext g; simp only [inv_inv, ← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one,
-      Module.End.one_apply]
+    ext g; simp only [inv_inv, ← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one,
+      one_apply_eq_self]
   right_inv x := by
-    ext g; simp only [inv_inv, ← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one,
-      Module.End.one_apply]
+    ext g; simp only [inv_inv, ← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one,
+      one_apply_eq_self]
 
 open Representation in
 /-- The coinduction constraint for the trivial subgroup `⊥ ≤ G` is vacuous, so
@@ -536,7 +536,7 @@ noncomputable def indIsoCoindBot (A : Rep k G) :
     change (indCoindBotEquiv A (indRep A σ x) : G → A) g
       = (indCoindBotEquiv A x : G → A) (g * σ)
     rw [indCoindBotEquiv_coe_apply, indCoindBotEquiv_coe_apply, indRep_apply,
-      ← Module.End.mul_apply, ← map_mul, mul_inv_rev]
+      ← mul_apply_eq_comp, ← map_mul, mul_inv_rev]
 
 /-- **Whole-group acyclicity of induced modules**: for a `G`-module `A`,
 `Hⁿ(G, Ind_G(A)) = 0` for all `n ≥ 1`. Reusable helper for the general-subgroup
@@ -797,7 +797,7 @@ lemma mk_eq_single_norm (A : Rep k G) [Finite G] [DecidableEq G] (x : G → A.V)
         = (ind A).ρ i (Pi.single 1 (A.ρ i⁻¹ (x i))) := by
       rw [ind_rho_single]
       congr 1
-      rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
     rw [hstep, Coinvariants.mk_self_apply]
   have combine : (∑ i : G, Pi.single (1 : G) (A.ρ i⁻¹ (x i)) : G → A.V)
       = Pi.single 1 (∑ i : G, A.ρ i⁻¹ (x i)) := by
@@ -1484,7 +1484,7 @@ descent `H`-invariant. -/
 lemma indDescent_ind_apply (A : Rep k G) (h : G) (x : G → A) (τ : G) :
     indDescent A ((ind A).ρ h x) τ = indDescent A x (h⁻¹ * τ) := by
   change A.ρ τ⁻¹ ((ind A).ρ h x τ) = A.ρ (h⁻¹ * τ)⁻¹ (x (h⁻¹ * τ))
-  rw [ind_ρ_apply, ← Module.End.mul_apply, ← map_mul,
+  rw [ind_ρ_apply, ← mul_apply_eq_comp, ← map_mul,
     show τ⁻¹ * h = (h⁻¹ * τ)⁻¹ from by group]
 
 /-- The `G`-action on a function supported at a single point:
@@ -1584,8 +1584,8 @@ theorem isInduced_quotientToCoinvariants_ind [Finite G]
           (fun σ => if σ = (↑σ : G ⧸ H).out then A.ρ σ (y ↑σ) else 0) q.out = y q := by
         change A.ρ (q.out)⁻¹
             (if q.out = (↑(q.out) : G ⧸ H).out then A.ρ (q.out) (y ↑(q.out)) else 0) = y q
-        rw [hq, ite_eq_left rfl, ← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one,
-          Module.End.one_apply]
+        rw [hq, ite_eq_left rfl, ← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one,
+          one_apply_eq_self]
       rw [ite_eq_left hq, hmain]
     · intro τ _ hτ
       by_cases hτq : (↑τ : G ⧸ H) = q
@@ -1618,15 +1618,15 @@ theorem isInduced_quotientToCoinvariants_ind [Finite G]
             = (ind A).ρ (τ * r⁻¹) (Pi.single r (A.ρ (r * τ⁻¹) (v τ))) := by
           rw [ind_rho_single', show (τ * r⁻¹) * r = τ from by group]
           congr 1
-          rw [← Module.End.mul_apply, ← map_mul, show (τ * r⁻¹) * (r * τ⁻¹) = 1 from by group,
-            map_one, Module.End.one_apply]
+          rw [← mul_apply_eq_comp, ← map_mul, show (τ * r⁻¹) * (r * τ⁻¹) = 1 from by group,
+            map_one, one_apply_eq_self]
         rw [hrw,
           show (ind A).ρ (τ * r⁻¹) (Pi.single r (A.ρ (r * τ⁻¹) (v τ)))
             = ρc ⟨τ * r⁻¹, hg⟩ (Pi.single r (A.ρ (r * τ⁻¹) (v τ))) from rfl,
           Coinvariants.mk_self_apply]
         have harg : A.ρ (r * τ⁻¹) (v τ) = A.ρ r (indDescent A v τ) := by
           change A.ρ (r * τ⁻¹) (v τ) = A.ρ r (A.ρ τ⁻¹ (v τ))
-          rw [← Module.End.mul_apply, ← map_mul]
+          rw [← mul_apply_eq_comp, ← map_mul]
         rw [harg]
       -- sum over `τ`, then group by coset
       have hsum : Coinvariants.mk ρc v

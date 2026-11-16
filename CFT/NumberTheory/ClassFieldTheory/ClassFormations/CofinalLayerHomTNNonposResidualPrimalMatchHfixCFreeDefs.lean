@@ -241,7 +241,7 @@ noncomputable def collapseReindexA (V W : OpenNormalSubgroup G)
               (QuotientGroup.mk' (V : Subgroup G))).subtype) t = (t : G ⧸ (V : Subgroup G))
             from rfl, ← hval', QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
         exact hu'
-      simp only [MonoidHom.comp_apply, hval'', map_one, Module.End.one_apply]⟩
+      simp only [MonoidHom.comp_apply, hval'', map_one, one_apply_eq_self]⟩
 
 omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
 /-- Underlying-vector action of `collapseReindexA`: the reindexed `V`-par vector has the

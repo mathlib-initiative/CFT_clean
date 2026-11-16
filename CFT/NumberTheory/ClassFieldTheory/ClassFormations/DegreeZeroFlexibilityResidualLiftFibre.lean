@@ -153,7 +153,7 @@ theorem continuous_residualInvariantsToInvariants (U : OpenNormalSubgroup G) :
           ∘ (Subtype.val : ↥(F.residualRep U).ρ.invariants → ↥(F.residualRep U)) := by
     funext y
     apply Subtype.ext
-    simp only [Function.comp_apply, hincl_def, sigmaMap_apply, map_one, Module.End.one_apply,
+    simp only [Function.comp_apply, hincl_def, sigmaMap_apply, map_one, one_apply_eq_self,
       invariantsEquivTop, LinearEquiv.coe_ofEq_apply, residualInvariantsToInvariants_coe]
   change @Continuous _ _ tI tAmbU
     (⇑incl ∘ (⇑(invariantsEquivTop A) ∘ ⇑(F.residualInvariantsToInvariants U)))

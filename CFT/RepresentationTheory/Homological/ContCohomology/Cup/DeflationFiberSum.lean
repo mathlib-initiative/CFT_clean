@@ -762,7 +762,7 @@ private theorem quotientToInvariants_ρ_normToInvariants_coe (q : G ⧸ U) (V : 
     · intro u _; apply Subtype.ext; simp
     · intro h _; simp [mul_inv_cancel_left]
     · intro u _
-      rw [map_mul, Module.End.mul_apply]
+      rw [map_mul, mul_apply_eq_comp]
 
 omit [DecidableEq G] in
 /-- **Fibre-sum identification** (`profinite-cup-1-1-1-6-3-2`).  The deflated

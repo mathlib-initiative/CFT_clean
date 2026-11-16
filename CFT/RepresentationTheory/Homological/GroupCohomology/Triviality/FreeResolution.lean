@@ -138,7 +138,7 @@ noncomputable def freeResPi : TateCohomology.ind (freeBase A) ⟶ A :=
       -- `freeBase` has trivial action: `(freeBase A).ρ g = id`
       have htriv : (freeBase A).ρ g (x (g⁻¹ * (g * τ))) = x τ := by
         rw [inv_mul_cancel_left]; rfl
-      rw [htriv, ← Module.End.mul_apply, ← map_mul])
+      rw [htriv, ← mul_apply_eq_comp, ← map_mul])
 
 @[simp] lemma freeResPi_hom_apply (x : G → (freeBase A)) :
     (freeResPi A).hom x = ∑ τ : G, A.ρ τ (baseMap A (x τ)) := rfl

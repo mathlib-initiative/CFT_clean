@@ -549,7 +549,7 @@ theorem exists_kappaComponent_preimage (hlim : S.IsFunctorLimit) (n : ℕ)
     hkerψ_open.inter (isOpen_iInter_of_finite fun c => S.mod_discrete j (w c))
   have hP1 : (1 : (S.grp j : Type u)) ∈ P := by
     refine ⟨by simp, ?_⟩
-    simp only [Set.mem_iInter, Set.mem_ofPred_eq, map_one, Module.End.one_apply, imp_true_iff]
+    simp only [Set.mem_iInter, Set.mem_ofPred_eq, map_one, one_apply_eq_self, imp_true_iff]
   obtain ⟨V, hV⟩ := ProfiniteGrp.exist_openNormalSubgroup_sub_open_nhds_of_one hPopen hP1
   -- the continuous cochain `x` on `Gⱼ`
   set fx : (Fin n → (S.grp j : Type u)) → S.mod j :=

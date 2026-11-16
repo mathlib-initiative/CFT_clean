@@ -161,7 +161,6 @@ lemma homologyPointwiseIso_hom_app_app (S : ShortComplex (J ⥤ ModuleCat.{u} k)
       (S.mapHomologyIso ((evaluation J (ModuleCat.{u} k)).obj j)).hom := by
   rw [homologyPointwiseIso.eq_1]
   simp only [NatIso.ofComponents_hom_app]
-  exact NatIso.ofComponents_hom_app _ _ j
 
 omit [IsFiltered J] in
 /-- The `(S, j)`-component of the inverse of `homologyPointwiseIso` (the `δ` component). -/
@@ -171,7 +170,6 @@ lemma homologyPointwiseIso_inv_app_app (S : ShortComplex (J ⥤ ModuleCat.{u} k)
       (S.mapHomologyIso ((evaluation J (ModuleCat.{u} k)).obj j)).inv := by
   rw [homologyPointwiseIso.eq_1]
   simp only [NatIso.ofComponents_inv_app]
-  exact NatIso.ofComponents_inv_app _ _ j
 
 omit [IsFiltered J] in
 /-- `colim` applied to the `δ` component, restricted along the `j`-th colimit inclusion. -/

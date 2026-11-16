@@ -604,7 +604,7 @@ noncomputable def residualNonposHomLayerCompatPreimage (V W : OpenNormalSubgroup
               (QuotientGroup.mk' (V : Subgroup G))).subtype) t = (t : G ⧸ (V : Subgroup G))
             from rfl, ← hval', QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
         exact hu'
-      simp only [MonoidHom.comp_apply, hval'', map_one, Module.End.one_apply]))
+      simp only [MonoidHom.comp_apply, hval'', map_one, one_apply_eq_self]))
   let x1D : (Rep.res (cofinalNonposReducedQuot V W hVW)
       ((Rep.ihom (Rep.quotientToInvariants (Rep.quotientToInvariants A (V : Subgroup G))
         ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G))))).obj

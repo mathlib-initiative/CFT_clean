@@ -388,12 +388,8 @@ theorem corLayerCoinvIndIso_δ_naturality [DecidableEq (G ⧸ U)]
       = (groupHomology.indIso (corLayerSubgroup K U)
               (corLayerCoinvShortComplex T U K).X₃ i).hom
         ≫ groupHomology.δ hCorCoinv i j hij := by
-  -- Align the ambient `DecidableEq (G ⧸ U)` with the `Classical.decEq` used by
-  -- `indIso_naturality_δ` (both `Subsingleton`), so the two `indIso` occurrences use the
-  -- same instance and the application does not whnf-loop reconciling the induced-resolution
-  -- objects across differing instances (ELABORATION.md technique 12).
-  have hdec : ‹DecidableEq (G ⧸ U)› = Classical.decEq (G ⧸ U) := Subsingleton.elim _ _
-  rw [hdec]
+  -- (Upstream dropped `[DecidableEq (G ⧸ U)]` from `groupHomology.indIso`, so both `indIso`
+  -- occurrences now use the *same* decEq-free term and no instance reconciliation is needed.)
   -- Unfold `corLayerCoinvIndShortComplex` in `hInd` to the `.map (indFunctor …)` normal
   -- form (a single def-unfold), so `groupHomology.δ hInd` in the goal matches the
   -- `indIso_naturality_δ` output *syntactically* on the induced short complex.

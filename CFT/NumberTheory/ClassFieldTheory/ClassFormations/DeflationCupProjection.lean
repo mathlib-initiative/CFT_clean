@@ -860,7 +860,7 @@ theorem inflCupProj_gen (π : Γ' →* Γ) (hπ : Function.Surjective π)
       groupCohomology.leftCupHom_hom_apply]
     rw [groupCohomology.cupCochain_apply]
     have hpre : groupCohomology.cupPrefix 0 n g = 1 := by simp [groupCohomology.cupPrefix]
-    simp only [hpre, map_one, Module.End.one_apply, groupCohomology.pull_apply, Rep.hom_id,
+    simp only [hpre, map_one, one_apply_eq_self, groupCohomology.pull_apply, Rep.hom_id,
       Representation.IntertwiningMap.toLinearMap_id, LinearMap.id_coe, id_eq, hα',
       resInvariantToInvariant_coe]
     rfl

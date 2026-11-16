@@ -282,7 +282,7 @@ lemma iCycles_comp_tateComplexIsoLinearYoneda_hom_f_zero (A : Rep k G) :
   -- `invariantTrivialHom A a` is `x ↦ x • a.1`, so its value at `1` is `a.1`.
   rw [invariantTrivialHom_hom_apply, one_smul]
 
-attribute [local implicit_reducible] HomologicalComplex.homologyFunctor ChainComplex.linearYonedaObj CochainComplex.ConnectData.cochainComplex CochainComplex.ConnectData.X tateComplexFunctor tateCohomologyFunctor groupCohomology.cochainsFunctor CategoryTheory.linearYoneda in
+attribute [local implicit_reducible] ChainComplex.linearYonedaObj CochainComplex.ConnectData.cochainComplex CochainComplex.ConnectData.X tateComplexFunctor tateCohomologyFunctor groupCohomology.cochainsFunctor CategoryTheory.linearYoneda in
 /-- **Degree-`0` comparison bridge = norm-quotient / invariants identification**
 (`cup:tate` (ii)).  In degree `0` the comparison bridge
 `tateCohomologyIsoLinearYonedaHomology A 0` (`Ĥ⁰(G,A) ≅ H⁰(homCochainComplex A)`)

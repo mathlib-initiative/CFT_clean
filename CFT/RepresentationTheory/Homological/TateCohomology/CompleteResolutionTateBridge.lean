@@ -540,7 +540,7 @@ lemma dualHomChainsXIso_symm_comm_combinatorial (B : Rep k H) (n : ℕ)
     congr 1
     rw [Fintype.sum_eq_single (Fin.partialProd g (Fin.succ j))]
     · -- value at the forced `h`
-      rw [hins0 j _, map_one, Module.End.one_apply]
+      rw [hins0 j _, map_one, one_apply_eq_self]
       have hkey : (g = fun i : Fin (n + 1) =>
           ((Fin.insertNth (Fin.succ j) (Fin.partialProd g (Fin.succ j)) c :
               Fin (n + 1 + 1) → H) (Fin.castSucc i))⁻¹ *
@@ -555,7 +555,7 @@ lemma dualHomChainsXIso_symm_comm_combinatorial (B : Rep k H) (n : ℕ)
           ite_eq_right hy]
     · -- other `h` give zero
       intro b hb
-      rw [hins0 j _, map_one, Module.End.one_apply, Finsupp.single_apply, ite_eq_right]
+      rw [hins0 j _, map_one, one_apply_eq_self, Finsupp.single_apply, ite_eq_right]
       intro hg
       exact hb ((hcond j b).1 hg.symm).1
 

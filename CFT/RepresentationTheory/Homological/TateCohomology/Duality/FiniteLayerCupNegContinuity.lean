@@ -150,7 +150,7 @@ theorem finiteLayerCupCoeffNeg_apply_continuous
     intro x y hxy
     apply Subtype.ext
     have h1 := congrArg Subtype.val hxy
-    simpa only [hincl, sigmaMap_apply, map_one, Module.End.one_apply] using h1
+    simpa only [hincl, sigmaMap_apply, map_one, one_apply_eq_self] using h1
   have hemb : @Topology.IsEmbedding _ _ tU tW incl :=
     (hinclcont.isClosedEmbedding hinclinj).isEmbedding
   -- Reduce continuity into `C^U` along the closed embedding `incl : C^U ↪ C^W`.
@@ -169,7 +169,7 @@ theorem finiteLayerCupCoeffNeg_apply_continuous
   refine hsum.congr (fun m => ?_)
   -- Pointwise: `∑ᵢ cᵢ • m(aᵢ) = incl(m(w))`, as elements of `C^W`.
   apply Subtype.ext
-  rw [Function.comp_apply, hincl, sigmaMap_apply, map_one, Module.End.one_apply,
+  rw [Function.comp_apply, hincl, sigmaMap_apply, map_one, one_apply_eq_self,
     finiteLayerCupCoeffNegRight_coe, ← hc]
   -- View `m.1` as the pinned linear map, and the coercion `C^W → C` as the submodule
   -- inclusion.  Both `m.1` and the coercion are additive, so `map_sum`/`map_zsmul`

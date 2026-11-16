@@ -283,8 +283,8 @@ theorem corNormKerMap_coe (A : Rep k G) (H : Subgroup G) [Finite ↥H]
       have hrel := QuotientGroup.rightRel_apply.mp (Quotient.exact heq)
       simpa using hrel
     rw [dite_eq_left hmem]
-    simp only [MonoidHom.comp_apply, Subgroup.coe_subtype, ← Module.End.mul_apply, ← map_mul,
-      inv_mul_cancel, map_one, Module.End.one_apply]
+    simp only [MonoidHom.comp_apply, Subgroup.coe_subtype, ← mul_apply_eq_comp, ← map_mul,
+      inv_mul_cancel, map_one, one_apply_eq_self]
   · -- every other coset: representative avoids `H`, so the concentrated value is `0`.
     intro q _ hq
     rw [shapiroCoeff_coe_apply, dite_eq_right]
@@ -407,10 +407,10 @@ theorem corCosetEquiv_out_inv_coe (q : Quotient (QuotientGroup.rightRel K))
   have hinj : Function.Injective (B.ρ (q.out)) := by
     intro a b hab
     have := congrArg (B.ρ (q.out)⁻¹) hab
-    simpa [← Module.End.mul_apply, ← map_mul] using this
+    simpa [← mul_apply_eq_comp, ← map_mul] using this
   apply hinj
-  rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply,
-    ← Module.End.mul_apply, ← map_mul]
+  rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self,
+    ← mul_apply_eq_comp, ← map_mul]
   exact (hw _ hmem).symm
 
 /-- **Invariants-level coset-sum reconciliation** underlying the degree-`0`

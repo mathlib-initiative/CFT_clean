@@ -77,10 +77,10 @@ noncomputable def repRhoLinearEquiv (σ : G) : A.V ≃ₗ[k] A.V :=
   LinearEquiv.ofLinearMap (A.ρ σ) (A.ρ σ⁻¹)
     (by ext v
         change A.ρ σ (A.ρ σ⁻¹ v) = v
-        rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply])
+        rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self])
     (by ext v
         change A.ρ σ⁻¹ (A.ρ σ v) = v
-        rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply])
+        rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self])
 
 /-- The **σ-conjugation homeomorphism** `↥U ≃ₜ* ↥U`, `u ↦ σ u σ⁻¹`.  This is a
 group automorphism of `↥U` because `U ⊴ G` (`Normal.conj_mem`), and it is a
@@ -145,7 +145,7 @@ noncomputable def uSideConjCoeffIso (σ : G) :
        cont := continuous_of_discreteTopology }, fun u => by
       ext a
       change A.ρ σ (A.ρ (u : G) a) = A.ρ (σ * (u : G) * σ⁻¹) (A.ρ σ a)
-      rw [← Module.End.mul_apply, ← map_mul, ← Module.End.mul_apply, ← map_mul]
+      rw [← mul_apply_eq_comp, ← map_mul, ← mul_apply_eq_comp, ← map_mul]
       congr 2
       group⟩
   inv := ConcreteCategory.ofHom
@@ -153,7 +153,7 @@ noncomputable def uSideConjCoeffIso (σ : G) :
        cont := continuous_of_discreteTopology }, fun u => by
       ext a
       change A.ρ σ⁻¹ (A.ρ (σ * (u : G) * σ⁻¹) a) = A.ρ (u : G) (A.ρ σ⁻¹ a)
-      rw [← Module.End.mul_apply, ← map_mul, ← Module.End.mul_apply, ← map_mul]
+      rw [← mul_apply_eq_comp, ← map_mul, ← mul_apply_eq_comp, ← map_mul]
       congr 2
       group⟩
   hom_inv_id := by
@@ -309,7 +309,7 @@ theorem uSideConj_rho_mem_invariants (τ : G) {a : A.V} (ha : a ∈ descInvSub A
   have key : A.ρ (τ⁻¹ * w * τ) a = a := ha ⟨⟨τ⁻¹ * w * τ, hτwU⟩, hg'⟩
   change A.ρ w (A.ρ τ a) = A.ρ τ a
   have hstep : A.ρ w (A.ρ τ a) = A.ρ τ (A.ρ (τ⁻¹ * w * τ) a) := by
-    rw [← Module.End.mul_apply, ← map_mul, ← Module.End.mul_apply, ← map_mul]
+    rw [← mul_apply_eq_comp, ← map_mul, ← mul_apply_eq_comp, ← map_mul]
     congr 2
     group
   rw [hstep, key]
@@ -329,11 +329,11 @@ noncomputable def uSideQuotConjCoeffLinearEquiv :
     (by
       ext x
       simp only [LinearMap.comp_apply, LinearMap.coe_restrict_apply, LinearMap.id_coe, id_eq]
-      rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply])
+      rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self])
     (by
       ext x
       simp only [LinearMap.comp_apply, LinearMap.coe_restrict_apply, LinearMap.id_coe, id_eq]
-      rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply])
+      rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self])
 
 omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
 /-- σ-conjugation `a ↦ τ · a` preserves the relative invariants `A^W` of the discrete model
@@ -391,7 +391,7 @@ noncomputable def uSideQuotConjCoeffIso :
       refine ContinuousLinearMap.ext fun x => Subtype.ext ?_
       change A.ρ σ (A.ρ ((u : ↥(U : Subgroup G)) : G) x.1)
         = A.ρ (σ * ((u : ↥(U : Subgroup G)) : G) * σ⁻¹) (A.ρ σ x.1)
-      rw [← Module.End.mul_apply, ← map_mul, ← Module.End.mul_apply, ← map_mul]
+      rw [← mul_apply_eq_comp, ← map_mul, ← mul_apply_eq_comp, ← map_mul]
       congr 2
       group⟩
   inv := ConcreteCategory.ofHom
@@ -404,7 +404,7 @@ noncomputable def uSideQuotConjCoeffIso :
       refine ContinuousLinearMap.ext fun x => Subtype.ext ?_
       change A.ρ σ⁻¹ (A.ρ (σ * ((u : ↥(U : Subgroup G)) : G) * σ⁻¹) x.1)
         = A.ρ ((u : ↥(U : Subgroup G)) : G) (A.ρ σ⁻¹ x.1)
-      rw [← Module.End.mul_apply, ← map_mul, ← Module.End.mul_apply, ← map_mul]
+      rw [← mul_apply_eq_comp, ← map_mul, ← mul_apply_eq_comp, ← map_mul]
       congr 2
       group⟩
   hom_inv_id := by
@@ -609,7 +609,7 @@ noncomputable def ordEbar :
     simp only [LinearMap.comp_apply]
     change A.ρ σ (A.ρ ((u : ↥(U : Subgroup G)) : G) x.1)
       = A.ρ (σ * ((u : ↥(U : Subgroup G)) : G) * σ⁻¹) (A.ρ σ x.1)
-    rw [← Module.End.mul_apply, ← map_mul, ← Module.End.mul_apply, ← map_mul]
+    rw [← mul_apply_eq_comp, ← map_mul, ← mul_apply_eq_comp, ← map_mul]
     congr 2
     group⟩
 

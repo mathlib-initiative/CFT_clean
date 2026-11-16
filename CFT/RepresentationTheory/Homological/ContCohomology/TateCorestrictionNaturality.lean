@@ -598,10 +598,10 @@ private lemma corInvariants_corLayer_cosetSum (U : Subgroup G) [U.Normal] (hUH :
   have hinj : Function.Injective (A.ρ (q.out)) := by
     intro a b hab
     have := congrArg (A.ρ (q.out)⁻¹) hab
-    simpa [← Module.End.mul_apply, ← map_mul] using this
+    simpa [← mul_apply_eq_comp, ← map_mul] using this
   apply hinj
-  rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply,
-    ← Module.End.mul_apply, ← map_mul]
+  rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self,
+    ← mul_apply_eq_comp, ← map_mul]
   exact (hxinv _ hmem).symm
 
 omit [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G]
@@ -737,10 +737,10 @@ private lemma corInvariants_doubleLayer_cosetSum
   have hinj : Function.Injective (A.ρ (q.out)) := by
     intro a b hab
     have := congrArg (A.ρ (q.out)⁻¹) hab
-    simpa [← Module.End.mul_apply, ← map_mul] using this
+    simpa [← mul_apply_eq_comp, ← map_mul] using this
   apply hinj
-  rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply,
-    ← Module.End.mul_apply, ← map_mul]
+  rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self,
+    ← mul_apply_eq_comp, ← map_mul]
   exact (hxinv _ hH).symm
 
 -- `linter.unusedVariables` kept off: the bound `x` of the port-source statement's

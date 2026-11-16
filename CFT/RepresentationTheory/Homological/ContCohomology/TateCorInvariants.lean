@@ -310,7 +310,7 @@ theorem coindResTrace_comp_coindFixedIso (hNK : N ≤ K) :
   have hxq : x.1.1 q.out = B.ρ (q.out * gc⁻¹) (x.1.1 gc) := by
     have := coind_apply' x ⟨q.out * gc⁻¹, hmem⟩ gc
     simpa [mul_assoc] using this
-  rw [hxq, ← Module.End.mul_apply, ← map_mul]
+  rw [hxq, ← mul_apply_eq_comp, ← map_mul]
   have hcoe : q.out⁻¹ * (q.out * gc⁻¹) = gc⁻¹ := by group
   rw [hcoe]
 

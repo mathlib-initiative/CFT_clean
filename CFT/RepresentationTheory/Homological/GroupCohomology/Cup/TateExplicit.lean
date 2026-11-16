@@ -439,7 +439,7 @@ theorem tateNegTwoQ1CupElement_mem_kerNorm (A B C : Rep k G) [DecidableEq G]
         have hs : (g • (![1, τ] : Fin 2 → G)) = ![g, g * τ] := by
           funext i; fin_cases i <;> simp
         rw [← hxe, hs]
-      · rw [← Module.End.mul_apply, ← map_mul]
+      · rw [← mul_apply_eq_comp, ← map_mul]
     simp only [e]
     refine Fintype.sum_equiv (Equiv.mulLeft g) _ _ (fun τ => ?_)
     simp only [Equiv.coe_mulLeft]
@@ -583,7 +583,7 @@ theorem tateNegOneCupCochain_isCocycle (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
         rw [← map_smul, ← TensorProduct.tmul_smul, ← map_smul]
       simp only [push]
       rw [← map_sum, ← TensorProduct.tmul_sum, ← map_sum, hcocyc τ, map_sub,
-        ← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply,
+        ← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self,
         TensorProduct.tmul_sub, map_sub]
     rw [Finset.sum_congr rfl (fun τ _ => inner τ), Finset.sum_sub_distrib, hzero, zero_sub]
   rw [hfirst, hsum, add_neg_cancel]
@@ -1999,7 +1999,7 @@ theorem pairing_cupCochain_zero {A M N : Rep k G} (P : A ⊗ M ⟶ N)
       = (leftCupHom P x).hom (m (fun j => g (Fin.natAdd 0 j))) := by
   rw [cupCochain_apply, leftCupHom_hom_apply]
   have hp : cupPrefix 0 q g = 1 := by simp [cupPrefix]
-  rw [hp, map_one, Module.End.one_apply]
+  rw [hp, map_one, one_apply_eq_self]
 
 /-! ## Ladder squares of the shifted pairings, on elements
 
@@ -4278,7 +4278,7 @@ theorem tateNegOneCupCochain_zero_mem_invariants (A B C : Rep k G) (φ : A ⊗ B
   simp only [step]
   have hBcancel : ∀ τ : G, B.ρ τ (B.ρ τ⁻¹ (y fun _ => g)) = (y fun _ => g) := by
     intro τ
-    rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
   have htarget : ∀ τ : G,
       φ.hom (A.ρ τ x ⊗ₜ[k] B.ρ τ (y fun _ => τ⁻¹ * g))
         = φ.hom (A.ρ τ x ⊗ₜ[k] B.ρ τ (y fun _ => τ⁻¹))
@@ -4720,8 +4720,8 @@ theorem d_negSeamNaiveLift (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
     congr 1
     rw [Rep.tensor_ρ, Representation.tprod_apply, TensorProduct.map_tmul]
     congr 1
-    · rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel_left]
-    · rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel_left]
+    · rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel_left]
+    · rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel_left]
       congr 2
       rw [mul_inv_rev, inv_inv]
   -- Alternating faces at `t`, collapsed via `hcocyc`.
@@ -4743,7 +4743,7 @@ theorem d_negSeamNaiveLift (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
       intro c w; rw [← map_smul, ← TensorProduct.tmul_smul, ← map_smul]
     simp only [push]
     rw [← map_sum, ← TensorProduct.tmul_sum, ← map_sum, hcocyc t, map_sub,
-      ← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply,
+      ← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self,
       TensorProduct.tmul_sub, map_sub]
   rw [hlead, hfaces]
   abel
@@ -4847,8 +4847,8 @@ theorem d_negSeamNaiveLift0 (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
     congr 1
     rw [Rep.tensor_ρ, Representation.tprod_apply, TensorProduct.map_tmul]
     congr 1
-    · rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel_left]
-    · rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel_left]
+    · rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel_left]
+    · rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel_left]
       congr 2
       rw [mul_inv_rev, inv_inv]
   have hfaces : (∑ j : Fin 1, (-1 : k) ^ ((j : ℕ) + 1) •
@@ -4869,7 +4869,7 @@ theorem d_negSeamNaiveLift0 (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
       intro c w; rw [← map_smul, ← TensorProduct.tmul_smul, ← map_smul]
     simp only [push]
     rw [← map_sum, ← TensorProduct.tmul_sum, ← map_sum, hcocyc t, map_sub,
-      ← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply,
+      ← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self,
       TensorProduct.tmul_sub, map_sub]
   rw [hlead, hfaces]
   abel
@@ -6058,7 +6058,7 @@ theorem exists_ind_invariant_normHom_of_normImage (C : Rep k G)
     intro g0
     funext τ
     show (ind C).ρ g0 (fun σ => C.ρ σ c) τ = C.ρ τ c
-    simp only [ind_ρ_apply, ← Module.End.mul_apply, ← map_mul, mul_inv_cancel_left]
+    simp only [ind_ρ_apply, ← mul_apply_eq_comp, ← map_mul, mul_inv_cancel_left]
   · -- `normHom C c₀ = ∑_σ ρ(σ) c = q`.
     rw [normHom_hom_apply]
     exact hc
@@ -6284,7 +6284,7 @@ theorem exists_negSeamShiftDownPrimitive_generator (A B C : Rep k G) (φ : A ⊗
     rw [Pi.sub_apply, indRightTranslate_hom_apply]
     change φ.hom (A.ρ (t * s) x ⊗ₜ[k] (y g)) - φ.hom (A.ρ t x ⊗ₜ[k] (y g))
       = φ.hom (A.ρ t (A.ρ s x - x) ⊗ₜ[k] (y g))
-    rw [map_sub, TensorProduct.sub_tmul, map_sub, map_mul, Module.End.mul_apply]
+    rw [map_sub, TensorProduct.sub_tmul, map_sub, map_mul, mul_apply_eq_comp]
   -- Conclude `∂p' = w'` by injectivity of the mono `kernel.ι (normHom C)`.
   have hcomm := ConcreteCategory.congr_hom
     ((groupCohomology.cochainsMap (MonoidHom.id G) (kernel.ι (normHom C)) :
@@ -6681,7 +6681,7 @@ theorem exists_negSeamShiftDownPrimitive_generator0 (A B C : Rep k G) (φ : A �
     rw [Pi.sub_apply, indRightTranslate_hom_apply]
     change φ.hom (A.ρ (t * s) x ⊗ₜ[k] (y g)) - φ.hom (A.ρ t x ⊗ₜ[k] (y g))
       = φ.hom (A.ρ t (A.ρ s x - x) ⊗ₜ[k] (y g))
-    rw [map_sub, TensorProduct.sub_tmul, map_sub, map_mul, Module.End.mul_apply]
+    rw [map_sub, TensorProduct.sub_tmul, map_sub, map_mul, mul_apply_eq_comp]
   have hcomm := ConcreteCategory.congr_hom
     ((groupCohomology.cochainsMap (MonoidHom.id G) (kernel.ι (normHom C)) :
         groupCohomology.inhomogeneousCochains (shiftDown C) ⟶
@@ -6907,7 +6907,7 @@ theorem kernelι_negSeamPullback_shiftDown_eq_W (A : Rep k G) (x : A)
   rw [kernelι_negSeamPullback_shiftDown_apply, negSeamW, map_sum]
   refine Fintype.sum_equiv ((Equiv.inv G).trans (Equiv.mulRight t)) _ _ (fun σ => ?_)
   simp only [Equiv.trans_apply, Equiv.inv_apply, Equiv.coe_mulRight]
-  rw [← Module.End.mul_apply, ← map_mul, show t * (σ⁻¹ * t)⁻¹ = σ from by group]
+  rw [← mul_apply_eq_comp, ← map_mul, show t * (σ⁻¹ * t)⁻¹ = σ from by group]
 
 /-- **Descent-target identification** (deliverable (b) of
 `cup-13-3-2-2-2-1-2-1-1-2`).  The ker(normHom C)-image of the descent cochain
@@ -7439,7 +7439,7 @@ theorem d_negSeamTargetNaiveLiftM0 (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
             mul_inv_cancel_left]
       rw [hshift]
     · -- B-slot: compose `ρ` and reindex `y`
-      rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel_left]
+      rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel_left]
       congr 2
       rw [mul_inv_rev, inv_inv]
   rw [harg]
@@ -8227,7 +8227,7 @@ theorem inhomogeneousCochains_d_zero_eq_zero_at_one (M : Rep k G) (u : (Fin 0 �
     inhomogeneousCochains.d M 0 u g = 0 := by
   simp only [inhomogeneousCochains.d_hom_apply]
   rw [Fin.sum_univ_one, hg, map_one]
-  simp only [Module.End.one_apply, Fin.val_zero, zero_add, pow_one, neg_one_smul]
+  simp only [one_apply_eq_self, Fin.val_zero, zero_add, pow_one, neg_one_smul]
   rw [Subsingleton.elim (fun i : Fin 0 => g i.succ) (Fin.contractNth 0 (· * ·) g)]
   abel
 
@@ -9046,7 +9046,7 @@ theorem tateCup_explicit_pNegOne_q1 (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
           -- (2) Cancellation `B.ρ τ (B.ρ τ⁻¹ v) = v`.
           have hBcancel : ∀ τ : G, B.ρ τ (B.ρ τ⁻¹ (y fun _ => g)) = (y fun _ => g) := by
             intro τ
-            rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+            rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
           -- (3) Cocycle relation applied to the reindexed argument.
           have htarget : ∀ τ : G,
               φ.hom (A.ρ τ x ⊗ₜ[k] B.ρ τ (y fun _ => τ⁻¹ * g))
@@ -9105,7 +9105,7 @@ theorem tateCup_explicit_pNegOne_q1 (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
     simp only [step]
     have hBcancel : ∀ τ : G, B.ρ τ (B.ρ τ⁻¹ (y fun _ => g)) = (y fun _ => g) := by
       intro τ
-      rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
     have htarget : ∀ τ : G,
         φ.hom (A.ρ τ x ⊗ₜ[k] B.ρ τ (y fun _ => τ⁻¹ * g))
           = φ.hom (A.ρ τ x ⊗ₜ[k] B.ρ τ (y fun _ => τ⁻¹))
@@ -10975,7 +10975,7 @@ private theorem negDegSeamLiftCanon_sub_canonSingle_apply (A : Rep k G) [Decidab
         show (x : (Fin (n + 2) → G) → A) ((s 0)⁻¹ • s)
             = A.ρ (s 0)⁻¹ ((x : (Fin (n + 2) → G) → A) s) from
               Rep.EquivariantValueFun.apply_smul x (s 0)⁻¹ s,
-        ← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+        ← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
     · rw [ite_eq_right h,
         ite_eq_right (fun hc => h ((inv_mul_eq_one (a := s 0) (b := t)).mpr hc)),
         map_zero]

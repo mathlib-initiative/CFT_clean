@@ -86,13 +86,13 @@ lemma isLocallyConstant_rho_quot {A : Rep k G} (hA : IsDiscrete A) {V : Subgroup
       exact QuotientGroup.continuous_mk.isOpen_preimage _ (isOpen_discrete _)
     · exact (continuous_const.mul continuous_id).isOpen_preimage _ (hA a)
   · refine ⟨rfl, ?_⟩
-    simp only [Set.mem_ofPred_eq, inv_mul_cancel, map_one, Module.End.one_apply]
+    simp only [Set.mem_ofPred_eq, inv_mul_cancel, map_one, one_apply_eq_self]
   · rintro σ ⟨h1, h2⟩
     simp only [Set.mem_ofPred_eq] at h1 h2
     change A.ρ σ (y (σ : G ⧸ V)) = A.ρ σ₀ (y (σ₀ : G ⧸ V))
     rw [h1, ← ha]
     calc A.ρ σ a = A.ρ σ₀ (A.ρ (σ₀⁻¹ * σ) a) := by
-            rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel_left]
+            rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel_left]
       _ = A.ρ σ₀ a := by rw [h2]
 
 end LocallyConstant
@@ -147,7 +147,7 @@ noncomputable def contIndFixedIso :
           change A.ρ g (A.ρ (g⁻¹ * τ) (y ((g⁻¹ * τ : G) : G ⧸ V))) = A.ρ τ (y (τ : G ⧸ V))
           have hcoset : ((g⁻¹ * τ : G) : G ⧸ V) = (τ : G ⧸ V) := by
             rw [QuotientGroup.mk_mul, (QuotientGroup.eq_one_iff _).mpr (inv_mem hg), one_mul]
-          rw [hcoset, ← Module.End.mul_apply, ← map_mul, mul_inv_cancel_left]⟩
+          rw [hcoset, ← mul_apply_eq_comp, ← map_mul, mul_inv_cancel_left]⟩
       map_add' := fun y y' => by
         refine Subtype.ext (ContinuousMap.ext fun σ => ?_)
         change A.ρ σ ((y + y') (σ : G ⧸ V)) = A.ρ σ (y (σ : G ⧸ V)) + A.ρ σ (y' (σ : G ⧸ V))
@@ -167,8 +167,8 @@ noncomputable def contIndFixedIso :
           (show ((toMap y).val : C(G, A)) = (toMap y').val from congrArg Subtype.val hyy) σ
         change A.ρ σ (y (σ : G ⧸ V)) = A.ρ σ (y' (σ : G ⧸ V)) at hval
         have h3 := congrArg (A.ρ σ⁻¹) hval
-        simpa only [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one,
-          Module.End.one_apply] using h3
+        simpa only [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one,
+          one_apply_eq_self] using h3
     · intro x
       -- Bind the invariant element as an honest continuous map to unlock `DFunLike`.
       let xc : C(G, A) := x.val
@@ -194,12 +194,12 @@ noncomputable def contIndFixedIso :
           have h2 : σ' * σ⁻¹ * σ = σ' := by group
           rwa [h2] at key
         change A.ρ σ⁻¹ (xc σ) = A.ρ σ'⁻¹ (xc σ')
-        rw [hval, ← Module.End.mul_apply, ← map_mul,
+        rw [hval, ← mul_apply_eq_comp, ← map_mul,
           show σ'⁻¹ * (σ' * σ⁻¹) = σ⁻¹ from by group]
       · apply Subtype.ext
         refine ContinuousMap.ext fun σ => ?_
         change A.ρ σ (A.ρ σ⁻¹ (xc σ)) = xc σ
-        rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+        rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
   -- Equivariance of the comparison equivalence (stated `Map(G⧸V,A) → (…)^V`).
   have he : ∀ q : G ⧸ V,
       (LinearEquiv.ofBijective toMap hbij) ∘ₗ
@@ -218,7 +218,7 @@ noncomputable def contIndFixedIso :
             (σ : G ⧸ V))
           = A.ρ s (A.ρ (s⁻¹ * σ) (y ((s⁻¹ * σ : G) : G ⧸ V)))
       rw [TateCohomology.indRep_apply, Representation.trivial_apply, hcoset,
-        ← Module.End.mul_apply, ← map_mul, mul_inv_cancel_left]
+        ← mul_apply_eq_comp, ← map_mul, mul_inv_cancel_left]
   exact (Rep.mkIso
     (Representation.Equiv.mk (LinearEquiv.ofBijective toMap hbij) he)).symm
 

@@ -146,7 +146,7 @@ theorem wholeCoeffTopology_continuous_deflCoeff (hlc : IsLevelCompact A) :
   -- coset actions.
   refine hΨcont.congr (fun c => ?_)
   apply Subtype.ext
-  simp only [Function.comp_apply, hincl, sigmaMap_apply, map_one, Module.End.one_apply]
+  simp only [Function.comp_apply, hincl, sigmaMap_apply, map_one, one_apply_eq_self]
   rw [layerEquiv_apply_coe]
   rw [← Representation.IntertwiningMap.toLinearMap_apply, deflCoeff_hom_apply]
   rw [normEndo_apply]

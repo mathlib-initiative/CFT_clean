@@ -247,18 +247,6 @@ theorem barGroupHomologyIso_inv_peel_classical_folded
         ≫ (groupHomologyIso C 1 Q).inv :=
   barGroupHomologyIso_inv_peel_classical S C Q φ comm
 
-/-- **`groupHomologyIso.inv` is `DecidableEq`-instance-irrelevant.**  Both endpoints of
-`groupHomologyIso M n P` (the `P`-coinvariants-tensor homology and the abstract
-`groupHomology M n`) are independent of the `DecidableEq Γ` instance, so the inverse iso is
-the *same* morphism for any two such instances.  This is the homogeneous instance bridge that
-cancels the `Classical.propDecidable`-baked bar-side `groupHomologyIso` factor against the
-ambient section-instance one in `indCoind_coeff_alignment_pos_deg_one_inner_module`, avoiding
-the documented `whnf` wall of an in-place `Subsingleton.elim` transport on the giant object. -/
-theorem groupHomologyIso_inv_decEq_irrel {Γ : Type u} [Group Γ] (i₁ i₂ : DecidableEq Γ)
-    (M : Rep.{u} k Γ) (n : ℕ) (P : ProjectiveResolution (Rep.trivial k Γ k)) :
-    (@groupHomologyIso k Γ _ _ i₁ M n P).inv = (@groupHomologyIso k Γ _ _ i₂ M n P).inv := by
-  rw [Subsingleton.elim i₁ i₂]
-
 /-- **Element-level `ModuleCat` composition unfold (rfl helper).**
 `(f ≫ g).hom x = g.hom (f.hom x)`
 for `ModuleCat` morphisms.  Head-keyed `rw` target used to peel the leading/outer factors of the
@@ -514,16 +502,10 @@ theorem indCoind_coeff_alignment_pos_deg_one_inner_module
   rw [moduleCat_comp_hom_apply, moduleCat_comp_hom_apply] at HIntL
   -- HIntL : indIso_s.hom (gmap (csC(Coind).hom v)) = (f ≫ homologyIsoOp.hom ≫ csC(C).hom).hom v
   -- Unfold the goal's LHS (the composite there is `gmap`-led — moderate — so it unfolds in the
-  -- goal) via `homologyCoindIso_hom` (`open Classical`: bakes the `Classical` `DecidableEq G`
-  -- instance in `indIso`), then reconcile that instance with `hint`'s ambient section instance by
-  -- `Subsingleton.elim`.
+  -- goal) via `homologyCoindIso_hom`.  (Upstream dropped `[DecidableEq G]` from the `groupHomology`
+  -- API, so `indIso` no longer carries a `DecidableEq G` instance; the former `Subsingleton.elim`
+  -- reconciliation of the classical-vs-ambient instance is now vacuous and has been removed.)
   rw [homologyCoindIso_hom, moduleCat_comp_hom_apply]
-  have hii : ∀ i : DecidableEq G,
-      (@groupHomology.indIso k G _ _ K i (Rep.res K.subtype A) 1).hom
-      = (groupHomology.indIso K (Rep.res K.subtype A) 1).hom := fun i =>
-    congrArg (fun j => (@groupHomology.indIso k G _ _ K j (Rep.res K.subtype A) 1).hom)
-      (Subsingleton.elim i _)
-  rw [hii]
   -- Goal : indIso_s.hom (gmap (csC(Coind).hom v)) = csC(C).hom (homologyIsoOp.hom (f.hom v)).
   -- `HIntL`'s LHS is (syntactically) this goal's LHS.  The terminal step (S25 resolution of the
   -- documented ℤ giant-object `whnf` wall): the wall is NOT the `f`-led composite peel — that peel

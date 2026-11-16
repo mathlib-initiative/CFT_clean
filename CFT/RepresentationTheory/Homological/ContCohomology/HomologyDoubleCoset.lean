@@ -110,7 +110,7 @@ noncomputable def conjCoeffHomology (A : Rep k G) (H : Subgroup G) (σ : G) :
     simp only [MonoidHom.comp_apply]
     rw [show (conjSubgroup H σ).subtype (conjHomForward H σ τ) = σ * (H.subtype τ) * σ⁻¹ from by
           simp,
-      ← Module.End.mul_apply, ← Module.End.mul_apply, ← map_mul, ← map_mul]
+      ← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul]
     congr 2
     simp only [Subgroup.coe_subtype]
     group
@@ -312,7 +312,7 @@ theorem dcTermHomology_zero_H0Iso (U H : Subgroup G) (A : Rep.{u} k G) (σ : G) 
   rw [hom_eqToHom_res_res_apply, conjCoeffHomology_hom_apply, hom_eqToHom_res_res_single_apply,
     map_sum]
   refine Finset.sum_congr rfl (fun c _ => ?_)
-  rw [Rep.res_obj_ρ, MonoidHom.comp_apply, ← Module.End.mul_apply, ← map_mul,
+  rw [Rep.res_obj_ρ, MonoidHom.comp_apply, ← mul_apply_eq_comp, ← map_mul,
     Subgroup.coe_subtype]
 
 /-! ## Double-coset reindexing of right cosets
@@ -468,7 +468,7 @@ theorem mackeyNorm_coinv_eq_sum_dcTermHomology_zero
       = Representation.Coinvariants.mk (Rep.res U.subtype A).ρ (A.ρ b x)
     have hcompute : (Rep.res U.subtype A).ρ ⟨b * a⁻¹, hab⟩ (A.ρ a x) = A.ρ b x := by
       change A.ρ (b * a⁻¹) (A.ρ a x) = A.ρ b x
-      rw [← Module.End.mul_apply, ← map_mul, show (b * a⁻¹) * a = b from by group]
+      rw [← mul_apply_eq_comp, ← map_mul, show (b * a⁻¹) * a = b from by group]
     rw [← hcompute, Representation.Coinvariants.mk_self_apply]
   set Fbar : rightCosets U → Representation.Coinvariants (Rep.res U.subtype A).ρ :=
     Quotient.lift F hFrel with hFbardef

@@ -310,7 +310,7 @@ theorem ρ_apply_fixed_congr {S : Subgroup G} [S.Normal] (x : Rep.quotientToInva
     simpa using this
   have hkey : A.ρ g₂ (x : A) = A.ρ g₁ (x : A) := by
     conv_lhs => rw [show g₂ = g₁ * (g₁⁻¹ * g₂) by group]
-    rw [map_mul, Module.End.mul_apply, hfix]
+    rw [map_mul, mul_apply_eq_comp, hfix]
   exact hkey.symm
 
 /-- Underlying-value expansion of the finite-layer norm `N_{G/U}` as a sum over the
@@ -358,7 +358,7 @@ theorem layerNorm_comp_normTransition {V U : OpenNormalSubgroup G} (h : V ≤ U)
     refine Finset.sum_congr rfl (fun t _ => ?_)
     rw [layerNormTransition_coe_sum, map_sum]
     refine Finset.sum_congr rfl (fun s _ => ?_)
-    rw [map_mul, Module.End.mul_apply]
+    rw [map_mul, mul_apply_eq_comp]
   -- the coset decomposition bijection `(G/U) × (U/V) → G/V` is the inverse of Mathlib's
   -- `Subgroup.quotientEquivProdOfLE'` for the section `Quotient.out`
   set φ : (G ⧸ U.toSubgroup) × (U.toSubgroup ⧸ V.toSubgroup.subgroupOf U.toSubgroup)
@@ -509,7 +509,7 @@ theorem layerNormTransition_comp {V U W : OpenNormalSubgroup G} (hVU : V ≤ U) 
     refine Finset.sum_congr rfl (fun t _ => ?_)
     rw [layerNormTransition_coe_sum hVU, map_sum]
     refine Finset.sum_congr rfl (fun s _ => ?_)
-    rw [map_mul, Module.End.mul_apply]
+    rw [map_mul, mul_apply_eq_comp]
   -- RHS as a sum over `W/V`
   have hRHS : ((layerNormTransition (A := A) (hVU.trans hUW) a :
         Rep.quotientToInvariants A W.toSubgroup) : A)
@@ -572,14 +572,14 @@ theorem layerNormTransition_ρ {V U : OpenNormalSubgroup G} (h : V ≤ U) (g : G
           A.ρ (((Quotient.out s : U.toSubgroup) : G) * g) (a : A) := by
     rw [layerNormTransition_coe_sum]
     refine Finset.sum_congr rfl fun s _ => ?_
-    rw [fixedRep_ρ_mk_coe, ← Module.End.mul_apply, ← map_mul]
+    rw [fixedRep_ρ_mk_coe, ← mul_apply_eq_comp, ← map_mul]
   have hRHS : (((Rep.quotientToInvariants A U.toSubgroup).ρ (QuotientGroup.mk g)
         (layerNormTransition (A := A) h a) : Rep.quotientToInvariants A U.toSubgroup) : A)
       = ∑ s : U.toSubgroup ⧸ V.toSubgroup.subgroupOf U.toSubgroup,
           A.ρ (g * ((Quotient.out s : U.toSubgroup) : G)) (a : A) := by
     rw [fixedRep_ρ_mk_coe, layerNormTransition_coe_sum, map_sum]
     refine Finset.sum_congr rfl fun s _ => ?_
-    rw [← Module.End.mul_apply, ← map_mul]
+    rw [← mul_apply_eq_comp, ← map_mul]
   rw [hLHS, hRHS]
   -- membership of the `g`-conjugate of a lift `out s ∈ U` back in `U` (`U ⊴ G`)
   have hmem : ∀ s : U.toSubgroup ⧸ V.toSubgroup.subgroupOf U.toSubgroup,

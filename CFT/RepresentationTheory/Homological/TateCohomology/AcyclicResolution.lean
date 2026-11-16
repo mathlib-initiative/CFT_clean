@@ -1525,7 +1525,7 @@ noncomputable def h1CokerIso {X : ShortComplex (Rep k G)} (hX : X.ShortExact)
       (groupCohomology.H0Iso X.X₂) (groupCohomology.H0Iso X.X₃)
       (groupCohomology.map_id_comp_H0Iso_hom X.g)
 
-attribute [local implicit_reducible] HomologicalComplex.homologyFunctor HomologicalComplex.HomologySequence.snakeInput groupCohomology.cochainsFunctor CategoryTheory.ShortComplex.SnakeInput.L₁' CategoryTheory.ShortComplex.ShortExact.δ in
+attribute [local implicit_reducible] HomologicalComplex.HomologySequence.snakeInput groupCohomology.cochainsFunctor CategoryTheory.ShortComplex.ShortExact.δ in
 lemma les_delta_comp_h1CokerIso_hom {X : ShortComplex (Rep k G)} (hX : X.ShortExact)
     (h1 : IsZero (groupCohomology X.X₂ 1)) :
     groupCohomology.δ hX 0 1 rfl ≫ (h1CokerIso hX h1).hom

@@ -344,7 +344,7 @@ theorem coindHomDuality_eq_tensorIndTransport :
         ⟨g' * (Quotient.out (Quotient.mk _ g'))⁻¹,
           resFree_mem K Quotient.out (fun q => Quotient.out_eq q) g'⟩)
   rw [Finset.sum_congr rfl (fun q _ => hT q)]
-  simp only [one_smul, inv_one, map_one, Module.End.one_apply, Prod.mk.injEq]
+  simp only [one_smul, inv_one, map_one, one_apply_eq_self, Prod.mk.injEq]
   by_cases hj : j = i
   · subst hj
     simp only [true_and, ite_true, Finset.sum_ite_eq, Finset.mem_univ]

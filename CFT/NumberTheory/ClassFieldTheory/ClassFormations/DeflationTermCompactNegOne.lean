@@ -152,7 +152,7 @@ theorem interTermTopology_continuous_coeffNormNormKer (hlc : IsLevelCompact A) :
     -- Simplify the `incl ∘ layerEquiv ∘ coeffNormNormKer` side to
     -- `(normEndo A' (U/V) c.1).1`.
     simp only [Function.comp_apply, hincl, sigmaMap_apply, map_one,
-      Module.End.one_apply]
+      one_apply_eq_self]
     rw [layerEquiv_apply_coe]
     have hcoe := congrArg Subtype.val
       (coeffNormNormKer_coe A' (quotOfQuot V.toSubgroup U.toSubgroup) c)

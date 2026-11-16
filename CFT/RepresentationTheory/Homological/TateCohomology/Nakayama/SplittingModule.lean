@@ -222,7 +222,7 @@ noncomputable def splittingρ : Representation ℤ G (SplittingCarrier C) where
       have hc : c.1 (1, τ.1) = c.1 (1, 1) := by
         simpa using cocycles₂_map_one_fst c τ.1
       rw [hτ, hone, hc]
-      simp only [Module.End.one_apply]
+      simp only [one_apply_eq_self]
       abel
   map_mul' := by
     -- `map_mul` on `(x,0)` is `C.ρ (ab) = C.ρ a ∘ C.ρ b`; on `b_τ` it is exactly
@@ -243,7 +243,7 @@ noncomputable def splittingρ : Representation ℤ G (SplittingCarrier C) where
               - ((c.1 (a, b), 0) : SplittingCarrier C)
               + ((C.ρ a (c.1 (b, τ.1)), 0) : SplittingCarrier C) := by
         rw [hkey]; ext <;> simp
-      simp only [Module.End.mul_apply, splittingRhoMap_single, map_sub, map_add,
+      simp only [mul_apply_eq_comp, splittingRhoMap_single, map_sub, map_add,
         splittingRhoMap_bElt, splittingRhoMap_inl, mul_assoc]
       rw [key]
       abel
@@ -626,7 +626,7 @@ private lemma shearEquiv_bElt (c' : cocycles₂ C) (y : G → C.V)
   by_cases ht : t = 1
   · subst ht
     have e1 : y 1 = c.1 (1, 1) - c'.1 (1, 1) := by
-      simpa [map_one, Module.End.one_apply, mul_one, sub_self, zero_add] using hy 1 1
+      simpa [map_one, one_apply_eq_self, mul_one, sub_self, zero_add] using hy 1 1
     rw [bElt, dite_eq_left rfl, bElt, dite_eq_left rfl]
     ext
     · simp only [shearEquiv_apply, Prod.fst_add, map_zero, add_zero, e1]

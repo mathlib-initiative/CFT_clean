@@ -351,7 +351,7 @@ theorem isDiscrete_quotientByPrimeToPTorsion (p : ℕ) (hp : p.Prime) (A : Rep �
           ((primeToPTorsion p hp A).mkQ x) = (primeToPTorsion p hp A).mkQ x} := by
     rintro _ ⟨h, hh, rfl⟩
     simp only [Set.mem_ofPred_eq] at hh ⊢
-    rw [quotientByPrimeToPTorsion_rho_mkQ, map_mul, Module.End.mul_apply, hh]
+    rw [quotientByPrimeToPTorsion_rho_mkQ, map_mul, mul_apply_eq_comp, hh]
     rw [← quotientByPrimeToPTorsion_rho_mkQ]
     simpa only [Set.mem_ofPred_eq] using hs
   refine Filter.mem_of_superset ?_ hsub

@@ -890,7 +890,7 @@ theorem coeffTopology_continuous_deflZeroInvMap
     intro a
     rw [hs1def]
     change ((sigmaMap (homRep A C) (1 : G) hσ1' a : ↥(coeffMFiniteLayer A C V)) : (homRep A C)) = _
-    rw [sigmaMap_apply, map_one, Module.End.one_apply]
+    rw [sigmaMap_apply, map_one, one_apply_eq_self]
   -- An element of the `U`-invariants is fixed by every `g : G` on underlying vectors.
   have hfixG : ∀ (x : ↥((coeffMFiniteLayer A C U).ρ.invariants)) (g : G),
       (homRep A C).ρ g (((x : ↥(coeffMFiniteLayer A C U)) : (homRep A C)))

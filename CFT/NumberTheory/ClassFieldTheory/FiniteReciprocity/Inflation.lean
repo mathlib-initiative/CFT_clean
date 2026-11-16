@@ -274,7 +274,7 @@ theorem normSubmodule_infl_le :
     change B.ρ (u : G) (∑ s : H, B.ρ (s : G) x) = ∑ s : H, B.ρ (s : G) x
     rw [map_sum]
     exact Fintype.sum_bijective (fun s : H => u * s) (Equiv.mulLeft u).bijective _ _
-      (fun s => by rw [Subgroup.coe_mul, ← Module.End.mul_apply, ← map_mul])
+      (fun s => by rw [Subgroup.coe_mul, ← mul_apply_eq_comp, ← map_mul])
   set z : K.V := ⟨∑ s : H, B.ρ (s : G) x, hzmem⟩ with hz
   refine ⟨(groupHomology.H0Iso K).inv.hom (((Rep.coinvariantsMk ℤ (G ⧸ H)).app K).hom z), ?_⟩
   -- Core vector factorisation `∑_{q∈G/H} ρ̄(q)(N_Δ x) = ∑_{g∈G} ρ g x`.
@@ -299,7 +299,7 @@ theorem normSubmodule_infl_le :
         refine ⟨⟨g₀⁻¹ * h, ?_⟩, ?_⟩
         · exact QuotientGroup.eq.1 hh.symm
         · exact Subtype.ext (by simp)
-    · simp only [← Module.End.mul_apply, ← map_mul]
+    · simp only [← mul_apply_eq_comp, ← map_mul]
   -- `P = Q` at the level of invariants of `K`.
   have hPQ : (normCoinvariantsToInvariants K).hom (((Rep.coinvariantsMk ℤ (G ⧸ H)).app K).hom z)
       = (invariantsQuotientIso B H).inv.hom

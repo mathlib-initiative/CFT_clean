@@ -102,15 +102,8 @@ theorem groupHomology_indIso_δ_naturality {G' : Type u} [Group G'] [Finite G']
   -- iterated map (defeq), so `hSind` is exactly the induced-sequence short-exactness
   -- witness `hInd` that `indIso_naturality_δ` consumes.
   --
-  -- The only friction is the `DecidableEq G'` instance: this theorem carries an *explicit*
-  -- `[DecidableEq G']` binder (to align `indIso`/`δ` with the LES instance), whereas
-  -- `indIso_naturality_δ` is stated under `open Classical` and so its `indIso` uses
-  -- `Classical.propDecidable`.  `DecidableEq G'` is a `Subsingleton`, so the two instances
-  -- are equal; we rewrite the ambient binder to the classical one before applying the lemma,
-  -- making both `indIso` occurrences use the same instance and avoiding the whnf-loop
-  -- reconciliation across the enormous induced-resolution objects (ELABORATION.md tech. 12).
-  have hdec : ‹DecidableEq G'› = Classical.decEq G' := Subsingleton.elim _ _
-  rw [hdec]
+  -- (Upstream dropped `[DecidableEq G']` from `groupHomology.indIso`, so both `indIso`
+  -- occurrences now use the *same* decEq-free term and no instance reconciliation is needed.)
   exact groupHomology.indIso_naturality_δ K' hResS hSind i j hij
 
 /-- **Change-of-group (`id`) naturality of the induction-unit coefficient**

@@ -458,7 +458,7 @@ theorem completeStandardHomScZeroIso_hom_τ₂ :
     rw [standardHomEvalZeroIso_hom_apply, TateCohomology.diagonalHomEquiv_apply]
     have hval := TateCohomology.inhomogeneousCochainsStandardHomIso_hom_f_zero_single C φ
       (Fin.partialProd (default : Fin 0 → H')) 1
-    rw [Fin.partialProd_zero, map_one, Module.End.one_apply, one_smul] at hval
+    rw [Fin.partialProd_zero, map_one, one_apply_eq_self, one_smul] at hval
     -- `(cochainsIso₀ C).hom φ = φ default`.
     exact hval
   -- Cancel `inv.f 0 ≫ hom.f 0 = 𝟙` via the degree-0 evaluation of the iso.
@@ -620,7 +620,7 @@ theorem tateCohomologyZeroIsoCompleteStandardHom_inv_eq
 -- `Category.assoc` rewrite of `KEY'` and the `homologyMap_comp` rewrite of `hLHS`).  It is
 -- elaboration-only: seamcheck finds no seam in the finished proof term (entry
 -- `…::barCmpLift_transported_zero_eq_shEval1` in dashboard/annotations.json, with the error).
-attribute [local implicit_reducible] ComplexShape.down ComplexShape.down' ComplexShape.up ComplexShape.up' HomologicalComplex.homologyFunctor in
+attribute [local implicit_reducible] ComplexShape.down ComplexShape.down' ComplexShape.up ComplexShape.up' in
 /-- **Invariants-level identification of the barCmpLift-transported degree-0 map.**
 The explicit identity-covering comparison lift `barCmpLift H`, transported by
 `Hom_H(-, B)` to the restricted/standard Hom-complexes and read off at degree `0`
@@ -950,7 +950,7 @@ attribute [implicit_reducible] restrictedTateZeroπ
 -- this proof need Mathlib's `tateCohomology`/`tateCohomologyFunctor` (Mathlib/RepresentationTheory/
 -- Homological/TateCohomology/Basic.lean) to unfold to `HomologicalComplex.homology`; see
 -- dashboard/annotations.json.
-attribute [local implicit_reducible] HomologicalComplex.homologyFunctor tateCohomologyFunctor tateComplexFunctor in
+attribute [local implicit_reducible] tateCohomologyFunctor tateComplexFunctor in
 /-- **Degree-`0` bridge compatibility.**  The honest invariants presentation
 `restrictedTateZeroπ A H` of the restricted Tate complex, followed by the
 resolution-independence / Tate–Shapiro bridge iso
@@ -1044,7 +1044,7 @@ goal to the invariants identity `coeffInvariantsMap_coindResTrace_eq`. -/
 -- suffix, and the source name is `_root_.TateCohomology.…`), so the declared seam would be
 -- invisible on the exported theorem below; the exported theorem is then a term alias, which
 -- needs no defeq step of its own.
-attribute [local implicit_reducible] HomologicalComplex.homologyFunctor tateCohomologyFunctor tateComplexFunctor in
+attribute [local implicit_reducible] tateCohomologyFunctor tateComplexFunctor in
 /-- Degree-`0` invariants form of `tateCor` — the proof of
 `TateCohomology.tateZeroπ_comp_tateCor_zero` below. -/
 -- blueprint.tex foundations:tate-cor-res (Prop. 1.20) — degree-0 invariants form of tateCor

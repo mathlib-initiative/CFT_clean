@@ -325,10 +325,10 @@ theorem barGroupHomologyIso_inv_peel_carrier (instK : DecidableEq ↥K)
           (completeStandardRestrictedPosResolution (k := k) (G := G) K)).f 0
         ≫ (completeStandardRestrictedPosResolution (k := k) (G := G) K).π.f 0
       = ((Rep.resFunctor K.subtype).mapProjectiveResolution (Rep.barResolution k G)).π.f 0) :
-    (@groupHomologyIso k ↥K _ _ instK (Rep.res K.subtype A) 1
+    (@groupHomologyIso k ↥K _ _ (Rep.res K.subtype A) 1
         ((Rep.resFunctor K.subtype).mapProjectiveResolution (Rep.barResolution k G))).inv
       = HomologicalComplex.homologyMap (outerMap A K) 1
-        ≫ (@groupHomologyIso k ↥K _ _ instK (Rep.res K.subtype A) 1
+        ≫ (@groupHomologyIso k ↥K _ _ (Rep.res K.subtype A) 1
             (completeStandardRestrictedPosResolution (k := k) (G := G) K)).inv := by
   rw [outerMap_eq A K]
   have hcmp := @TateCohomology.groupHomologyIso_comparison_eq_homologyMap k ↥K _ _ instK

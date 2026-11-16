@@ -189,7 +189,7 @@ theorem subsingleton_fixedPoints_iff
     -- `B` is finite: finitely generated (finite orbit) and torsion (`p`-primary).
     have : Finite S := hSfin.to_subtype
     have hFG : AddGroup.FG ↥B := by
-      rw [hBdef]; exact AddGroup.closure_finite_fg S
+      rw [hBdef]; exact inferInstance
     have hBtors : IsAddTorsion ↥B := by
       intro b
       obtain ⟨n, hn⟩ := hBprim b

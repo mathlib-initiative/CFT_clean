@@ -663,7 +663,7 @@ theorem infCochain_tateNegOneCupCochain (m : ℕ) (a : A)
         (A.ρ (g₀ * (x : G))) a ⊗ₜ[k] (B.ρ (g₀ * (x : G))) (w : B.V)
           = (A.ρ g₀) ((A.ρ (x : G)) a) ⊗ₜ[k] (B.ρ g₀) (w : B.V) := by
       intro x
-      rw [map_mul, map_mul, Module.End.mul_apply, Module.End.mul_apply]
+      rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp]
       congr 1
       exact congrArg (B.ρ g₀) (w.2 x)
     rw [normEndo_apply, Finset.sum_congr rfl (fun x _ => hRHS x),
@@ -1258,7 +1258,7 @@ theorem deflationCupEq_zero (i n : ℤ) (hi : i ≤ 0) (hq : 1 ≤ i + n)
   have hincl : (((invariantsInclToFixed A U x : (Rep.quotientToInvariants A U).ρ.invariants) :
       Rep.quotientToInvariants A U) : A.V) = (x : A.V) := rfl
   rw [infCochain, cupCochain_apply, cupCochain_apply, infCochain, hp, hp, map_one, map_one,
-    Module.End.one_apply, Module.End.one_apply, Rep.hom_id, Representation.IntertwiningMap.id_apply,
+    one_apply_eq_self, one_apply_eq_self, Rep.hom_id, Representation.IntertwiningMap.id_apply,
     ofHom_quotientToInvariants_lift_apply, ofHom_quotientToInvariants_lift_apply,
     tensorCoeff_hom_apply_tmul, hincl]
 

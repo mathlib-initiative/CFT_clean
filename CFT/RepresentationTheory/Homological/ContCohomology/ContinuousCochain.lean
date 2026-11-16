@@ -217,7 +217,7 @@ theorem contCoboundary_mem (n : ℕ) (f : (Fin n → G) → M)
       have e1 : (fun i : Fin n => (σ * w) i.succ) =
           (fun i : Fin n => σ i.succ) * (fun i : Fin n => w i.succ) := rfl
       rw [show (σ * w) 0 = σ 0 * w 0 from rfl, e1,
-        hc _ _ (fun i : Fin n => hw i.succ), map_mul, Module.End.mul_apply,
+        hc _ _ (fun i : Fin n => hw i.succ), map_mul, mul_apply_eq_comp,
         hv _ _ (hw 0)]
     · -- the alternating sum of face terms
       refine Finset.sum_congr rfl ?_
@@ -252,9 +252,9 @@ theorem contCoboundary_mem (n : ℕ) (f : (Fin n → G) → M)
     rw [inhomogeneousCochains.d_hom_apply, map_add]
     congr 1
     · -- leading term: `M.ρ g (M.ρ (σ 0) v) = M.ρ (σ 0) v` using normality
-      rw [← Module.End.mul_apply, ← map_mul,
+      rw [← mul_apply_eq_comp, ← map_mul,
         show g * σ 0 = σ 0 * ((σ 0)⁻¹ * g * σ 0) from by group,
-        map_mul, Module.End.mul_apply, hv _ _ (hconj _ hg)]
+        map_mul, mul_apply_eq_comp, hv _ _ (hconj _ hg)]
     · -- sum term: each `f (contractNth j σ)` is fixed by `U`
       rw [map_sum]
       refine Finset.sum_congr rfl ?_
@@ -451,7 +451,7 @@ theorem contCochainPost_surjective (π : M ⟶ N)
     U.isOpen.inter (isOpen_iInter_of_finite fun c => (isDiscrete_iff M).mp hM (w c))
   have hP1 : (1 : G) ∈ P := by
     refine ⟨U.one_mem, ?_⟩
-    simp only [Set.mem_iInter, Set.mem_ofPred_eq, map_one, Module.End.one_apply, imp_true_iff]
+    simp only [Set.mem_iInter, Set.mem_ofPred_eq, map_one, one_apply_eq_self, imp_true_iff]
   obtain ⟨V, hV⟩ := ProfiniteGrp.exist_openNormalSubgroup_sub_open_nhds_of_one hPopen hP1
   -- `z` is a continuous cochain with witness `V`.
   have hzmem : z ∈ contCochainSubmodule M n := by

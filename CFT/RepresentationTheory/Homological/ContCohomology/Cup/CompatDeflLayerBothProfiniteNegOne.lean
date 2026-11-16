@@ -100,7 +100,7 @@ noncomputable def nkNegOneValueFun (A : Rep k H) (a : A) :
     change A.ρ ((g • τ) 0) a = A.ρ g (A.ρ (τ 0) a)
     have h0 : (g • τ) 0 = g * τ 0 := by
       simp only [Pi.smul_apply, smul_eq_mul]
-    rw [h0, map_mul, Module.End.mul_apply]⟩
+    rw [h0, map_mul, mul_apply_eq_comp]⟩
 
 omit [Finite H] [DecidableEq H] in
 /-- Values of `nkNegOneValueFun`: `τ ↦ A.ρ (τ 0) a` (the API consumers rewrite with instead

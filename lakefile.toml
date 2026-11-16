@@ -12,7 +12,7 @@ maxSynthPendingDepth = 3
 [[require]]
 name = "mathlib"
 scope = "leanprover-community"
-rev = "6d23dfb543c5a04cf7f33ef37a144ebf57b256ff" # master HEAD 2026-11-06 (v4.36.0-rc2; includes #45589)
+rev = "0bc832dfa228bafe8cac2f81ad11b79c210aad1f" # master HEAD 2026-11-16 (v4.36.0; includes #44011 + #45277 homology implicit_reducible)
 
 [[require]]
 name = "aftk"

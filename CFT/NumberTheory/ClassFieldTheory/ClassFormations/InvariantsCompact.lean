@@ -155,8 +155,8 @@ theorem layerNormToTop_continuous {A : Rep k G} (hlc : IsLevelCompact A)
     intro a b hab
     apply Subtype.ext
     have := congrArg Subtype.val hab
-    rw [hincl_def, sigmaMap_apply, sigmaMap_apply, map_one, Module.End.one_apply,
-      Module.End.one_apply] at this
+    rw [hincl_def, sigmaMap_apply, sigmaMap_apply, map_one, one_apply_eq_self,
+      one_apply_eq_self] at this
     exact this
   have hincl_emb : @Topology.IsEmbedding _ _ tT tU incl :=
     (hincl_cont.isClosedEmbedding hincl_inj).isEmbedding

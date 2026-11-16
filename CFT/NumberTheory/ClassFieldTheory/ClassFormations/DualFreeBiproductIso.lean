@@ -185,8 +185,8 @@ theorem isDiscrete_ihom (hF : IsDiscrete F) (hC : IsDiscrete C) [Module.Finite �
     have hFe : F.ρ g e = e := mem_stabSubgroup.mp (hV₁ e he hg₁)
     have hFe' : F.ρ g⁻¹ e = e := by
       have h2 := congrArg (F.ρ g⁻¹) hFe
-      rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one,
-        Module.End.one_apply] at h2
+      rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one,
+        one_apply_eq_self] at h2
       exact h2.symm
     have hCe : C.ρ g (φ e) = φ e :=
       mem_stabSubgroup.mp (hV₂ (φ e) (Finset.mem_image_of_mem _ he) hg₂)

@@ -259,11 +259,10 @@ theorem coindCoinvIso_coinflation_shapiro_compat (hNK : N ≤ K)
   rw [← hcoind, groupHomology.map_id_comp, ← Category.assoc, ← Category.assoc]
   congr 1
   rw [Iso.inv_comp_eq, ← Category.assoc, Iso.eq_comp_inv]
-  -- The goal carries Mathlib's `QuotientGroup` `DecidableEq (Q ⧸ N)` instance where `h` (from
-  -- `groupHomology.indIso_naturality`) carries `Classical.propDecidable`; unify the two by a
-  -- genuine `Subsingleton.elim` rewrite (TechDebt §8) so the tail is a plain `exact h`.
-  rw [show (QuotientGroup.instDecidableEqQuotientSubgroupOfDecidablePredMem N :
-      DecidableEq (Q ⧸ N)) = fun a b => Classical.propDecidable (a = b) from Subsingleton.elim _ _]
+  -- (Upstream dropped `[DecidableEq (Q ⧸ N)]` from the `groupHomology` API, so `h` from
+  -- `groupHomology.indIso_naturality` no longer carries a `DecidableEq` instance; the former
+  -- `Subsingleton.elim` reconciliation against Mathlib's `QuotientGroup` instance is now vacuous
+  -- and has been removed, leaving a plain `exact h`.)
   exact h
 
 end ContinuousCohomology

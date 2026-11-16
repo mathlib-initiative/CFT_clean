@@ -257,6 +257,18 @@ the §G30 investigation corrected two population-screen labels (the `default` fi
 | `cofinalNonposHomSideLayerResidualPrimalMatchPRE` | 641 | **V2 RED + V1 RED** (§G30c — load-bearing; `Rep.ihom` seal leaves `unsolved goals` @730) | counted debt — load-bearing but not single-carrier `Rep.ihom`-sealable (population DEFAULT-FAIL, ~95-carrier seam) |
 | `cofinalNonposHomSideLayerResidualPrimalMatchPOST` | 819 | **V2 RED + V1 RED** (§G30c — load-bearing; `Rep.ihom` seal leaves `unsolved goals` + type-mismatch @879/955) | counted debt — load-bearing but not single-carrier `Rep.ihom`-sealable (population DEFAULT-FAIL, ~75-carrier seam) |
 
+**§G40 re-run (post-v4.36.0, 3 formerly-unscanned modules) — no new upstream ask.** The re-run's 6 clean
+seals (`HomologicalComplex.iCycles`, `Submodule.subtype`, `CategoryTheory.NatTrans.mapHomologicalComplex`,
+`HomologicalComplex.stupidTruncXIso`/`restrictionXIso`) all retire **locally** via
+`attribute [local implicit_reducible] … in` — none needs an upstream reducibility change (TechDebt §G40). The
+**11 NOT-CLEAN** rows in those modules are *not* upstream-reducibility candidates either: the
+`Eq.mpr`/`eqToHom`/`eqToIso` motive-cast glue (`stupidTruncXIso_hom_d`, `outerTruncStepTotalSES_δ_…`) is kernel
+cast machinery, not a plain def anyone should tag; the `tateNegIsoHomology_{hom,inv}_mkQ` seams rest on
+**CFT-local** carriers (`tateComplexFunctor`, `tateCohomologyFunctor`, `TateCohomology.isoGroupHomology`) plus
+`Function.Injective`; and the 5 `CompleteResolutionTateBridge` seams are large multi-carrier
+(`linearYoneda` + Finsupp/MonoidAlgebra/ConnectData storms). They stay as counted debt, clearable only by
+greenlit proof-surgery — recorded here so they are not re-filed as reducibility asks.
+
 ---
 
 ## Provenance & next steps

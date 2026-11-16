@@ -9026,6 +9026,75 @@ cleanup (the deprecations). The point of record is that the bump is **`respectTr
 
 ---
 
+### G40. Post-v4.36.0 L0 re-run: the bump is frontier-neutral, but the 3 modules §G38's scan skipped hold a fresh clean seal vein — **6 `respectTransparency` flags retired, build-certified (437 → 431; strict total 798 → 792); full build green 10674 jobs, 0 sorries** (on `debt/g20-build-certifiable` = PR #58, **HELD**, 2026-11-16)
+
+Edison (same governing instruction as §G39): *"…then re-run tech debt removal? (… many PRs about Algebra/Homology like #44011) Maximum effort, don't worry about the cost."* §G39 did the bump; §G40 is the re-run of the removal lever against the bumped tree. Two findings — one negative (the bump opened nothing at the frontier), one positive (a vein the earlier scan never saw).
+
+- **(A) The bump is `respectTransparency`-neutral at the per-flag frontier (airtight negative).** A min-vs-min
+  `seamcheck` diff (`--upstream min`, the same mode as the pre-bump §G38 frontier snapshot) over the 13 densely-flagged
+  modules both scans covered: of **461** load-bearing (declared-FAIL) flags, **0 became removable** post-bump and **0
+  regressed**. The `#44011`/`#45277` homology `implicit_reducible` work (the exact §G34–§G38 lever, now upstream) did
+  **not** dissolve a single CFT flag — plain removal still opens nothing. Root cause (confirmed in §G39): the homology
+  carriers are reducible only inside upstream's **own** `attribute [local implicit_reducible] … in` scopes (Homology.lean
+  402/729/738), which do not leak into CFT's elaboration; the globally-reducible `ofHas*` constructors sit buried among
+  dozens of other opaque carriers. Comparing in the same mode matters: `--upstream superset-ours` over-reports FAIL, so a
+  FAIL→OK transition can never surface under it (lesson re-confirmed).
+
+- **(B) The actionable vein: 3 modules §G38's scan *skipped* (`checked=0`) now scan cleanly under v4.36.0 + slicing.**
+  `RestrictedDeflationNeg`, `CompleteResolutionTateBridge`, `TotalComplexQuasiIso` each bailed before any check in the
+  pre-bump snapshot (dense modules, pre-slicing) — so §G38's *"clean-win vein effectively exhausted"* was true only for the
+  modules it actually evaluated; coverage, not reality, was the limit. Re-scanned (`--jobs`, `--cache none`,
+  `--slice-threshold 10 --slice-size 5`) they yield **17 declared seal candidates** (flag-carrying decls with a genuine
+  defeq seam) among 53 total FAIL rows. **6 are clean** single/double *upstream-named-carrier* seals; the other 11 are not.
+
+  | # | module | flag@L | decl | carrier(s) | verdict |
+  |---|---|---|---|---|---|
+  | 1 | RestrictedDeflationNeg | 1268 | `tateNegCyclesHom_iCycles` | `HomologicalComplex.iCycles` | **SEAL** |
+  | 2 | RestrictedDeflationNeg | 1441 | `tateNegCyclesInv_iCycles` | `HomologicalComplex.iCycles` | **SEAL** |
+  | 3 | RestrictedDeflationNeg | 1283 | `tateNegTermHom_mem_ker` | `iCycles`, `Submodule.subtype` | **SEAL** |
+  | 4 | RestrictedDeflationNeg | 1546 | `tateNegTermInv_restrictionXIso_mem_cycles` | `iCycles`, `Submodule.subtype` | **SEAL** |
+  | 5 | TotalComplexQuasiIso | 1194 | `singleColumnKerIncl_comp_truncLEProj` | `CategoryTheory.NatTrans.mapHomologicalComplex` | **SEAL** |
+  | 6 | TotalComplexQuasiIso | 936 | `stupidTrunc_d_eq` | `HomologicalComplex.stupidTruncXIso`, `…restrictionXIso` | **SEAL** |
+  | — | TotalComplexQuasiIso | 1452/1653 | `stupidTruncXIso_hom_d`(`_gen`) | `Eq.mpr`, `eqToHom`, `eqToIso`, `stupidTruncXIso` | NOT-CLEAN (motive-cast glue) |
+  | — | TotalComplexQuasiIso | 2320 | `outerTruncStepTotalSES_δ_eq_homologyMap_φ` | `Eq.mpr`, `totalFunctor`, `eqToHom`, `eqToIso`, `XIsoOfEq` | NOT-CLEAN (glue) |
+  | — | RestrictedDeflationNeg | 1332/1457 | `tateNegIsoHomology_{hom,inv}_mkQ` | `homologyπ`, `iCycles`, **`tateComplexFunctor`, `tateCohomologyFunctor`, `TateCohomology.isoGroupHomology`**, `Submodule.subtype`, `Function.Injective` | NOT-CLEAN (needs=7, CFT-local carriers + `Function.Injective`) |
+  | — | CompleteResolutionTateBridge | 718/753/795/878/904 | `inhomogeneousCochainsStandardHomIso_…` etc. (×5) | `linearYoneda` + Finsupp/MonoidAlgebra/ConnectData/Action storms (needs 8–18) | NOT-CLEAN (large multi-carrier) |
+
+  (`moduleCatHomologyIso_hom_mkQ_of_π`@1232 is a **separate flag variant** — `respectTransparency.types`, not plain
+  `respectTransparency` — not a plain-flag candidate; left as counted debt.)
+
+- **Each of the 6 is LEAD-confirmed then build-arbitrated.** Per candidate: `seamcheck --assume <carrier(s)>` vs baseline
+  on its module → the target decl goes **FAIL→OK (cleared)** with **zero relocation** (no new FAIL appears); then the
+  `set_option … respectTransparency … false in` flag is replaced by `attribute [local implicit_reducible] <carrier(s)> in`
+  and the module **rebuilds green with no over-solve** (no *"No goals to be solved"*, no *"simp made no progress"* — the
+  `simp only [HomologicalComplex.iCycles, …]` + terminal `rfl` proofs stay intact). **The BUILD is the arbiter**, the
+  `--assume` LEAD the corroboration — exactly the §G34–§G38 discipline.
+
+- **seamcheck blind spot (expected, not a regression).** After a seal the `respectTransparency` marker is gone, so
+  `seamcheck` reclassifies the sealed decl from *declared*-FAIL to *hidden*-FAIL (it does not recognise
+  `implicit_reducible … in` as a marker) — observed directly on `tateNegCyclesHom_iCycles`/`…Inv_iCycles` in the post-seal
+  baseline. This is the documented blind spot ([[implicit-reducible-honest-seam]]); the green build with the flag removed
+  is the honest retirement. **Do not re-scan a sealed module and read the hidden-FAIL as a reopened seam.**
+
+- **Honesty.** `lake build` (full tree) **green, 10674 jobs, 0 sorries**; the diff is **exactly 6 clean seals** (6
+  `set_option … respectTransparency … false in` removed, 6 `attribute [local implicit_reducible] … in` added, **zero**
+  other `.lean` edits — mechanically verified via `git diff --numstat`: RDN 4/4, TCQI 2/2). `respectTransparency` recounted
+  **−6** by generate.py (437 → 431; strict 798 → 792). No deletion, no terminal-`rfl`.
+
+- **Disposition.** On `debt/g20-build-certifiable` (PR #58), **HELD** (do not merge to main without explicit confirmation).
+  Cumulative genuine L0 carrier reduction since §G20: **+12 (§G34) +3 (§G35) +29 (§G36) +2 (§G37) +10 (§G38) +6 (§G40)
+  = 62** under v4.36. No new upstream ask arises (all 6 carriers seal *locally*; an upstream ask would arise only for a
+  carrier that cannot). The **11 NOT-CLEAN** rows stay as counted debt: the `Eq.mpr`/`eqToHom`/`eqToIso` motive-cast glue
+  and the CFT-local (`tateComplexFunctor`/`tateCohomologyFunctor`/`isoGroupHomology`) + `Function.Injective` carriers are
+  not upstream-named-def seals, and the 5 `CompleteResolutionTateBridge` rows are large multi-carrier (`linearYoneda` +
+  Finsupp/MonoidAlgebra/ConnectData storms) — any of these would be proof-surgery, **greenlight-gated**. **Methodology note
+  for future mining:** the frontier scan must cover *every* dense module; a module that bails (`checked=0`) silently hides
+  a vein — re-scan bailed modules with slicing before declaring a frontier exhausted. See
+  [[implicit-reducible-honest-seam]], [[implicit-reducible-lever-reach]], [[freewin-build-is-arbiter]],
+  [[verify-debt-reduction-before-claiming]].
+
+---
+
 ## H. Decl-scoped `Fintype.ofFinite` — file-wide `attribute [local instance] Fintype.ofFinite` narrowed to the declarations that use it (branch `refactor/decl-scoped-fintype`, HELD for review, 2026-10-13)
 
 A distinct upstream-prep campaign (debt-neutral, so no `roadmap.json` milestone — nothing moved in

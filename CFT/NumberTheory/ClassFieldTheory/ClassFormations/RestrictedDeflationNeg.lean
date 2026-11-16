@@ -1265,7 +1265,7 @@ noncomputable def tateNegCyclesHom (n : ℕ) [NeZero n] :
 
 attribute [implicit_reducible] tateNegCyclesHom
 
-set_option backward.isDefEq.respectTransparency false in
+attribute [local implicit_reducible] HomologicalComplex.iCycles in
 /-- `tateNegCyclesHom` composed with the target cycles-inclusion is the term composite
 `i ≫ restrictionXIso.inv ≫ tateNegTermHom` on the concrete cycles model. -/
 lemma tateNegCyclesHom_iCycles (n : ℕ) [NeZero n] :
@@ -1280,7 +1280,7 @@ lemma tateNegCyclesHom_iCycles (n : ℕ) [NeZero n] :
   simp only [HomologicalComplex.iCycles, ShortComplex.moduleCatCyclesIso_inv_iCycles_assoc]
   rfl
 
-set_option backward.isDefEq.respectTransparency false in
+attribute [local implicit_reducible] HomologicalComplex.iCycles Submodule.subtype in
 /-- **Cocycle preservation for `tateNegTermHom`.**  The degree-`n` term map
 `tateNegTermHom A n`, precomposed with the shape-crossing conversion
 `restrictionXIso.inv`, carries a Tate cocycle `z ∈ ker ((tateComplex A).sc
@@ -1438,7 +1438,7 @@ noncomputable def tateNegCyclesInv (n : ℕ) [NeZero n] :
 
 attribute [implicit_reducible] tateNegCyclesInv
 
-set_option backward.isDefEq.respectTransparency false in
+attribute [local implicit_reducible] HomologicalComplex.iCycles in
 /-- `tateNegCyclesInv` composed with the target cycles-inclusion is the term composite
 `i ≫ tateNegTermInv ≫ restrictionXIso.hom` on the concrete cycles model. -/
 lemma tateNegCyclesInv_iCycles (n : ℕ) [NeZero n] :
@@ -1543,7 +1543,7 @@ lemma tateNegIsoHomology_inv_mkQ (n : ℕ) [NeZero n]
   -- Assemble via the mkQ bridge.
   exact moduleCatHomologyIso_hom_mkQ_of_π _ z w hmain
 
-set_option backward.isDefEq.respectTransparency false in
+attribute [local implicit_reducible] HomologicalComplex.iCycles Submodule.subtype in
 /-- **Cocycle preservation for `restrictionXIso.hom ∘ tateNegTermInv`** (task -2-3-3).
 The inverse term map `tateNegTermInv A n` (= `restrictionLEIso.inv.f n`) followed
 by the shape-crossing degree conversion `restrictionXIso.hom` carries a chains-`n`

@@ -933,7 +933,7 @@ is unaffected, as it only needs the two outer terms of the SES to be acyclic. -/
 -- blueprint.tex foundations:acyclic-resolution
 -- (inner truncation step: projection + single-column kernel)
 
-set_option backward.isDefEq.respectTransparency false in
+attribute [local implicit_reducible] HomologicalComplex.stupidTruncXIso HomologicalComplex.restrictionXIso in
 /-- Differential of a stupid truncation at image degrees: at `i', j'` in the
 image of `e`, `(K.stupidTrunc e).d i' j'` is `K.d i' j'` conjugated by the
 truncation isomorphisms. -/
@@ -1191,7 +1191,7 @@ instance totalFunctor_additive :
   map_add := total_map_add _ _
 
 -- blueprint.tex foundations:acyclic-resolution (truncation-step SES of bicomplexes)
-set_option backward.isDefEq.respectTransparency false in
+attribute [local implicit_reducible] CategoryTheory.NatTrans.mapHomologicalComplex in
 /-- The kernel-inclusion mono followed by the projection is zero: at each outer
 degree `p` the composite lands (after `from_single_hom_ext`) in inner degree
 `N+1`, which the projection kills (`innerTruncProjMap`, `dif_neg`). -/

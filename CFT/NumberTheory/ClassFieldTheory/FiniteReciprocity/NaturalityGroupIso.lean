@@ -166,10 +166,10 @@ transports and the naturality square `tateH0Norm_naturality_groupIso`. -/
 -- blueprint.tex def:finrec-rec (transport of `Cᴳ/N_G C` under a group iso)
 @[implicit_reducible] noncomputable def cokernelNormTransport :
     cokernel (tateH0Norm C₁) ⟶ cokernel (tateH0Norm C₂) :=
-  cokernel.map (f := tateH0Norm C₁) (tateH0Norm C₂)
+  cokernel.map (tateH0Norm C₁) (tateH0Norm C₂)
     (groupHomologyIsoOfCompatiblePair e φ.symm 0).hom
     (groupCohomologyIsoOfCompatiblePair e φ.symm 0).hom
-    (tateH0Norm_naturality_groupIso e φ).symm
+    (tateH0Norm_naturality_groupIso e φ)
 
 omit [DecidableEq G₁] [DecidableEq G₂] in
 /-- **Naturality of the reciprocity projection under a group iso.**  The

@@ -193,7 +193,6 @@ theorem tateTermTopo_continuous_chain_d
       ⇑((tateComplex M).d (-(m + 2 : ℤ)) (-(m + 1 : ℤ))).hom
         = ⇑(groupHomology.inhomogeneousChains.d M m).hom := by
     rw [tateComplex_d_neg, groupHomology.inhomogeneousChains.d_def]
-    rfl
   set eD : ((Fin (m + 1) → (G ⧸ U.toSubgroup)) →₀ M.V) ≃+
       ((Fin (m + 1) → (G ⧸ U.toSubgroup)) → M.V) :=
     Finsupp.addEquivFunOnFinite

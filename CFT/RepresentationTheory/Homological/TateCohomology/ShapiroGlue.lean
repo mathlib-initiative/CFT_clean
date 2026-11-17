@@ -223,8 +223,7 @@ variable (R : Type*) [Ring R] {C : Type*} [Category* C] [Abelian C] [Linear R C]
 -- `ChainComplex.linearYonedaObj` (shape `ComplexShape.up ℕ`) but built from
 -- `isoLeftDerivedObj`, `HomologicalComplex.homologyFunctor` and `homologyUnop` (shape
 -- `(ComplexShape.down ℕ).symm`).
-attribute [local implicit_reducible] Ext ComplexShape.up
-  ComplexShape.down ComplexShape.up' ComplexShape.down'
+attribute [local implicit_reducible] Ext
 
 /-- **`isoExt` naturality in the coefficient, any `R`-linear abelian category.** For a
 projective resolution `P` of `X` and `f : A ⟶ B`, any chain map `φ` equal to the

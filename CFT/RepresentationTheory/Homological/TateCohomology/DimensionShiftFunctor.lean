@@ -45,7 +45,7 @@ variable {C : Type u₁} {D : Type u₂} [Category.{v₁} C] [Category.{v₂} D]
 @[simps, implicit_reducible]
 noncomputable def cokerFunctor {I : C ⥤ C} (α : 𝟭 C ⟶ I) : C ⥤ C where
   obj X := cokernel (α.app X)
-  map {X Y} f := cokernel.map (α.app X) (α.app Y) f (I.map f) (α.naturality f).symm
+  map {X Y} f := cokernel.map (α.app X) (α.app Y) f (I.map f) (α.naturality f)
   map_id X := by ext; simp
   map_comp f g := by ext; simp
 
@@ -72,7 +72,7 @@ noncomputable def cokerFunctorChangeApp (X : C) :
     F.obj (cokernel (α.app X)) ⟶ cokernel (β.app (F.obj X)) :=
   (PreservesCokernel.iso F (α.app X)).hom ≫
     cokernel.map (F.map (α.app X)) (β.app (F.obj X)) (𝟙 _) (θ.app X)
-      (by rw [Category.id_comp]; exact hθ X)
+      (by rw [Category.id_comp]; exact (hθ X).symm)
 
 /-- The defining property of `cokerFunctorChangeApp`: it is induced by `θ` on the
 cokernel projections. -/

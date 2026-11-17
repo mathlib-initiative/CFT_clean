@@ -61,7 +61,7 @@ noncomputable abbrev cokMapN {A B : Rep k G} (φ : A ⟶ B) :
   cokernel.map (normCoinvariantsToInvariants.{u, u} A)
     (normCoinvariantsToInvariants.{u, u} B)
     ((Rep.coinvariantsFunctor k G).map φ) ((Rep.invariantsFunctor k G).map φ)
-    (normCoinvariantsToInvariants_naturality φ).symm
+    (normCoinvariantsToInvariants_naturality φ)
 
 /-- **General-`φ` naturality of `tateZeroCokernelIso`.** For `φ : A ⟶ B` in
 `Rep k G`, the degree-`0` Tate functor map `Ĥ⁰(G,A) ⟶ Ĥ⁰(G,B)`, transported

@@ -346,7 +346,9 @@ theorem corLayerCoeffHomologyTransport_δ_naturality
   exact (Category.assoc _ _ _).symm
 
 open scoped Classical in
-omit [Finite U] [Finite K] in
+-- `[Finite G]` joined the omit list in the master bump: upstream dropped `DecidableEq` from
+-- `groupHomology.indIso`, so the decEq-free `indIso` no longer forces `G`'s finiteness.
+omit [Finite G] [Finite U] [Finite K] in
 /-- **Per-factor δ-square #2 of the coinvariants transport tail: the Shapiro
 `indIso` factor** (square `sqIndIso` of the coinvariants Mackey-side tail
 assembly `homologyMackeyCoinvariantsSide_δ_naturality_tail`).

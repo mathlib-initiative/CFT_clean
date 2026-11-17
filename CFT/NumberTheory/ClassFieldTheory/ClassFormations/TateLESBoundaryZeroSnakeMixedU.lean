@@ -165,7 +165,7 @@ noncomputable def unMixedSnakeHomU (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A �
           (unMixedVert A' A A'' i j hij hexact hmono U)
           (unMixedCoinvProj A A'' j U) (𝟙 _)
           (by rw [Category.comp_id]
-              exact (unMixedCoinvProj_comp_unMixedVert A' A A'' i j hij hexact hmono U).symm)
+              exact unMixedCoinvProj_comp_unMixedVert A' A A'' i j hij hexact hmono U)
   comm₀₁ := by
     dsimp only [normSnakeInputUN, unMixedSnakeInput]
     exact kernel.lift_ι _ _ _
@@ -215,7 +215,7 @@ lemma unMixedSnakeHomU_f₃ (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶ A'')
           (unMixedVert A' A A'' i j hij hexact hmono U)
           (unMixedCoinvProj A A'' j U) (𝟙 _)
           (by rw [Category.comp_id]
-              exact (unMixedCoinvProj_comp_unMixedVert A' A A'' i j hij hexact hmono U).symm) :=
+              exact unMixedCoinvProj_comp_unMixedVert A' A A'' i j hij hexact hmono U) :=
   rfl
 
 /-! ## The raw δ-naturality square -/

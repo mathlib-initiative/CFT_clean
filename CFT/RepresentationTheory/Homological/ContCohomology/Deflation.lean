@@ -6734,7 +6734,7 @@ theorem deflationTateZero_eq_cokernelMap :
         cokernel.map (normCoinvariantsToInvariants.{u, u} A)
           (normCoinvariantsToInvariants.{u, u} (Rep.quotientToInvariants A U)) (h0CoeffNorm A U)
           (ModuleCat.ofHom (invariantsInclToFixed A U))
-          (normCoinvariantsToInvariants_comp_invariantsInclToFixed A U) ≫
+          (normCoinvariantsToInvariants_comp_invariantsInclToFixed A U).symm ≫
         (tateZeroCokernelIso (Rep.quotientToInvariants A U)).hom := by
   have hepi : Epi (tateZeroπ A) :=
     (ModuleCat.epi_iff_surjective _).2 (tateZeroπ_surjective A)

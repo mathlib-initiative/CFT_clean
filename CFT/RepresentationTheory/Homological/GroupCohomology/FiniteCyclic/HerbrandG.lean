@@ -203,8 +203,9 @@ theorem natCard_tateCohomology_zero_eq (A : Rep ℤ G) (σ : G)
   -- The local cokernel identification `coker (tateH0Norm A) ≅ coker N_G`.
   have cokTate : CategoryTheory.Limits.cokernel (TateCohomology.tateH0Norm A) ≅
       CategoryTheory.Limits.cokernel (TateCohomology.normCoinvariantsToInvariants A) :=
-    CategoryTheory.Limits.cokernelEpiComp (groupHomology.H0Iso A).hom
-        (TateCohomology.normCoinvariantsToInvariants A ≫ (groupCohomology.H0Iso A).inv) ≪≫
+    CategoryTheory.Limits.cokernelEpiComp
+        (TateCohomology.normCoinvariantsToInvariants A ≫ (groupCohomology.H0Iso A).inv)
+        (groupHomology.H0Iso A).hom ≪≫
       CategoryTheory.Limits.cokernel.mapIso _
         (TateCohomology.normCoinvariantsToInvariants A) (Iso.refl _)
         (groupCohomology.H0Iso A)

@@ -230,7 +230,6 @@ theorem deflZeroCyclesEquivIso_mem_normSubmodule (M : OpenNormalSubgroup G)
   -- [BUMP A.1] `rw [LinearEquiv.symm_apply_apply]` no longer matches through the `S.X₂` carrier;
   -- instantiate with the element.
   rw [(groupCohomology.cochainsIso₀ B).toLinearEquiv.symm_apply_apply (z : S.X₂)]
-  exact Iff.rfl
 
 omit [TotallyDisconnectedSpace G] [Module.Finite ℤ A] in
 /-- **Boundary preservation** (`dual-3-2-2-2-2-3-1-1-1`, item 3 of the parent).

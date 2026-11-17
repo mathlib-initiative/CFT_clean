@@ -291,8 +291,7 @@ lemma iCycles_comp_tateComplexIsoLinearYoneda_hom_f_zero (A : Rep k G) :
   rw [invariantTrivialHom_hom_apply, one_smul]
 
 attribute [local implicit_reducible]
-  ChainComplex.linearYonedaObj CochainComplex.ConnectData.cochainComplex
-  CochainComplex.ConnectData.X tateComplexFunctor tateCohomologyFunctor
+  ChainComplex.linearYonedaObj tateComplexFunctor tateCohomologyFunctor
   groupCohomology.cochainsFunctor CategoryTheory.linearYoneda in
 /-- **Degree-`0` comparison bridge = norm-quotient / invariants identification**
 (`cup:tate` (ii)).  In degree `0` the comparison bridge

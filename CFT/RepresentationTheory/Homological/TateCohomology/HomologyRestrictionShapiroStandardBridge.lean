@@ -87,7 +87,6 @@ noncomputable abbrev completeStandardRestrictedComparisonMapDegOne :
 
 omit [DecidableEq ↥K] in
 open scoped Classical in
-attribute [local implicit_reducible] HomologicalComplex.single in
 omit [Finite G] [Finite ↥K] in
 /-- **Degree-1 restricted-complete-standard vs intrinsic-standard agreement on
 `H₁(K, C)` (categorical form).**

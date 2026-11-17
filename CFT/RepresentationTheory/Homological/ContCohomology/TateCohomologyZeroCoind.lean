@@ -502,10 +502,10 @@ omit [Finite ↥H] in
 -- two shapes agree only at `default` (`ComplexShape.symm`/`down`/`up`).  The proof itself needs
 -- no `CFT.*` definition to unfold (annotation `…::standardHomEval_transported_zero_eq_…`).
 attribute [local implicit_reducible]
-  ComplexShape.down' ComplexShape.up' ComplexShape.down ComplexShape.up LinearEquiv.toModuleIso
-  CategoryTheory.NatIso.mapHomologicalComplex CategoryTheory.NatTrans.mapHomologicalComplex
-  CategoryTheory.Linear.leftComp HomologicalComplex.comp CategoryTheory.linearYoneda
-  classifyingSpaceUniversalCover Rep.standardComplex Action.ofMulAction in
+  LinearEquiv.toModuleIso CategoryTheory.NatIso.mapHomologicalComplex
+  CategoryTheory.NatTrans.mapHomologicalComplex CategoryTheory.Linear.leftComp
+  HomologicalComplex.comp CategoryTheory.linearYoneda classifyingSpaceUniversalCover
+  Rep.standardComplex Action.ofMulAction in
 /-- **Evaluation-at-`1` identity for the transported comparison lift (degree-`0`).**
 The transported comparison lift `Ξ = (resCoindHomIso B).hom ≫ barCmpTransported`,
 read through the degree-`0` evaluation isos `standardHomEvalZeroIso`, is the
@@ -563,8 +563,6 @@ theorem standardHomEval_transported_zero_eq_shEval1Underlying :
     ((standardHomEvalZeroIso_hom_apply_single _ φ).symm.trans
       (Iso.inv_hom_id_apply (standardHomEvalZeroIso _) b))
 
-attribute [local implicit_reducible]
-  ComplexShape.down ComplexShape.down' ComplexShape.up ComplexShape.up' in
 /-- **Degree-0 short-complex crux (`τ₂` form).**  The transported comparison lift
 `Ξ = (resCoindHomIso B).hom ≫ barCmpTransported`, induced on the degree-`0` norm
 short complexes through the two evaluation isos `completeStandardHomScZeroIso`,
@@ -617,8 +615,6 @@ theorem tateCohomologyZeroIsoCompleteStandardHom_inv_eq
 -- `Category.assoc` rewrite of `KEY'` and the `homologyMap_comp` rewrite of `hLHS`).  It is
 -- elaboration-only: seamcheck finds no seam in the finished proof term (entry
 -- `…::barCmpLift_transported_zero_eq_shEval1` in dashboard/annotations.json, with the error).
-attribute [local implicit_reducible]
-  ComplexShape.down ComplexShape.down' ComplexShape.up ComplexShape.up' in
 /-- **Invariants-level identification of the barCmpLift-transported degree-0 map.**
 The explicit identity-covering comparison lift `barCmpLift H`, transported by
 `Hom_H(-, B)` to the restricted/standard Hom-complexes and read off at degree `0`

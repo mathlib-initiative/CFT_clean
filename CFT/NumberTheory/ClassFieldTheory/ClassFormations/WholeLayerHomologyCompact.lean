@@ -374,7 +374,6 @@ theorem wholeLayerTermTopology_continuous_chain_d (m : ℕ) :
         = ⇑(groupHomology.inhomogeneousChains.d
             (Rep.quotientToInvariants A U.toSubgroup) m).hom := by
     rw [tateComplex_d_neg, groupHomology.inhomogeneousChains.d_def]
-    rfl
   set eD : ((Fin (m + 1) → (G ⧸ U.toSubgroup)) →₀ (↥(Rep.quotientToInvariants A U.toSubgroup))) ≃+
       ((Fin (m + 1) → (G ⧸ U.toSubgroup)) → (↥(Rep.quotientToInvariants A U.toSubgroup))) :=
     Finsupp.addEquivFunOnFinite with hEDdef

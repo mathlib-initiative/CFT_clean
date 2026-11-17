@@ -49,8 +49,6 @@ Deliverables B (Tate) + C (Tate) + final bundle of
 -- automatically from the [Finite] binders below at the tier boundary.
 -- `tateComplex` is assembled with `CochainComplex.ConnectData`; unfolding it at implicit
 -- transparency lets its `Int.negSucc`-indexed differentials meet the chain-level ones.
-attribute [local implicit_reducible] CochainComplex.ConnectData.cochainComplex
-  CochainComplex.ConnectData.X
 
 open CategoryTheory CategoryTheory.Limits groupCohomology groupHomology
 

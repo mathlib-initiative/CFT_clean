@@ -486,7 +486,7 @@ noncomputable def restrictedNormSnakeQ_e_cok'
       (invDeflHom D.shortExactV (quotOfQuot V.toSubgroup U.toSubgroup)
         hSEQ)
       (coinvDeflHom_comp_normVert D.shortExactV (quotOfQuot V.toSubgroup U.toSubgroup)
-        hSEQ).symm).symm
+        hSEQ)).symm
 
 end RestrictedNormSnakeCokerLeg'
 
@@ -566,7 +566,7 @@ noncomputable def restrictedNormCokerBridge'
           ((G ⧸ V.toSubgroup) ⧸ quotOfQuot V.toSubgroup U.toSubgroup)).map
         (restrictedInvCoeffNormLE h D.SV₁ D.SU₁ D.hV₁ D.hU₁ D.hcompat₁))
       (normCoinvariantsToInvariants_naturality
-        (restrictedInvCoeffNormLE h D.SV₁ D.SU₁ D.hV₁ D.hU₁ D.hcompat₁)).symm
+        (restrictedInvCoeffNormLE h D.SV₁ D.SU₁ D.hV₁ D.hU₁ D.hcompat₁))
     ≫ (restrictedNormCokerConjIso h D.SU₁ D.hU₁).hom
 
 /-- **The functor-image-domain BRIDGE cokernel morphism** (primed analogue of
@@ -614,7 +614,7 @@ noncomputable def restrictedNormCokerBridge_a'
             = (Rep.subrepresentation (Rep.quotientToInvariants A₁ V.toSubgroup)
                 D.SV₁ D.hV₁).quotientToInvariants
                 (quotOfQuot V.toSubgroup U.toSubgroup))
-          ≫ restrictedInvCoeffNormLE h D.SV₁ D.SU₁ D.hV₁ D.hU₁ D.hcompat₁)).symm
+          ≫ restrictedInvCoeffNormLE h D.SV₁ D.SU₁ D.hV₁ D.hU₁ D.hcompat₁))
     ≫ (restrictedNormCokerConjIso h D.SU₁ D.hU₁).hom
 
 /-- **The BRIDGE kernel morphism** `kernel N_{(subrep_V₃)^Q} ⟶ kernel N_{subrep_U₃}`
@@ -738,7 +738,7 @@ noncomputable def restrictedNormCokerLegTransport' (D : CompatibleRestrictedSES'
         (quotOfQuot V.toSubgroup U.toSubgroup)))
       (normCoinvariantsToInvariants_comp_invariantsInclToFixed
         (Rep.subrepresentation (Rep.quotientToInvariants A₁ V.toSubgroup) D.SV₁ D.hV₁)
-        (quotOfQuot V.toSubgroup U.toSubgroup))
+        (quotOfQuot V.toSubgroup U.toSubgroup)).symm
     ≫ restrictedNormCokerBridge' D
 
 /-- **The functor-image-form transported cokernel leg** (task …-3-3-1-2-3).
@@ -774,7 +774,7 @@ noncomputable def restrictedNormCokerLegTransport_a' (D : CompatibleRestrictedSE
         (quotOfQuot V.toSubgroup U.toSubgroup)))
       (normCoinvariantsToInvariants_comp_invariantsInclToFixed (Rep.subrepresentation
           (Rep.quotientToInvariants A₁ V.toSubgroup) D.SV₁ D.hV₁)
-        (quotOfQuot V.toSubgroup U.toSubgroup))
+        (quotOfQuot V.toSubgroup U.toSubgroup)).symm
     ≫ restrictedNormCokerBridge_a' D
 
 /-- The functor-image-form leg `restrictedNormCokerLegTransport_a'` is the SAME

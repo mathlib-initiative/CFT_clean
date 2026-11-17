@@ -613,9 +613,7 @@ theorem resCoindYonedaIso_coindRelabelIso_relabelComponent (P : Rep k G₂) (Q :
   rfl
 
 attribute [local instance] Fintype.ofFinite in
-attribute [local implicit_reducible]
-  ComplexShape.down ComplexShape.down' ComplexShape.up ComplexShape.up' CategoryTheory.linearYoneda
-  in
+attribute [local implicit_reducible] CategoryTheory.linearYoneda in
 /-- **First-factor chain square of the coind Tate/restricted-Hom bridge under
 group relabeling.**  The group-relabel Tate chain iso induced by the compatible
 pair `(e, coindRelabelIso e φ H₂)` intertwines, through the coinduced
@@ -735,13 +733,11 @@ theorem restrictedHomComplexRelabelIso_factor [DecidableEq G₁] [DecidableEq G�
 -- (`Subgroup.instFintypeSubtypeMemOfDecidablePred`), else `tateComplex (Rep.res H₂.subtype B)`
 -- synthesizes two non-defeq (data) Fintype terms across the transport splice. Section-scoped.
 section
-attribute [local instance 10000] Fintype.ofFinite in
-attribute [local implicit_reducible]
-  ComplexShape.down ComplexShape.down' ComplexShape.up ComplexShape.up' in
 -- The many cross-shape (`up ℤ` / `(down ℤ).symm`) defeq checks in the three-factor
 -- transport splice are expensive; raise the heartbeat limit for this assembly.
 set_option maxHeartbeats 400000 in
 -- large cross-shape defeq checks across the three-factor transport splice
+attribute [local instance 10000] Fintype.ofFinite in
 /-- **Group-relabel naturality of the Tate-Shapiro / resolution-independence
 bridge `tateCohomologyCoindIso`.**  The homology-level content underlying
 `tateCohomologyIsoOfCompatiblePair_bridge`: the coinduced-complex-level

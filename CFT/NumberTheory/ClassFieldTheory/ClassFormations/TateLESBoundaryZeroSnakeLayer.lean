@@ -734,7 +734,7 @@ noncomputable def unSnakeTargetTransition (A' A A'' : Rep k G) (i : A' ⟶ A) (j
     (by
       rw [Category.comp_id, ← ModuleCat.ofHom_comp]
       refine congrArg ModuleCat.ofHom (LinearMap.ext fun x => ?_)
-      exact (unResidualNorm_unResidualTransition A' A A'' i j hij hexact hmono h x).symm)
+      exact (unResidualNorm_unResidualTransition A' A A'' i j hij hexact hmono h x))
 
 /-! ## The level-transition morphism of the two terminal norm snake inputs (`V ≤ U`)
 
@@ -858,7 +858,7 @@ noncomputable def unSnakeInputTransition (A' A A'' : Rep k G) (i : A' ⟶ A) (j 
           (unSurjColumnForget₂Transition A A'' j h) (𝟙 _)
           (by rw [Category.comp_id]
               exact (unSurjColumnForget₂Transition_comp_normVertUN
-                A' A A'' i j hij hexact hmono h).symm)
+                A' A A'' i j hij hexact hmono h))
   comm₀₁ := by
     dsimp only [normSnakeInputUN]
     exact kernel.lift_ι _ _ _
@@ -927,7 +927,7 @@ theorem unSnakeInputTransition_f₃_τ₁ (A' A A'' : Rep k G) (i : A' ⟶ A) (j
       (unSurjColumnForget₂Transition A A'' j h) (𝟙 _)
       (by rw [Category.comp_id]
           exact (unSurjColumnForget₂Transition_comp_normVertUN
-            A' A A'' i j hij hexact hmono h).symm)
+            A' A A'' i j hij hexact hmono h))
   rw [← Category.assoc, e_cok, Category.assoc, Iso.hom_inv_id, Category.comp_id]
 
 /-! ## The cross-level naturality square of the terminal snake connecting map -/

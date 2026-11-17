@@ -12,7 +12,7 @@ maxSynthPendingDepth = 3
 [[require]]
 name = "mathlib"
 scope = "leanprover-community"
-rev = "0bc832dfa228bafe8cac2f81ad11b79c210aad1f" # master HEAD 2026-11-16 (v4.36.0; includes #44011 + #45277 homology implicit_reducible)
+rev = "1b009c293393414af1f12aee6defaf6768e335ba" # master HEAD 2026-11-17 (v4.36.0; NOW includes #45277 @fc6d5b3689 Algebra/Homology set_option removal + #46115 CategoryTheory/Triangulated set_option removal + #46107 HasProducts-as-class). Prev pin 0bc832 (2026-11-16) did NOT actually contain #45277 despite its comment.
 
 [[require]]
 name = "aftk"

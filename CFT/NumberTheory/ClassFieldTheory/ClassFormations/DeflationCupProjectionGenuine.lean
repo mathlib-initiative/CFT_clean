@@ -86,15 +86,7 @@ open TateCohomology TateCohomology ClassFieldTheory ContinuousCohomology groupCo
 
 namespace ClassFieldTheory
 
--- Single canonical enumeration for every `Fintype` demand in this file (Mathlib's
--- `tateCohomology` needs `Fintype` where the binders are `[Finite _]`). The source carried a
--- file-level `attribute [local instance] Fintype.ofFinite`, which the port standard (rule 1)
--- forbids; a named `local instance` is `instanceReducible`, so it unfolds at `.implicit`
--- transparency (TechDebt.md Part II §21, "Replacing `attribute [local instance]
--- Fintype.ofFinite`").
-noncomputable local instance instFintypeOfFiniteDeflationCupProjectionGenuine
-    (α : Type*) [Finite α] : Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 variable {Γ' Γ : Type} [Group Γ'] [Group Γ] [Finite Γ'] [Finite Γ]
   [DecidableEq Γ'] [DecidableEq Γ]

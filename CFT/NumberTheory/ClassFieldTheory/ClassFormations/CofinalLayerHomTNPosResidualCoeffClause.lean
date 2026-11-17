@@ -67,10 +67,7 @@ open ContinuousCohomology (IsFixedBy)
 
 /-- Mathlib's `tateCohomology` needs `Fintype`; the binders here are `[Finite _]`. Replaces
 port-source's file-level `Fintype.ofFinite` local instance (rule 1). -/
-noncomputable local instance instFintypeOfFiniteResidualCoeffClause
-    (α : Type*) [Finite α] :
-    Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 variable {G : Type}
   [Group G] [TopologicalSpace G] [IsTopologicalGroup G]

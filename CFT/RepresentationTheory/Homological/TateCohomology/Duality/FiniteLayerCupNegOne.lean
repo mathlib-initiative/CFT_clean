@@ -77,12 +77,7 @@ open groupCohomology
 
 namespace TateCohomology
 
--- Enumerations from `[Finite _]` (the source carried a file-level `attribute [local instance]
--- Fintype.ofFinite`, forbidden by rule 1; a named local instance is `instanceReducible`, so
--- statements stay defeq-interchangeable with the `Fintype.ofFinite _` spelling; TechDebt.md §21).
-noncomputable local instance instFintypeOfFiniteFiniteLayerCupNegOne (α : Type*)
-    [Finite α] : Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 variable {G : Type}
   [Group G] [TopologicalSpace G] [IsTopologicalGroup G]

@@ -98,9 +98,7 @@ section CPMapIso
 
 /-- Canonical `Fintype` enumeration of a `Finite` group, for the Tate complexes of
 `tateCP_mapIso_inv_comp_refl_inv` (whose statement binds `[Finite H₁] [Finite H₂]`). -/
-noncomputable local instance instFintypeOfFiniteHfixCFreeReconcile (α : Type*)
-    [Finite α] : Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 /-- **`mapIso(P).inv ≫ CP(e, refl).inv = CP(e, P).inv`.**  Coefficient naturality of the
 compatible-pair Tate iso at `g = 𝟙 B`, `fₐ = P.hom`: `CP(e, P) = CP(e, refl) ≪≫ mapIso P`.

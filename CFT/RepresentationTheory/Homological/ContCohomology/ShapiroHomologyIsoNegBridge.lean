@@ -66,9 +66,7 @@ universe u
 
 /-- The `Fintype` enumerations Tate cohomology needs are supplied by `Fintype.ofFinite` (the named
 replacement of a file-level `attribute [local instance] Fintype.ofFinite`). -/
-noncomputable local instance instFintypeOfFiniteShapiroHomologyIsoNegBridge
-    (α : Type*) [Finite α] : Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 variable {k G : Type u} [CommRing k] [Group G] [Finite G] (A : Rep k G)
   (K : Subgroup G) [Finite ↥K]

@@ -75,9 +75,7 @@ universe u
 /-- `Fintype` from `Finite`, local to this module: Mathlib's `tateComplexFunctor` needs an
 enumeration of the finite group the statement carries as `[Finite F]` (replaces `port-source`'s
 file-level `attribute [local instance] Fintype.ofFinite`, which the port standard forbids). -/
-noncomputable local instance instFintypeOfFiniteTateDeltaLayerContinuity (α : Type*) [Finite α] :
-    Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 variable {k : Type u} [CommRing k]
 

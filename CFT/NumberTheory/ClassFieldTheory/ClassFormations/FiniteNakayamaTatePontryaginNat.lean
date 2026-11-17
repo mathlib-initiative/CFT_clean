@@ -67,13 +67,7 @@ open TateCohomology TateCohomology ClassFieldTheory ContinuousCohomology
 
 namespace ClassFieldTheory
 
--- `Fintype` out of `[Finite]` (`tateCohomology`): `port-source` carried a file-level
--- `attribute [local instance] Fintype.ofFinite`, which the port standard (rule 1) forbids. A
--- named `local instance` is `instanceReducible`, so the statements stay defeq-interchangeable
--- with the `Fintype.ofFinite _` spelling of the neighbouring modules.
-noncomputable local instance instFintypeOfFiniteFiniteNakayamaTatePontryaginNat
-    (α : Type*) [Finite α] : Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 universe u
 

@@ -329,14 +329,7 @@ norm `N_{G/U}` and with the augmentation generators `σ·a - a`. -/
 
 section NormNaturality
 
--- `Fintype` out of `[Finite]` for the norm: the source carried a file-level
--- `attribute [local instance] Fintype.ofFinite`, which the port standard (rule 1) forbids.
--- A named `local instance`, scoped to this one statement, is `instanceReducible`, so it unfolds
--- at `.implicit` transparency and the statement stays defeq-interchangeable with the
--- `Fintype.ofFinite _` / `fintypeQuotient` instances consumers supply.
-noncomputable local instance instFintypeOfFiniteUniversalNormColumns (α : Type*) [Finite α] :
-    Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 /-- **Norm naturality.** A morphism of representations of a *finite* group
 commutes with the norm `N = ∑_g ρ g`, since it commutes with each `ρ g`. -/

@@ -54,9 +54,7 @@ namespace ClassFieldTheory
 
 /-- Mathlib's `tateCohomology` needs `Fintype`; the binders here are `[Finite _]`. Replaces
 port-source's file-level `attribute [local instance] Fintype.ofFinite` (rule 1). -/
-noncomputable local instance instFintypeOfFiniteDeflationCupProjectionGenuineDecoupledBase
-    (α : Type*) [Finite α] : Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 variable {Γ' Γ : Type} [Group Γ'] [Group Γ] [Finite Γ'] [Finite Γ]
   [DecidableEq Γ'] [DecidableEq Γ]

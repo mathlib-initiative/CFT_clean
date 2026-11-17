@@ -41,9 +41,7 @@ namespace TateCohomology
 /-- Module-local `Fintype` from `Finite` (replaces the source's blanket
 `attribute [local instance] Fintype.ofFinite`, which PORT_STANDARD.md rule 1 forbids;
 same idiom as `CFT/Duality/DeflationLayerPreservation.lean`). -/
-noncomputable local instance instFintypeOfFiniteDeflationZeroCyclesMap (α : Type*)
-    [Finite α] : Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 universe u
 

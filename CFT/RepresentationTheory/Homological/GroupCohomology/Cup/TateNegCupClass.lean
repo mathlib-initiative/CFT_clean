@@ -49,14 +49,7 @@ universe u
 
 variable {k G : Type u} [CommRing k] [Group G] [Finite G]
 
--- PORT (PORT_STANDARD.md rule 1): `port-source` carried a file-level
--- `attribute [local instance] Fintype.ofFinite`; Mathlib's root `tateCohomology` and
--- `TateCohomology.δ` (which replace the retired `TateCohomology` aliases) take `[Fintype _]`.
--- A named, private `local instance` supplies the same `Fintype.ofFinite` datum (idiom of
--- `CFT/Cup/TateExplicit.lean`, `CFT/Cup/HomogNormalization.lean`).
-noncomputable local instance instFintypeOfFiniteTateNegCupClass (α : Type*) [Finite α] :
-    Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 /- **(REMOVED — unfaithful comparison) `tateNegCupCochain_q0_class_eq_PhiPsi_q1`.**
 This theorem asserted that the raw-`y` `q = 0` cup cochain

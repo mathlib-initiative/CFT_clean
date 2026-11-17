@@ -75,9 +75,7 @@ universe u
 
 /-- `Fintype` from `Finite`, local to this module: the norm maps `ρ.norm` in the statements
 need an enumeration of the finite (quotient) groups they carry as `[Finite _]`. -/
-noncomputable local instance instFintypeOfFiniteRestrictedNormCycleLiftSurj (α : Type*)
-    [Finite α] : Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 /-! ### The honest `Θ⁰`-endpoint datum -/
 

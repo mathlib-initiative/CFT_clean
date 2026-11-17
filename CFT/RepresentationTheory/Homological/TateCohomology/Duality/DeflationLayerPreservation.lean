@@ -37,13 +37,7 @@ namespace TateCohomology
 
 universe u
 
--- `Fintype` out of `[Finite]`: the source carried a file-level
--- `attribute [local instance] Fintype.ofFinite`, which the port standard (rule 1) forbids; same
--- named-`local instance` idiom as `CFT/Duality/FiniteLayerCompact.lean` (instance-reducible, so
--- the statements stay defeq-interchangeable with the `Fintype.ofFinite _` spelling).
-noncomputable local instance instFintypeOfFiniteDeflationLayerPreservation (α : Type*)
-    [Finite α] : Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 /-- **Successor-index normalisation for the Tate differential kernel.**  Since
 `sc.g = d i (next i)` (defeq), and the chain-map commutation lemmas are stated at

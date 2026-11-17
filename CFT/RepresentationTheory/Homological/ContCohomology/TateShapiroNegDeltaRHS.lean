@@ -63,15 +63,7 @@ universe u
 
 variable {k G : Type u} [CommRing k] [Group G] [Finite G]
 
--- `Fintype` out of `[Finite]`: the source carried a file-level
--- `attribute [local instance] Fintype.ofFinite`, which the port standard (rule 1) forbids.
--- A named `local instance` is `instanceReducible`, so it unfolds at `.implicit` transparency and
--- the statements below stay defeq-interchangeable with the `Fintype.ofFinite _` spelling used by
--- the neighbouring modules.
-noncomputable local instance
-    instFintypeOfFiniteLocal_RepresentationTheory_Homological_ContCohomology_TateShapiroNegDeltaRHS
-    (α : Type*) [Finite α] : Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 /-- The `TateCohomology.tateSh` wrapper spelled out: `tateSh H B n` *is*
 `tateCohomologyCoindIso B n` (`CFT/Foundations/Shapiro.lean`).  This is the API lemma the

@@ -99,13 +99,7 @@ The proofs (deferred to the `triviality-6-*` children) reuse:
 
 open CategoryTheory MonoidalCategory Limits
 
--- p15-finite-refactor-4: enumerations obtained from `[Finite _]` via the
--- proof-irrelevant `Fintype.ofFinite` local instance (Route-P idiom).
--- A named `local instance` is `instanceReducible`, so it unfolds at `.implicit` transparency and
--- the statements below stay defeq-interchangeable with the `Fintype.ofFinite _` spelling used by
--- the neighbouring modules (same idiom as `CFT/Triviality/Criterion.lean`).
-noncomputable local instance instFintypeOfFiniteHomTensor (α : Type*) [Finite α] : Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 namespace groupCohomology
 

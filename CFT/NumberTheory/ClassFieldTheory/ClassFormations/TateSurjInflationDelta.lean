@@ -60,13 +60,7 @@ namespace ClassFieldTheory
 
 universe u
 
--- `Fintype` out of `[Finite]` (`tateCohomology`, `TateCohomology.δ`): `port-source` carried a
--- file-level `attribute [local instance] Fintype.ofFinite`, which the port standard (rule 1)
--- forbids. A named local instance is `instanceReducible`, so statements stay defeq-interchangeable
--- with the `Fintype.ofFinite _` spelling of the neighbouring modules.
-noncomputable local instance instFintypeOfFiniteTateSurjInflationDelta
-    (α : Type*) [Finite α] : Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 -- Route P (p15-finite-refactor-8-1): Fintype hypothesis binders generalized to
 -- [Finite _]; enumerations needed by definition bodies / Mathlib APIs are supplied

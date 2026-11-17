@@ -77,9 +77,7 @@ universe u
 /-- Enumerations of the finite coset types (and the fibers of `corLayerRefine`) are supplied by
 `Fintype.ofFinite` (the named replacement of a file-level
 `attribute [local instance] Fintype.ofFinite`, matching `DoubleCosetMatching.lean`). -/
-noncomputable local instance instFintypeOfFiniteTateDeflationRestrictionFinite
-    (α : Type*) [Finite α] : Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 /-- **The inverse of a compatible-pair homology isomorphism as a `groupHomology.map`.**
 For a group isomorphism `e : H₁ ≃* H₂` and a compatible coefficient isomorphism

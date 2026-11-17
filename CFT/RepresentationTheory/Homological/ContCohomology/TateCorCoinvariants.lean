@@ -74,14 +74,7 @@ namespace ContinuousCohomology
 
 universe u
 
--- Route P (p15-finite-refactor-6-3): hypothesis binders [Fintype _] -> [Finite _];
--- enumerations are supplied locally via `Fintype.ofFinite` (Route-P idiom). The source carried a
--- file-level `attribute [local instance] Fintype.ofFinite`, which the port standard (rule 1)
--- forbids; a named `local instance` is `instanceReducible`, so it unfolds at `.implicit`
--- transparency (same idiom as `CFT/ProfiniteCohomology/Deflation.lean`).
-noncomputable local instance instFintypeOfFiniteTateCorCoinv (α : Type*) [Finite α] :
-    Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 variable {k Q : Type u} [CommRing k] [Group Q] [Finite Q]
   (B : Rep k Q) (K N : Subgroup Q) [N.Normal]

@@ -65,9 +65,7 @@ universe u
 
 /-- `Fintype` from `Finite`, local to this module: the presentation isos and finite sums
 need an enumeration of the finite (quotient) groups the statements carry as `[Finite _]`. -/
-noncomputable local instance instFintypeOfFiniteFlexibilityLayerCompact (α : Type*) [Finite α] :
-    Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 variable {k G : Type u} [CommRing k] [Group G] [TopologicalSpace G]
   [IsTopologicalGroup G] [CompactSpace G]
@@ -157,7 +155,7 @@ Mirrors `termTopology` in `FiniteLayerCompact.lean` with factor topology
   -- The `Fintype` behind the generic topology is pinned to the section's `[Finite (G ⧸ U)]`
   -- (instead of the one found through the topology of `G`), so that `flexTermTopology` keeps
   -- that binder exactly as before it became an instance of `tateComplex.termTopology`.
-  @tateComplex.termTopology _ _ _ _ (@instFintypeOfFiniteFlexibilityLayerCompact _ hQ) _
+  @tateComplex.termTopology _ _ _ _ (@Fintype.ofFinite _ hQ) _
     (flexCoeffTopology hlc F U)
 
 /-- Each flexibility Tate term is compact for `flexTermTopology`: a product of

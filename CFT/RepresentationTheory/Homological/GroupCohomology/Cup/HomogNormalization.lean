@@ -56,14 +56,7 @@ open CategoryTheory MonoidalCategory TensorProduct
 
 namespace groupCohomology
 
--- PORT (PORT_STANDARD.md rule 1): the source enabled this enumeration with a file-level
--- `attribute [local instance] Fintype.ofFinite`, which the port standard forbids.  The same
--- `Fintype.ofFinite` datum is declared as a named `local instance` instead (scoped to this
--- file, no downstream leak), the idiom of `CFT/Cup/TateExplicit.lean` and
--- `CFT/Cup/TateExplicitHomog.lean`.
-noncomputable local instance instFintypeOfFiniteHomogNorm (α : Type*) [Finite α] :
-    Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 universe u
 

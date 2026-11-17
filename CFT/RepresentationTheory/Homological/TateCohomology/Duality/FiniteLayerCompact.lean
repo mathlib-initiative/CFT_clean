@@ -50,14 +50,7 @@ open CategoryTheory ContinuousCohomology
 
 namespace TateCohomology
 
--- `Fintype` out of `[Finite]`: the source carried a file-level
--- `attribute [local instance] Fintype.ofFinite`, which the port standard (rule 1) forbids.
--- A named `local instance` is `instanceReducible`, so it unfolds at `.implicit` transparency and
--- the statements below stay defeq-interchangeable with the `Fintype.ofFinite _` spelling used by
--- the neighbouring modules (same idiom as `CFT/Triviality/PElementary.lean`).
-noncomputable local instance instFintypeOfFiniteFiniteLayerCompact (α : Type*) [Finite α] :
-    Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 universe u
 
@@ -163,7 +156,7 @@ blueprint.tex ~8218–8235). Every term of `tateComplex M`, with
   -- The `Fintype` behind the generic topology is pinned to the section's `[Finite (G ⧸ U)]`
   -- (instead of the one found through the topology of `G`), so that `termTopology` keeps that
   -- binder exactly as before it became an instance of `tateComplex.termTopology`.
-  @tateComplex.termTopology _ _ _ _ (@instFintypeOfFiniteFiniteLayerCompact _ hQ) _
+  @tateComplex.termTopology _ _ _ _ (@Fintype.ofFinite _ hQ) _
     (coeffTopology A C hlc U)
 
 omit [TotallyDisconnectedSpace G] [Module.Finite ℤ A] in

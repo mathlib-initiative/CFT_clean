@@ -44,14 +44,7 @@ open TateCohomology
 variable {k G : Type u} [CommRing k] [Group G] [Finite G]
 variable {T : ShortComplex (Rep k G)}
 
--- `Fintype` out of `[Finite]`: the source carried a file-level
--- `attribute [local instance] Fintype.ofFinite`, which the port standard (rule 1) forbids.
--- A named `local instance` is `instanceReducible`, so it unfolds at `.implicit` transparency and
--- the statements below stay defeq-interchangeable with the `Fintype.ofFinite _` spelling used by
--- the neighbouring modules (same idiom as `CFT/ProfiniteCohomology/TateNormSnakeInputHom.lean`).
-noncomputable local instance instFintypeOfFiniteTateDeltaNegOneSeam (α : Type*)
-    [Finite α] : Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 /-- The snake connecting map of the `(-1,0)` Tate snake input is the Tate connecting map
 `TateCohomology.δ hT (-1)` (definitional API lemma: Mathlib's `ShortExact.δ` is the plain `def`

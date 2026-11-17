@@ -79,15 +79,7 @@ open scoped groupCohomology
 
 namespace groupCohomology
 
--- Finite refactor (p15-finite-refactor-1-1-1, FACT-1): enumerations obtained from `[Finite _]`
--- via the proof-irrelevant `Fintype.ofFinite`.  The source carried a file-level
--- `attribute [local instance] Fintype.ofFinite`, which the port standard (rule 1) forbids; a named
--- `local instance` is `instanceReducible`, so it unfolds at `.implicit` transparency and the
--- statements stay defeq-interchangeable with the `Fintype.ofFinite _` spelling of the neighbouring
--- modules (same idiom as `CFT/Triviality/FreeResolution.lean`).
-noncomputable local instance instFintypeOfFiniteFunctorialTate (α : Type*) [Finite α] :
-    Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 open TateCohomology
 

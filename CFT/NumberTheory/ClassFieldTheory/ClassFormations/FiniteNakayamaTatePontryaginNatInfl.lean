@@ -49,13 +49,7 @@ open TateCohomology TateCohomology ClassFieldTheory ContinuousCohomology
 
 namespace ClassFieldTheory
 
--- Finite refactor (p15-finite-refactor-1-1-1, FACT-1): uniform Fintype.ofFinite
--- A named private local instance replaces port-source's file-level
--- `attribute [local instance] Fintype.ofFinite` (PORT_STANDARD rule 1).
-noncomputable local instance instFintypeOfFiniteFiniteNakayamaTatePontryaginNatInfl
-    (α : Type*) [Finite α] :
-    Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 universe u
 

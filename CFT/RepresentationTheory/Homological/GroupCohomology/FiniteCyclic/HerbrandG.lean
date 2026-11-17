@@ -51,9 +51,7 @@ open TateCohomology
 /-- `Fintype` from `Finite`, module-local: Mathlib's Tate API and the finite sums `∑ g : G` bind
 `[Fintype G]` while this module works with `[Finite G]` (replaces a file-level
 `attribute [local instance]`). -/
-noncomputable local instance instFintypeOfFiniteCyclicHerbrandG (α : Type*) [Finite α] :
-    Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 variable {G : Type} [CommGroup G] [Finite G]
 

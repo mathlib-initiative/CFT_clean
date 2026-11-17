@@ -90,10 +90,7 @@ namespace ClassFieldTheory
 /-- `Fintype` from `Finite`, as `port-source`'s file-level `attribute [local instance]
 Fintype.ofFinite` did (the port standard forbids file-level attributes). Same idiom as
 `RestrictedDeflationTransition.lean`. -/
-noncomputable local instance instFintypeOfFiniteRestrictedDeflationTateZeroLE (α : Type*)
-    [Finite α] :
-    Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 universe u
 

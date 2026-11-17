@@ -57,12 +57,7 @@ open TateCohomology TateCohomology ClassFieldTheory ContinuousCohomology groupCo
 
 namespace ClassFieldTheory
 
--- A named private local instance replaces port-source's file-level
--- `attribute [local instance] Fintype.ofFinite` (PORT_STANDARD rule 1): Mathlib's
--- `tateCohomology` needs `Fintype` where the module's binders carry `[Finite _]`.
-noncomputable local instance instFintypeOfFiniteDCPNakayama (α : Type*) [Finite α] :
-    Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 
 variable {Γ' Γ : Type} [Group Γ'] [Group Γ] [Finite Γ'] [Finite Γ]

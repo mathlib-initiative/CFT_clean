@@ -46,14 +46,7 @@ open TateCohomology
 variable {k G : Type u} [CommRing k] [Group G] [Finite G]
 variable {T : ShortComplex (Rep k G)}
 
--- `Fintype` out of `[Finite]`: the source carried a file-level
--- `attribute [local instance] Fintype.ofFinite`, which the port standard (rule 1) forbids.
--- A named `local instance` is `instanceReducible`, so it unfolds at `.implicit` transparency and
--- the statements below stay defeq-interchangeable with the `Fintype.ofFinite _` spelling used by
--- the neighbouring modules (same idiom as `CFT/ProfiniteCohomology/TateDeltaNegOneSeam.lean`).
-noncomputable local instance instFintypeOfFiniteRestrictedTateDeltaZeroSeam (α : Type*)
-    [Finite α] : Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 /-- **Reconciliation of the two degree-`0` Tate presentations.**  The cokernel
 presentation `tateZeroCokernelIso A : cokernel N_G ≅ Ĥ⁰(G,A)` followed by the

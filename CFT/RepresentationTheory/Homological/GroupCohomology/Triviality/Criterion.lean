@@ -93,13 +93,7 @@ namespace groupCohomology
 
 variable {G : Type} [Group G] [Finite G]
 
--- `Fintype` out of `[Finite]`: the source carried a file-level
--- `attribute [local instance] Fintype.ofFinite`, which the port standard (rule 1) forbids.
--- A named `local instance` is `instanceReducible`, so it unfolds at `.implicit` transparency and
--- the statements below stay defeq-interchangeable with the `Fintype.ofFinite _` spelling used by
--- the neighbouring modules (same idiom as `CFT/Triviality/PElementary.lean`).
-noncomputable local instance instFintypeOfFiniteCriterion (α : Type*) [Finite α] : Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 /-- **`A` is a direct summand of a free `ℤ[G]`-module** (`triviality:two-degree`,
 second conclusion).

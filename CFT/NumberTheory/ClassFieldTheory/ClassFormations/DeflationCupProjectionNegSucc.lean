@@ -43,9 +43,7 @@ namespace ClassFieldTheory
 
 /-- Module-local `Fintype` from `Finite` (replaces port-source's file-level
 `attribute [local instance] Fintype.ofFinite`, PORT_STANDARD rule 1). -/
-noncomputable local instance instFintypeOfFiniteDCPNS (α : Type*) [Finite α] :
-    Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 universe u
 

@@ -68,9 +68,7 @@ namespace TateCohomology
 `attribute [local instance] Fintype.ofFinite`, which PORT_STANDARD.md rule 1 forbids;
 same idiom as `CFT/Duality/ConcreteLayerDeflationNonpos.lean`). The finite Tate groups
 `tateCohomology` over `Γ` and `G ⧸ U` need `Fintype`, the statements bind `Finite`. -/
-noncomputable local instance instFintypeOfFiniteHomRepLayerPPartIso (α : Type*)
-    [Finite α] : Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 universe u
 

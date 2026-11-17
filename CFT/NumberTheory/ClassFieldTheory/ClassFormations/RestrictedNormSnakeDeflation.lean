@@ -166,9 +166,7 @@ namespace ClassFieldTheory
 
 /-- `Fintype` from `Finite`, as the file-level `Fintype.ofFinite` of the source did: the
 finite-group norms (`Representation.norm`) in the statements below need it. -/
-noncomputable local instance instFintypeOfFiniteRestrictedNormSnakeDeflation (α : Type*)
-    [Finite α] : Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 /-- Inverse form of `coinvariantsResEquiv_mk`: the change-of-group coinvariants relabel sends
 the class of `x` back to the class of `x`. -/

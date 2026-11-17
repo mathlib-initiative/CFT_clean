@@ -64,9 +64,7 @@ universe u
 /-- Enumerations of the finite coset types (and the fibers of `corLayerRefine`) are supplied by
 `Fintype.ofFinite` (the named replacement of a file-level
 `attribute [local instance] Fintype.ofFinite`). -/
-noncomputable local instance instFintypeOfFiniteDoubleCosetMatching (α : Type*)
-    [Finite α] : Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 variable {k G : Type u} [CommRing k] [Group G] [Finite G] (A : Rep k G)
   (K U : Subgroup G) [U.Normal] [Finite ↥K] [Finite ↥U]

@@ -91,9 +91,7 @@ namespace ClassFieldTheory
 
 /-- `Fintype` from `Finite`, for Mathlib's degree-`(-1)` Tate functor on `[Finite H]` groups
 (replaces port-source's file-level `attribute [local instance] Fintype.ofFinite`). -/
-noncomputable local instance instFintypeOfFiniteTateLESBoundaryZeroSnake (α : Type*)
-    [Finite α] : Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 universe u
 

@@ -142,9 +142,7 @@ section CPRefl
 
 /-- Canonical `Fintype` enumeration of a `Finite` group, for the Tate complexes of
 `tateCP_inv_comp_refl_hom` (whose statement binds `[Finite H₁] [Finite H₂]`). -/
-noncomputable local instance instFintypeOfFiniteHfixCFreeBridge (α : Type*) [Finite α] :
-    Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **`CP(e,φ).inv ≫ CP(e,refl).hom = map φ.inv`.**  For a fixed group iso `e` and

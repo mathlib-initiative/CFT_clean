@@ -60,9 +60,7 @@ universe u
 
 /-- `Fintype` from `Finite`, local to this module: the presentation isos, finite sums and norm
 maps need an enumeration of the finite (quotient) groups the statements carry as `[Finite _]`. -/
-noncomputable local instance instFintypeOfFiniteWholeLayerHomologyCompact (α : Type*)
-    [Finite α] : Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 variable {k G : Type u} [CommRing k] [Group G] [TopologicalSpace G]
   [IsTopologicalGroup G] [CompactSpace G]

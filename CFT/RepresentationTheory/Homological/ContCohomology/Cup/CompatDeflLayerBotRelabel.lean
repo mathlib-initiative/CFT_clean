@@ -63,12 +63,7 @@ open CategoryTheory MonoidalCategory
 
 namespace groupCohomology
 
--- `port-source` pinned `attribute [local instance] Fintype.ofFinite` file-wide; the port standard
--- (rule 1) forbids file-level `attribute [local instance]`, so a named local instance supplies the
--- same `Fintype.ofFinite` datum (idiom of `CFT/ProfiniteCup/DeflationFiberSum.lean`).
-noncomputable local instance instFintypeOfFiniteCDLBR (α : Type*) [Finite α] :
-    Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 universe u
 

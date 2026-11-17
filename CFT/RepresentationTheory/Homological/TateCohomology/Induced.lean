@@ -85,14 +85,7 @@ modules under restriction to a subgroup and under finite direct sums need only
 
 @[expose] public section
 
--- Mathlib's norm/Tate API binds `[Fintype _]` while the statements below bind `[Finite _]`;
--- the enumeration is supplied from `Fintype.ofFinite`.  Declared as a named `local instance`
--- rather than a file-level `attribute [local instance] Fintype.ofFinite`
--- (PORT_STANDARD.md rule 1); the instance term is the same `Fintype.ofFinite _`, which an
--- `instance` declaration unfolds to at reducible transparency, so the pinned instances in
--- the statements below are unchanged.
-noncomputable local instance instFintypeOfFiniteInduced (α : Type*) [Finite α] : Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 open CategoryTheory
 

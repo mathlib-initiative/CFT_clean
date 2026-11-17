@@ -49,14 +49,7 @@ open CategoryTheory CategoryTheory.Limits
 
 namespace ClassFieldTheory
 
--- Enumerations obtained from `[Finite _]` via the proof-irrelevant `Fintype.ofFinite` local
--- instance. The source carried a file-level `attribute [local instance] Fintype.ofFinite`,
--- which the port standard (rule 1) forbids; a named `local instance` is `instanceReducible`, so
--- the statements stay defeq-interchangeable with the `Fintype.ofFinite _` spelling (idiom of
--- `CFT/FiniteReciprocity/NakayamaMap.lean`).
-noncomputable local instance instFintypeOfFiniteNaturalityGroupIsoTnZeroDual (α : Type*)
-    [Finite α] : Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 variable {G₁ G₂ : Type} [Group G₁] [Group G₂] [Finite G₁] [Finite G₂]
   [DecidableEq G₁] [DecidableEq G₂]

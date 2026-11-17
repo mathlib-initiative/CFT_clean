@@ -48,11 +48,7 @@ open CategoryTheory TateCohomology
 
 namespace ContinuousCohomology
 
--- Named replacement for `attribute [local instance] Fintype.ofFinite` (port standard rule 1):
--- `tateSh` and `tateNegIsoHomology` bind `[Fintype G]`, the statement only `[Finite G]`.
-noncomputable local instance instFintypeOfFiniteTateShapiroNegBaseDegOne (α : Type*)
-    [Finite α] : Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 universe u
 

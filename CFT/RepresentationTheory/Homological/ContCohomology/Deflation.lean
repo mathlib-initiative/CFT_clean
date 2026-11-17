@@ -89,15 +89,7 @@ specialising `G := G/V`, `A := Rep.quotientToInvariants A V`, `U := U/V`; the bl
 
 @[expose] public section
 
--- `Fintype` out of `[Finite]`: the source carried a file-level
--- `attribute [local instance] Fintype.ofFinite`, which the port standard (rule 1) forbids.
--- A named `local instance` is `instanceReducible`, so it unfolds at `.implicit` transparency and
--- the statements below stay defeq-interchangeable with the `Fintype.ofFinite _` spelling used by
--- the neighbouring modules (cf. `CFT/ProfiniteCohomology/TateShapiroNegDesc.lean`).
-noncomputable local instance
-    instFintypeOfFiniteLocal_RepresentationTheory_Homological_ContCohomology_Deflation
-    (α : Type*) [Finite α] : Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 open CategoryTheory Rep Representation
 
@@ -1925,8 +1917,7 @@ noncomputable instance : Fintype U := Fintype.ofFinite _
 section
 -- Same, at the priority the comment above demands (the enumeration must beat the
 -- explicit layer-quotient `Fintype`s declared above, so the lemma stays `[Finite G]`-free).
-noncomputable local instance (priority := 10000) instFintypeOfFiniteHi
-    (α : Type*) [Finite α] : Fintype α := Fintype.ofFinite α
+attribute [local instance 10000] Fintype.ofFinite
 omit [Finite G] in
 /-- Underlying-vector value of a layer norm `N_{Y/X}` on `A^X`: for a nested
 normal pair `X ≤ Y`, the norm endomorphism of `Rep.quotientToInvariants A X` along

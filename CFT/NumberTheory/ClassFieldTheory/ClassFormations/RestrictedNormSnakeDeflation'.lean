@@ -68,9 +68,7 @@ namespace ClassFieldTheory
 /-- `Fintype` from `Finite`, as `port-source`'s file-level `attribute [local instance]
 Fintype.ofFinite` did (the port standard forbids file-level attributes): the finite-group norms
 in the statements below need it. Same idiom as `RestrictedNormSnakeDeflation.lean`. -/
-noncomputable local instance instFintypeOfFiniteRestrictedNormSnakeDeflation' (α : Type*)
-    [Finite α] : Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 section RestrictedDeflRows'
 

@@ -505,8 +505,7 @@ variable {H : Type u} [Group H] [TopologicalSpace H] [IsTopologicalGroup H]
 /-- `Fintype H` from `[Finite H]`, local to this section: `normSubmodule` binds `[Fintype _]`.
 Replaces `port-source`'s file-level `attribute [local instance] Fintype.ofFinite`
 (PORT_STANDARD.md rule 1). -/
-noncomputable local instance instFintypeOfFiniteCoeffIncl : Fintype H :=
-  Fintype.ofFinite H
+attribute [local instance] Fintype.ofFinite
 
 omit [Finite H] [CompactSpace H] in
 /-- **Continuity of the coefficient identity `invariantsInclToFixed`** for the

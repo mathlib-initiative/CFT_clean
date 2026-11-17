@@ -68,14 +68,7 @@ open CategoryTheory Rep TateCohomology TateCohomology
 
 namespace ClassFieldTheory
 
--- Route P (p15-finite-refactor-8-2): Fintype hypothesis binders generalized to
--- [Finite _]; enumerations needed by definition bodies / Mathlib APIs are supplied
--- locally via Fintype.ofFinite (proof-irrelevance defeq, Route-P idiom).
--- A named private local instance replaces port-source's file-level
--- `attribute [local instance] Fintype.ofFinite` (PORT_STANDARD rule 1).
-noncomputable local instance instFintypeOfFiniteRelHomTN (α : Type*) [Finite α] :
-    Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 
 /-- **A formation module deflates to a full-group class module.**  For a finite

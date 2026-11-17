@@ -54,9 +54,7 @@ namespace ContinuousCohomology
 
 /-- Enumerations of the finite quotients are supplied by `Fintype.ofFinite` (the named
 replacement of a file-level `attribute [local instance] Fintype.ofFinite`). -/
-noncomputable local instance instFintypeOfFiniteFiniteLayerCoeffTrace (α : Type*)
-    [Finite α] : Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 universe u
 

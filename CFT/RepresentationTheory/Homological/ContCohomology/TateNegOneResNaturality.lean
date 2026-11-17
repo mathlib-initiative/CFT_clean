@@ -70,14 +70,7 @@ universe u
 variable {k : Type u} {G : Type u} [CommRing k] [Group G] [Finite G]
 variable {H : Subgroup G} [Finite ↥H]
 
--- `Fintype` out of `[Finite]`: the source carried a file-level
--- `attribute [local instance] Fintype.ofFinite`, which the port standard (rule 1) forbids.
--- A named `local instance` is `instanceReducible`, so it unfolds at `.implicit` transparency and
--- the statements below stay defeq-interchangeable with the `Fintype.ofFinite _` spelling used by
--- the neighbouring modules (same idiom as `CFT/ProfiniteCohomology/TateNegOneCorestriction.lean`).
-noncomputable local instance instFintypeOfFiniteTateNegOneRes (α : Type*) [Finite α] :
-    Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 /-- **Restriction on norm kernels** `{}_{N_G}A → {}_{N_H}(A↓H)`.
 

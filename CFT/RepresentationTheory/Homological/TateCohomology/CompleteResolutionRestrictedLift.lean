@@ -62,8 +62,7 @@ namespace TateCohomology
 -- Route P (gate p15-finite-refactor-1-2-gate): tier defs keep [Fintype]; supply it
 -- automatically from the [Finite] binders below at the tier boundary
 -- (Fintype.ofFinite; proof-irrelevance defeq).
-noncomputable local instance instFintypeOfFiniteCRRLift (α : Type*) [Finite α] : Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 variable {k : Type u} [CommRing k] {G : Type u} [Group G] [Finite G] (H : Subgroup G)
 

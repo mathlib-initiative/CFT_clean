@@ -79,13 +79,7 @@ open CategoryTheory Rep Representation groupCohomology TateCohomology
 
 namespace ContinuousCohomology
 
--- `Fintype` out of `[Finite]`: the source carried a file-level
--- `attribute [local instance] Fintype.ofFinite`, which the port standard (rule 1) forbids.
--- A named `local instance` is `instanceReducible`, so the statements below stay
--- defeq-interchangeable with the `Fintype.ofFinite _` spelling (TechDebt.md Part II, rule 1 idiom).
-noncomputable local instance instFintypeOfFiniteTateCorestrictionLimit (α : Type*)
-    [Finite α] : Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 universe u
 

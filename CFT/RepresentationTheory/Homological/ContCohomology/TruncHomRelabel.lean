@@ -52,9 +52,7 @@ namespace ContinuousCohomology
 
 /-- `Fintype` from `Finite`, module-local: the statements of `negD` and `truncHomD` take
 `[Fintype _]`, while this module binds `[Finite _]` (`port-source`'s signatures). -/
-noncomputable local instance instFintypeOfFiniteTruncHomRelabel (α : Type*) [Finite α] :
-    Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 section Relabel
 

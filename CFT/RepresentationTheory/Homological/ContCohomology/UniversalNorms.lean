@@ -3,10 +3,6 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
--- BUMP (C.1): `import Mathlib` now pulls in
--- `Mathlib.RepresentationTheory.Homological.ContCohomology.Basic`, whose root-level
--- `continuousCohomology` clashes with CFT's vendored `ContinuousCohomologyBasic` in every
--- module importing both (e.g. `ContinuousCohomology.Tate`). Import only what this file uses.
 module
 
 public import Mathlib.RingTheory.AdicCompletion.AsTensorProduct
@@ -634,8 +630,6 @@ private theorem exists_primary_multiplier (G : Type*) [AddCommGroup G] [Finite G
       ∀ x : G, d • x ∈ AddCommGroup.primaryComponent G p := by
   set e := AddMonoid.exponent G with he_def
   have he : e ≠ 0 := AddMonoid.exponent_ne_zero_of_finite
-  -- Mathlib v4.36 unified `padicValNat` into `multiplicity` (the `padicValNat*` family is
-  -- deprecated, its lemmas now explicit-arg); use `multiplicity p e` for the p-adic valuation.
   set a := multiplicity p e with ha_def
   set d := e / p ^ a with hd_def
   have hpa : p ^ a ∣ e := pow_multiplicity_dvd p e

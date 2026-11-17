@@ -189,8 +189,6 @@ noncomputable def invariantsToHomCochainH0 (A : Rep k G) :
     (Rep.invariantsFunctor k G).obj A ⟶ (homCochainComplex A).homology 0 :=
   invariantsToHomCochainCyclesH0 A ≫ (homCochainComplex A).homologyπ 0
 
--- BUMP: A.1 — `↑((homCochainComplex A).X p)` vs `X.X p ⟶ A` (`linearYonedaObj` carrier)
--- is `default`-only defeq; per-declaration option (file-wide breaks 4 green declarations).
 attribute [local implicit_reducible]
   CategoryTheory.linearYoneda ChainComplex.linearYonedaObj in
 /-- **Cocycle-representative characterization (cycles level).** The cocycle

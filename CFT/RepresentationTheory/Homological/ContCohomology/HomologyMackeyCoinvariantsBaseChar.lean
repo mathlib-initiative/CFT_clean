@@ -203,8 +203,6 @@ lemma coinvTensorTrivialIso_hom_coinvariantsTensorMk {Γ : Type u} [Group Γ] [D
   rw [one_smul]
 
 open scoped Classical in
--- BUMP: A.1 — `indTraceCoinv` is *defined* through the `Rep.res S.subtype (Rep.trivial k H k)`
--- ≡ `Rep.trivial k S k` seam, so `ModuleCat.hom_comp` cannot split the composite at `implicit`.
 attribute [local implicit_reducible] Representation.trivial in
 set_option linter.unusedDecidableInType false in
 -- blueprint.tex profinite-cohom:functor-limit (b) (Shapiro base-degree trace on generators)
@@ -305,11 +303,6 @@ private lemma quotientToCoinvariantsFunctor_map_mk_gen {H : Type u} [Group H]
         (Representation.Coinvariants.mk (X.ρ.comp S.subtype) v)
       = Representation.Coinvariants.mk (Y.ρ.comp S.subtype) (ψ.hom v) := rfl
 
--- BUMP: A.1 — `restrictNormCoeffComposite` is *defined* through the
--- `(quotientToCoinvariantsFunctor k U).obj A` ≡ `Coinvariants (A.ρ.comp U.subtype)` seam.
--- With `restrictNormCoeffComposite`, `coinvRelabelCorLayer`, `indTraceCoinv` all
--- `@[implicit_reducible]` the marker is still needed: without it `simp only [ModuleCat.hom_comp,
--- LinearMap.comp_apply]` stops at that junction and the `erw` below finds no pattern (2026-10).
 set_option backward.isDefEq.respectTransparency.types false in
 -- blueprint.tex profinite-cohom:functor-limit (b) (base-degree double-coset coefficient identity)
 /-- **Base-degree coinvariants double-coset identity** (crux; deferred to the

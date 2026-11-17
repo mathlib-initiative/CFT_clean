@@ -224,12 +224,6 @@ theorem profiniteLayerCupPos_apply_eq_tateCup (A C : Rep ℤ G) (U : OpenNormalS
   -- and reconcile `functor.map`/`map (id)` on the coefficient leg.
   simp only [Int.toNat_one, Nat.reduceAdd, ← ModuleCat.comp_apply, Category.assoc,
     eqToHom_refl, Category.comp_id, Iso.inv_hom_id, ModuleCat.hom_id, LinearMap.id_apply]
-  -- BUMP (Mathlib v4.36 rc2): after the `simp only` the two sides differ only by the
-  -- `(functor ℤ (G ⧸ U) 2).map` vs `groupCohomology.map (id) … 2` spelling on the outer factor
-  -- (`ConcreteCategory.hom`/`ModuleCat.Hom.hom` otherwise defeq).  `functor.map` unfolds to
-  -- `map (id) … 2` by its structure projection, so the two sides are defeq at `default`
-  -- transparency; a `rw`/`simp` here fails only because v4.36 re-checks the (default-only
-  -- type-correct) `Rep.res (id)` term under `implicit` transparency.  `rfl` closes at `default`.
   rfl
 
 end TateCohomology

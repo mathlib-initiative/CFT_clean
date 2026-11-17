@@ -123,7 +123,6 @@ private lemma iCycles_comp_eqToHom_apply₃
       = (eqToHom (congrArg (fun n => K.X n) h)).hom ((K.iCycles a).hom z) := by
   subst h; simp
 
--- BUMP: A.1 `homCochainComplex` `linearYonedaObj` carrier seam (BUMP.md A.1 translation 5).
 set_option backward.isDefEq.respectTransparency.types false in
 /-- Degree-reindexing `eqToHom` on the `Hom`-cochain object is precomposition by
 the resolution's degree-`eqToHom`; local copy of the `private` helper
@@ -183,8 +182,6 @@ private lemma tateNegOneClass_eq_bridgeInv_homologyπ [DecidableEq H] (A : Rep �
     (congrArg (fun w => (tateCohomologyIsoLinearYonedaHomology A (Int.negSucc 0)).inv.hom w)
       (homologyπ_cyclesMk_nkNegOneCochain A a ha).symm)
 
--- `linearYonedaObj` carrier seam: the cochains are morphisms `X_n ⟶ A` fed to
--- `cyclesMk` on `(homCochainComplex A).X n` (BUMP.md A.1 translation 5).
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **A two-term cochain identity lifts to cycles.**  If the chain-level identity
 `a₁ ∪ b₃ + (-1)^p • a₃ ∪ b₁ = ∂ (a₂ ∪ b₂)` holds (degree bookkeeping by `eqToHom`), then
@@ -365,7 +362,6 @@ def Stage2aOutputNegOne
       = 0
 
 open scoped Classical in
--- BUMP: A.1 `homCochainComplex` `linearYonedaObj` carrier seam (BUMP.md A.1 translation 5).
 attribute [local implicit_reducible] CategoryTheory.linearYoneda ChainComplex.linearYonedaObj in
 /-- **Route-(1) final assembly, stage 2a — degree `-1` (`N = 0`) twin.**  Passing
 the stage-1 level-`W` `DeflLayerBothChainIdentityNegOne` cochain identity to

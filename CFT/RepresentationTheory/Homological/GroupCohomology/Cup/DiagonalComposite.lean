@@ -172,8 +172,6 @@ theorem φneg_hom_termIso_hom_single' (a b : ℕ) (σ : Fin (a + b + 2) → H) (
             (MonoidAlgebra.single (negSplitFun a b σ).1 (1 : k)))
         ⊗ₜ[k] ((termIso k H (-(↑(b + 1) : ℤ))).inv.hom
             (MonoidAlgebra.single (negSplitFun a b σ).2 (1 : k)))) := by
-  -- BUMP (A.1/B.1): pull the scalar out as a term (`rw` cannot re-unify the
-  -- `termEntries` carrier of the domain single).
   have hsingle : MonoidAlgebra.single σ r = r • MonoidAlgebra.single σ (1 : k) := by
     rw [MonoidAlgebra.smul_single', mul_one]
   have t1 : (termIso k H (-(↑(a + b + 2) : ℤ))).inv.hom (MonoidAlgebra.single σ r)

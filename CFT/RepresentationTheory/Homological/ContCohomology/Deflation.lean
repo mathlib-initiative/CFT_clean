@@ -1785,10 +1785,6 @@ theorem deflation_subgroup_congr {S₁ S₂ : Subgroup G} [S₁.Normal] [S₂.No
     deflation A S₁ i hi
       = deflation A S₂ i hi ≫ eqToHom (by subst h; rfl) := by
   subst h
-  -- [Finite refactor] `[Finite ↥S₁]` is now a `Prop` (proof-irrelevant), so the
-  -- two `deflation A S₁ i hi` are defeq and `simp` closes the goal outright; the
-  -- former `congr 1 <;> exact Subsingleton.elim _ _` (needed when the binders
-  -- were DATA `[Fintype ↥S₁]`) is now dead.
   simp only [eqToHom_refl, Category.comp_id]
 
 end Deflation
@@ -6817,10 +6813,8 @@ private lemma modHomIso_tateNegOneToH0_H0Iso_mk (A : Rep k G) [Finite G]
             ⟨(chainsIso₀ A).inv.hom a, hmemsc⟩ := by
     apply (ModuleCat.mono_iff_injective
       ((tateComplex A).sc' (-2) (-1) 0).iCycles).1 inferInstance
-    -- Mathlib v4.36 (leanprover-community/mathlib4#45589) shifts the elementwise `iCycles`
-    -- spelling to `ModuleCat.Hom.hom`, so the `ConcreteCategory.hom`-keyed
-    -- `moduleCatCyclesIso_inv_iCycles_apply` no longer `rw`-matches the goal.  Restate it
-    -- goal-spelled as a ∀-`have` (defeq to the generated lemma) and fire it per short complex.
+    -- Restate `moduleCatCyclesIso_inv_iCycles_apply` goal-spelled as a ∀-`have` (defeq to the
+    -- generated lemma) and fire it per short complex.
     have hinv : ∀ (S : ShortComplex (ModuleCat k)) [S.HasHomology]
         (x : LinearMap.ker S.g.hom),
         S.iCycles.hom (S.moduleCatCyclesIso.inv.hom x) = (x : S.X₂) :=

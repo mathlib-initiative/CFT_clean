@@ -480,8 +480,6 @@ theorem cofinalHomSidePosLayerASideEquiv_naturality (i : ℤ) (hi : 2 ≤ i)
   rw [cofinalHomSidePosLayerReducedATransition_apply, MulEquiv.apply_symm_apply]
 
 omit [TotallyDisconnectedSpace G] [Module.Free ℤ A] in
--- BUMP: A.1 (`respectTransparency.types`): `(tateProfiniteDiagram …).obj U ≡
--- (tateCohomologyFunctor …).obj (Rep.quotientToInvariants …)` seam.
 attribute [local implicit_reducible] FiniteGrp.of in
 /-- **Honest-functor form** of `cofinalHomSidePosLayerASideEquiv_naturality`: the
 target deflation-dual is stated as `(aSidePosLayerDualFunctor A (2-i) _).map f`

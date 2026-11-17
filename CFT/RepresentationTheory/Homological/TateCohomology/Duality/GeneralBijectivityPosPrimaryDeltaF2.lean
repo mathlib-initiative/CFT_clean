@@ -136,10 +136,6 @@ theorem tateδUnbounded_pos_eq_tateProfiniteδPosDisc
   rw [tateδUnbounded_pos S.i S.j S.hij S.hexact S.hmono S.hA' S.hA S.hA'' S.hi S.hj S.hUN hSE n hn]
   rfl
 
--- BUMP: the binder `u : ↑(primaryComponent (TateDisc (homRep SA.X₁ C) (i - 1)) p)` and the
--- `ladderMapF2Pos` domain `↑(primaryComponent ↑(tateProfinite …) p)` agree only through the
--- `def` `TateDisc`; under `.types := true` the `simp only [ladderMapF2Pos, …]` unfolding and the
--- `rw [thetaGeTwoPrimaryMap_apply_apply]` motive no longer unify (BUMP.md A.1/5).
 /-- **Upper-snake RHS bridge for the pos δ-rung square `ladderSquare2Pos`**
 (`dual-5-2-2-3-3-1`).  For an `A`-corner point `w` (in the `p`-Sylow comap
 subgroup), the value of the upper θ-vertical `ladderThetaAPos` on the upper

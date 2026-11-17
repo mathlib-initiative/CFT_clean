@@ -179,9 +179,6 @@ set_option linter.unusedDecidableInType false in
 -- Kept suppression (TechDebt.md Part I §12): the `[DecidableEq G] [DecidableEq (G ⧸ U)]` binders
 -- are part of the `port-source` statement (the proof uses `classical`); dropping them is a
 -- statement change the textual sigdiff rejects, so they stay and are listed for Edison.
--- BUMP (A.1): the goal's middle object is `(quotientToCoinvariantsFunctor k U).obj (ind …)` while
--- `quotientToCoinvariantsIndCorLayerIso` is typed at `(ind …).quotientToCoinvariants U`; the
--- `rw [Category.assoc]` motive is only type-correct at `default` transparency.
 set_option backward.isDefEq.respectTransparency.types false in
 omit [Finite U] [Finite K] in
 /-- **Rep-level naturality of the composite coinvariants transport-prefix
@@ -346,8 +343,6 @@ theorem corLayerCoeffHomologyTransport_δ_naturality
   exact (Category.assoc _ _ _).symm
 
 open scoped Classical in
--- `[Finite G]` joined the omit list in the master bump: upstream dropped `DecidableEq` from
--- `groupHomology.indIso`, so the decEq-free `indIso` no longer forces `G`'s finiteness.
 omit [Finite G] [Finite U] [Finite K] in
 /-- **Per-factor δ-square #2 of the coinvariants transport tail: the Shapiro
 `indIso` factor** (square `sqIndIso` of the coinvariants Mackey-side tail
@@ -391,8 +386,6 @@ theorem corLayerCoinvIndIso_δ_naturality
       = (groupHomology.indIso (corLayerSubgroup K U)
               (corLayerCoinvShortComplex T U K).X₃ i).hom
         ≫ groupHomology.δ hCorCoinv i j hij := by
-  -- (Upstream dropped `[DecidableEq (G ⧸ U)]` from `groupHomology.indIso`, so both `indIso`
-  -- occurrences now use the *same* decEq-free term and no instance reconciliation is needed.)
   -- Unfold `corLayerCoinvIndShortComplex` in `hInd` to the `.map (indFunctor …)` normal
   -- form (a single def-unfold), so `groupHomology.δ hInd` in the goal matches the
   -- `indIso_naturality_δ` output *syntactically* on the induced short complex.

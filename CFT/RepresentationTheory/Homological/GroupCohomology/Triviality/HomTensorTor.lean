@@ -114,7 +114,6 @@ noncomputable def presIota (A : Rep.{0} ℤ G) : presR A ⟶ presF A := kernel.�
 `Ind_G(ℤ^{(A.V)})`, an induced free `ℤ[G]`-module. Load-bearing: do not weaken. -/
 -- blueprint.tex foundations:ind-acyclic (F = ℤ[G]^{(A.V)} induced)
 theorem isInduced_presF (A : Rep.{0} ℤ G) : IsInduced (presF A) := by
-  -- BUMP (B.1): `leftRegularTensorTrivialIsoFree` now lands in `Rep.trivial ℤ G ℤ[A.V]`.
   have e : Rep.free ℤ G A.V ≅ ind (Rep.trivial ℤ G (MonoidAlgebra ℤ A.V)) :=
     (Rep.leftRegularTensorTrivialIsoFree ℤ G A.V).symm ≪≫ (β_ _ _) ≪≫
       (indTensorIso (Rep.trivial ℤ G (MonoidAlgebra ℤ A.V))).symm
@@ -127,7 +126,6 @@ element of `A` is the image of its corresponding generator. -/
 theorem epi_presCounit (A : Rep.{0} ℤ G) : Epi (presCounit A) := by
   rw [Rep.epi_iff_surjective]
   intro a
-  -- BUMP (B.1): inner layer of `Rep.free` is `ℤ[G]`.
   refine ⟨Finsupp.single a (MonoidAlgebra.single 1 1), ?_⟩
   -- `freeLift A.ρ id` sends the generator `single a (single 1 1)` to `a`.
   -- Pinning `σ := A.ρ` fixes the `Module ℤ A.V` instance to `A.hV2` (baked into `A.ρ`'s type),
@@ -148,7 +146,7 @@ weaken. -/
 -- blueprint.tex triviality:submodule-free (R ⊆ F ℤ-free ⇒ R ℤ-free)
 theorem free_presR (A : Rep.{0} ℤ G) : Module.Free ℤ (presR A).V := by
   -- `toIntSubmodule` below lives over `AddCommGroup.toIntModule`; `freeResF_presF` is over
-  -- `(presF A).hV2` (the default since Mathlib #44219). The two structures agree.
+  -- `(presF A).hV2`. The two structures agree.
   have hF : @Module.Free ℤ (presF A).V _ _ (AddCommGroup.toIntModule _) :=
     by
       convert freeResF_presF A using 2

@@ -129,8 +129,7 @@ theorem groupHomologyIso_restrictedBar_completeStandardPos_eq_homologyMap :
   have h := ProjectiveResolution.lift_commutes_zero (𝟙 (Rep.trivial k ↥K k))
     (restrictedBarResolution K (k := k) (G := G))
     (completeStandardRestrictedPosResolution (k := k) (G := G) K)
-  -- BUMP (A.1): `simpa using h` now unfolds `(restrictedBarResolution K).π.f 0` on one side only
-  -- (`Rep.resMap … ≫ Rep.resMap (𝟙 _)`); the `≫ 𝟙 _` is all that separates `h` from the goal.
+  -- The `≫ 𝟙 _` is all that separates `h` from the goal.
   exact h.trans (Category.comp_id _)
 
 omit [DecidableEq ↥K] in

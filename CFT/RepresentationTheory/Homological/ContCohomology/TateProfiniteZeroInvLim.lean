@@ -275,10 +275,6 @@ noncomputable def normFiltrationQuotientMap {V U : OpenNormalSubgroup G}
     (QuotientAddGroup.map (normFiltration A V) (normFiltration A U) (AddMonoidHom.id _)
       (by rw [AddSubgroup.comap_id]; exact normFiltration_mono A hVU)).toIntLinearMap
 
--- BUMP (A.1, translation 5): the `Module ℤ` seam on the middle object of
--- `tateProfiniteLayerZeroIso` (submodule quotient vs additive-group quotient, see the
--- construction comment there) is baked into the definition; `rw [Iso.trans_inv]`, `slice_lhs`
--- and `Category.assoc` no longer unify across it at `.implicit` transparency.
 set_option backward.isDefEq.respectTransparency.types false in
 omit [TotallyDisconnectedSpace G] in
 /-- **Transition-map compatibility for step (a)** of `profinite-cohom:topology`
@@ -871,8 +867,6 @@ theorem layerZeroGen_compat_apply {V U : OpenNormalSubgroup G}
           (by rw [AddSubgroup.comap_id]; exact normFiltration_mono A hVU) z := by
   rw [tateProfiniteLayerZeroIsoAddGen_inv_apply, tateProfiniteLayerZeroIsoAddGen_hom_apply]
   -- Collapse the ModuleCat-`k` core `zeroIso.inv ≫ t ≫ zeroIso.hom` via `hcore`.
-  -- BUMP (A.1, translation 4): `simp only [comp_apply] at hcore` no longer fires across the
-  -- `tateCohomology _ 0` presentation seam; state the pointwise form directly (it is `rfl`).
   have hcore : (tateCohomologyZeroIso (Rep.quotientToInvariants A (U : Subgroup G))).hom
         ((tateProfiniteTransition A hVU 0 (le_refl 0))
           ((tateCohomologyZeroIso (Rep.quotientToInvariants A (V : Subgroup G))).inv

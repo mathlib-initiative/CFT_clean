@@ -189,8 +189,6 @@ theorem tateProfiniteδSeam_seamCompactProj
     layerInfl_seamLayerClass_refine S.i S.j S.hexact S.hmono hWU (seamCompactVal a)
       (seamCompactVal_mem_invariants a) hmW (seamCompactVal_fix a),
     hkey, layerInfl]
-  -- BUMP (Mathlib v4.36): the `simp only` now closes the goal; the former explicit `rfl` is
-  -- redundant.
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply]
 
 end
@@ -228,10 +226,6 @@ theorem tateδUnbounded_zero_eq_tateProfiniteδ
   -- `tateProfiniteδSeam_seamCompactProj`.
   refine ModuleCat.hom_ext (LinearMap.ext fun x => ?_)
   obtain ⟨U, a, rfl⟩ := exists_seamCompactProjGen_eq S.i S.j S.hij S.hA hSE S.hA'' x
-  -- BUMP (A.1): the two seam-reindex `eqToHom`s (`0 = 0`, `0 + 1 = 1`) are identities on
-  -- the nose; `simp only [eqToHom_refl, Category.id_comp]` now turns the trailing one into
-  -- `𝟙 (tateProfinite A' 1)` at the mismatched degree `0 + 1`, so `comp_eqToHom_iff` no
-  -- longer matches.  Collapse them by `change` instead (`eqToHom_refl`/`hom_comp` are `rfl`).
   change (tateδ0Gen S.i S.j S.hij S.hexact S.hmono S.hA' S.hA S.hA'' S.hi S.hj S.hUN hSE).hom
       (seamCompactProjGen S.j U a) = _
   rw [tateδ0Gen_seamCompactProj S.i S.j S.hij S.hexact S.hmono S.hA' S.hA S.hA''

@@ -265,8 +265,7 @@ private theorem finite_free_quotientToInvariants {Γ : Type} [Group Γ] (A : Rep
         (A.ρ.comp V.subtype))).mpr hFG using 2
     exact Subsingleton.elim _ _
   -- `isTorsionFree_int_iff_isAddTorsionFree` and Mathlib's `HasUniqueDiv → IsTorsionFree ℤ`
-  -- instance are over `AddCommGroup.toIntModule`; the hypotheses are over `A.hV2` (the default
-  -- since Mathlib #44219).
+  -- instance are over `AddCommGroup.toIntModule`; the hypotheses are over `A.hV2`.
   have hATF : HasUniqueDiv ↑A :=
     Module.isTorsionFree_int_iff_hasUniqueDiv.mp
       (by
@@ -457,8 +456,6 @@ theorem homColimitLegIso (A : Rep ℤ G) [Module.Finite ℤ A] [Module.Free ℤ 
     (Functor.Final.ι_colimitIso_hom (layerInfResIndex U₀).ι
       (finiteLayerSystem ((Rep.ihom A).obj C) 1) j₀).symm
   rw [hbridge]
-  -- BUMP (bump-final-green-16): the `IsIso (colimitIso …).hom` instance is no longer found by
-  -- search across the `Rep.ihom A ≡ A.ihom` carrier seam (A.1, translation 2): give it as a term.
   exact IsIso.comp_isIso' hmidleg
     (Functor.Final.colimitIso (layerInfResIndex U₀).ι
       (finiteLayerSystem ((Rep.ihom A).obj C) 1)).isIso_hom

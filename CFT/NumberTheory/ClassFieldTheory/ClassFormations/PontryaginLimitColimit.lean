@@ -671,8 +671,6 @@ theorem circleChar_factor_extend {M N : Type*} [CommGroup M] [CommGroup N] [Fini
   -- Extend `φ` from the subgroup `f.range` to all of the finite group `N`.
   -- `Circle` has enough roots of unity, so restriction of characters is surjective
   -- (`MonoidHom.restrict_surjective`); no surjectivity of `f` is used.
-  -- BUMP: `MonoidHom.restrict` (domain restriction) is now `MonoidHom.domRestrict`;
-  -- `MonoidHom.restrict_surjective` → `MonoidHom.domRestrict_surjective`.
   obtain ⟨Ψ, hΨ⟩ := MonoidHom.domRestrict_surjective (G := N) (M := Circle) f.range φ
   have hΨ' : Ψ.domRestrict f.range = φ := hΨ
   refine ⟨(toUnits (G := Circle)).symm.toMonoidHom.comp Ψ, fun m => ?_⟩

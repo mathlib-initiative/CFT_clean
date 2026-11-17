@@ -948,8 +948,6 @@ theorem tateProfinitePadicLES_comp_zero₃_pos (S : ShortComplex (Rep ℤ G)) (h
   exact key
 
 omit [TotallyDisconnectedSpace G] in
--- `Rep.quotientToInvariantsFunctor` is `@[implicit_reducible]` upstream (Mathlib v4.36); seal
--- retired.
 /-- **Composite-zero at the `Ĥⁱ(G,A'')(p)` spot** of the `p`-primary Tate
 sequence, for **all** `i : ℤ`: `g(p) ≫ δ_p = 0`. This is the `w` shared by the
 middle-spot exactness triple `tateProfinitePadicLES_exact₃` and its seam case;
@@ -1123,7 +1121,7 @@ theorem tateProfiniteπ_zero_surjective (A : Rep ℤ G) [Module.Finite ℤ A]
   set D := tateProfiniteDiagram A 0 (le_refl (0 : ℤ)) with hD
   have : ∀ U, Finite (D.obj U) := fun U => finite_tateProfiniteLayer A U 0
   have : ∀ U, Nonempty (D.obj U) := fun U => ⟨0⟩
-  -- BUMP (A.1): instance search no longer sees through `(D ⋙ forget _).obj U ≡ D.obj U`
+  -- Instance search does not see through `(D ⋙ forget _).obj U ≡ D.obj U`.
   have : ∀ U, Finite ((D ⋙ forget (ModuleCat.{0} ℤ)).obj U) :=
     fun U => finite_tateProfiniteLayer A U 0
   have : ∀ U, Nonempty ((D ⋙ forget (ModuleCat.{0} ℤ)).obj U) := fun U => ⟨0⟩

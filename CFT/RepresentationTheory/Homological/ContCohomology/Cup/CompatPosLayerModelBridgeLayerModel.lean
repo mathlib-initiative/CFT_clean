@@ -115,8 +115,6 @@ theorem descendContCochainMorphism_eq_diagonalHomEquiv_symm (A : Rep ℤ G)
     CategoryTheory.Linear.homCongr_symm_apply, Iso.refl_inv, Category.comp_id]
   rfl
 
--- BUMP: `rw [deflLayerClass]` (`Failed to rewrite using equation theorems`) across the
--- `homCochainComplex` `linearYonedaObj` carrier seam (BUMP.md A.1 translation 5).
 omit [TotallyDisconnectedSpace G] in
 /-- **Model bridge (a-i): layer-model comparison over the fixed finite quotient.**
 

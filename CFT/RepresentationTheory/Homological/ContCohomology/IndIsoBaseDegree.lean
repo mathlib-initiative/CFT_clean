@@ -72,7 +72,6 @@ universe u
 variable {k G : Type u} [CommRing k] [Group G] (S : Subgroup G) (A' : Rep.{u} k S)
 
 /-- The augmentation `k[G] → k`, `single g r ↦ r`. -/
--- BUMP (B.1): `k[G]` is no longer `G →₀ k`; precompose with `MonoidAlgebra.coeffLinearEquiv`.
 noncomputable abbrev augMap : MonoidAlgebra k G →ₗ[k] k :=
   Finsupp.linearCombination k (fun _ : G => (1 : k)) ∘ₗ
     (MonoidAlgebra.coeffLinearEquiv k).toLinearMap

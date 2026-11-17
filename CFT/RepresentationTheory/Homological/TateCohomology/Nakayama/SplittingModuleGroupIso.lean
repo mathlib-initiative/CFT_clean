@@ -242,8 +242,6 @@ multiplication because `e.symm (e g * a) = g * e.symm a`. -/
 @[implicit_reducible]
 noncomputable def resLeftRegularRelabel :
     Rep.res e.toMonoidHom (Rep.leftRegular ℤ G₂) ≅ Rep.leftRegular ℤ G₁ :=
-  -- BUMP (bump-final-green-16): B.1 — `k[G]` is a structure; `Finsupp.domLCongr` →
-  -- `MonoidAlgebra.mapDomainLinearEquiv`, `Finsupp.lhom_ext` → `MonoidAlgebra.lhom_ext'`.
   Rep.mkIso <| Representation.Equiv.mk
     (MonoidAlgebra.mapDomainLinearEquiv ℤ ℤ e.symm.toEquiv :
       MonoidAlgebra ℤ G₂ ≃ₗ[ℤ] MonoidAlgebra ℤ G₁)
@@ -289,8 +287,6 @@ lemma resSplittingAug_intertwine :
       = (resLeftRegularRelabel e).hom ≫ splittingAug (G := G₁) := by
   apply Rep.hom_ext
   refine Representation.IntertwiningMap.ext ?_
-  -- BUMP (bump-final-green-16): B.1 — `MonoidAlgebra.lhom_ext'`/`mapDomainLinearEquiv`/
-  -- `coeff_single`.
   refine MonoidAlgebra.lhom_ext' (fun a => LinearMap.ext fun n => ?_)
   -- LHS: `ε₂` then identity on `ℤ`; RHS: relabel then `ε₁`.
   change (splittingAug (G := G₂)).hom (MonoidAlgebra.single a n)
@@ -376,7 +372,6 @@ lemma resSplittingφ_intertwine :
     rw [show ((0 : C₂.V), Finsupp.single τ 1) = bElt C₂ c₂ τ.1 by rw [bElt, dite_eq_right τ.2],
       splittingφ_hom_apply, splittingφMap_bElt, splittingModuleGroupIso_hom_apply,
       splittingCarrierEquiv_bElt, splittingφ_hom_apply, splittingφMap_bElt]
-    -- BUMP (bump-final-green-16): B.1 — `MonoidAlgebra.single` / `mapDomainLinearEquiv_single`.
     change MonoidAlgebra.mapDomainLinearEquiv ℤ ℤ e.symm.toEquiv
         (MonoidAlgebra.single τ.1 (1 : ℤ) - MonoidAlgebra.single (1 : G₂) 1)
       = MonoidAlgebra.single (e.symm τ.1) (1 : ℤ) - MonoidAlgebra.single (1 : G₁) 1

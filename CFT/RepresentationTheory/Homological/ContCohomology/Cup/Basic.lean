@@ -2315,10 +2315,6 @@ theorem profiniteLayerCupPos_apply (C : Rep k G) (φ : A ⊗ B ⟶ C)
   simp only [Int.toNat_natCast,
     LinearMap.id_apply, eqToHom_refl, ModuleCat.hom_id, ModuleCat.hom_inv_apply]
   -- Collapse the target comparison-iso envelope across `m + n = (↑m + ↑n).toNat`.
-  -- BUMP (bump-final-green-16): the `simp only [eqToHom_refl]` above now also collapses the two
-  -- degree `eqToHom`s between `m + n` and `(↑m + ↑n).toNat` (`rfl`-equal degrees) *and* the
-  -- outer `eqToHom` on the RHS, so `tateIso_eqToHom_collapse` no longer finds its pattern; the
-  -- envelope `iso_b.hom (iso_a.inv Z)` with `a ≡ b` is cancelled directly at `default`.
   -- `Z` is typed in the goal's spelling `(groupCohomology.functor _ _ (m + n)).obj _` (the
   -- `simp only` above leaves `cupH x y` as an argument of that type), so plain `rw [hcol]`
   -- finds the occurrence.
@@ -2337,11 +2333,6 @@ theorem profiniteLayerCupPos_apply (C : Rep k G) (φ : A ⊗ B ⟶ C)
   rw [CategoryTheory.Functor.map_comp]
   simp only [finiteLayerCup_apply,
     groupCohomology.functor_map]
-  -- BUMP (bump-final-green-16): with the degree `eqToHom`s already collapsed, the
-  -- `simp only` above (`finiteLayerCup_apply`, `ModuleCat.hom_inv_apply` on the two
-  -- positive-factor isos) leaves both sides syntactically `map (fixedRepMap φ) (map
-  -- tensorCoeff (cupH x y))`, differing only in `default`-defeq implicit carriers; the
-  -- former `congr 1` / `unfold finiteLayerCup` / `show` / `exact` tail is dead (A.3).
   rfl
 
 omit [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in

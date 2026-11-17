@@ -188,7 +188,6 @@ theorem subsingleton_fixedPoints_iff
       exact ⟨n, Subtype.ext (by simpa using hn)⟩
     -- `B` is finite: finitely generated (finite orbit) and torsion (`p`-primary).
     have : Finite S := hSfin.to_subtype
-    have hFG : AddGroup.FG ↥B := inferInstance
     have hBtors : IsAddTorsion ↥B := by
       intro b
       obtain ⟨n, hn⟩ := hBprim b

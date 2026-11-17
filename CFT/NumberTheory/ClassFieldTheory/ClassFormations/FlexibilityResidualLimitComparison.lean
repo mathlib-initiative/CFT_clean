@@ -144,8 +144,6 @@ theorem layerUniversalNorms_mem_range_residualNormTransition (F : FlexibleFamily
   obtain ⟨c, hc, hcx⟩ := Submodule.mem_map.mp (hstep x.2)
   refine ⟨⟨c, F.layerUniversalNorms_le V hc⟩, ?_⟩
   apply Subtype.ext
-  -- BUMP (bump-final-green-16): `rw` no longer unifies the witness `⟨c, _⟩ : ↥(F.sub V)` with
-  -- the lemma's `(F.residualRep V).V` (BUMP.md A.1, translation 1): instantiate and `Eq.trans`.
   exact (F.residualNormTransitionMap_coe hVU ⟨c, F.layerUniversalNorms_le V hc⟩).trans hcx
 
 /-! ## The residual `UN_U ↪ N_{U/V} A(V)` corestriction -/

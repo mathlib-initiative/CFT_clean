@@ -84,9 +84,6 @@ local notation3 "X" => completeStandardComplex k H
 coaugmentation `μ` transported through `termIso` at degree `-1`.
 
 blueprint.tex `foundations:tate-def` (Def. 1.11), the `H`-norm. -/
--- BUMP (B.1): `Rep.ofMulAction k H (Fin 1 → H)` now has carrier `k[Fin 1 → H]`
--- (`MonoidAlgebra`, a one-field structure), so the norm element and its basis vectors are
--- spelled with `MonoidAlgebra.single`.
 noncomputable def seamNorm : MonoidAlgebra k (Fin 1 → H) :=
   ∑ d : (Fin 1 → H), MonoidAlgebra.single d (1 : k)
 
@@ -126,8 +123,6 @@ blueprint.tex `cup:tate` (proof, seam); `foundations:tate-def` (Def. 1.11). -/
 theorem termIso_seam_hom (f : MonoidAlgebra k (Fin 1 → H)) :
     ((termIso k H 0).inv ≫ (completeStandardComplex k H).d 0 (-1) ≫ (termIso k H (-1)).hom).hom f
       = (∑ i ∈ f.coeff.support, f.coeff i) • seamNorm k H := by
-  -- BUMP (B.1): `f : k[Fin 1 → H]` is a `MonoidAlgebra`; coefficients are `f.coeff i`, the
-  -- basis vectors `MonoidAlgebra.single`, and the induction principle `MonoidAlgebra.induction`.
   set M := ((termIso k H 0).inv ≫ (completeStandardComplex k H).d 0 (-1)
       ≫ (termIso k H (-1)).hom).hom with hM
   -- Work with the domain typed as `Fin (termEntries 0) → H` (defeq to `Fin 1 → H`) so that
@@ -144,8 +139,6 @@ theorem termIso_seam_hom (f : MonoidAlgebra k (Fin 1 → H)) :
       have e : MonoidAlgebra.single a b = b • MonoidAlgebra.single a (1 : k) := by
         rw [MonoidAlgebra.smul_single, smul_eq_mul, mul_one]
       rw [e, map_smul]
-      -- BUMP (A.1): `rw [termIso_seam_hom_single]` cannot match `Fin (termEntries 0) → H`
-      -- against `Fin 1 → H` in the motive; apply the lemma as a term instead.
       exact congrArg (b • ·) (termIso_seam_hom_single k H a)
     have hadd : M (MonoidAlgebra.single a b + f') = M (MonoidAlgebra.single a b) + M f' :=
       map_add _ _ _

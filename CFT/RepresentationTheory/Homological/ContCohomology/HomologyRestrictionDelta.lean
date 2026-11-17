@@ -102,9 +102,6 @@ theorem groupHomology_indIso_δ_naturality {G' : Type u} [Group G'] [Finite G']
   -- Rep.indFunctor k K'.subtype)` by `ShortComplex.map` of a composite functor being the
   -- iterated map (defeq), so `hSind` is exactly the induced-sequence short-exactness
   -- witness `hInd` that `indIso_naturality_δ` consumes.
-  --
-  -- (Upstream dropped `[DecidableEq G']` from `groupHomology.indIso`, so both `indIso`
-  -- occurrences now use the *same* decEq-free term and no instance reconciliation is needed.)
   exact groupHomology.indIso_naturality_δ K' hResS hSind i j hij
 
 /-- **Change-of-group (`id`) naturality of the induction-unit coefficient**

@@ -242,7 +242,6 @@ section δSquares
 -- (`resLinYonedaFunctor` and `shResLinYonedaFunctor` are now globally `implicit_reducible`
 -- at their definitions in `CFT/Foundations/ShapiroGlue.lean`, so only the three Mathlib
 -- definitions are opened here.)
--- `groupCohomology` is `@[implicit_reducible]` upstream (Mathlib v4.36); seal retired here.
 attribute [local implicit_reducible] groupCohomology.cochainsFunctor
   Rep.barResolution
 
@@ -816,7 +815,6 @@ theorem shCounit_δ {X : ShortComplex (Rep.{u} k G)} (hX : X.ShortExact)
 -- `homologyMap (shPhi …)` on `(inhomogeneousCochains …).homology n`: Mathlib's plain
 -- `def groupCohomology` is opened here (as in the `δSquares` section) instead of switching off
 -- `backward.isDefEq.respectTransparency`.
--- `groupCohomology` is `@[implicit_reducible]` upstream (Mathlib v4.36); seal retired.
 /-- **δ-commutation of Shapiro's isomorphism `sh`** (blueprint `foundations:shapiro`,
 Prop. 1.13). For a short exact sequence of `H`-modules `Y` and its
 `coindFunctor`-image short exact sequence `hcoind`, the Shapiro isomorphisms
@@ -1417,7 +1415,6 @@ theorem sh_zero_cochain :
 -- `Rep.barResolution` are opened here instead of switching off
 -- `backward.isDefEq.respectTransparency`.
 open groupCohomology in
--- `groupCohomology` is `@[implicit_reducible]` upstream (Mathlib v4.36); seal retired.
 attribute [local implicit_reducible] Rep.barResolution in
 /-- **Degree-0 Shapiro isomorphism is evaluation at `1`.** Transported through the
 identifications `groupCohomology.H0Iso` of `H⁰(G, Ind^H_G A)` with `(Ind^H_G A)ᴳ`
@@ -1510,7 +1507,6 @@ section DegreeZeroCounit
 
 -- `groupCohomology.functor k G 0` is opened so that the closing
 -- `rw [groupCohomology.functor_map, e3]` sees the `map` of the functor (Mathlib definition).
--- `groupCohomology.functor` is `@[implicit_reducible]` upstream (Mathlib v4.36); seal retired.
 /-- **Corestriction correspondence, degree 0** (blueprint `foundations:shapiro`,
 Prop. 1.13). The `n = 0` instance of `cor_comp_sh_eq`: the ordinary Shapiro
 isomorphism `sh H (Res B) 0` followed by degree-0 corestriction `cor B H 0`

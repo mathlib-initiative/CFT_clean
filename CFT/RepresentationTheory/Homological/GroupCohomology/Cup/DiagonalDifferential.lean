@@ -72,13 +72,6 @@ open TateCohomology
 
 local notation3 "X" => completeStandardComplex k H
 
--- PORT: the `ours` seam of this proof is gone (tasks port-cup-l01-1-1,
--- port-debt-cup-diagonaldifferential-1): with `TateCohomology.completeStandardComplex` now
--- `@[implicit_reducible]`, the load-bearing set of the closing `rfl` is Mathlib's
--- `Rep.standardComplex.xIso` alone (the carrier of `(Rep.standardComplex k H).X n` is
--- `Fin (n+1) → H` only through it), i.e. an `upstream` seam (PORT_STANDARD.md rule 4, annotated in
--- dashboard/annotations.json); the declared marker is therefore removed (rule 6).  Same residual
--- as the sibling `groupCohomology.DiagonalBasis.termIso_conj_d_single`.
 /-- **Positive half of the differential on basis tuples** (`p = n + 1 ≥ 1`).
 
 Transported through the term identifications `termIso`, the complete-standard
@@ -104,8 +97,6 @@ theorem termIso_d_ofNat (n : ℕ) (c : Fin (n + 1 + 1) → H) (r : k) :
   -- differential across the gluing is `Rep.standardComplex.d` (`d_ofNat`), whose
   -- basis-tuple action is `Rep.standardComplex.d_single`.
   -- The face-map sum on standard-complex basis tuples.
-  -- BUMP (B.1): the carrier of `X_n` is `k[Fin (n+1) → H]`, basis tuples are
-  -- `MonoidAlgebra.single`; (A.1) `rw [d_apply]` no longer fires, chain it as a term.
   have hd : ((Rep.standardComplex k H).d (n + 1) n).hom (MonoidAlgebra.single c r)
       = Finset.univ.sum fun i : Fin (n + 1 + 1) =>
           MonoidAlgebra.single (c ∘ i.succAbove) (r * (-1 : k) ^ (i : ℕ)) := by
@@ -175,9 +166,6 @@ theorem termIso_d_seam (c : Fin 1 → H) (r : k) :
           ((termIso k H (0 : ℤ)).inv.hom (MonoidAlgebra.single c r)))
       = Finset.univ.sum fun h : H => MonoidAlgebra.single (fun _ : Fin 1 => h) r := by
   classical
-  -- BUMP (B.1): `X₀` has carrier `k[Fin 1 → H]` (a `MonoidAlgebra` structure): basis tuples are
-  -- `MonoidAlgebra.single`, the standard basis is `MonoidAlgebra.basis`, coefficients are
-  -- `.coeff`, and `ε` factors through `MonoidAlgebra.coeffLinearEquiv` (B.2).
   set b : Module.Basis (Fin 1 → H) k (MonoidAlgebra k (Fin 1 → H)) :=
     MonoidAlgebra.basis (Fin 1 → H) k with hb_def
   set V : MonoidAlgebra k (Fin 1 → H) :=

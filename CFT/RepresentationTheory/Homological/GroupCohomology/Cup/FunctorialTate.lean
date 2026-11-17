@@ -1326,9 +1326,6 @@ theorem agreeRes_L_delta_left {SA SC : ShortComplex (Rep k G)} (hSA : SA.ShortEx
   rw [reassoc_of% hRes]
   -- The two trailing `eqToHom`s are defeq (proof-irrelevant, `Res` vs
   -- `restrictedShortComplex` carriers coincide definitionally).
-  -- BUMP (bump-final-green-16): `rw`'s closing `rfl` now discharges the remaining
-  -- associator bracketing itself (A.3); the former trailing `exact congrArg … (Category.assoc
-  -- _ _ _).symm` is dead.
 
 /-- **First-slot `δ`-compatibility of the right family
 `R = (tateRes ⊗ tateRes) ≫ tateCup_H`** (blueprint `cup:res-cor-inf`(iii), Tate

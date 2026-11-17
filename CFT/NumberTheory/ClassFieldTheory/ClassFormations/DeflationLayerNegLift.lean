@@ -153,8 +153,6 @@ private lemma chainsMap_f_mem_ker_sc_g
   simp only [HomologicalComplex.shortComplexFunctor_obj_g]
   exact hgoal
 
--- BUMP: A.1 — flexibility / restricted-deflation `eqToHom` seams need the pre-v4.35 defeq check;
--- Mathlib's knob.
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **Cocycle preservation of `deflationTateNegLift`** (`cf:universal-norms-lc`,
 degrees `i = -(n+1) ≤ -2`): the term-level lift carries the whole-layer cocycles
@@ -199,8 +197,6 @@ lemma deflationTateNegLift_cycles (n : ℕ) [NeZero n] :
   simpa only [deflationTateNegLift, deflationChainsTerm, wholeLayerCycles, wholeLayerSc,
     ModuleCat.hom_comp, LinearMap.comp_apply] using h3
 
--- BUMP: A.1 — flexibility / restricted-deflation `eqToHom` seams need the pre-v4.35 defeq check;
--- Mathlib's knob.
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **Descent identity pinning `deflationTateNeg` to `deflationTateNegLift`**
 (`cf:universal-norms-lc`, degrees `i = -(n+1) ≤ -2`): on the concrete `Zⁱ/Bⁱ`

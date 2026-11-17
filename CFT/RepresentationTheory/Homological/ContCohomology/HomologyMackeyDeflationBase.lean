@@ -91,9 +91,6 @@ theorem deflationHomology_H0Iso_base (x : A.V) :
   -- Fold the two factors of `deflationHomology` into one change-of-group map.
   rw [deflationHomology_as_map]
   -- Push the `H0Iso` identification through each factor at `n = 0`.
-  -- (BUMP.md B.5: `coinvariantsMk_comp_H0Iso_inv_apply` now states
-  -- `(H0Iso A).inv (Coinvariants.mk A.ρ x)` directly, so no `show … from rfl`
-  -- bridge is needed.)
   rw [groupHomology.coinvariantsMk_comp_H0Iso_inv_apply,
     groupHomology.H0π_comp_map_apply,
     groupHomology.H0π_comp_H0Iso_hom_apply]

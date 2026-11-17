@@ -265,7 +265,6 @@ noncomputable def negSuccSrcClass (n : ℕ)
   exact (finiteLayerHomologyEquiv A C V (Int.negSucc n)).symm
     ((finiteLayerBoundaries A C V (Int.negSucc n)).mkQ x)
 
--- BUMP: A.1 (`respectTransparency.types`), per-declaration knob.
 omit [TotallyDisconnectedSpace G] [Module.Finite ℤ A] in
 open scoped Classical in
 set_option backward.isDefEq.respectTransparency.types false in
@@ -314,7 +313,6 @@ theorem negSuccSrcClass_eq_tateNegClass (n : ℕ) [NeZero n]
     rw [groupCohomology.iCycles_tateNegTateCycle, negSuccTateValue_eq, reduce_expand]
     change (finiteLayerSc A C V (Int.negSucc n)).iCycles.hom
         ((finiteLayerSc A C V (Int.negSucc n)).moduleCatCyclesIso.inv.hom x) = _
-    -- Mathlib v4.36: the `rw` now closes the goal; the former terminal `rfl` is redundant.
     rw [ShortComplex.moduleCatCyclesIso_inv_iCycles_apply]
   -- Bridge the RHS homology projection to the concrete `moduleCatHomologyIso` model.
   have hrhs : ((tateComplex (Rep.quotientToInvariants (homRep A C) (V : Subgroup G))).homologyπ

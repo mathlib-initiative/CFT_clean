@@ -96,7 +96,7 @@ lemma module_free_fixedRep {Γ : Type} [Group Γ] (M : Rep ℤ Γ) [Module.Finit
     Module.Free ℤ (Rep.quotientToInvariants M N) := by
   have := module_finite_fixedRep M N
   -- `isTorsionFree_int_iff_isAddTorsionFree` and `HasUniqueDiv → IsTorsionFree ℤ` are over
-  -- `AddCommGroup.toIntModule`; the hypotheses are over `M.hV2` (the default since Mathlib #44219).
+  -- `AddCommGroup.toIntModule`; the hypotheses are over `M.hV2` (the default).
   have hATF : HasUniqueDiv ↑M :=
     Module.isTorsionFree_int_iff_hasUniqueDiv.mp
       (by convert (inferInstance : Module.IsTorsionFree ℤ M) using 2; exact Subsingleton.elim _ _)
@@ -645,7 +645,6 @@ theorem cofinalHomSidePosLayerResidualASidePrimalMatchPRE (i : ℤ)
 
 omit [TotallyDisconnectedSpace G] in
 omit [Module.Finite ℤ ↑A] [Module.Free ℤ ↑A] in
--- BUMP: A.1 (`respectTransparency.types`): `homReducedQuot`/`tateProfiniteDiagram` carrier seams.
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **POST clause** of the STEP-B pure compatible-pair composition identity in
 `cofinalHomSidePosLayerResidualASidePrimalMatch` (child
@@ -731,7 +730,6 @@ theorem cofinalHomSidePosLayerResidualASidePrimalMatchPOST (i : ℤ)
     rfl
 
 omit [TotallyDisconnectedSpace G] in
--- BUMP: A.1 (`respectTransparency.types`): `homReducedQuot`/`tateProfiniteDiagram` carrier seams.
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **Primal deflation-matching core** of the residual A-side match (child
 `class-formations-8-1-1-1-2-1-3-1-2-1-1-1-3-3-2-1`).  Stripped of all Pontryagin /

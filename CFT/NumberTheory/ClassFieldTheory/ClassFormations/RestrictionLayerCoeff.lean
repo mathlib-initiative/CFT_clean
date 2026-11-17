@@ -323,13 +323,9 @@ theorem resLayerCohH2Iso_naturality_res (hW'V' : W' ≤ V') (hV'U' : V' ≤ U') 
       QuotientGroup.map_mk, resLayerQuotEquiv_symm_mk]
     refine congrArg QuotientGroup.mk ?_
     symm
-    -- BUMP (A.1): `rw [MulEquiv.symm_apply_eq]` no longer unifies `↥↑(resOpen U U')` with
-    -- `↥(Subgroup.map (↑U).subtype ↑U')` at implicit transparency; elaborate the lemma instead.
     refine (MulEquiv.symm_apply_eq _).mpr ?_
     apply Subtype.ext
     simp only [Subgroup.coe_inclusion, Subgroup.coe_equivMapOfInjective_apply]
-    -- BUMP (A.1): the old `rw [← coe_equivMapOfInjective_apply, MulEquiv.apply_symm_apply]`
-    -- left the `hf` metavariable untyped; give the equiv and the `apply_symm_apply` term.
     exact (congrArg Subtype.val (MulEquiv.apply_symm_apply
       (V'.toSubgroup.equivMapOfInjective (U : Subgroup G).subtype
         (U : Subgroup G).subtype_injective) u)).symm

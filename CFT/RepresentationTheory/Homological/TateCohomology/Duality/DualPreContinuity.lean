@@ -72,7 +72,6 @@ noncomputable def homRepLevelCompact (A C : Rep ℤ G) [Module.Finite ℤ A]
   topologicalAddGroup := homRep_layer_topologicalAddGroup A C hA hC
   continuous_sigmaMap := homRep_continuous_sigmaMap A C hA hC
 
--- BUMP: A.1 (`respectTransparency.types`), per-declaration knob.
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **Continuity on fixed points of `(pre h).app C`**
 (`dual:topological-pairing`(a); `dual:abstract`(i), Step 2).  For the canonical

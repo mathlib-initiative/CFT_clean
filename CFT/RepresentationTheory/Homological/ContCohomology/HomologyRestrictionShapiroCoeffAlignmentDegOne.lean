@@ -257,7 +257,6 @@ theorem cyclesMap_i_apply {ι : Type} {c : ComplexShape ι}
   have h := congrArg (fun m => (ModuleCat.Hom.hom m) w) (HomologicalComplex.cyclesMap_i f i)
   simpa only [moduleCat_comp_hom_apply] using h
 
--- BUMP: A.1 — `tateComplex`/`negTateCyclesIso` and `ProjectiveResolution.π.f 0` target seams
 -- `[DecidableEq G']` is bound by `port-source`'s statement (sigdiff forbids dropping it), so the
 -- `unusedDecidableInType` linter is silenced on this declaration only (TechDebt.md §12).
 set_option linter.unusedDecidableInType false in
@@ -499,9 +498,7 @@ theorem indCoind_coeff_alignment_pos_deg_one_inner_module
   rw [moduleCat_comp_hom_apply, moduleCat_comp_hom_apply] at HIntL
   -- HIntL : indIso_s.hom (gmap (csC(Coind).hom v)) = (f ≫ homologyIsoOp.hom ≫ csC(C).hom).hom v
   -- Unfold the goal's LHS (the composite there is `gmap`-led — moderate — so it unfolds in the
-  -- goal) via `homologyCoindIso_hom`.  (Upstream dropped `[DecidableEq G]` from the `groupHomology`
-  -- API, so `indIso` no longer carries a `DecidableEq G` instance; the former `Subsingleton.elim`
-  -- reconciliation of the classical-vs-ambient instance is now vacuous and has been removed.)
+  -- goal) via `homologyCoindIso_hom`.
   rw [homologyCoindIso_hom, moduleCat_comp_hom_apply]
   -- Goal : indIso_s.hom (gmap (csC(Coind).hom v)) = csC(C).hom (homologyIsoOp.hom (f.hom v)).
   -- `HIntL`'s LHS is (syntactically) this goal's LHS.  The terminal step (S25 resolution of the

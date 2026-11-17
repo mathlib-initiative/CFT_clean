@@ -79,16 +79,7 @@ universe u
 
 variable {k G : Type u} [CommRing k] [Group G] [Finite G]
 
--- `Fintype` out of `[Finite]`: this module carried a file-level
--- `attribute [local instance] Fintype.ofFinite`, which the port standard (rule 1) forbids.
--- A named `local instance` is `instanceReducible`, so it unfolds at `.implicit` transparency and
--- every statement below stays defeq-interchangeable with the `Fintype.ofFinite _` spelling used
--- by the neighbouring modules (same pattern as
--- `CFT/ProfiniteCohomology/TateShapiroNegDeltaRHS.lean`).
-noncomputable local instance
-    instFintypeOfFiniteLocal_RepresentationTheory_Homological_TateCohomology_Tate
-    (α : Type*) [Finite α] : Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 /-- `tateCohomology A n` is by definition the `n`-th homology of
 the complete standard resolution `tateComplex A`. -/
@@ -880,9 +871,6 @@ private lemma moduleCatHomologyIso_inv_mk (S : ShortComplex (ModuleCat k)) [S.Ha
     (x : LinearMap.ker S.g.hom) :
     S.moduleCatHomologyIso.inv.hom (Submodule.Quotient.mk x)
       = S.homologyπ.hom (S.moduleCatCyclesIso.inv.hom x) :=
-  -- Mathlib v4.36 (leanprover-community/mathlib4#45589) spells the elementwise
-  -- `moduleCatCyclesIso_inv_π` via `ConcreteCategory.hom`, so the former terminal `rw … ; rfl`
-  -- no longer keys against the goal's `ModuleCat.Hom.hom`; the goal is that lemma flipped.
   (ShortComplex.moduleCatCyclesIso_inv_π_apply S x).symm
 
 attribute [local implicit_reducible] tateComplexFunctor tateCohomologyFunctor in

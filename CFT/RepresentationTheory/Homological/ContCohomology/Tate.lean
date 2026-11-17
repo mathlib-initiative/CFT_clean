@@ -563,8 +563,6 @@ theorem tateProfiniteπ_comp_transition (i : ℤ) (hi : i ≤ 0)
   have hw : limit.π (tateProfiniteDiagram A i hi) V ≫ tateProfiniteTransition A hVU i hi
       = limit.π (tateProfiniteDiagram A i hi) U :=
     limit.w (tateProfiniteDiagram A i hi) (homOfLE (show V ≤ U from hVU))
-  -- BUMP (A.1, translation 4): `rw [Category.assoc]` cannot unify the `tateProfinite A i` /
-  -- `limit (tateProfiniteDiagram …)` objects at `implicit` transparency; reassociate by a term.
   simp only [tateProfiniteπ]
   exact (Category.assoc _ _ _).trans
     (congrArg (fun m => eqToHom (tateProfinite_of_nonpos A i hi) ≫ m) hw)

@@ -179,7 +179,6 @@ theorem mixedTauCancelMinusPlus_split_fixed (P Q' : ℕ) (c : Fin (P + 2) → H)
         = (finCongr hA i').succAbove κ := by
     intro i' κ
     apply Fin.ext
-    -- BUMP (A.3): `simp only` now closes the goal; the trailing `split_ifs <;> rfl` is gone.
     simp only [finCongr_apply, Fin.val_cast, val_succAbove_aux]
   have Bid : ∀ j : Fin (Q' + 1),
       Fin.append (fun l => τ (Fin.rev l)) c

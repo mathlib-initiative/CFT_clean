@@ -168,11 +168,7 @@ theorem finiteLayerCupCochainMapZero_H2π
       cupCochain, LinearMap.mk₂_apply, cupCochainFun, cupPrefix, List.ofFn_zero,
       List.prod_nil, map_one, one_apply_eq_self]
     rfl
-  -- BUMP (Mathlib v4.36 rc2): `simp only [hcoceq]` now bails ("made no progress") because the
-  -- goal carries the `fixedRepMap (homRep A C ⊗ A) C (evalPairing A C)` subterm, which is only
-  -- type-correct at `default` transparency (`homRep A C` must unfold to `A ⟹ C` to meet
-  -- `evalPairing`'s domain); v4.36 re-checks under `implicit` transparency and refuses.  So we
-  -- avoid `simp`/`rw` on the whole goal: peel the `π` class map with `congrArg`, reduce
+  -- We avoid `simp`/`rw` on the whole goal: peel the `π` class map with `congrArg`, reduce
   -- `cocyclesMk = cocyclesMk` to an equality of the underlying cochains via `iCocycles`
   -- injectivity (the idiom at `isoCocycles₂_inv_eq_cocyclesMk` above), then close with the
   -- cochain bridge `hcoceq` term-mode — `exact` does the `MapZero`≡`…Raw` /

@@ -89,10 +89,8 @@ lemma ofMulActionTensorIso_hom_single {S T : Type u} [MulAction H S] [MulAction 
     (ofMulActionTensorIso k H S T).hom.hom
         (MonoidAlgebra.single s r ⊗ₜ[k] MonoidAlgebra.single t u)
       = MonoidAlgebra.single (s, t) (r * u) := by
-  -- BUMP (B.3): `Representation.linearizeOfMulActionIso_symm_apply` / `_apply` were removed
-  -- upstream; both type-change equivalences are `Representation.Equiv.mk (.refl ..) _`, so
-  -- their forward and inverse applications are `rfl`.  Structural step first (mkIso/tensor
-  -- rewrites), then evaluate `μ` and `linearizeMap` on the pair of singles, exactly as in
+  -- Structural step first (mkIso/tensor rewrites), then evaluate `μ` and `linearizeMap` on the
+  -- pair of singles, exactly as in
   -- `HomologyRestrictionShapiroDesc.barPi_f0_tensorStep` / `barPi_f0_muStep`.
   have hstep : (ofMulActionTensorIso k H S T).hom.hom
         (MonoidAlgebra.single s r ⊗ₜ[k] MonoidAlgebra.single t u)

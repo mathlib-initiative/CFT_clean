@@ -75,8 +75,6 @@ attribute [implicit_reducible] relabelFun
 degreewise relabelling of the negative standard complex along the group
 isomorphism `e`. -/
 -- blueprint.tex foundations:tate-def / profinite-cohom:deflation-chain (relabel of X_{-i})
--- BUMP (B.1): `k[Kⁱ]` is now a one-field structure over `Finsupp`; `Finsupp.lmapDomain k k f`
--- on the group layer becomes `MonoidAlgebra.mapDomainLinearMap k k f`.
 noncomputable def relabelLin (i : ℕ) :
     MonoidAlgebra k (Fin i → K) →ₗ[k] MonoidAlgebra k (Fin i → H) :=
   MonoidAlgebra.mapDomainLinearMap k k (relabelFun e i)

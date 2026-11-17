@@ -443,9 +443,7 @@ theorem exists_tateProfinite_of_compatible (i : ℤ) (hi : i ≤ 0)
   refine ⟨eqE.symm (e.symm ⟨w, hsec⟩), fun U => ?_⟩
   have hc : (eqToHom (tateProfinite_of_nonpos A i hi)).hom (eqE.symm (e.symm ⟨w, hsec⟩))
       = e.symm ⟨w, hsec⟩ := eqE.apply_symm_apply _
-  -- BUMP (A.1, translation 3): state the pointwise composite directly; `rw [tateProfiniteπ,
-  -- ModuleCat.hom_comp, LinearMap.comp_apply]` does not match across the
-  -- `tateProfinite A i` / `limit D` seam (same shape as `ContinuousCohomology.Tate:861`).
+  -- State the pointwise composite directly.
   change (limit.π (tateProfiniteDiagram A i hi) U)
     ((eqToHom (tateProfinite_of_nonpos A i hi)) (eqE.symm (e.symm ⟨w, hsec⟩))) = w U
   rw [hc]

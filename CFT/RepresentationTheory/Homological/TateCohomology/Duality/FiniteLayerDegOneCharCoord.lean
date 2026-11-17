@@ -100,13 +100,9 @@ private lemma homFixedLayerTransport_eq (A C : Rep ℤ G) (U₀ : OpenNormalSubg
   have nat := (TateCohomology.isoGroupCohomology (R := ℤ)
       (G := G ⧸ (U₀ : Subgroup G)) 1).inv.naturality (homFixedRepIso A C U₀ htriv).hom
   have natApp := ConcreteCategory.congr_hom nat x_U
-  -- `rw`/`simp only [ModuleCat.comp_apply]` do not fire here (`rw`: "did not find an occurrence
-  -- of `(ConcreteCategory.hom (?f ≫ ?g)) ?x`"; `ModuleCat.hom_comp` likewise): the composite's
-  -- middle object is `(groupCohomology.functor ℤ _ 1).obj _`, only `default`-defeq to
-  -- `groupCohomology _ 1` (BUMP.md A.1, Mathlib's plain `groupCohomology.functor`); `erw`
-  -- unifies at `default`. Neither a morphism-level restatement closed by `exact` (a hidden
-  -- have/rw ladder, same seam) nor `dsimp only [groupCohomology.functor_obj, functor_map]`
-  -- ("made no progress": Mathlib's `functor_map` is itself ill-typed at `.implicit`) helps.
+  -- `rw`/`simp only [ModuleCat.comp_apply]` do not fire here: the composite's middle object is
+  -- `(groupCohomology.functor ℤ _ 1).obj _`, only `default`-defeq to `groupCohomology _ 1`; `erw`
+  -- unifies at `default`.
   erw [ModuleCat.comp_apply, ModuleCat.comp_apply] at natApp
   -- `groupCohomology.functor.map = groupCohomology.map (id) _ 1`
   simp only [groupCohomology.functor_map] at natApp

@@ -83,8 +83,6 @@ universe u
 
 variable {k G : Type u} [CommRing k] [Group G]
 
--- `HomologicalComplex.op`/`.unop`/`.opFunctor`/`.unopFunctor` are `@[implicit_reducible]` natively
--- in Mathlib v4.35.0, so only the two CFT-local carriers still need the decl-local seam.
 attribute [local implicit_reducible] ChainComplex.linearYonedaObj linearYoneda
 
 lemma HomologicalComplex.unop_op {V : Type*} [Category V] [Preadditive V]
@@ -362,8 +360,6 @@ theorem barResolution_extIso_hom_naturality {H : Type u} [Group H]
           HomologicalComplex.homologyMap (linYonedaMap (Rep.barComplex k H) f) n := by
         rw [Category.assoc, Iso.inv_hom_id, Category.comp_id]
 
--- `groupCohomology` is now `@[implicit_reducible]` upstream (Mathlib v4.36); the local seal
--- for it is retired, keeping the still-needed `isoOfQuasiIsoAt HomotopyEquiv.ofIso`.
 attribute [local implicit_reducible] isoOfQuasiIsoAt HomotopyEquiv.ofIso in
 /-- **General Ext-comparison naturality (isoExt-Ext square) over the bar resolution.**
 The comparison `groupCohomologyIsoExt : Hⁿ(H, -) ≅ Extⁿ(k, -)` is natural in the
@@ -422,7 +418,6 @@ theorem groupCohomologyIsoExt_inv_naturality_general {A B : Rep k G} (f : A ⟶ 
         HomologicalComplex.homologyMap (groupCohomology.cochainsMap (MonoidHom.id _) f) n :=
   groupCohomologyIsoExt_inv_naturality' f n
 
--- `groupCohomology` is `@[implicit_reducible]` upstream (Mathlib v4.36); local seal retired.
 /-- **General `groupCohomologyIso` naturality.** `groupCohomologyIso` for an
 arbitrary projective resolution `P` is natural in the coefficient module `A`: the
 postcomposition map `linYonedaMap` on `Hom(P, -)` corresponds, across the inverse
@@ -442,7 +437,6 @@ theorem groupCohomologyIso_inv_naturality_general
   rw [reassoc_of% hii]
   rw [hi]
 
--- `groupCohomology` is `@[implicit_reducible]` upstream (Mathlib v4.36); local seal retired.
 /-- **G-side glue (identity group map), general resolution.** For any group `G`,
 any projective resolution `P` of the trivial representation, coefficient
 representations `A B : Rep k G` and `f : A ⟶ B`, the coefficient functoriality
@@ -909,8 +903,6 @@ theorem map_subtype_eq_glue (B : Rep k G) (H : Subgroup G) (n : ℕ) :
   congr 1
   exact cochainsMap_subtype_chainId B H
 
--- `groupCohomology` is `@[implicit_reducible]` upstream (Mathlib v4.36); the local seal
--- for it is retired, keeping `Rep.barResolution`.
 attribute [local implicit_reducible] Rep.barResolution in
 /-- **Degree-0 comparison glue for the bar resolution.** The transported
 comparison map

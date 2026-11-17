@@ -183,9 +183,6 @@ theorem freeResPi_postcomp_surjective
     ((groupCohomology.ihomInvariantsEquiv A
       (TateCohomology.ind (groupCohomology.freeBase A))).symm w)
   apply (groupCohomology.ihomInvariantsEquiv A A).injective
-  -- BUMP (A.1): `rw [LinearEquiv.apply_symm_apply] at hnat` cannot abstract `w` across the
-  -- `(ihomFreeResShortComplex A).X₂ ≡ ihom A (ind (freeBase A))` seam; chain the round-trip
-  -- as a term under `congrArg` instead.
   exact (hnat.symm.trans (congrArg
     (fun z => (ModuleCat.Hom.hom ((Rep.invariantsFunctor ℤ G).map
       ((Rep.ihom A).map (groupCohomology.freeResPi A)))) z)

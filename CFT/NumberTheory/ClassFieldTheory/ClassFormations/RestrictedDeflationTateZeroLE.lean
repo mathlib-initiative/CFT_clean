@@ -314,8 +314,6 @@ theorem restrictedInvariantsTransitionLE_coe
 
 omit [TotallyDisconnectedSpace G] in
 include hcompat in
--- BUMP: A.1 — flexibility / restricted-deflation `eqToHom` seams need the pre-v4.35 defeq check;
--- Mathlib's knob.
 /-- **The honest single-`N_Q` factorization of the full-layer degree-`0`
 invariants coefficient.**  The full-layer invariants norm transition
 `restrictedInvariantsTransition` (`= N_{U/V}` corestricted, into `subrep_U` over

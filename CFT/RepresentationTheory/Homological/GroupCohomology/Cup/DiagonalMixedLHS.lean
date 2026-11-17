@@ -99,8 +99,6 @@ theorem phiPlusMinus_d_single (a b : ℕ) (hb : 1 ≤ b)
                 (finCongr (termEntries_add_left_arity a b) j)),
               (fun j => τ (Fin.rev (finCongr (termEntries_neg_arity b hb) j))) )
             (r * (-1 : k) ^ (i : ℕ)) := by
-  -- BUMP (B.1): the `X_n` / permutation-module carriers are `k[·]` (`MonoidAlgebra`
-  -- structure); basis tuples are `MonoidAlgebra.single`.
   -- Descend `phiPlusMinus.hom` to its underlying `k`-linear composite and collapse
   -- the codomain iso against its inverse.
   rw [phiPlusMinus, Rep.hom_comp, Rep.hom_comp, Representation.IntertwiningMap.comp_apply,

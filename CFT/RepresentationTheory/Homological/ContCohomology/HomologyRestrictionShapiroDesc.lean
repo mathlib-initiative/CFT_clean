@@ -2219,8 +2219,7 @@ private lemma barPi_f0_tensorStep {G : Type u} [Group G] (x : Fin 0 → G) (g : 
     CategoryTheory.Functor.Monoidal.μIso_hom, μ_hom, Rep.hom_tensorHom]
   rw [Representation.IntertwiningMap.tensor_apply,
     Rep.mkIso_inv_hom_apply, Rep.mkIso_inv_hom_apply]
-  -- BUMP: `Representation.linearizeOfMulActionIso_symm_apply` was removed (BUMP.md B.3); both
-  -- type-change equivalences are `Representation.Equiv.mk (.refl ..) _`, so `.symm` is `rfl`.
+  -- Both type-change equivalences are `Representation.Equiv.mk (.refl ..) _`, so `.symm` is `rfl`.
   rfl
 
 attribute [local implicit_reducible]

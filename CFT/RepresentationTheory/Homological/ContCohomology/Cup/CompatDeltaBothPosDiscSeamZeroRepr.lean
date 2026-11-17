@@ -114,7 +114,7 @@ theorem deflLayerClass_eq_tateδ_of_deg {SA : ShortComplex (Rep ℤ H)} (hSA : S
 
 omit [DecidableEq H] in
 -- `linearYonedaObj` carrier seam: the cochains are morphisms `X_n ⟶ A` fed to `cyclesMk` and
--- `homCochainComplexMap` on `(homCochainComplex A).X n` (BUMP.md A.1 translation 5).
+-- `homCochainComplexMap` on `(homCochainComplex A).X n`.
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **Degree-`0` snake data computes `tateδ`.**  For a short exact sequence `SA` of
 `H`-modules, a degree-`0` cocycle `b'' : X_0 ⟶ SA.X₃`, a lift `b_lift` of `b''` along `SA.g`

@@ -1329,7 +1329,6 @@ theorem iCycles_tateNegOneHomCycle_hom_gen [DecidableEq G] (C : Rep k G) (E : C)
     rw [← ModuleCat.comp_apply, HomologicalComplex.cyclesIsoSc'_inv_iCycles]
   have hB : ((tateComplex C).iCycles (-1)).hom (tateNegOneTateCycle C E hv)
       = (groupHomology.chainsIso₀ C).inv.hom E := by
-    -- Mathlib v4.36: the `rw` chain now closes the goal; the former terminal `rfl` is redundant.
     rw [tateNegOneTateCycle, e1, ShortComplex.moduleCatCyclesIso_inv_iCycles_apply]
   rw [hB]
   -- Step C: the negative comparison component is `componentNeg C 0`.
@@ -2728,7 +2727,6 @@ theorem tateCup_explicit_pos_base (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
   simp only [ModuleCat.comp_apply]
   rw [hTL, hpsi_el, tateδ_hom_eqToHom hSC (d₁ := ((0 + 1 : ℕ) : ℤ)) (d₂ := (0 : ℤ) + 1)
     (by norm_num), hM]
-  -- Mathlib v4.36: the `simp only` now closes the goal; the former terminal `rfl` is redundant.
   simp only [← ModuleCat.comp_apply, Category.assoc, eqToHom_trans]
 
 /-! ### Dimension-shift step lemmas for the `p > 0` explicit formula
@@ -2895,7 +2893,6 @@ theorem tateCup_explicit_pos_step_left (p q : ℕ) [NeZero p] [NeZero q]
   rw [hL, hDLe, groupCohomology_δ_eq_comp_eqToHom hSC (p + q) (p + 1 + q) (by omega)]
   simp only [ModuleCat.comp_apply]
   rw [hTL, hpsi_el, tateδ_hom_eqToHom hSC (Nat.cast_add p q), hM]
-  -- Mathlib v4.36: the `simp only` now closes the goal; the former terminal `rfl` is redundant.
   simp only [← ModuleCat.comp_apply, Category.assoc, eqToHom_trans]
 
 -- Long proof (94 lines), the three questions: (1) necessary? Yes for the remaining part: dual of
@@ -3020,7 +3017,6 @@ theorem tateCup_explicit_pos_step_right (p q : ℕ) [NeZero p] [NeZero q]
   rw [map_smul, map_smul]
   simp only [Int.natAbs_natCast]
   congr 1
-  -- Mathlib v4.36: the `rw` chain now closes the goal; the former `simp only`/`rfl` are redundant.
   rw [tateδ_hom_eqToHom hSC (Nat.cast_add p q), hTL, hpsi_el]
 
 /-! ## Left-unitality of the Tate cup product (`1̄ ∪ β = β`) -/
@@ -4580,14 +4576,6 @@ theorem shiftDownPairingLeft_negSeamCupCochain_isCocycle (A B C : Rep k G)
         = TateCohomology.negSeamPullback (shiftDownShortComplex_shortExact A)
             ⟨((Rep.coinvariantsMk k G).app A).hom x, LinearMap.mem_ker.2 hx⟩ :=
       TateCohomology.negSeamPullback_mem_invariants (shiftDownShortComplex_shortExact A) _ (g 0)
-    -- Exclude the `shiftDownShortComplex_X₁/_X₃` `@[simp]` lemmas from
-    -- `groupCohomology.TransportApi`
-    -- (now transitively in scope via the slot-A migration): they rewrite inside the
-    -- `negSeamPullback` argument and desync it from `hinv`, leaving `ρ(g0)X + -X = 0`
-    -- unclosed.  Excluding them restores the pre-migration `simp` behaviour.
-    -- BUMP (A.1): `simp` now also normalises `((coinvariantsMk k G).app A).hom x` to
-    -- `Coinvariants.mk A.ρ x` inside the `negSeamPullback` argument, so `hinv` no longer
-    -- fires as a simp lemma; close the residual `ρ(g0)X + -X = 0` with `hinv` by `exact`.
     simp only [Nat.reduceAdd, inhomogeneousCochains.d, Fin.isValue, Finset.univ_unique,
       Fin.default_eq_zero, Fin.val_eq_zero, zero_add, pow_one, neg_smul, one_smul,
       Finset.sum_neg_distrib, Finset.sum_singleton, ConcreteCategory.hom_ofHom,

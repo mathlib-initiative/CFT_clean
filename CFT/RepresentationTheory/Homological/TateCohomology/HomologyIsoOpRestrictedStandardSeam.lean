@@ -126,7 +126,7 @@ theorem homologyIsoOp_restricted_std_hom_seam_peel :
           ≫ (completeStandardHomComplexIsoGroupHomology (Rep.res K.subtype A)).hom := by
   -- After the rewrite both sides agree up to instance paths (`Rep k ↥K` via
   -- `SubmonoidClass.toMonoid` vs `Subgroup.toGroup`) and the `@[implicit_reducible]` wrapper
-  -- `completeStandardHomComplex` naming the middle object of `≫`; after the bump,
+  -- `completeStandardHomComplex` naming the middle object of `≫`;
   -- `rw`'s own closing reducible `rfl` discharges the remaining instance-transparency defeq.
   rw [completeStandardHomComplexIsoGroupHomology_hom_eq]
 

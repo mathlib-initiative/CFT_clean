@@ -94,8 +94,7 @@ noncomputable def tateProfiniteTransportLC (C : Rep k G) (hlc : IsLevelCompact C
     (eqToIso (tateProfinite_of_nonpos C n hn)).toLinearEquiv.toAddEquiv
   { addEquiv := (tateProfiniteLimitAddEquivLC C hlc n hn).trans eqE.symm
     π_apply := fun U a => by
-      -- `tateProfiniteπ = eqToHom … ≫ limit.π D U`; BUMP: `rw [tateProfiniteπ, comp_apply]` no
-      -- longer fires (A.1), so `change` to the definitional normal form instead.
+      -- `tateProfiniteπ = eqToHom … ≫ limit.π D U`; `change` to the definitional normal form.
       change limit.π (tateProfiniteDiagram C n hn) U ((eqToHom (tateProfinite_of_nonpos C n hn))
           (eqE.symm (tateProfiniteLimitAddEquivLC C hlc n hn (Additive.ofMul a))))
         = limit.π (tateProfiniteDiagramLC C hlc n hn) U a

@@ -48,7 +48,6 @@ namespace TateCohomology
 
 variable {k G : Type u} [CommRing k] [Group G] [Finite G]
 
--- `groupCohomology` is `@[implicit_reducible]` upstream (Mathlib v4.36); seal retired.
 attribute [local implicit_reducible] Rep.barResolution in
 /-- **CRUX2 bar-level residual.**  The genuine cross-group / yoneda-transport core
 of `homologyMap_Theta_comp_completeStandardHomComplexIsoGroupCohomology` *after*

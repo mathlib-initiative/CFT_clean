@@ -793,11 +793,6 @@ theorem shapiroHomologyIsoNeg_deflationHomology_square
   -- Both sides now agree up to the single (RHS) deflation-split re-association.
   exact (Category.assoc _ _ _).symm
 
--- BUMP: A.1 (`backward.isDefEq.respectTransparency.types` default `true`): the
--- `Iso.symm_hom`/`Iso.trans_hom`/`Iso.eq_comp_inv` steps thread through the
--- `tateCohomology A i ≡ (tateCohomologyFunctor i).obj A` / `groupHomology A n ≡
--- (groupHomology.functor k G n).obj A` seams baked into `TateCohomology.isoGroupHomology`.
--- (The former `maxHeartbeats 400000` override is retired: the proof fits the default budget.)
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **Tate-level Shapiro-side square** (negative Tate degree `i = -(n+1) ≤ -2`,
 `\label{profinite-cohom:functor-limit}` (c), Shapiro side, Tate form).

@@ -152,8 +152,6 @@ private theorem tensorPadic_equiv_invLim_padic_tmul_one_coe
   rw [key, adicCompletionEquivInvLim_coe, AdicCompletion.of_apply]
   exact qm_mk _ x
 
--- BUMP: `Module.Finite.shrink` (at `Shrink.instModule`) vs the statement's
--- `AddCommGroup.toIntModule (Shrink M)` instance path is `default`-defeq only (A.1).
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **Pure-tensor component of the universe-general `p`-adic bridge.** For a
 finitely generated abelian group `M` and `m : M`, the bridge

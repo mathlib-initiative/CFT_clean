@@ -526,7 +526,6 @@ lemma evalPairing_zrep_eq :
       MonoidalClosed.unitNatIso, conjugateIsoEquiv_apply_inv]
     rw [conjugateEquiv_adjunction_id, ihom.ihom_adjunction_counit,
       MonoidalCategory.leftUnitorNatIso_inv_app]
-    -- BUMP (bump-final-green-16): `rw` now closes the goal itself (A.3); trailing `rfl` deleted.
   -- Pure braided-unitor coherence identity (stated over the monoidal unit).
   have hcoh : ∀ (H : Rep ℤ G) (e : (𝟙_ (Rep ℤ G)) ⊗ H ⟶ C),
       (β_ H (𝟙_ (Rep ℤ G))).hom ≫ e

@@ -1038,8 +1038,6 @@ private lemma restrictedCoeffNormLE_step {V U : OpenNormalSubgroup G} (h : V ≤
         : (Rep.quotientToInvariants A U.toSubgroup).V)
       = layerNormTransition (A := A) h (y : (Rep.quotientToInvariants A V.toSubgroup).V) := by
   apply Subtype.ext
-  -- BUMP: A.1 — the argument lives in `↑(subrepUD h SU hU)` while the lemma expects
-  -- `↥(SUdown h SU)` (defeq only at `default`); instantiate the lemma as a term (translation 1).
   refine (congrArg Subtype.val (restrictedInfTransCoeffLinearEquiv_coe h SU
     ((restrictedCoeffNormLE h SV SU hV hU hcompat).hom (Coinvariants.mk _ y)))).trans ?_
   rw [← normEndo_quotOfQuot_coe h, ← restrictedCoeffNormLE_coe h SV SU hV hU hcompat y]
@@ -1217,8 +1215,6 @@ lemma embLE_f_negSucc (n : ℕ) :
     (ComplexShape.embeddingUpIntLE (-1)).f n = Int.negSucc n := by
   simp only [ComplexShape.embeddingUpIntLE_f]; omega
 
--- BUMP: A.1 — same `↥(S.g.hom).ker ≡ ↑S.moduleCatLeftHomologyData.K` statement-level seam as
--- `ShortComplex.moduleCatHomologyIso_hom_homologyMap_mkQ` above (translation 5).
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **Element-level bridge from a `homologyπ`-naturality identity to the `mkQ`
 form.**  If a homology map `φ : S.homology ⟶ S'.homology` sends the class of a

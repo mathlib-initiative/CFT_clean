@@ -125,7 +125,6 @@ theorem indShapiroComparison_comm :
       = (restrictedBarResolution S).π.f 0 := by
   have h := ProjectiveResolution.lift_commutes_zero (𝟙 (Rep.trivial k ↥S k))
     (restrictedBarResolution S) (Rep.barResolution k ↥S)
-  -- BUMP (A.1): `simpa using h` no longer bridges the trailing `≫ 𝟙 _`; close by a term.
   exact h.trans (Category.comp_id _)
 
 /-! ### STEP 2 helper lemmas: the pure module-level degree-`0` read-off.
@@ -142,8 +141,6 @@ section AugTot
 variable {H : Type u}
 
 /-- The total degree-`0` bar augmentation `∑ single c (single g r) ↦ ∑ r`. -/
--- BUMP (B.1): the inner layer of the `Rep.free` carrier is `MonoidAlgebra k H`; the
--- coefficient functional is precomposed with `MonoidAlgebra.coeffLinearEquiv`.
 noncomputable def augTot : ((Fin 0 → H) →₀ MonoidAlgebra k H) →ₗ[k] k :=
   Finsupp.lsum (R := k) k (fun _ : Fin 0 → H =>
     Finsupp.linearCombination k (fun _ : H => (1:k)) ∘ₗ
@@ -167,8 +164,6 @@ theorem barAug_gen (c : Fin 0 → H) (g : H) (r : k) :
     change r • (((Rep.barComplex k H).X 0).ρ g) (single c (MonoidAlgebra.single (1:H) (1:k)))
       = single c (MonoidAlgebra.single g r)
     simp [Rep.free, Finsupp.smul_single]
-  -- BUMP (A.1): instantiate `hom_comm_apply` explicitly so the carrier of the generator is
-  -- unified at default transparency.
   have h2 := Rep.hom_comm_apply ((Rep.barResolution k H).π.f 0) g
     (single c (MonoidAlgebra.single (1:H) (1:k)))
   rw [e1, map_smul, h2, TateCohomology.barResolution_augmentation_single]
@@ -335,8 +330,6 @@ theorem augTot_comparison_gen (h : G) :
     augTot (((restrictedBarComparison S).f 0).hom
       (((Rep.barComplex k G).X 0).ρ h
         (single default (MonoidAlgebra.single (1:G) (1:k))))) = 1 := by
-  -- BUMP (A.1): `augTot ?w` does not unify with the `(barResolution k ↥S).complex.X 0` carrier
-  -- at implicit transparency; feed the element explicitly.
   refine (augTot_eq_barPi (((restrictedBarComparison S).f 0).hom
     (((Rep.barComplex k G).X 0).ρ h (single default (MonoidAlgebra.single (1:G) (1:k)))))).trans ?_
   refine (indComparison_aug_elt S

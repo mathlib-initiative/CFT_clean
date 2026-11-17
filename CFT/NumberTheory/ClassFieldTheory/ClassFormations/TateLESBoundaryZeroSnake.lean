@@ -486,8 +486,6 @@ theorem unSnakeTargetTransition_cokernelπ (A' A A'' : Rep k G) (i : A' ⟶ A) (
     simp only [unSnakeTargetTransition, cokernel.map, Category.id_comp]
     exact cokernel.π_desc _ _ _
   have hcomp := congrArg (fun m => m.hom c) hc
-  -- BUMP (A.1): `rw [ModuleCat.hom_comp, LinearMap.comp_apply] at hcomp` no longer finds
-  -- `Hom.hom (?f ≫ ?g)` at `implicit` transparency; the two sides are `default`-defeq.
   exact hcomp
 
 /-- **The `k`-linear diagonal** `(A')^G →ₗ[k] varprojlim_U ((A')^G/N_{G/U}A'(U))`.

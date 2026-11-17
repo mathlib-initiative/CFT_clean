@@ -632,6 +632,25 @@ directly on underlying vectors, which is definitionally the same identity map. -
 
 variable (A C : Rep ℤ G) {V U : OpenNormalSubgroup G}
 
+-- **ℤ-module instance on the invariants carrier, pinned once for this section.**
+-- `↥(Representation.invariants (coeffMFiniteLayer A C W).ρ)` carries a `Module ℤ` diamond: the
+-- `Submodule.module` restricted ℤ-action — the one `normSubmodule`, `deflZeroInvMap`'s codomain,
+-- and the `@LinearMap`/`Submodule.mapQ` API use — versus the canonical `AddCommGroup.toIntModule`
+-- `zsmul`-module that default `Module ℤ`/`→ₗ[ℤ]` resolution otherwise picks. This named
+-- `local instance` pins `Submodule.module` once, parameterized over the layer subgroup `W`, so the
+-- proof bodies below need not repeat `letI … := Submodule.module _`. The statement signatures keep
+-- their own explicit pins (`@LinearMap … (Submodule.module _) …` / signature `letI`s), so this only
+-- fixes otherwise-ambient resolution inside proof terms and changes no statement's meaning.
+noncomputable local instance instModuleInvariantsCoeffMFiniteLayer (W : OpenNormalSubgroup G) :
+    -- The ambient `Module ℤ ↑(coeffMFiniteLayer A C W)` otherwise resolves to `AddCommGroup.toIntModule`,
+    -- while `Representation.invariants (…).ρ` is formed over the `Rep`'s own `.hV2`; pin `.hV2` in both
+    -- the type and the body so `Submodule.module _` builds the invariants ℤ-module over the matching
+    -- ambient (exactly the `letI := (…).hV2; … := Submodule.module _` pattern the proof bodies used).
+    letI := (coeffMFiniteLayer A C W).hV2
+    Module ℤ (Representation.invariants (coeffMFiniteLayer A C W).ρ) :=
+  letI := (coeffMFiniteLayer A C W).hV2
+  Submodule.module _
+
 omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
 /-- **Cross-level degree-0 identity-on-`Hom^G` invariants coefficient map**
 (`dual-3-2-2-2-1-2-2-1`, blueprint.tex `profinite-cohom:deflation` (ii)).
@@ -663,8 +682,6 @@ noncomputable def deflZeroInvMap (_hVU : (V : Subgroup G) ≤ (U : Subgroup G)) 
   letI := (homRep A C).hV2
   letI := (coeffMFiniteLayer A C V).hV2
   letI := (coeffMFiniteLayer A C U).hV2
-  letI : Module ℤ (Representation.invariants (coeffMFiniteLayer A C V).ρ) := Submodule.module _
-  letI : Module ℤ (Representation.invariants (coeffMFiniteLayer A C U).ρ) := Submodule.module _
   LinearMap.codRestrict (coeffMFiniteLayer A C U).ρ.invariants
     (LinearMap.codRestrict
       (Representation.invariants ((homRep A C).ρ.comp (U : Subgroup G).subtype))
@@ -719,8 +736,6 @@ theorem deflZeroInvMap_normSubmodule_le_comap
       ≤ (normSubmodule (coeffMFiniteLayer A C U)).comap (deflZeroInvMap A C hVU) := by
   let := (coeffMFiniteLayer A C V).hV2
   let := (coeffMFiniteLayer A C U).hV2
-  let : Module ℤ (Representation.invariants (coeffMFiniteLayer A C V).ρ) := Submodule.module _
-  let : Module ℤ (Representation.invariants (coeffMFiniteLayer A C U).ρ) := Submodule.module _
   have hle : V ≤ U := hVU
   intro y hy
   rw [normSubmodule, LinearMap.mem_range] at hy
@@ -748,8 +763,6 @@ noncomputable def deflationTateZeroConcrete
     finiteLayerQuot A C V 0 → finiteLayerQuot A C U 0 :=
   letI := (coeffMFiniteLayer A C V).hV2
   letI := (coeffMFiniteLayer A C U).hV2
-  letI : Module ℤ (Representation.invariants (coeffMFiniteLayer A C V).ρ) := Submodule.module _
-  letI : Module ℤ (Representation.invariants (coeffMFiniteLayer A C U).ρ) := Submodule.module _
   letI : Module ℤ (Representation.invariants (coeffMFiniteLayer A C V).ρ
       ⧸ normSubmodule (coeffMFiniteLayer A C V)) :=
     Submodule.Quotient.module _

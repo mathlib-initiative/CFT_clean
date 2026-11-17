@@ -364,8 +364,6 @@ private lemma tateCohomology_res_congr_subgroup {Q : Type u} [Group Q] (X : Rep 
       _root_.tateCohomology (Rep.res T.subtype X) i := by
   subst h; congr 1
 
--- BUMP: A.1 — the `ConnectData.map_f` seam (`tateComplex` abbrev vs `.cochainComplex`) is only
--- unifiable at `default` transparency (BUMP.md A.1, translation 5).
 set_option backward.isDefEq.respectTransparency.types false in
 omit [CompactSpace ↥H] in
 /-- Chain-level residual of `tateLayerRes_transport_lhs_coeffRelabel`: the seven-factor
@@ -499,10 +497,6 @@ private lemma tateLayerRes_transport_lhs_coeffRelabel_chain
 
 -- Heartbeats: green at the 200000 default in the port (measured by the port build; the
 -- source carried a 400000 override here).
--- BUMP: A.1 — the `ConnectData.map_f` seam (`tateComplex` abbrev vs `.cochainComplex`) is only
--- unifiable at `default` transparency (BUMP.md A.1, translation 5).
--- BUMP: A.1 — the `tateCohomologyIsoOfCompatiblePair`/`tateCohomologyFunctor` unfolding
--- (`simp only`, `Functor.mapIso_hom`) only matches at `default` transparency.
 set_option backward.isDefEq.respectTransparency.types false in
 omit [CompactSpace ↥H] in
 /-- **Residual coefficient/relabel identity** (`profinite-cohom-18-2-4-1-2-1-1-4`)
@@ -1141,10 +1135,6 @@ theorem negOne_normEndo_coe
 -- blocked: `extract_goal` there emits eight anonymous `⋯` `Submodule.mapQ`
 -- well-definedness proofs, so the intermediate goal cannot be stated by hand.
 set_option maxHeartbeats 600000 in
--- BUMP: A.1 — the presentation-iso telescope composes across `def`-level coefficient seams
--- (`doublyLayeredCoeff A H` vs `Rep.quotientToInvariants Bres W`, `restrictionONS` vs
--- `subgroupOf`); `Category.assoc` / `Iso.hom_inv_id_assoc` / `reassoc_of%` only unify them at
--- `default` (BUMP.md A.1, translation 5).
 set_option backward.isDefEq.respectTransparency.types false in
 /-- Degree `-1` clause of `hSide_deflation_transition_transport_inner`. -/
 -- blueprint.tex profinite-cohom:functor-limit (b) — inner RHS transport, degree -1

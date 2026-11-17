@@ -237,7 +237,7 @@ theorem contCochainInflation_naturality (M N : Rep.{u} k G) (f : M ⟶ N)
 -- `Iso.trans_hom` does not fire on `(tateProfiniteContCohomologyIso …).hom` because the middle
 -- object `colimit (finiteLayerSystem M n.toNat)` and the apex of
 -- `isColimit_homology_finiteLayerCochainCocone` agree only after unfolding Mathlib's
--- `groupCohomology`/`homologyFunctor` (BUMP.md A.1 translation 5); without it `colimit.hom_ext`
+-- `groupCohomology`/`homologyFunctor`; without it `colimit.hom_ext`
 -- sees a stuck `HasColimit ?m`. The two `erw` (leg laws, `homologyMap_comp` fold) need
 -- default-transparency matching through Mathlib's `homologyFunctor`/`groupCohomology`; see the
 -- site comments.

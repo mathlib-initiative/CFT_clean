@@ -174,9 +174,6 @@ variable {SA : ShortComplex (Rep ℤ G)} {C : Rep ℤ G} {V : OpenNormalSubgroup
   [Module.Finite ℤ SA.X₂] [Module.Free ℤ SA.X₂]
   [Module.Finite ℤ SA.X₃]
 
--- BUMP (bump-final-green-16): the `show … from by simp only` recast and `rw [← key]` no longer
--- unify across the `tateCohomologyFunctor.obj ≡ tateCohomology` / degree-`eqToHom` seams
--- (BUMP.md A.1, translation 5).
 set_option backward.isDefEq.respectTransparency.types false in
 omit [TotallyDisconnectedSpace G] in
 /-- **Assembly of the two `profiniteLayerCup` finite evaluation terms**

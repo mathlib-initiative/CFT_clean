@@ -135,7 +135,6 @@ lemma deflZeroCyclesEquivIso_hom_val (M : OpenNormalSubgroup G)
   let : Module ℤ (B.V) := B.hV2
   let : Module ℤ (Representation.invariants B.ρ) := Submodule.module _
   have h := TateCohomology.tateCyclesIsoZero_hom_subtype B
-  -- [BUMP A.1] `rw [ModuleCat.comp_apply] at h2` no longer matches across the cycles seam;
   -- `comp_apply` is `rfl`, so state the pointwise form directly.
   have h2 : (ModuleCat.ofHom B.ρ.invariants.subtype).hom
         ((TateCohomology.tateCyclesIsoZero B).hom.hom (S.moduleCatCyclesIso.inv.hom w))
@@ -227,8 +226,7 @@ theorem deflZeroCyclesEquivIso_mem_normSubmodule (M : OpenNormalSubgroup G)
     exact (groupHomology.chainsIso₀ B).toLinearEquiv.surjective
   -- Assemble.
   rw [hB z, hN, hbridge z, hR, ← hmapEq, Submodule.mem_map_equiv]
-  -- [BUMP A.1] `rw [LinearEquiv.symm_apply_apply]` no longer matches through the `S.X₂` carrier;
-  -- instantiate with the element.
+  -- Instantiate with the element.
   rw [(groupCohomology.cochainsIso₀ B).toLinearEquiv.symm_apply_apply (z : S.X₂)]
 
 omit [TotallyDisconnectedSpace G] [Module.Finite ℤ A] in
@@ -309,8 +307,7 @@ private lemma tateCohomologyZeroIso_homologyπ_apply {k H : Type u}
         (((tateComplex B).sc 0).homologyπ.hom c)
       = Submodule.Quotient.mk
           ((LinearEquiv.ofEq _ _ (ContinuousCohomology.invariants_eq_ker_d₀₁ B)).symm xker) := by
-    -- [BUMP A.1] `simp only [Iso.trans_hom, …]` no longer splits the `≪≫` composite through the
-    -- `homologyIsoSc'` seam; the split is definitional, so state it as a `rfl`-`have`.
+    -- The split is definitional, so state it as a `rfl`-`have`.
     have hsplit : (ContinuousCohomology.tateCohomologyZeroIso B).hom.hom
           (((tateComplex B).sc 0).homologyπ.hom c)
         = (Submodule.Quotient.equiv (normSubmodule B)
@@ -330,8 +327,7 @@ private lemma tateCohomologyZeroIso_homologyπ_apply {k H : Type u}
     (ShortComplex.cyclesMap_i (ContinuousCohomology.tateComplexScZeroIso B).hom)
   have h2 := congrArg (fun m => m.hom c)
     (TateCohomology.tateCyclesIsoZero_hom_subtype B)
-  -- [BUMP A.1] `simp only [LinearMap.comp_apply]` no longer splits `∘ₗ` across the `sc'` cycles
-  -- seam; `ModuleCat.comp_apply` is `rfl`, so state the pointwise form directly.
+  -- `ModuleCat.comp_apply` is `rfl`, so state the pointwise form directly.
   have h3 : ((tateComplex B).sc' (-1) 0 1).iCycles.hom
         (((tateComplex B).cyclesIsoSc' (-1) 0 1 (by simp) (by simp)).hom.hom c)
       = ((tateComplex B).iCycles 0).hom c :=
@@ -381,8 +377,7 @@ theorem deflZeroFinLayerToNorm_mk (M : OpenNormalSubgroup G)
   have hinvmk :
       S.moduleCatHomologyIso.inv.hom (Submodule.Quotient.mk z)
         = S.homologyπ.hom (S.moduleCatCyclesIso.inv.hom z) :=
-    -- [BUMP A.1] `rw` no longer matches through the `finiteLayerCycles` carrier; the
-    -- `π z ≡ Quotient.mk z` step is `rfl` at `default`, so `exact` the instantiated lemma.
+    -- The `π z ≡ Quotient.mk z` step is `rfl` at `default`, so `exact` the instantiated lemma.
     (ShortComplex.moduleCatCyclesIso_inv_π_apply S z).symm
   rw [hinvmk]
   exact tateCohomologyZeroIso_homologyπ_apply (coeffM A C M)
@@ -437,7 +432,7 @@ theorem deflationTateZeroConcrete_eq_mapQ
             ((deflZeroCyclesEquivIso A C U).inv.hom w) := by
     intro w
     have h := deflZeroFinLayerToNorm_mk A C U ((deflZeroCyclesEquivIso A C U).inv.hom w)
-    -- [BUMP A.1] instantiate the `Iso` cancellation lemmas explicitly (translation 1).
+    -- Instantiate the `Iso` cancellation lemmas explicitly.
     rw [ModuleCat.hom_inv_apply (deflZeroCyclesEquivIso A C U) w] at h
     rw [← h]
     -- (`rw` cannot rewrite under the local `Module ℤ` instance on `mk`; compose as a term,
@@ -454,8 +449,7 @@ theorem deflationTateZeroConcrete_eq_mapQ
   -- Evaluate the RHS `mapQ` on the class `mk z`.
   rw [Submodule.mapQ_apply]
   -- Unfold the iso-conjugated LHS and compute through the two bridges.
-  -- [BUMP A.1] `rw [deflationTateZeroConcrete]` no longer finds the equation theorem (the class
-  -- `mk z` carries the local `Module ℤ` instance); the unfolding is definitional.
+  -- The unfolding is definitional (the class `mk z` carries the local `Module ℤ` instance).
   have hdef : deflationTateZeroConcrete A C hVU (Submodule.Quotient.mk z)
       = (ShortComplex.moduleCatHomologyIso (finiteLayerSc A C U 0)).hom.hom
           ((ContinuousCohomology.tateCohomologyZeroIso (coeffM A C U)).inv.hom

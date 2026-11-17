@@ -94,8 +94,6 @@ theorem groupHomologyIso_restrictedBar_barResolution_eq_homologyMap :
   -- the comparison lift covers the identity augmentation
   have h := ProjectiveResolution.lift_commutes_zero (𝟙 (Rep.trivial k ↥K k))
     (restrictedBarResolution K (k := k) (G := G)) (Rep.barResolution k ↥K)
-  -- BUMP (A.1): the two sides differ only by a trailing `≫ 𝟙 _` and the `restrictedBarComparison`
-  -- `def` unfolding, which `simpa` no longer bridges; close by a term.
   exact h.trans (Category.comp_id _)
 
 omit [DecidableEq ↥K] in

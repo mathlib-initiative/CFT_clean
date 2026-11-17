@@ -89,8 +89,7 @@ theorem descendContCochainValueFn_cocycle (A : Rep ℤ G) (W : OpenNormalSubgrou
     ZeroMemClass.coe_zero]
 
 -- `simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at happ` does not fire across the
--- `homologyFunctor.obj` / `HomologicalComplex.homology` carrier seam of the leg square
--- (BUMP.md A.1, translation 5).
+-- `homologyFunctor.obj` / `HomologicalComplex.homology` carrier seam of the leg square.
 set_option backward.isDefEq.respectTransparency.types false in
 omit [T2Space G] in
 /-- **Model bridge (a-ii): inflation comparison (layer ↔ whole group).**

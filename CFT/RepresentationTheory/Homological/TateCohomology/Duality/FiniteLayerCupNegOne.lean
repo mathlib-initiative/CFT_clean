@@ -531,8 +531,6 @@ noncomputable def negOneSrcClass (z : finiteLayerCycles A C V (-1)) :
   letI : Module ℤ ↑(finiteLayerCycles A C V (-1)) := (finiteLayerCycles A C V (-1)).module
   exact (finiteLayerHomologyEquiv A C V (-1)).symm ((finiteLayerBoundaries A C V (-1)).mkQ z)
 
--- BUMP: `↥(finiteLayerCycles A C V (-1))` vs `↑(… .sc (-1)).moduleCatLeftHomologyData.K` is
--- `default`-defeq only (A.1); `moduleCatCyclesIso_inv_*_apply` rewrites need the `.types` knob.
 set_option backward.isDefEq.respectTransparency.types false in
 omit [TotallyDisconnectedSpace G] [Module.Finite ℤ A] in
 /-- **Source-class identification (i = -1).**  The concrete source Tate class

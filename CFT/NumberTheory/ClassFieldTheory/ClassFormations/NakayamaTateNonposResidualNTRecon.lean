@@ -724,8 +724,6 @@ noncomputable abbrev moduleTateHomMap {A₁ A₂ : Rep ℤ Γ} (ψ : A₁ ≅ A�
   (tateCohomologyFunctor (R := ℤ) (G := Γ) i).map ((MonoidalClosed.pre ψ.hom).app C₀)
 
 omit [DecidableEq Γ] in
--- BUMP: A.1 (`respectTransparency.types`): `tateCohomologyFunctor`/`nakayamaTateDualIso`
--- carrier seams.
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **Naturality of the Nakayama cup pairing in the module argument.**  For a
 `Rep`-iso `ψ : A₁ ≅ A₂` over the finite group `Γ`, transporting the Hom-side class
@@ -798,8 +796,6 @@ theorem nakayamaTateDualIso_moduleIso_zmodQZ_content {A₁ A₂ : Rep ℤ Γ} (�
         tateCohomology C₀ 2 from by norm_num)).hom t))) ?_
   exact nakayamaPairing_moduleIso_eq ψ C₀ i x y
 
--- BUMP: A.1 (`respectTransparency.types`): `tateCohomologyFunctor`/`nakayamaTateDualIso`
--- carrier seams.
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **CharacterModule-level module-argument transport-naturality of
 `nakayamaTateDualIso`** (deliverable (A)).  For a `Rep`-iso `ψ : A₁ ≅ A₂` over the

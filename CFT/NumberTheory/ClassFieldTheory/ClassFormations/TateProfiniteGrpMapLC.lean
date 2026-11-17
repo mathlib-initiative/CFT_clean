@@ -151,10 +151,6 @@ noncomputable def tateProfiniteDiagramNatTransLC (hlcA : IsLevelCompact A)
           ((tateProfiniteGrpTransitionLC A hlcA hVU2 n hn) x)
         = (tateProfiniteGrpTransitionLC B hlcB hVU2 n hn)
             ((tateProfiniteGrpMapLC hlcA hlcB hf V n hn) x)
-    -- BUMP: the old `rw […_apply, …_apply, …]` chain no longer threads through the
-    -- `Multiplicative ↑(…)` carrier of `tateProfiniteProfiniteGrpLC` (A.1: the rewrite motive is
-    -- ill-typed at implicit transparency); assemble the same equalities as an explicit `Eq.trans`
-    -- chain instead (`toAdd_ofAdd` steps are `rfl`).
     have h1 := tateProfiniteGrpTransitionLC_apply A hlcA hVU2 n hn x
     have h2 := tateProfiniteGrpMapLC_apply hlcA hlcB hf V n hn x
     refine (congrArg (fun y => (tateProfiniteGrpMapLC hlcA hlcB hf U n hn) y) h1).trans ?_

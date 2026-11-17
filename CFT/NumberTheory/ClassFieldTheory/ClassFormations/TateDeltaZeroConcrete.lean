@@ -35,7 +35,6 @@ public import CFT.RepresentationTheory.Homological.ContCohomology.TateConnecting
 
 public import CFT.RepresentationTheory.Homological.ContCohomology.DeflationH0Seam
 
--- BUMP (E.8 family): `Concrete.colimit_rep_eq_zero` is no longer in the transitive closure.
 public import Mathlib.CategoryTheory.Limits.ConcreteCategory.WithAlgebraicStructures
 
 /-!

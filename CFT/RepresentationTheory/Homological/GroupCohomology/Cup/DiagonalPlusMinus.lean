@@ -131,8 +131,6 @@ lemma phiPlusMinusFun_equiv (σ : Fin (termEntries (p : ℤ)) → H) (h : H) :
   refine Prod.ext ?_ ?_
   · funext i
     simp only [Prod.smul_fst, Pi.smul_apply]
-    -- BUMP (A.1): `rw [← append_smul_apply]` no longer fires (`termEntries ↑p` vs `p + 1`
-    -- in the index type at `implicit` transparency); chain the equality as a term.
     refine Eq.trans ?_ (append_smul_apply h σ (h⁻¹ • τ) _)
     rw [smul_inv_smul]
   · funext i
@@ -175,7 +173,6 @@ lemma phiMinusPlusFun_equiv (σ : Fin (termEntries (p : ℤ)) → H) (h : H) :
     have hA : (h • fun j : Fin q => (h⁻¹ • τ) (Fin.rev j))
         = (fun j : Fin q => τ (Fin.rev j)) := by
       funext j; simp only [Pi.smul_apply, smul_inv_smul]
-    -- BUMP (A.1): as above, `rw [← append_smul_apply]` no longer fires.
     rw [Pi.smul_apply]
     refine Eq.trans ?_ (append_smul_apply h (fun j : Fin q => (h⁻¹ • τ) (Fin.rev j)) σ _)
     rw [hA]

@@ -241,7 +241,6 @@ theorem corHomology_res_zero_H0Iso (A : Rep.{u} k G) (U H : Subgroup G) (x : A.V
   classical
   have : Fintype ↥H := Fintype.ofFinite _
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply]
-  -- BUMP (B.5): `coinvariantsMk_comp_H0Iso_inv_apply` now states `Coinvariants.mk A.ρ x` directly.
   rw [groupHomology.coinvariantsMk_comp_H0Iso_inv_apply,
       show corHomology A H 0
             = groupHomology.map H.subtype (𝟙 (Rep.res H.subtype A)) 0 from rfl,
@@ -295,7 +294,6 @@ theorem dcTermHomology_zero_H0Iso (U H : Subgroup G) (A : Rep.{u} k G) (σ : G) 
     rw [show p = rfl from rfl]; simp
   rw [dcTermHomology]
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply]
-  -- BUMP (B.5): `coinvariantsMk_comp_H0Iso_inv_apply` now states `Coinvariants.mk A.ρ x` directly.
   rw [groupHomology.coinvariantsMk_comp_H0Iso_inv_apply]
   rw [homologyRes_zero_H0π]
   rw [groupHomology.H0π_comp_map_apply,

@@ -186,7 +186,6 @@ theorem homogCup_leibniz (A B : Rep k G) (p q : ℕ)
         = (fun l : Fin (p + 1) =>
           g (Fin.cast (by omega) (Fin.castLE (by omega) (i.castSucc.succAbove l)))) := by
       funext l; congr 1; apply Fin.ext
-      -- BUMP (A.3-style): `simp only` now closes the goal outright.
       simp only [val_succAbove, Fin.val_cast, Fin.val_castAdd, Fin.val_castLE, Fin.val_castSucc]
     have eb : (fun m : Fin (q + 1) =>
           g ((Fin.cast hc (Fin.castAdd (q + 1) i)).succAbove (Fin.natAdd p m)))

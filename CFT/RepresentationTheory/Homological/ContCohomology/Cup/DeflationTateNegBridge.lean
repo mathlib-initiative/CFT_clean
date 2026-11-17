@@ -227,7 +227,6 @@ private lemma homologyπ_truncHomHomologyToHomology (m : ℕ) :
   rw [ShortComplex.homologyπ_naturality_assoc]
   -- `erw`: same as above for `π_homologyIsoSc'_inv` (`rw` finds no occurrence).
   erw [HomologicalComplex.π_homologyIsoSc'_inv]
-  -- Mathlib v4.36: the `simp only` now closes the goal; the former terminal `rfl` is redundant.
   simp only [Category.assoc]
 
 /-- **Homology-class transport** (`profinite-cup-1-1-1-4-1`), `n = m + 2`.
@@ -292,8 +291,7 @@ theorem homNormTruncClass_groupHomology (m : ℕ) [DecidableEq G]
       slice_lhs 3 4 => rw [ShortComplex.cyclesMap_i]
       slice_lhs 2 3 => rw [HomologicalComplex.cyclesIsoSc'_hom_iCycles]
       slice_lhs 1 2 => rw [HomologicalComplex.cyclesMap_i]
-      -- Mathlib v4.35.0 made `HomologicalComplex.sc'` (`shortComplexFunctor'`) reducible, so
-      -- `ShortComplex.cyclesMap_i` now leaves the short-complex iso's middle component
+      -- `ShortComplex.cyclesMap_i` leaves the short-complex iso's middle component
       -- `(shiftedSc'Iso A m).hom.τ₂` trailing.  It is `eqToHom` between the definitionally-equal
       -- objects `(shiftedInhomogeneousChains A).X (m+1)` and `(inhomogeneousChains A).X (m+2)`
       -- (`shiftedInhomogeneousChains_X`), hence the identity; absorb it.

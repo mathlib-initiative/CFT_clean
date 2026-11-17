@@ -67,7 +67,6 @@ variable {G : Type} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
   [CompactSpace G] [TotallyDisconnectedSpace G]
 variable {A : Rep ℤ G}
 
--- BUMP: A.1 (`respectTransparency.types`): `reciprocityDelta U K ≡ Subgroup.map (mk' U) K` seam.
 omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **Bridge lemma.**  The degree-`0` compatible-pair cohomology transport

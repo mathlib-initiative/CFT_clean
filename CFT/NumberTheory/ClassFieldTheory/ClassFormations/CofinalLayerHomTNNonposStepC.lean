@@ -190,8 +190,6 @@ theorem fixedRepMap_ihomTrivialObjIso_comp_evalZC (U : OpenNormalSubgroup G)
     trivialQuotInvLinearEquiv_symm_apply_coe]
   exact @one_smul ℤ (↑C) _ (C.hV2.toDistribMulAction.toMulAction) (↑a)
 
--- The `Rep.ihom A).obj C` / `(ihom A).obj C` carriers of the `hcomp` composite agree only at
--- `default` transparency, so `Functor.map_comp` needs the `.types` relaxation (BUMP.md §A.1).
 set_option backward.isDefEq.respectTransparency.types false in
 open MonoidalCategory in
 omit [TotallyDisconnectedSpace G] in

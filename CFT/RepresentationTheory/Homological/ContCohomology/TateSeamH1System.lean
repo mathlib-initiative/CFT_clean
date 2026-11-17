@@ -468,8 +468,6 @@ theorem layerCogTauThree_tateδ_eq_deflation_comp
   rfl
 
 omit [TotallyDisconnectedSpace G] in
--- `Rep.quotientToInvariantsFunctor` is `@[implicit_reducible]` upstream (Mathlib v4.36); seal
--- retired.
 /-- **Tate-level image factorization of the seam connecting map** (the genuine
 cohomological core). At each layer `V ≤ U₀`, the `Ĥ⁰`-source Tate boundary at the
 fixed layer `G/U₀`, inflated up to `G/V` via the Tate `Ĥ¹`-inflation
@@ -505,8 +503,6 @@ theorem tateδ_tateInflationMapH1_range_eq_layerδ
     (layerDeflationTateZero_range_eq_top S U₀ V hVU₀)).symm
 
 omit [TotallyDisconnectedSpace G] in
--- `Rep.quotientToInvariantsFunctor` is `@[implicit_reducible]` upstream (Mathlib v4.36); seal
--- retired.
 theorem seamConnectingNatTrans_app_range_eq_layerδ
     (V : ({V : OpenNormalSubgroup G // V ≤ U₀})ᵒᵖ) :
     LinearMap.range ((seamConnectingNatTrans S hS U₀ h₁ h₂ h₃).app V).hom
@@ -870,8 +866,7 @@ theorem tateProfiniteδPSeam_range_eq_seamColim
     rw [tateProfiniteδPSeamFixedLayer, seamConnectingNatTrans_app]
     simp only [Opposite.unop_op, inflationMap_refl, Category.assoc]
     congr 2
-    -- BUMP (Mathlib v4.36): `congr 2` now leaves the `inflationMap_refl`-induced `𝟙 ≫` identity
-    -- on the LHS head (v4.35's `congr` descended through it).  The leading `𝟙 ≫` blocks head
+    -- The leading `𝟙 ≫` blocks head
     -- unification for `ι_colimitIso_hom_assoc`, so the `exact`'s underscores can't pin the
     -- `HasColimit` instance ("typeclass instance problem is stuck: HasColimit ?m"); collapse it
     -- with `Category.id_comp` first, then the colimit-leg identity closes the goal.

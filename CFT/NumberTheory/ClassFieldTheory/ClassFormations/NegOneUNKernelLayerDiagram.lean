@@ -9,9 +9,6 @@ public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESLimitExac
 
 public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESLimitExact
 
--- BUMP: `IsCofiltered.of_exists_of_isCofiltered_of_fullyFaithful`
--- (Mathlib.CategoryTheory.Filtered.Final)
--- is no longer pulled in transitively by CFT's import closure at `b0df0c4b`; import it directly.
 public import Mathlib.CategoryTheory.Filtered.Final
 
 /-!

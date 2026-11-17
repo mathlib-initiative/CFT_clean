@@ -74,8 +74,6 @@ noncomputable local instance instFintypeOfFiniteCompleteStandardHomIsoGroupHomol
     Fintype Γ :=
   Fintype.ofFinite Γ
 
--- BUMP: A.1 — `homologyFunctor.obj` vs `.homology`, `tateCohomology M (-2)` vs
--- `(tateComplex M).homology (-2)` seams
 set_option backward.isDefEq.respectTransparency false in
 /-- **`homologyπ`-compatible presentation of `completeStandardHomComplexIsoGroupHomology`
 at degree `-2`.**

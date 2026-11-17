@@ -80,8 +80,6 @@ private lemma moduleCatHomologyIso_hom_homologyMap_mkQ'
   ShortComplex.moduleCatHomologyIso_hom_homologyMap_mkQ γ z hz
 
 -- blueprint.tex profinite-cohom:homology-rk (single-complex presentation bridge, general M)
--- BUMP: A.1 — `sc (-1)` vs `sc' (-2) (-1) 0` middle-term seam and the `ModuleCat.comp_apply`
--- rewrites through it are `default`-only defeqs.
 set_option backward.isDefEq.respectTransparency false in
 /-- **Abstract single-complex presentation bridge** for one representation `M` of a
 *finite* group `H`.  For a norm-kernel representative `c : ↥(normKer M)` and a

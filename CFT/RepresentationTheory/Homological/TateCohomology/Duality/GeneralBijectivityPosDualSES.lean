@@ -278,9 +278,6 @@ theorem dualSC_shortExact_of_pDivisible
     exact hLE.exact
   · -- epi: extend maps along `SA.f` using `p`-divisibility of `C` at `p`-power orders
     rw [groupCohomology.dualSC_g, groupCohomology.pre_app_eq_precompIH]
-    -- BUMP (A.1): after the rewrite the goal's objects are `(groupCohomology.dualSC SA C).X₂/X₃`
-    -- (a `def`
-    -- seam), so `Rep.epi_iff_surjective` no longer unifies at `implicit`; `change` first.
     change Epi (groupCohomology.precompIH SA.f C)
     rw [Rep.epi_iff_surjective]
     intro ψ

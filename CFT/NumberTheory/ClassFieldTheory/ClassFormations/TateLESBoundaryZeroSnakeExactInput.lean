@@ -168,8 +168,6 @@ theorem unSnakeTargetATransition_cokernelπ (A : Rep k G) {V U : OpenNormalSubgr
     simp only [unSnakeTargetA, unSnakeTargetATransition, cokernel.map, Category.id_comp]
     exact cokernel.π_desc _ _ _
   have hcomp := congrArg (fun m => m.hom x) hc
-  -- BUMP (A.1): `rw [ModuleCat.hom_comp, LinearMap.comp_apply] at hcomp` no longer finds
-  -- `Hom.hom (?f ≫ ?g)` at `implicit` transparency; the two sides are `default`-defeq.
   exact hcomp
 
 /-- **The A-side-ascribed `i`-induced snake-target cokernel-row map.**  It is
@@ -241,9 +239,6 @@ theorem snakeTargetInducedMapA_naturality (A' A A'' : Rep k G) (i : A' ⟶ A) (j
       = snakeTargetInducedMapA A' A A'' i j hij hexact hmono V hsurjV
         ≫ unSnakeTargetATransition A h := by
   refine ModuleCat.hom_ext (LinearMap.ext fun z => ?_)
-  -- BUMP: with no expected type `ofHom (unResidualNorm …)` leaves the carrier instances as
-  -- metavariables; pin the morphism's `ModuleCat` type so instance search runs top-down (as in
-  -- the definition of `unSnakeTarget := cokernel (ofHom (unResidualNorm …))`).
   obtain ⟨c, rfl⟩ := (ModuleCat.epi_iff_surjective (cokernel.π
     (ModuleCat.ofHom (unResidualNorm A' A A'' i j hij hexact hmono V) :
       ModuleCat.of k ↥(unResidualA' A A'' j V) ⟶ ModuleCat.of k ↥(A'.ρ.invariants)))).1

@@ -553,8 +553,6 @@ theorem unWholeLayerTermIncl_mapsTo_cycles :
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at hc
   rw [hc, hx0, map_zero]
 
--- BUMP (bump-final-green-16): A.1 `.types` seams (`moduleCatCyclesIso`/`homologyπ` naturality
--- `rw`s, `eqToHom` frames), mirroring the knob on the same declarations in `WholeLayerCompact`.
 /-- **Concrete `Zⁱ/Bⁱ` description of `homologyMap (unWholeScMap)`.** Element-level
 `Submodule.mapQ` factorization of the transported homology map on the concrete
 quotient model. Local name of the shared

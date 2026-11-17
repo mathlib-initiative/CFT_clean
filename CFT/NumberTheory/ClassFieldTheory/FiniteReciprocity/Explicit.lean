@@ -1067,7 +1067,7 @@ theorem deltaFourZ_isInvariant (a : ℚ) (n : ℤ) (hn : (n : ℚ) = Fintype.car
     (g' : G) :
     (sThree (G := G)).X₃.ρ g' (deltaFourZ a) = deltaFourZ a := by
   -- Length (~70 lines): necessary as written. Most of it is the `Rep ℤ`
-  -- `Module ℤ` tensor diamond (BUMP.md §A.1): every `tmul` must carry the pinned `hV2`
+  -- `Module ℤ` tensor diamond: every `tmul` must carry the pinned `hV2`
   -- instances, so `smul_tmul`/`sum_tmul` are applied through explicit bilinear maps. The
   -- general lemma to extract is a pinned-instance `tmul` API for `Rep ℤ` whiskerings
   -- (a construction issue of the tensor structure, not of this proof). Not circular.
@@ -1214,7 +1214,7 @@ theorem deltaFourX_coboundary (a : ℚ) (n : ℤ) (hn : (n : ℚ) = Fintype.card
   -- Length (~100 lines): intrinsic here, justified. The computation itself
   -- (`∂⁰(W ⊗ a)(ρ) = (ρ−1) ⊗ (−n)`) is three lines on paper; the bulk (`hrhs`, ~60 lines)
   -- routes every tensor manipulation through pinned-`hV2` bilinear maps because generic
-  -- `smul_tmul`/`sub_tmul` rewrites stall on the `Rep ℤ` `Module ℤ` diamond (BUMP.md §A.1).
+  -- `smul_tmul`/`sub_tmul` rewrites stall on the `Rep ℤ` `Module ℤ` diamond.
   -- Extracting `hrhs` alone would only move the same lines; the real fix is a pinned
   -- `tmul` API for `Rep ℤ` whiskerings (construction), out of scope for this port.
   let iM : Module ℤ ↑(TateCohomology.splitAugIdeal (G := G)) :=
@@ -1613,7 +1613,7 @@ theorem sTwo_f_deltaThreeZ (a : ℚ) (n : ℤ) (hn : (n : ℚ) = Fintype.card G 
       = (sTwo (G := G)).X₂.ρ.norm (deltaThreeLift a) := by
   -- Length (~70 lines): necessary as written; the arithmetic
   -- (`Σ_τ (τ−1) ⊗ ā = N_G(1 ⊗ ā)` using `|G|·ā = 0`) is short, the rest is the pinned-`hV2`
-  -- `tmul` bookkeeping of the `Rep ℤ` tensor diamond (BUMP.md §A.1); same missing general
+  -- `tmul` bookkeeping of the `Rep ℤ` tensor diamond; same missing general
   -- `tmul` API as `deltaFourZ_isInvariant`. Not circular.
   let iL : Module ℤ ↑(Rep.leftRegular ℤ G) := (Rep.leftRegular ℤ G).hV2
   let iI : Module ℤ ↑(TateCohomology.splitAugIdeal (G := G)) :=
@@ -1939,8 +1939,6 @@ theorem alpha_cup_delta_middle :
     (by simp [sThree, MonoidalCategory.id_tensorHom])
     (by simp [sThree, MonoidalCategory.id_tensorHom]) (-1) 1
   convert h using 2
-  -- BUMP: `convert … using 2` now stops at the morphism-level `-f = (-1)^1 • f`
-  -- (no `funext` layer any more).
   apply ModuleCat.hom_ext
   ext v
   simp only [ModuleCat.hom_neg, ModuleCat.hom_smul,

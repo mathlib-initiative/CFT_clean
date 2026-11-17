@@ -260,8 +260,6 @@ theorem tateCohomologyZeroIso_inv_comp_homologyMap_coind :
       = (tateCohomologyZeroIsoCompleteStandardHom
           (Rep.coind H.subtype B : Rep.{u, u, u} k G)).hom ≫ (resCoindHomologyZeroIso B).hom :=
     rfl
-  -- BUMP (A.1): the `≪≫` crosses the `(down ℤ).symm`/`up ℤ` seam, so `rw [Functor.mapIso_trans]`
-  -- no longer fires; the split is `Functor.map_comp` as a term.
   have hsplit : ((HomologicalComplex.homologyFunctor (ModuleCat k) (ComplexShape.up ℤ) 0).mapIso
         (tateComplexCoindHomIso B)).hom
       = ((HomologicalComplex.homologyFunctor (ModuleCat k) (ComplexShape.up ℤ) 0).mapIso
@@ -419,8 +417,6 @@ section ScZeroTauTwo
 
 variable {H' : Type u} [Group H'] [Finite H'] [DecidableEq H'] (C : Rep k H')
 
--- BUMP (A.1): the `(down ℤ).symm`/`up ℤ` seam of `resCoindHomIso`/`bt` and the `isoMk` τ₂
--- projection unify only at `default`; Mathlib's knob for statement-level seams.
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **Middle component of the degree-`0` Hom short-complex iso is the evaluation iso.**
 The `τ₂` (middle) component of `completeStandardHomScZeroIso C` is the degree-`0`

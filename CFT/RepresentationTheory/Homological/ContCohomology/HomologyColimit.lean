@@ -12,8 +12,6 @@ public import Mathlib.Algebra.Homology.ShortComplex.FunctorEquivalence
 public import Mathlib.Algebra.Category.ModuleCat.AB
 public import Mathlib.Algebra.Category.ModuleCat.Colimits
 public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
--- `Abelian (J ⥤ ModuleCat k)` ⇒ `CategoryWithHomology (J ⥤ ModuleCat k)`: Mathlib v4.36 no longer
--- re-exports `functorCategoryAbelian` transitively through the above, so import it directly.
 public import Mathlib.CategoryTheory.Abelian.FunctorCategory
 
 /-!

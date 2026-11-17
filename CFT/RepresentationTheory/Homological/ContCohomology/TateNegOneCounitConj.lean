@@ -63,11 +63,6 @@ universe u
 variable {k : Type u} {G : Type u} [CommRing k] [Group G] [Fintype G] [DecidableEq G]
 variable {H : Subgroup G} [Fintype ↥H] [DecidableEq ↥H]
 
--- BUMP (Lean v4.31 → v4.35, BUMP.md A.1): `backward.isDefEq.respectTransparency.types` now
--- defaults to `true`, so the `(ComplexShape.down ℤ).symm ≡ up ℤ` seam of
--- `CompleteResolution.homologyIsoOp` (statement-level, through
--- `modifiedHomologyZeroIsoCompleteRestrictedHomNegOne`) no longer unifies inside the final
--- `rw [Iso.trans_inv, …] at hcoset`.  Per-declaration opt-out, as Mathlib does.
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **The coset-sum modified-homology map as the middle factor `homologyIsoOp.hom`.**
 

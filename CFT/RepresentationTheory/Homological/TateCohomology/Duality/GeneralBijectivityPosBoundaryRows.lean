@@ -274,9 +274,6 @@ theorem mem_range_seamZeroPSylowComapCtsMap_at_A
   rw [AddEquiv.apply_symm_apply]
   exact hw
 
--- BUMP: `rw [← Category.assoc]` in `hfront` no longer matches across the `tateProfiniteπ`
--- codomain seam
--- (`(tateCohomologyFunctor 0).obj (fixedRep …)` vs the layer diagram object); BUMP.md A.1/5.
 set_option backward.isDefEq.respectTransparency.types false in
 -- blueprint.tex dual:abstract (ii) Step 3 (target seam exactness at Ĥ⁰(A), deg 0 → 1, p-part)
 -- blueprint.tex cf:tate-les-lc (iii)

@@ -313,13 +313,11 @@ theorem deflationHomology_transition_bridge_layer
     -- object); `rw` fails with "did not find an occurrence of the pattern" (measured).
     erw [← Category.assoc]
     simp only [← groupHomology_map_comp_of]
-  -- BUMP (Mathlib v4.36 rc2): un-fuse the LHS single `groupHomology.map` back into the two-map
+  -- Un-fuse the LHS single `groupHomology.map` back into the two-map
   -- composite `map f₁ φ₁ ≫ map (id) φ₂` that
-  -- `groupHomology_map_comp_cast_square` expects.  Pre-bump
-  -- the primitive's unifier performed this un-fusion itself (via the reducible `map`/`map_comp`
-  -- defeq); v4.36's stricter `isDefEq` makes that *implicit* un-fusion diverge (>1.6M heartbeats at
-  -- `whnf`).  Doing it *explicitly* here with the forward `map_comp` turns the subsequent `refine`
-  -- into a first-order match, so no heavy-object `whnf` is needed.
+  -- `groupHomology_map_comp_cast_square` expects.  Doing it *explicitly* here with the forward
+  -- `map_comp` turns the subsequent `refine` into a first-order match, so no heavy-object `whnf`
+  -- is needed.
   conv_lhs => rw [groupHomology.map_comp]
   -- Residual `(M₁ ≫ M₂) ≫ cast_U = N₁ ≫ cast_V ≫ N_fused`: the abstract primitive
   -- `groupHomology_map_comp_cast_square` now matches first-order, leaving the two concrete legs

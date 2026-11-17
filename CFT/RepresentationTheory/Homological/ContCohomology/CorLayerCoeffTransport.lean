@@ -696,11 +696,6 @@ theorem corLayerCoeff_transport_tail_lhs_eq_normalForm (n : ℕ) [NeZero n] :
             (Rep.quotientToCoinvariants A U))).inv)
           ≫ Rep.indMap (corLayerSubgroup K U).subtype
             ((Rep.resFunctor (corLayerSubgroup K U).subtype).map (coeffNorm A U))) _ ?hc))
-  -- Mathlib v4.36: the explicit `(Category.assoc …).symm.trans (Category.assoc …).symm` term no
-  -- longer infers its metavariables (the two composites are defeq only up to the now
-  -- `implicit_reducible` `resMap` vs `resFunctor.map` spelling, which the stricter default unifier
-  -- will not bridge inside an `exact`).  Re-associate structurally instead; the residual spelling
-  -- difference closes by `rfl` at reducible transparency.
   · simp only [Category.assoc]
   case hc => exact transportTail_coeff_eq A U K ι hι
 

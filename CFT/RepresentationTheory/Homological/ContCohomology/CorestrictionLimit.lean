@@ -370,8 +370,6 @@ theorem corArgs'_repBar_eq :
         apply Subtype.ext
         rw [corLayerEquiv_coe]
         simp only []
-        -- BUMP (A.1): `map_mk'` must be instantiated explicitly (`U.subgroupOf H` vs
-        -- `Subgroup.comap H.subtype U` in the `h` argument only unify at `default`).
         rw [hcoset, hrepbar, hrepbar, restrictionQuotientMap,
           QuotientGroup.map_mk' (N := U.subgroupOf H) U H.subtype le_rfl]
         simp only [QuotientGroup.mk'_apply, ← QuotientGroup.mk_inv, ← QuotientGroup.mk_mul]

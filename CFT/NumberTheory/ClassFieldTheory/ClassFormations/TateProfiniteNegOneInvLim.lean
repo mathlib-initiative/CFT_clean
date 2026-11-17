@@ -104,8 +104,6 @@ noncomputable def tateNegOneLimitCone :
         apply LinearMap.ext
         intro x
         -- transition compatibility via the per-layer naturality lemma
-        -- BUMP (A.1, translation 4): `simp only [comp_apply] at hnat` no longer fires across
-        -- the `tateCohomology _ (-1)` presentation seam; state the pointwise form (it is `rfl`).
         have hnat : (profiniteLayerTateNegOneIso A U).hom
               ((tateProfiniteTransition A hVU (-1) (by norm_num : (-1 : ℤ) ≤ 0))
                 ((profiniteLayerTateNegOneIso A V).inv (x.1 (OrderDual.toDual V))))
@@ -152,8 +150,6 @@ theorem tateNegOneSectionFun_mem
     congrArg (fun m => m x)
       (s.w (homOfLE (show (OrderDual.ofDual j : OpenNormalSubgroup G)
         ≤ OrderDual.ofDual i from hle)))
-  -- BUMP (A.1, translation 4): as in `tateNegOneLimitCone`, state `hnat` pointwise (`rfl`-defeq
-  -- to the `congrArg` of the naturality square) instead of `simp only [comp_apply] at hnat`.
   have hnat : (profiniteLayerTateNegOneIso A (OrderDual.ofDual i)).hom
         ((tateProfiniteTransition A hsub (-1) (by norm_num : (-1 : ℤ) ≤ 0))
           ((profiniteLayerTateNegOneIso A (OrderDual.ofDual j)).inv

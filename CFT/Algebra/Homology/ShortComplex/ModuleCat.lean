@@ -93,8 +93,7 @@ lemma moduleCatLeftHomologyMapData_φH :
 
 -- Matching `moduleCatHomologyIso.hom` (target `moduleCatLeftHomologyData.H`) against a morphism out
 -- of `ker ⧸ range` needs `moduleCatLeftHomologyData` to unfold its `.H` carrier at implicit
--- transparency. Mathlib ≥ v4.36 tags `moduleCatLeftHomologyData` `@[implicit_reducible]` upstream
--- (leanprover-community/mathlib4#45589), so the terminal `rw` finds its pattern with no local seal.
+-- transparency.
 /-- `homologyMap φ` in the explicit module presentation `moduleCatHomologyIso`. -/
 @[reassoc]
 lemma homologyMap_comp_moduleCatHomologyIso_hom :
@@ -104,8 +103,7 @@ lemma homologyMap_comp_moduleCatHomologyIso_hom :
     LeftHomologyMapData.homologyMap_comm]
 
 -- The `rw`s below match carriers of domain `moduleCatLeftHomologyData.H` / `.K`, which need
--- `moduleCatLeftHomologyData` to unfold at implicit transparency. Mathlib ≥ v4.36 tags it
--- `@[implicit_reducible]` upstream (leanprover-community/mathlib4#45589), so no local seal needed.
+-- `moduleCatLeftHomologyData` to unfold at implicit transparency.
 /-- **The concrete `Z/B` description of `homologyMap`**, element-wise: transporting the class
 `mk z` of a cycle `z ∈ ker S₁.g` back to `S₁.homology` (`moduleCatHomologyIso.inv`), applying
 `homologyMap φ` and re-identifying with the explicit presentation of `S₂`

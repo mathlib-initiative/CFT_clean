@@ -56,10 +56,6 @@ noncomputable local instance instFintypeOfFiniteCDBPS2PC (α : Type*) [Finite α
 
 variable {H : Type} [Group H] [Finite H]
 
--- BUMP: A.1 `homCochainComplex` `linearYonedaObj` carrier seam (BUMP.md A.1 translation 5).
--- The statement itself reads `u : (homCochainComplex M).X a` as a morphism; the generated
--- `ChainComplex.linearYonedaObj_X` cannot fire (the carrier is only `u`'s binder type), and
--- `exact (Category.id_comp u).symm` fails under `with_implicit`: see the annotation.
 set_option backward.isDefEq.respectTransparency.types false in
 /-- Degree-reindexing `eqToHom` on the `Hom`-cochain object is precomposition by
 the resolution's degree-`eqToHom`; local copy of the `private` helper in
@@ -101,9 +97,6 @@ end Transport
 variable {G : Type} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
   [CompactSpace G] [TotallyDisconnectedSpace G]
 
--- BUMP: A.1 `homCochainComplex` `linearYonedaObj` carrier seam (BUMP.md A.1 translation 5).
--- `hca`/`hCid` pass Hom-typed cochains where carrier elements are expected; after `rw [hCid]`
--- the goal is not type-correct at `.implicit`, so the helper's `rw` needs the flag.
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **Stage 2d-i — positive connecting factor identification in `a_conn`/`(m+1)`
 form.**  Restatement of the stage-2b crux

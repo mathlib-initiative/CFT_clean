@@ -125,8 +125,7 @@ theorem deflNegTermMap_zero_chainsIso₀_coeff
   have hfin := congrArg
     (groupHomology.chainsIso₀
         (Rep.quotientToInvariants (homRep A C) (U : Subgroup G))).inv.hom key
-  -- [BUMP A.1] `rw [ModuleCat.inv_hom_apply]` no longer matches through the `chainsIso₀` carrier;
-  -- instantiate the lemma and compose as a term.
+  -- Instantiate the lemma and compose as a term.
   exact (ModuleCat.inv_hom_apply (groupHomology.chainsIso₀
       (Rep.quotientToInvariants (homRep A C) (U : Subgroup G)))
     _).symm.trans hfin

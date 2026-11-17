@@ -108,8 +108,6 @@ noncomputable def homologyRes :
 attribute [implicit_reducible] homologyRes
 
 open Classical in
--- BUMP: Lean v4.35 flipped `backward.isDefEq.respectTransparency.types` to `true`; this proof
--- only unifies under the v4.31 default (see tasks/sources/bump-notes/bump-recon-homology-api.md).
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **Normal-form (Shapiro) factorisation of `homologyRes`.**
 
@@ -134,7 +132,6 @@ lemma homologyRes_eq_map_unit_indIso :
         ≫ (groupHomology.indIso K (Rep.res K.subtype A) n).hom := by
   classical
   rw [homologyRes, homologyCoindIso, groupHomology.map_id_comp, Category.assoc]
-  -- Mathlib v4.36: the `simp only` now closes the goal; the former terminal `rfl` is redundant.
   simp only [Iso.trans_hom, Functor.mapIso_hom, Iso.symm_hom,
              groupHomology.functor_map]
 

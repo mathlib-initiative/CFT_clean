@@ -586,9 +586,6 @@ theorem completeStandardHomComplexIsoGroupHomology_intertwines_resCoindYoneda_re
               (ContinuousCohomology.completeStandardRestrictedPosResolution
                 (k := k) (G := G) K)).inv := by
     rw [← hcompare, Category.assoc, Iso.hom_inv_id, Category.comp_id]
-  -- (Upstream dropped `[DecidableEq G]` from `groupHomologyIso`/`groupHomology.indIso`, so the
-  -- two `(groupHomologyIso …).inv` occurrences are now the *same* term with no instance to
-  -- reconcile; the former `decEq`-normalisation step is unnecessary.)
   -- Leaf-rewrite `barRes'.inv` into `homologyMap (coinvariantsTensor.map φ) ≫ pos.inv` on the
   -- (still right-associated) goal, then reassociate and cancel the shared trailing `pos.inv`.
   rw [hbarInv]

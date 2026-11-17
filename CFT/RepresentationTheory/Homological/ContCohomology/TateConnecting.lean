@@ -30,8 +30,6 @@ public import Mathlib.RingTheory.RingHom.Flat
 public import Mathlib.RingTheory.Flat.TorsionFree
 public import Mathlib.RingTheory.TensorProduct.Finite
 public import Mathlib.CategoryTheory.Abelian.Exact
--- BUMP (bump-final-green-16): E.8 family — `IsColimit.eq_iff'` lives here and the module is no
--- longer re-exported through CFT's import closure at `b0df0c4b`.
 public import Mathlib.CategoryTheory.Limits.ConcreteCategory.Filtered
 
 /-!
@@ -282,10 +280,6 @@ theorem tateProfiniteδNeg_comp_π (S : ShortComplex (Rep k G)) (hS : S.ShortExa
     -- Reassociate and contract `limitIso.inv ≫ limit.π` *before* unfolding the component
     -- (`tateProfiniteConnectingNatTrans_app`): while the component is still `.app V` the composite
     -- is type-correct at `.implicit` transparency, so plain `rw` matches.
-    -- Mathlib v4.36: the final `rw` now closes the statement's spelling gap
-    -- (`(tateProfiniteDiagram _ _ _).obj` vs the `(S.map (quotientToInvariantsFunctor _ _)).X₁`
-    -- objects of `TateCohomology.δ`) by its own terminal `rfl`; the former explicit `rfl` is
-    -- redundant.
     rw [limitIso_hom_pi, limMap_π, ← Category.assoc, limitIso_inv_pi,
       tateProfiniteConnectingNatTrans_app]
   rw [tateProfiniteδNeg, tateProfiniteπ, tateProfiniteπ]
@@ -1308,8 +1302,6 @@ theorem tateProfiniteNormGen_layerDeflationTateZero_eq
   rw [← hquot, ← key, hc]
 
 omit [TotallyDisconnectedSpace G] in
--- `Rep.quotientToInvariantsFunctor` is `@[implicit_reducible]` upstream (Mathlib v4.36); seal
--- retired.
 /-- **Layer-restriction naturality of the finite Tate `δ` across `V ≤ U₀`**
 (child γ, task `profinite-cohom-16-5-3-2-2-1-1-2-4-2-1-1`).
 
@@ -1466,8 +1458,6 @@ theorem tateProfiniteNormGen_deepLayer_delta_eq_zero
     exact map_zero _
 
 omit [TotallyDisconnectedSpace G] in
--- Performance: measured proof cost ~1.1k heartbeats (`hygiene-heartbeats-20`);
--- the former `maxHeartbeats 1600000` override was retired (default budget suffices).
 /-- **Integral finite-layer norm congruence** (the genuinely cohomological crux of
 the degree-`0` profinite Tate seam inclusion `tateProfiniteπPZero_seam_ker_le_range`).
 
@@ -1796,8 +1786,6 @@ noncomputable def tateProfiniteZeroLayerMap (S : ShortComplex (Rep ℤ G))
 
 
 omit [TotallyDisconnectedSpace G] in
--- `Rep.quotientToInvariantsFunctor` is `@[implicit_reducible]` upstream (Mathlib v4.36); seal
--- retired.
 /-- **The corrected degree-`0` seam composite is zero** (deliverable 1):
 `g(p) ≫ δ_p = 0` in the corrected object `tateProfinitePadicZero`.
 

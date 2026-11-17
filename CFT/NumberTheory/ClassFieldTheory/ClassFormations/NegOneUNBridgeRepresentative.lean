@@ -67,11 +67,6 @@ noncomputable def unLayerNegOneCocycle (t : unLayerRep A U)
   (unLayerSc A U (-1)).moduleCatCyclesIso.hom.hom
     (groupCohomology.tateNegOneTateCycle (unLayerRep A U) t ht)
 
--- Declared upstream seam (annotation in `dashboard/annotations.json`): without the flag
--- `rw [AddEquiv.symm_apply_eq]` / `rw [π_moduleCatCyclesIso_hom_apply]` do not unify across the
--- `unLayerQuot ≡ ker ⧸ range` and `(tateComplex …).cycles (-1) ≡ (unLayerSc A U (-1)).cycles`
--- identifications (BUMP.md A.1, translation 5); both sides unfold only Mathlib definitions
--- (`HomologicalComplex.cycles`, `ShortComplex.moduleCatCyclesIso`, `moduleCatHomologyIso`).
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **BRIDGE-1 (Ĥ⁻¹ representative identity).**  On a norm-kernel element
 `t : unLayerRep A U`, the concrete `Z⁻¹/B⁻¹` class of the negOne cocycle of `t`

@@ -208,7 +208,7 @@ theorem thetaOne_bijective (A C : Rep ℤ G) [Module.Finite ℤ A] [Module.Free 
       have e1 := dualityPairing₁_reflection A C fmC hCd U₀
         (homStationaryLegAddEquiv A hA fmC U₀ htriv x)
         (aSideStationaryLegOne A U₀ htriv y)
-      -- BUMP: A.1 translation 1 -- the `?w` / `?y_U` metavariables are instantiated
+      -- The `?w` / `?y_U` metavariables are instantiated
       -- explicitly (the `aSideStationaryLegOne` codomain vs `groupCohomology … 1` carrier seam).
       rw [← homStationaryLegAddEquiv_symm_apply A C hA fmC U₀ htriv,
         ← aSideStationaryLegOne_symm_apply A U₀ htriv (aSideStationaryLegOne A U₀ htriv y),

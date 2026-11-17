@@ -870,9 +870,7 @@ lemma invariants_regularFpG_const
     (y : (regularFpG (G := G) p).ρ.invariants) (τ : G) :
     (y : (regularFpG (G := G) p).V) τ = (y : (regularFpG (G := G) p).V) 1 := by
   have h := congrFun ((Representation.mem_invariants _ _).1 y.2 τ) τ
-  -- BUMP (A.1): `rw [ind_ρ_apply, …] at h` fails (`function expected`: the `ind` carrier is a
-  -- function type only after a `default` unfolding). `ind_ρ_apply` and `trivial_ρ_apply` are
-  -- `rfl`, so `h : y (τ⁻¹ * τ) = y τ` definitionally; finish by `congrArg`.
+  -- `h : y (τ⁻¹ * τ) = y τ` definitionally; finish by `congrArg`.
   exact h.symm.trans
     (congrArg (fun z : G => (y : (regularFpG (G := G) p).V) z) (inv_mul_cancel τ))
 
@@ -1234,10 +1232,6 @@ open TateCohomology
 -- the generic `AddCommGroup.toIntModule`.  Boost `Rep.hV2` so every intermediate
 -- `Module ℤ` (including inside `ZMod.map_smul`) lands on it, matching the target
 -- retraction type.
--- (The source boosted `Rep.hV2` with a file-level `attribute [local instance 100000]`;
--- PORT_STANDARD.md rule 1 forbids file-level attributes.  Since Mathlib #44219 `Rep.hV2`
--- already outranks `AddCommGroup.toIntModule`, and the declarations that need to pin the
--- instance do so with a local `letI := _.hV2`.)
 
 variable (p : ℕ) [Fact p.Prime] (A : Rep.{0} ℤ G)
 
@@ -1270,13 +1264,6 @@ lemma pSMul_invSubRep (hpA : ∀ a : A.V, (p : ℤ) • a = 0) :
 -- cohomological half is one call each to `ihomShortComplex_shortExact`,
 -- `invariantsShortExact_of_h1_isZero` and `homEquivInvariantsIhom_naturality`.  Nothing is
 -- extracted.  (3) Suboptimal or circular?  No: each step is used once, in one direction.
---
--- The two `BUMP (A.1)` steps below cross the `(invSES A).X₂ ≡ A` and
--- `(ihomShortComplex (invSES A) W).X₂ ≡ (ihom A).obj W` field seams of
--- `TateCohomology.ihomShortComplex` / `ihomPrecomp`; both definitions carry an `api-lemma`
--- verdict (dashboard/definitions/TateCohomology.ihomShortComplex.json, …ihomPrecomp.json:
--- the `@[implicit_reducible]` tag belongs in `CFT/Foundations/IhomShortExact.lean`), so the
--- seam is declared here rather than re-attempted.
 set_option backward.isDefEq.respectTransparency false in
 /-- **The cohomological restriction surjection**
 (`\label{triviality:p-elementary}`, Step 2): the restriction map
@@ -1318,8 +1305,7 @@ theorem restrictHom_surjective (hpA : ∀ a : A.V, (p : ℤ) • a = 0) :
           simpa using map_intCast_smul r0 ℤ ℤ m x }
     refine ihomShortComplex_shortExact (invSES_shortExact A) W r ?_
     apply LinearMap.ext; intro x
-    -- BUMP (A.1): `LinearMap.comp_apply` misses across the `(invSES A).X₂ ≡ A` seam; the
-    -- composite applied to `x` is definitionally `r0 (ι x) = x`.
+    -- The composite applied to `x` is definitionally `r0 (ι x) = x`.
     exact hr0 x
   -- `H¹(G, Hom(A/A^G, V)) = 0` (the module is induced).
   have hZ : IsZero (groupCohomology T.X₁ 1) :=
@@ -1338,8 +1324,7 @@ theorem restrictHom_surjective (hpA : ∀ a : A.V, (p : ℤ) • a = 0) :
   rw [restrictHom]
   rw [homEquivInvariantsIhom_naturality (invInclusion A) W
         ((homEquivInvariantsIhom A W).symm x)]
-  -- BUMP (A.1): `rw [Equiv.apply_symm_apply]` cannot abstract `x` across the
-  -- `T.X₂ ≡ A.ihom.obj W` seam; apply it as a term under `congrArg`.
+  -- Apply `Equiv.apply_symm_apply` as a term under `congrArg`.
   exact (congrArg (fun z => (ConcreteCategory.hom ((Rep.invariantsFunctor ℤ G).map
       ((MonoidalClosed.pre (invInclusion A)).app W))) z)
     ((homEquivInvariantsIhom A W).apply_symm_apply x)).trans hx
@@ -1349,11 +1334,6 @@ end RestrictionSurjection
 section ConstructJ
 
 open TateCohomology
-
--- (The source boosted `Rep.hV2` with a file-level `attribute [local instance 100000]`;
--- PORT_STANDARD.md rule 1 forbids file-level attributes.  Since Mathlib #44219 `Rep.hV2`
--- already outranks `AddCommGroup.toIntModule`, and the declarations that need to pin the
--- instance do so with a local `letI := _.hV2`.)
 
 variable (p : ℕ) [Fact p.Prime] (A : Rep.{0} ℤ G)
 
@@ -1498,10 +1478,6 @@ open TateCohomology
 
 -- ℤ-module diamond: match `ConstructJ`, boosting `Rep.hV2` so the underlying-module
 -- (`ext` / `IntertwiningMap` `FunLike`) synthesis on kernels/cokernels resolves.
--- (The source boosted `Rep.hV2` with a file-level `attribute [local instance 100000]`;
--- PORT_STANDARD.md rule 1 forbids file-level attributes.  Since Mathlib #44219 `Rep.hV2`
--- already outranks `AddCommGroup.toIntModule`, and the declarations that need to pin the
--- instance do so with a local `letI := _.hV2`.)
 
 omit [Finite G] in
 /-- If a morphism of `G`-modules is an isomorphism on invariants, it is an isomorphism on

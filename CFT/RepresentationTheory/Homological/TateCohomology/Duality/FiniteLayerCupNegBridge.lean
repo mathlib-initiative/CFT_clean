@@ -52,11 +52,7 @@ open scoped Finsupp
 
 namespace TateCohomology
 
-/-- Module-local `Fintype` from `Finite` (replaces the blanket
-`attribute [local instance] Fintype.ofFinite`; `TechDebt.md` rule-1 recipe). -/
-noncomputable local instance instFintypeOfFiniteFiniteLayerCupNegBridge (α : Type*)
-    [Finite α] : Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 universe u
 

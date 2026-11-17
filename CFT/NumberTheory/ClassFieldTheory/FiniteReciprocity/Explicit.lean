@@ -55,12 +55,7 @@ open Finset groupCohomology CategoryTheory CategoryTheory.Limits MonoidalCategor
 
 namespace ClassFieldTheory
 
--- The source carried a file-level `attribute [local instance] Fintype.ofFinite`, which the port
--- standard (rule 1) forbids; a named `local instance` is `instanceReducible`, so the statements
--- stay defeq-interchangeable with the `Fintype.ofFinite _` spelling (TechDebt.md §21).
-noncomputable local instance instFintypeOfFiniteExplicit (α : Type*) [Finite α] :
-    Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 
 variable {G : Type} [Group G] [Finite G] [DecidableEq G]

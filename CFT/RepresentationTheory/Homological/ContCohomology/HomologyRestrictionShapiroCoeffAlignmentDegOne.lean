@@ -85,14 +85,7 @@ namespace ContinuousCohomology
 
 universe u
 
--- FACT-1 (finite-refactor): route every enumeration demand in this file
--- through the single canonical `Fintype.ofFinite` so raw Tate references match
--- the migrated [Finite]-parameterized upstream definitionally.  A named module-local
--- instance replaces `port-source`'s file-level `attribute [local instance] Fintype.ofFinite`
--- (PORT_STANDARD.md rule 1; plain deletion breaks eleven declarations).
-noncomputable local instance instFintypeOfFiniteHRShapiroCoeffAlignDegOne (α : Type*)
-    [Finite α] : Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 variable {k G : Type u} [CommRing k] [Group G] [Finite G] [DecidableEq G]
     (A : Rep.{u} k G) (K : Subgroup G) [Finite ↥K] [DecidableEq ↥K]

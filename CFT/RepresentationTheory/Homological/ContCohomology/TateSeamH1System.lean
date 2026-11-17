@@ -67,12 +67,9 @@ open CategoryTheory CategoryTheory.Limits Rep TateCohomology
 
 namespace ContinuousCohomology
 
-/-- `Fintype` from `Finite`, for Mathlib's Tate API (`tateCohomology`, `TateCohomology.δ`,
-`tateCohomologyIsoGroupCohomology` take `[Fintype]`). Replaces port-source's file-level
-`attribute [local instance] Fintype.ofFinite` (`PORT_STANDARD.md` rule 1). -/
-noncomputable local instance instFintypeOfFiniteTateSeamH1System (α : Type*) [Finite α] :
-    Fintype α :=
-  Fintype.ofFinite α
+-- `Fintype` from `Finite`, for Mathlib's Tate API (`tateCohomology`, `TateCohomology.δ`,
+-- `tateCohomologyIsoGroupCohomology` take `[Fintype]`).
+attribute [local instance] Fintype.ofFinite
 
 section
 

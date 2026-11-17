@@ -57,15 +57,7 @@ namespace ContinuousCohomology
 universe u
 
 
-/-- `Fintype` from `Finite` for the finite groups of this file.  The statements below are
-those of Mathlib's Tate API, which binds `[Fintype _]`, while this file binds `[Finite _]`;
-this file-local instance pins `Fintype.ofFinite` as the adapter.  It replaces the blanket
-`attribute [local instance] Fintype.ofFinite` this module carried upstream (PORT_STANDARD
-rule 1), and follows the pattern of `CFT/Foundations/CompleteResolutionRestrictedLift.lean`
-and `CFT/Foundations/FiniteRepZeroModelTate.lean`. -/
-noncomputable local instance instFintypeOfFiniteGroupTateZeroCoind
-    {X : Type u} [Group X] [Finite X] : Fintype X :=
-  Fintype.ofFinite X
+attribute [local instance] Fintype.ofFinite
 
 /-!
 ## Degree-0 module presentation of the standard Hom bridge

@@ -33,19 +33,11 @@ universe u w
 
 variable {H : Type} [Group H] [TopologicalSpace H] [IsTopologicalGroup H]
 
-/-- `Rep ℤ H` has finite biproducts (derived from finite products; Mathlib keeps
-`HasFiniteBiproducts.of_hasFiniteProducts` a non-instance), needed for the `⨁` in the statement
-below. One named local instance instead of a file-level `attribute [local instance]`
-(`TechDebt.md` Part II, "Replacing `attribute [local instance] Fintype.ofFinite`"). -/
-local instance instHasFiniteBiproductsRepInt_ContinuousCohomologyBiproductZero :
-    HasFiniteBiproducts (Rep.{w} ℤ H) :=
-  HasFiniteBiproducts.of_hasFiniteProducts
-
-/-- `TopModuleCat ℤ` has finite biproducts (derived from finite products), needed for the
-`⨁`-transport across the additive functor in the proof below. -/
-local instance instHasFiniteBiproductsTopModuleCatIntLocal :
-    HasFiniteBiproducts (TopModuleCat.{w} ℤ) :=
-  HasFiniteBiproducts.of_hasFiniteProducts
+-- `Rep ℤ H` and `TopModuleCat ℤ` have finite biproducts, derived from their finite products
+-- (needed for the `⨁` in the statement below and its transport across the additive functor in
+-- the proof). Mathlib keeps `HasFiniteBiproducts.of_hasFiniteProducts` a non-instance, so enable
+-- it locally -- the same idiom Mathlib's own `CategoryTheory.Abelian.Basic` uses.
+attribute [local instance] HasFiniteBiproducts.of_hasFiniteProducts
 
 instance asFunctor_additive {T V : Type*} [Category T] [Category V] [Preadditive T]
     [Preadditive V] {ι : Type*} {c : ComplexShape ι}

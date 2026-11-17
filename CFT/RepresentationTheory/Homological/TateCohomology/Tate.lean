@@ -1021,14 +1021,8 @@ lemma tateNegOneToH0_moduleCatHomologyClass (A : Rep k G) (a : A.V)
     rw [tateCoker0Iso_pi]
     rw [Iso.inv_hom_id_assoc]
   -- Rewrite the input class, apply `happ`, reduce the cycle, and evaluate (up to defeq).
-  -- Mathlib v4.36 (leanprover-community/mathlib4#45589) spells `moduleCatCyclesIso_inv_iCycles`
-  -- elementwise via `ConcreteCategory.hom`, so a direct `rw` misses the goal's `ModuleCat.Hom.hom`;
-  -- apply it through a goal-spelled ∀-`have` that `rw` keys against and instantiates by matching.
   rw [moduleCatHomologyIso_inv_mk, happ]
-  have hcyc : ∀ (x : LinearMap.ker (tateSC1 A).g.hom),
-      (tateSC1 A).iCycles.hom ((tateSC1 A).moduleCatCyclesIso.inv.hom x) = (x : (tateSC1 A).X₂) :=
-    fun x => ShortComplex.moduleCatCyclesIso_inv_iCycles_apply (tateSC1 A) x
-  rw [hcyc]
+  rw [ShortComplex.moduleCatCyclesIso_inv_iCycles_apply]
   exact congrArg (groupHomology.H0Iso A).inv.hom (congrArg (fun m => m.hom a) hval0)
 
 /-- **Naturality of `ShortComplex.homologyIsoKernelDesc` in the short complex.** The

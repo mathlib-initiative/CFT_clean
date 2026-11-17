@@ -32,10 +32,7 @@ universe u
 
 variable {k G : Type u} [CommRing k] [Group G] [Finite G]
 
--- PORT (port-cup-l17-1, PORT_STANDARD.md rule 1): the source's file-level
--- `attribute [local instance] Fintype.ofFinite` is replaced by a named `local instance` (the
--- sibling idiom of `CFT/Cup/TateAssocShiftUpA.lean`).
-noncomputable local instance fintypeOfFiniteTateAssocShiftUpB : Fintype G := Fintype.ofFinite G
+attribute [local instance] Fintype.ofFinite
 
 section ShiftMidUpRHSHelper
 -- The raw `tateδ`'s domain/codomain are `(shiftUpShortComplex ·).X₃`/`.X₁`, defeq to

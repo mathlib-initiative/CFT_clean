@@ -136,7 +136,6 @@ noncomputable def homNormTruncClass (m : ℕ) (z : (negTerm k G (m + 1 + 2)).V �
       ((forget₂ (ModuleCat.{u} k) Ab).map ((truncHomComplex A).homologyπ (m + 1))
         (homNormCycle A m z hz)))
 
-open scoped Classical in
 /-- **Value-function bridge for `reduce`** (`profinite-cup-1-1-1-4-1`), `n = m+2`.
 The Tate-model `reduce` of the norm-representative value function `xOfZ A (m+2) z`
 coincides with the truncated-Hom-model term identification `truncHomTermLEquiv`
@@ -149,6 +148,7 @@ versus the `diagonalHomEquiv` of `truncHomTermLEquiv`). -/
 theorem reduce_xOfZ (m : ℕ) (z : (negTerm k G (m + 1 + 2)).V →ₗ[k] A.V) :
     TateCohomology.reduce A (m + 2) (xOfZ A (m + 2) z)
       = truncHomTermLEquiv A (m + 1) (homNorm (negTerm k G (m + 1 + 2)) A z) := by
+  classical
   set f : negTerm k G (m + 1 + 2) ⟶ A := homNorm (negTerm k G (m + 1 + 2)) A z with hf
   rw [reduce_apply_single_sum, truncHomTermLEquiv_apply]
   refine Finsupp.ext fun y => ?_
@@ -373,7 +373,6 @@ side through the ProfiniteCohomology `truncHomTermLEquiv` (duality of the diagon
 free module).  Their equality is the real content of the bridge and is isolated as
 the chain identity `homNormOneChain_eq_reduce` below. -/
 
-open scoped Classical in
 /-- **Boundary chain identity** (`profinite-cup-1-1-1-4-1-3`).  The two chain-level
 reductions of the `n = 1` norm representative agree in `(inhomogeneousChains A).X 1`:
 the truncated-Hom duality equivalence `truncHomTermLEquiv A 0` applied to
@@ -390,6 +389,7 @@ theorem homNormOneChain_eq_reduce (z : (negTerm k G 2).V →ₗ[k] A.V) :
       = TateCohomology.reduce A 1 (xOfZ A 1 z) := by
   -- Mirror of `reduce_xOfZ` at the concrete boundary degree `n = 1`
   -- (`reduce A 1`, `truncHomTermLEquiv A 0`, `xOfZ A 1`).
+  classical
   symm
   set f : negTerm k G 2 ⟶ A := homNorm (negTerm k G 2) A z with hf
   rw [reduce_apply_single_sum, truncHomTermLEquiv_apply]

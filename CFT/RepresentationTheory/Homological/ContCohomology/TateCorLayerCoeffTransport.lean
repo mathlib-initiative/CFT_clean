@@ -84,13 +84,8 @@ namespace ContinuousCohomology
 
 universe u
 
--- `Fintype` out of `[Finite]`: the source carried a file-level
--- `attribute [local instance] Fintype.ofFinite`, which the port standard (rule 1) forbids.
--- A named `local instance` is `instanceReducible`, so the statements below stay
--- defeq-interchangeable with the `Fintype.ofFinite _` spelling of the neighbouring modules.
-noncomputable local instance instFintypeOfFiniteTateCorLayerCoeffTransport (α : Type*)
-    [Finite α] : Fintype α :=
-  Fintype.ofFinite α
+-- `Fintype` out of `[Finite]`.
+attribute [local instance] Fintype.ofFinite
 
 variable {k G : Type u} [CommRing k] [Group G] [Finite G] [DecidableEq G]
   (A : Rep k G) (U : Subgroup G) [U.Normal] [Finite U] [DecidableEq (G ⧸ U)]

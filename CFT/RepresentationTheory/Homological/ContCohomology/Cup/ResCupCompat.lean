@@ -65,14 +65,7 @@ private theorem resCupId_whiskerChain {C : Type*} [Category C] [MonoidalCategory
 
 section ResCupCompat
 
--- Single canonical enumeration for every `Fintype` demand in this file. The source carried a
--- file-level `attribute [local instance] Fintype.ofFinite`, which the port standard (rule 1)
--- forbids; a named `local instance` is `instanceReducible`, so it unfolds at `.implicit`
--- transparency (same idiom as `CFT/ProfiniteCup/Compat.lean`).
-noncomputable local instance
-    instFintypeOfFiniteLocal_RepresentationTheory_Homological_ContCohomology_Cup_ResCupCompat
-    (α : Type*) [Finite α] : Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 variable {k G : Type u} [CommRing k]
   [Group G] [TopologicalSpace G] [IsTopologicalGroup G]

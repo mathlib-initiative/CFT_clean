@@ -97,15 +97,7 @@ injectivity, and the `p`-torsion lemmas `pSMul_*`.
 
 @[expose] public section
 
--- `Fintype` out of `[Finite]`: the source carried a file-level
--- `attribute [local instance] Fintype.ofFinite`, which the port standard (rule 1) forbids.
--- A named `local instance` is `instanceReducible`, so it unfolds at `.implicit` transparency and
--- the statements below stay defeq-interchangeable with the `Fintype.ofFinite _` spelling used by
--- the neighbouring modules (the idiom of `CFT/Foundations/Shapiro.lean`).
-noncomputable local instance
-    instFintypeOfFiniteLocal_RepresentationTheory_Homological_TateCohomology_DimensionShift
-    (α : Type*) [Finite α] : Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 open CategoryTheory CategoryTheory.Limits
 

@@ -107,7 +107,7 @@ noncomputable def coindBarShapiroCochainMap {H : Subgroup G} [Finite ↥H]
       (groupCohomology.inhomogeneousCochainsIso B).inv
 
 -- `groupCohomology` is `@[implicit_reducible]` upstream (Mathlib v4.36); seal retired.
-attribute [local implicit_reducible] Rep.barResolution HomologicalComplex.homologyMapIso in
+attribute [local implicit_reducible] Rep.barResolution in
 omit [Finite G] in
 /-- **The degree-`0` ordinary Shapiro transport realises `coindIso B 0` on
 homology** (`foundations:shapiro`, Prop. 1.13).  Mathlib's `groupCohomology.coindIso
@@ -499,9 +499,7 @@ theorem coindBarShapiroCochainMap_f_zero_default_sub_mem {H : Subgroup G} [Finit
   exact ⟨0, map_zero B.ρ.norm⟩
 
 attribute [local implicit_reducible]
-  LinearEquiv.funUnique Rep.tateNorm LinearEquiv.toModuleIso groupCohomology.cochainsIso₀ Rep.norm
-  CochainComplex.ConnectData.cochainComplex Equiv.piUnique Equiv.funUnique Set.range
-  CochainComplex.ConnectData.X AddEquiv.funUnique in
+  CochainComplex.ConnectData.cochainComplex CochainComplex.ConnectData.X in
 /-- **Degree-`0` chain-map component identity of the two Shapiro transports (mod
 the Tate norm image)** (`foundations:tate-cor-res`, Prop. 1.20; degree-`0` seam
 residual).  This is the pure mathematical content extracted from
@@ -692,7 +690,7 @@ theorem tateCohomologyCoindIso_zero_opcyclesSeam [DecidableEq G] {H : Subgroup G
 attribute [local instance] Fintype.ofFinite in
 attribute [local implicit_reducible]
   ComplexShape.down ComplexShape.down' ComplexShape.up ComplexShape.up' tateComplexFunctor
-  tateCohomologyFunctor groupCohomology.cochainsFunctor in
+  tateCohomologyFunctor in
 /-- **Degree-`0` Tate–Shapiro / coinduced-bridge compatibility of the tying
 surjection** (`foundations:tate-cor-res`, Prop. 1.20; `foundations:restr-complete`,
 Lemma 1.19; degree-`0` seam).  This is the degree-`0` analogue of
@@ -740,9 +738,7 @@ theorem tateH0ToTateZero_comp_tateCohomologyCoindIso_zero {H : Subgroup G} [Fini
   exact tateCohomologyCoindIso_zero_opcyclesSeam B
 
 attribute [local instance] Fintype.ofFinite in
-attribute [local implicit_reducible]
-  Inhabited.default HMul.hMul Quiver.Hom CategoryTheory.ShortComplex.leftHomologyMap'
-  CategoryTheory.Adjunction.mk' Subgroup.subtype tateComplexFunctor tateCohomologyFunctor in
+attribute [local implicit_reducible] tateComplexFunctor in
 /-- **Chain-level restriction bridge / naturality lemma** (`foundations:tate-cor-res`,
 Prop. 1.20).  The reusable naturality statement that discharges
 `tateRes_comp_iso_hom` (`foundations-10-2-5-1`); res-side mirror of
@@ -842,7 +838,7 @@ attribute [local instance] Fintype.ofFinite in
 -- assembly `rw`/`exact` steps cross Mathlib functor-object spellings
 -- (`tateCohomologyFunctor`, `tateComplexFunctor`, `groupCohomology.functor`); the scoped
 -- transparency flag below is that upstream seam (annotated `cause: upstream`).
-attribute [local implicit_reducible] tateCohomologyFunctor tateComplexFunctor in
+attribute [local implicit_reducible] tateComplexFunctor in
 /-- **Chain-level corestriction bridge / naturality lemma** (`foundations:tate-cor-res`,
 Prop. 1.20).  This is the reusable naturality statement that discharges
 `tateCor_comp_iso_hom` (`foundations-10-2-5-2-1`).

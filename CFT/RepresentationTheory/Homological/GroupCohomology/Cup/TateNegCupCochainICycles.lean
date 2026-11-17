@@ -59,12 +59,7 @@ universe u
 
 variable {k G : Type u} [CommRing k] [Group G] [Finite G] [DecidableEq G]
 
--- PORT (PORT_STANDARD.md rule 1): the source supplied this enumeration with a file-level
--- `attribute [local instance] Fintype.ofFinite`, which the port standard forbids.  It is declared
--- here as a named `local instance` on the section variable instead — the same `Fintype.ofFinite`
--- datum, `local` so it does not leak downstream (as `CFT/Cup/TateNegTwoFirstFactor.lean` does).
-noncomputable local instance fintypeOfFiniteTateNegCupCochainICycles : Fintype G :=
-  Fintype.ofFinite G
+attribute [local instance] Fintype.ofFinite
 
 open TateCohomology
 

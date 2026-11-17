@@ -32,10 +32,7 @@ universe u
 
 variable {k G : Type u} [CommRing k] [Group G] [Finite G]
 
--- PORT (port-cup-l16-1, PORT_STANDARD.md rule 1): the source's file-level
--- `attribute [local instance] Fintype.ofFinite` is replaced by a named `local instance` (the
--- sibling idiom of `CFT/Cup/TateAssocSlotA.lean`), `local` so it does not leak downstream.
-noncomputable local instance fintypeOfFiniteTateAssocShiftUpA : Fintype G := Fintype.ofFinite G
+attribute [local instance] Fintype.ofFinite
 
 -- PORT (port-cup-l16-1, PORT_STANDARD.md rule 1 / TechDebt.md §20): the source's section-wide
 -- `attribute [local reducible] shiftUp shiftUpShortComplex` toggles (sections `MpRhsMasterTails`,

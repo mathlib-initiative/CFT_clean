@@ -67,14 +67,6 @@ universe u
 variable {G : Type} [Group G] [TopologicalSpace G]
   [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G]
 
-/-- `Rep ℤ H` has finite biproducts (derived from finite products; Mathlib keeps
-`HasFiniteBiproducts.of_hasFiniteProducts` a non-instance), needed for the `⨁`-decomposition
-target and the additivity transport below. One named local instance instead of a file-level
-`attribute [local instance]`. -/
-local instance instHasFiniteBiproductsRepInt_CofinalH1ZeroDualHomFormation {H : Type} [Group H] :
-    HasFiniteBiproducts (Rep.{0} ℤ H) :=
-  HasFiniteBiproducts.of_hasFiniteProducts
-
 /-- **Free-summand cofinal continuous `H¹(W, res Hom(F,C)) = 0`.**  For a discrete
 formation module `C` and a discrete, finite, free `ℤ`-module `F` (both `Rep ℤ G`),
 the continuous `H¹` of `Rep.res W.subtype ((Rep.ihom F).obj C)` vanishes for a

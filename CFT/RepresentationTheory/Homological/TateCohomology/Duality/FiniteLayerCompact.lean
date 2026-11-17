@@ -894,9 +894,7 @@ theorem coeffTopology_continuous_deflZeroInvMap
   have hs1coe : ∀ a : ↥(coeffMFiniteLayer A C U),
       ((s1 a : ↥(coeffMFiniteLayer A C V)) : (homRep A C)) = (a : (homRep A C)) := by
     intro a
-    rw [hs1def]
-    change ((sigmaMap (homRep A C) (1 : G) hσ1' a : ↥(coeffMFiniteLayer A C V)) : (homRep A C)) = _
-    rw [sigmaMap_apply, map_one, one_apply_eq_self]
+    rw [hs1def, sigmaMap_apply, map_one, one_apply_eq_self]
   -- An element of the `U`-invariants is fixed by every `g : G` on underlying vectors.
   have hfixG : ∀ (x : ↥((coeffMFiniteLayer A C U).ρ.invariants)) (g : G),
       (homRep A C).ρ g (((x : ↥(coeffMFiniteLayer A C U)) : (homRep A C)))
@@ -912,9 +910,6 @@ theorem coeffTopology_continuous_deflZeroInvMap
     refine (Representation.mem_invariants _ _).2 (fun q => ?_)
     refine QuotientGroup.induction_on q (fun g => ?_)
     apply Subtype.ext
-    change (((coeffMFiniteLayer A C V).ρ (QuotientGroup.mk g)
-        (s1 (x : ↥(coeffMFiniteLayer A C U)))) : (homRep A C))
-        = ((s1 (x : ↥(coeffMFiniteLayer A C U))) : (homRep A C))
     rw [fixedRep_rho_coe, hs1coe]
     exact hfixG x g
   -- The identity-on-`Hom^G` bijection `Hom^G(U) ≃ Hom^G(V)`.
@@ -923,20 +918,13 @@ theorem coeffTopology_continuous_deflZeroInvMap
       invFun := fun y => deflZeroInvMap A C hVU y
       left_inv := fun x => by
         apply Subtype.ext; apply Subtype.ext
-        change (((deflZeroInvMap A C hVU ⟨s1 (x : ↥(coeffMFiniteLayer A C U)), hmemV x⟩)).1.1
-            : (homRep A C))
-            = (((x : ↥(coeffMFiniteLayer A C U)) : (homRep A C)))
         rw [deflZeroInvMap_coe]
         exact hs1coe (x : ↥(coeffMFiniteLayer A C U))
       right_inv := fun y => by
         apply Subtype.ext; apply Subtype.ext
-        change ((s1 ((deflZeroInvMap A C hVU y : ↥((coeffMFiniteLayer A C U).ρ.invariants)) :
-            ↥(coeffMFiniteLayer A C U))) : (homRep A C))
-            = (((y : ↥(coeffMFiniteLayer A C V)) : (homRep A C)))
         rw [hs1coe, deflZeroInvMap_coe] }
   -- Continuity of `e` from `τUi` to `τVi`.
   have hcont_e : @Continuous _ _ τUi τVi ⇑e := by
-    change @Continuous _ _ τUi (TopologicalSpace.induced Subtype.val τVc) ⇑e
     refine continuous_induced_rng.mpr ?_
     have hval : (Subtype.val ∘ ⇑e) = (s1 ∘ Subtype.val) := by funext x; rfl
     rw [hval]

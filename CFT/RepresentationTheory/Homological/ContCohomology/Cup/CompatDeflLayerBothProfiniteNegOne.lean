@@ -71,15 +71,7 @@ open CategoryTheory CategoryTheory.Limits
 
 namespace ContinuousCohomology
 
--- `Fintype` out of `[Finite]`: `port-source` carried a file-level
--- `attribute [local instance] Fintype.ofFinite`, which the port standard (rule 1) forbids.
--- A named `local instance` supplies the same `Fintype.ofFinite` datum (idiom of
--- `CFT/ProfiniteCup/CompatDeflLayerBothProfinite.lean`).
-noncomputable local instance instFintypeOfFiniteCDLBPNegOne (α : Type*) [Finite α] :
-    Fintype α :=
-  Fintype.ofFinite α
-
--- Finite refactor (p15-finite-refactor-1-1-1, FACT-1): uniform Fintype.ofFinite
+attribute [local instance] Fintype.ofFinite
 
 open TateCohomology ContinuousCohomology groupCohomology
 

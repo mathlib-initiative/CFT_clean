@@ -65,14 +65,7 @@ Carries `[Module.Finite ℤ A]`, `[Module.Free ℤ A]`.  No new axioms.
 open CategoryTheory CategoryTheory.Limits Rep Opposite ContinuousCohomology
 
 namespace ClassFieldTheory
--- Route P (p15-finite-refactor-8-4): Fintype hypothesis binders generalized to
--- [Finite _]; enumerations needed by definition bodies / Mathlib APIs are supplied
--- locally via Fintype.ofFinite (proof-irrelevance defeq, Route-P idiom).
-/-- Mathlib's `tateCohomology` needs `Fintype`; the binders here are `[Finite _]`. Replaces
-port-source's file-level `attribute [local instance] Fintype.ofFinite` (rule 1). -/
-noncomputable local instance instFintypeOfFiniteCofinalLayerHomTNPosResidualASideMatch
-    (α : Type*) [Finite α] : Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 /-- **Invariants of a finitely generated `ℤ`-module are finitely generated.**
 `M^N = Rep.quotientToInvariants M N` is a submodule of the (Noetherian, when f.g. over `ℤ`)

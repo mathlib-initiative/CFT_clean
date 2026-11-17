@@ -561,9 +561,7 @@ theorem resCoindYonedaIso_coindRelabelIso_app (P : Rep k G₂)
   change φ.hom.hom (f.hom (P.ρ (e (1 : G₁)) c)) = φ.hom.hom (f.hom c)
   simp only [map_one, one_apply_eq_self]
 
-attribute [local implicit_reducible]
-  CategoryTheory.Linear.leftComp CategoryTheory.linearYoneda MulEquiv.toMonoidHom Subgroup.subtype
-  in
+attribute [local implicit_reducible] CategoryTheory.linearYoneda in
 omit [Finite G₁] [Finite G₂] [DecidableEq G₁] [DecidableEq G₂] in
 /-- **Coefficient (Hom-side) square of the coind Tate/restricted-Hom relabel, degreewise.**
 For any `G₂`-representation `P`, `G₁`-representation `Q`, resolution-relabel iso
@@ -616,14 +614,8 @@ theorem resCoindYonedaIso_coindRelabelIso_relabelComponent (P : Rep k G₂) (Q :
 
 attribute [local instance] Fintype.ofFinite in
 attribute [local implicit_reducible]
-  TateCohomology.relabelStandardHomComplexXIso ComplexShape.down' CategoryTheory.Iso.op
-  LinearEquiv.toModuleIso Subgroup.subtype TateCohomology.relabelStandardHomComplexIso
-  MulAction.toEndHom CategoryTheory.NatIso.mapHomologicalComplex MulEquiv.toMonoidHom
-  CategoryTheory.Linear.rightComp CategoryTheory.Linear.leftComp Representation.ofMulAction
-  classifyingSpaceUniversalCover CategoryTheory.NatTrans.mapHomologicalComplex ComplexShape.up'
-  HomologicalComplex.comp Rep.standardComplex CategoryTheory.linearYoneda
-  MonoidAlgebra.mapDomainLinearMap ComplexShape.down Action.ofMulAction DFunLike.coe
-  Representation.linearize ComplexShape.up TypeCat.endEquiv in
+  ComplexShape.down ComplexShape.down' ComplexShape.up ComplexShape.up' CategoryTheory.linearYoneda
+  in
 /-- **First-factor chain square of the coind Tate/restricted-Hom bridge under
 group relabeling.**  The group-relabel Tate chain iso induced by the compatible
 pair `(e, coindRelabelIso e φ H₂)` intertwines, through the coinduced
@@ -745,8 +737,7 @@ theorem restrictedHomComplexRelabelIso_factor [DecidableEq G₁] [DecidableEq G�
 section
 attribute [local instance 10000] Fintype.ofFinite in
 attribute [local implicit_reducible]
-  ComplexShape.down ComplexShape.down' ComplexShape.up ComplexShape.up' tateComplexFunctor
-  tateCohomologyFunctor in
+  ComplexShape.down ComplexShape.down' ComplexShape.up ComplexShape.up' in
 -- The many cross-shape (`up ℤ` / `(down ℤ).symm`) defeq checks in the three-factor
 -- transport splice are expensive; raise the heartbeat limit for this assembly.
 set_option maxHeartbeats 400000 in

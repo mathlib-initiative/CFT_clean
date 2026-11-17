@@ -77,10 +77,7 @@ open CategoryTheory Rep Representation TateCohomology
 
 namespace ContinuousCohomology
 
--- Named replacement for `attribute [local instance] Fintype.ofFinite` (port standard rule 1).
-noncomputable local instance instFintypeOfFinite_MackeyInvariantsSideBaseAssembly
-    (α : Type*) [Finite α] : Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 universe u
 

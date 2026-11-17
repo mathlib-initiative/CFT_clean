@@ -565,7 +565,7 @@ theorem completeStandardHomComplexIsoGroupHomology_intertwines_resCoindYoneda_re
   -- instance (both `groupHomology.indIso`'s `Subtype`-derived instance and the ambient section
   -- one are normalised to it below via `groupHomologyIso_inv_decEq_irrel`), so the leaf rewrite
   -- and the trailing-`pos.inv` cancellation match syntactically without a `Subsingleton` wall.
-  have hcompare := @groupHomologyIso_comparison_eq_homologyMap k ↥K _ _ (Classical.decEq ↥K)
+  have hcompare := groupHomologyIso_comparison_eq_homologyMap
     (Rep.res K.subtype A)
     ((resFunctor K.subtype).mapProjectiveResolution (barResolution k G))
     (ContinuousCohomology.completeStandardRestrictedPosResolution (k := k) (G := G) K)

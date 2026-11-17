@@ -87,14 +87,7 @@ namespace ClassFieldTheory
 
 universe u
 
--- Route P (p15-finite-refactor-8-1): Fintype hypothesis binders generalized to
--- [Finite _]; enumerations needed by definition bodies / Mathlib APIs are supplied
--- locally via `Fintype.ofFinite`. A named `local instance` is `instanceReducible`, so it unfolds
--- at `.implicit` transparency and the statements below stay defeq-interchangeable with the
--- `Fintype.ofFinite _` spelling used by the neighbouring modules.
-noncomputable local instance instFintypeOfFiniteIhomDimShiftDeflationDelta (α : Type*)
-    [Finite α] : Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 section IhomDimShiftSES
 

@@ -84,10 +84,7 @@ theorem indIso_coinflation_corLayer_compat_invForm
     Category.assoc, Category.assoc]
   exact E
 
-noncomputable local instance instFintypeKCoindIsoCoinf : Fintype ↥K := Fintype.ofFinite _
-noncomputable local instance instFintypeQuotNCoindIsoCoinf : Fintype (Q ⧸ N) := Fintype.ofFinite _
-noncomputable local instance instFintypeCorLayerCoindIsoCoinf :
-    Fintype ↥(corLayerSubgroup K N) := Fintype.ofFinite _
+attribute [local instance] Fintype.ofFinite
 
 /-- The compatible coefficient iso feeding the `K`-side relabel on the
 coinvariants/coind route: `Rep.res (corLayerEquiv K N) (Res(B_N)) ≅ (Res_K B)_{N∩K}`.

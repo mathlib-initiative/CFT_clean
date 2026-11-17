@@ -77,11 +77,7 @@ namespace ClassFieldTheory
 
 universe u
 
-/-- `Fintype` from `Finite`, local to this module: the presentation isos and finite sums
-need an enumeration of the finite (quotient) groups the statements carry as `[Finite _]`. -/
-noncomputable local instance instFintypeOfFiniteGeneralDegreePresentation (α : Type*) [Finite α] :
-    Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 section GeneralDegreePresentation
 

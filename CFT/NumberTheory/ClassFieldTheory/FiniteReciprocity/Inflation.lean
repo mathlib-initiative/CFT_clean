@@ -1194,10 +1194,8 @@ lemma hOneQModZIsoHom_qzModInf1 (χ : groupCohomology (QZMod (G := G ⧸ H)) 1)
       = (hOneQModZIsoHom G).hom.hom (qzModInf1 H (groupCohomology.H1π _ f))
           (Additive.ofMul (Group.Abelianization.of x))
   have hpr : (pr H).hom (Additive.ofMul (Group.Abelianization.of x))
-      = Additive.ofMul (Group.Abelianization.of (QuotientGroup.mk' H x)) := by
-    change Additive.ofMul
-        (Group.Abelianization.map (QuotientGroup.mk' H) (Group.Abelianization.of x)) = _
-    rw [Group.Abelianization.map_of]
+      = Additive.ofMul (Group.Abelianization.of (QuotientGroup.mk' H x)) :=
+    congrArg Additive.ofMul (Group.Abelianization.map_of (QuotientGroup.mk' H) x)
   rw [hpr, hOneQModZIsoHom_apply_of, hOneQModZIsoHom_apply_of]
   -- Both reduce to a cocycle value; the bridge lemma matches them.
   rw [groupCohomology.H1IsoOfIsTrivial_H1π_apply_apply, H1IsoOfIsTrivial_qzModInf1]

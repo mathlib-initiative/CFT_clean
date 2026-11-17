@@ -119,15 +119,7 @@ universe u
 
 variable {k G : Type u} [CommRing k] [Group G] [Finite G]
 
--- `Fintype` out of `[Finite]`: `port-source` carried a file-level
--- `attribute [local instance] Fintype.ofFinite`; Mathlib's root `tateCohomology(Functor)`
--- (which replace the retired `TateCohomology` abbrevs) take `[Fintype _]`.  A named
--- `local instance` supplies the same `Fintype.ofFinite` datum (idiom of
--- `CFT/Foundations/TateGroupIso.lean`).
-noncomputable local instance
-    instFintypeOfFiniteLocal_RepresentationTheory_Homological_GroupCohomology_Cup_TateExplicit
-    (α : Type*) [Finite α] : Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 /-! ## The explicit `p = -1` cochain -/
 

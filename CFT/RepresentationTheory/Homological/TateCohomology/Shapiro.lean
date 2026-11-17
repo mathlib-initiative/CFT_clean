@@ -78,15 +78,8 @@ the `res`/`cor` correspondences are an added construction over it.
 
 @[expose] public section
 
--- `Fintype` out of `[Finite]`: the source carried a file-level
--- `attribute [local instance] Fintype.ofFinite`, which the port standard (rule 1) forbids.
--- A named `local instance` is `instanceReducible`, so it unfolds at `.implicit` transparency and
--- the statements below stay defeq-interchangeable with the `Fintype.ofFinite _` spelling used by
--- the neighbouring modules (the idiom of `CFT/ProfiniteCohomology/TateShapiroNegDeltaRHS.lean`).
-noncomputable local instance
-    instFintypeOfFiniteLocal_RepresentationTheory_Homological_TateCohomology_Shapiro
-    (α : Type*) [Finite α] : Fintype α :=
-  Fintype.ofFinite α
+-- `Fintype` out of `[Finite]`.
+attribute [local instance] Fintype.ofFinite
 
 open CategoryTheory Rep
 
@@ -890,12 +883,9 @@ section CorCorrespondence
 -- carry non-defeq (data) Fintype terms (so `Finset.sum_congr rfl` fails). A priority-10000
 -- section-scoped `ofFinite` makes every coset Fintype synthesize the single canonical term.
 section
--- Section-scoped, priority-10000 `Fintype` out of `[Finite]` (see the comment above): a named
--- `local instance` rather than `attribute [local instance 10000] Fintype.ofFinite`, which the
--- port standard (rule 1) forbids.
-noncomputable local instance (priority := 10000) instFintypeOfFiniteHiPrio
-    (α : Type*) [Finite α] : Fintype α :=
-  Fintype.ofFinite α
+-- Section-scoped, priority-10000 `Fintype` out of `[Finite]` (see the comment above): the high
+-- priority makes every coset `Fintype` synthesize the single canonical `ofFinite` term.
+attribute [local instance 10000] Fintype.ofFinite
 
 /-- **Chain-level corestriction equals the counit** (`foundations:tate-cor-res`,
 Prop. 1.20; `foundations:shapiro`, Prop. 1.13). The coset-sum trace map

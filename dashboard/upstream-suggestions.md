@@ -271,6 +271,25 @@ greenlit proof-surgery — recorded here so they are not re-filed as reducibilit
 
 ---
 
+## §5. Review-round upstream asks (PR #58 review, 2026-11-17) — NOT respectTransparency
+
+> A **separate category** from §§0–4 above (which catalogue the L0 respectTransparency debt that has no
+> local lever). These three surfaced while answering Edison's PR #58 review comments: each is an honest
+> load-bearing workaround that a Mathlib change would retire. Same filing bar as the rest of this file —
+> find the in-tree beneficiary and get Edison's go before filing anything upstream.
+
+| # | Mathlib gap | Where it bites (CFT) | Suggested upstream change |
+|---|---|---|---|
+| 5.1 | `HasFiniteBiproducts` is **not** a synthesizable instance for an arbitrary `Abelian` category at the universe/defeq shape we hit — Mathlib has the fact (`HasFiniteBiproducts.of_hasFiniteProducts`) but no registered instance, so a local `attribute [local instance] HasFiniteBiproducts.of_hasFiniteProducts` is required. | `ContinuousCohomologyBiproductZero.lean` (Pattern H, comment 4599497666) — build-proved non-synthesizable (removing it fails synthesis). | Register a **low-priority global instance** `HasFiniteBiproducts` for `Abelian` (or `HasFiniteProducts`) categories so downstream need not re-derive it locally. |
+| 5.2 | `Module ℤ` **diamond**: for a type that is already an `AddCommGroup`, `Submodule.module _` and `AddCommGroup.toIntModule` give two **non-defeq** `Module ℤ` paths, forcing an explicit `letI` to pin the intended one. | `FiniteLayerCompact.lean:697` (Pattern Z, comment 4599458532) — genuine diamond, `letI` KEPT + explained. | Make `Submodule.module` over `ℤ` **defeq** to `AddCommGroup.toIntModule` (or provide a canonical reducible path) so the ℤ-module instance on a subgroup is unique. |
+| 5.3 | `moduleCatCyclesIso_inv_iCycles_apply` does not `rw`-key against goals that mix `ConcreteCategory.hom` and `ModuleCat.Hom.hom` spellings, forcing a goal-shaped `have` as the only bridge. | `Deflation.lean:6828` (Pattern E, comment 4599619007) — `have` KEPT (rw-keying a genuine lemma, not defeq abuse) + explained. | Add a **ModuleCat-normalised `@[simp]`** form of `moduleCatCyclesIso_inv_iCycles_apply` (stated in the `ModuleCat.Hom.hom` spelling) so the direct `rw`/`simp` closes without the `have`. |
+
+*(The 4th candidate raised in the review sweep — `GroupHomologyIsoComparison:64` vestigial `DecidableEq` —
+is the §C25 UDIT residual and is **deliberately NOT filed**: it is CFT-local with no in-tree Mathlib
+beneficiary, per TechDebt §C25/§5418. Recorded here so it is not re-triaged.)*
+
+---
+
 ## Provenance & next steps
 
 - Source: `dashboard/g20-l0-catalogue.md` §3 (build-certified NON-sealable set) + the §G20 RT-triage

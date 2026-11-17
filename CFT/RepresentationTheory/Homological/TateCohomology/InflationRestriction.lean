@@ -76,9 +76,7 @@ open groupCohomology CategoryTheory
 
 variable (A : Rep k G) (H : Subgroup G) [H.Normal] (σ : G) (n : ℕ)
 
-attribute [local implicit_reducible]
-  LinearMap.ofClass MonoidHom.mk' Subgroup.subtype Representation.IntertwiningMap.comp
-  Subgroup.inclusion Representation.IntertwiningMap.id in
+attribute [local implicit_reducible] MonoidHom.mk' Subgroup.subtype Subgroup.inclusion in
 omit [H.Normal] in
 /-- Restriction `res^G_H` factors through the top subgroup: it is the map
 `Hⁿ(G, A) → Hⁿ(⊤, A|_⊤)` followed by the internal restriction `⊤ ⊇ H`. This is
@@ -4441,8 +4439,7 @@ noncomputable def kerInfShiftKeyRHSNatTrans (H : Subgroup G) [H.Normal] (m : ℕ
 -- `HomologicalComplex.homologyFunctor`; the `CFT.*` wrappers (`shiftUpFunctor`,
 -- `shiftUpShortComplex`) are `@[implicit_reducible]`.
 attribute [local implicit_reducible]
-  HomologicalComplex.HomologySequence.snakeInput groupCohomology.infNatTrans
-  groupCohomology.cochainsFunctor in
+  HomologicalComplex.HomologySequence.snakeInput groupCohomology.cochainsFunctor in
 /-- **The compatibility square of the dimension-shift reduction, natural in `A`.**
 
 The categorical upgrade of `kerInfShift_key A H m` from a per-`A` identity to an

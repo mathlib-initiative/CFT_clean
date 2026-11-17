@@ -1154,8 +1154,7 @@ theorem transfer_comp_inclusion_eq_norm [H.FiniteIndex] :
     (Ver G H).comp (Group.Abelianization.map H.subtype) = abNorm G H := by
   apply Group.Abelianization.hom_ext
   ext h
-  change Ver G H (Group.Abelianization.map H.subtype (Group.Abelianization.of h))
-      = abNorm G H (Group.Abelianization.of h)
+  simp only [MonoidHom.comp_apply]
   set T : (H : Subgroup G).LeftTransversal := default with hT
   rw [Group.Abelianization.map_of, Subgroup.subtype_apply, Ver, Group.Abelianization.lift_apply_of,
       MonoidHom.transfer_def Group.Abelianization.of T,

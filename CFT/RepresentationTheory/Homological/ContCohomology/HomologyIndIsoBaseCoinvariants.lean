@@ -160,6 +160,8 @@ theorem coinvIso_homologyMap_zero_comp_aug₀ :
     ← Category.assoc _ _ (coinvTensorTrivialIso C).hom, h,
     Category.assoc _ _ (coinvTensorTrivialIso C).hom]
 
+omit [DecidableEq G] in
+open scoped Classical in
 set_option backward.isDefEq.respectTransparency false in
 /-- **Base-degree (`n = 0`) H₀/coinvariants value of `groupHomology.indIso`.**
 

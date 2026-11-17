@@ -112,7 +112,7 @@ theorem contractible_of_homotopyEquiv
   · obtain i | (_ | _ | i) := i <;> obtain j | (_ | _ | j) := j
     · simp only [chainComplex_X, contractingHom_ofNat eL eK, neg_eq_zero]
       exact eL.homotopyHomInvId.zero _ _ (by simp at hij ⊢; lia)
-    all_goals try simp only [contractingHom, ComplexShape.down_Rel, neg_eq_zero] at hij ⊢
+    all_goals simp only [contractingHom, ComplexShape.down_Rel, neg_eq_zero] at hij ⊢
     · simp [eq_comm] at hij; simp [hij]
     all_goals exact eK.homotopyHomInvId.zero _ _ (by grind [ComplexShape.up_Rel])
   · simp only [chainComplex_X, HomologicalComplex.id_f, HomologicalComplex.zero_f, add_zero]

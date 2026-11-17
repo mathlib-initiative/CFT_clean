@@ -79,6 +79,8 @@ noncomputable abbrev standardBarComparisonMapDegOne :
     ((((Rep.coinvariantsTensor k ↥K).obj (Rep.res K.subtype A)).mapHomologicalComplex
         (ComplexShape.down ℕ)).map (TateCohomology.completeStandardBarIso k ↥K).hom) 1
 
+omit [DecidableEq ↥K] in
+open scoped Classical in
 omit [Finite G] [Finite ↥K] in
 /-- **Degree-1 standard-vs-bar agreement on `H₁(K, C)` (categorical form).**
 
@@ -100,6 +102,8 @@ theorem groupHomologyIso_standardResolution_barResolution_hom_deg_one :
   -- `h : (iso bar).inv ≫ (iso standard).hom = comparisonMap`
   rw [standardBarComparisonMapDegOne, ← h, Iso.hom_inv_id_assoc]
 
+omit [DecidableEq ↥K] in
+open scoped Classical in
 omit [Finite G] [Finite ↥K] in
 /-- **Degree-1 standard-vs-bar agreement on `H₁(K, C)` (class/cycles₁ level).**
 

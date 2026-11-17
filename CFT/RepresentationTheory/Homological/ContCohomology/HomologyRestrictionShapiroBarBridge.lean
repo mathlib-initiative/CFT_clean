@@ -67,6 +67,8 @@ noncomputable abbrev restrictedBarComparisonMapDegOne :
     ((((Rep.coinvariantsTensor k ↥K).obj (Rep.res K.subtype A)).mapHomologicalComplex
         (ComplexShape.down ℕ)).map (restrictedBarComparison K (k := k) (G := G))) 1
 
+omit [DecidableEq ↥K] in
+open scoped Classical in
 omit [Finite G] [DecidableEq G] [Finite ↥K] in
 /-- **Degree-1 restricted-bar vs intrinsic-bar agreement on `H₁(K, C)`
 (categorical form).**
@@ -96,6 +98,8 @@ theorem groupHomologyIso_restrictedBar_barResolution_eq_homologyMap :
   -- `def` unfolding, which `simpa` no longer bridges; close by a term.
   exact h.trans (Category.comp_id _)
 
+omit [DecidableEq ↥K] in
+open scoped Classical in
 omit [Finite G] [DecidableEq G] [Finite ↥K] in
 /-- **Degree-1 restricted-bar vs intrinsic-bar agreement on `H₁(K, C)`
 (class level).**

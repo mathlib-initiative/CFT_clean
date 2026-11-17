@@ -89,7 +89,8 @@ lemma linYonedaObjMapIso_hom_f_hom_apply {X Y : ChainComplex (Rep k G) ℕ}
 variable (H : Subgroup G) [Finite ↥H] [DecidableEq ↥H] (B : Rep k ↥H)
 
 omit [Finite G] [DecidableEq G] [Finite ↥H] [DecidableEq ↥H] in
-attribute [local implicit_reducible] CategoryTheory.Functor.mapProjectiveResolution Rep.barResolution in
+attribute [local implicit_reducible]
+  CategoryTheory.Functor.mapProjectiveResolution Rep.barResolution in
 /-- **Chain-level cancellation of the two G-level comparison isos.**  Postcomposing
 `stdChangeOfGroupChainMap H` (whose last leg is `Res((isoStandardComplex k G).inv)`)
 with `Res((isoStandardComplex k G).hom)` cancels that leg, leaving the ↥H-side

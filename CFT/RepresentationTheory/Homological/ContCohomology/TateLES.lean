@@ -948,7 +948,8 @@ theorem tateProfinitePadicLES_comp_zero₃_pos (S : ShortComplex (Rep ℤ G)) (h
   exact key
 
 omit [TotallyDisconnectedSpace G] in
--- `Rep.quotientToInvariantsFunctor` is `@[implicit_reducible]` upstream (Mathlib v4.36); seal retired.
+-- `Rep.quotientToInvariantsFunctor` is `@[implicit_reducible]` upstream (Mathlib v4.36); seal
+-- retired.
 /-- **Composite-zero at the `Ĥⁱ(G,A'')(p)` spot** of the `p`-primary Tate
 sequence, for **all** `i : ℤ`: `g(p) ≫ δ_p = 0`. This is the `w` shared by the
 middle-spot exactness triple `tateProfinitePadicLES_exact₃` and its seam case;

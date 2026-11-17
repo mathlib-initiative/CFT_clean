@@ -50,7 +50,9 @@ and upgrade to an isomorphism via `HomologicalComplex.isIso_of_components`.
 -- A named `local instance` is `instanceReducible`, so it unfolds at `.implicit` transparency and
 -- the statements below stay defeq-interchangeable with the `Fintype.ofFinite _` spelling used by
 -- the neighbouring modules (the idiom of `CFT/Foundations/{DimensionShift,Shapiro,Tate}.lean`).
-noncomputable local instance instFintypeOfFiniteLocal_RepresentationTheory_Homological_TateCohomology_TateGroupIso (α : Type*) [Finite α] : Fintype α :=
+noncomputable local instance
+    instFintypeOfFiniteLocal_RepresentationTheory_Homological_TateCohomology_TateGroupIso
+    (α : Type*) [Finite α] : Fintype α :=
   Fintype.ofFinite α
 
 open CategoryTheory Rep Representation groupCohomology groupHomology

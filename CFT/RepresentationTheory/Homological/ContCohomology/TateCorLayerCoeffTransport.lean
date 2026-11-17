@@ -273,6 +273,8 @@ noncomputable def tateIndIso (n : ℕ) [NeZero n] (m : ℤ) (hmn : m = -((n : �
     ≪≫ groupHomology.indIso (corLayerSubgroup K U) (corLayerCoinvCoeff A U K) n
     ≪≫ (tateNegIsoHomology (corLayerCoinvCoeff A U K) m n hmn).symm
 
+omit [DecidableEq (G ⧸ U)] in
+open scoped Classical in
 omit [DecidableEq G] [Finite ↥U] in
 /-- **The reusable ℤ-Tate one-step-up transport of `coeffNorm`.**  At negative
 Tate degree `m = -(n+1)` (`n ≥ 1`), the full ℤ-Tate Shapiro chain

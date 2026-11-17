@@ -127,6 +127,8 @@ theorem tateShapiro_completeStandard_presentation_deg_one_hom :
       (tateComplexCoindHomIso (Rep.res K.subtype A)).hom (-2) ≫ m)
     (homologyIsoOp_restricted_std_hom_seam_eq_posResolution A K)
 
+omit [DecidableEq ↥K] in
+open scoped Classical in
 omit [DecidableEq G] in
 /-- **COMPLETE/STANDARD-side presentation bridge (class level): the Tate-Shapiro
 class read off through the restricted `groupHomologyIso` presentation and

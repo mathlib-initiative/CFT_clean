@@ -68,7 +68,7 @@ private lemma module_finite_fixedRep {Γ : Type} [Group Γ] (M : Rep ℤ Γ)
   convert (@Module.Finite.iff_fg ℤ ↑M _ _ M.hV2
     (@Representation.invariants ℤ _ ↑M _ _ _ M.hV2
       (M.ρ.comp (N : Subgroup Γ).subtype))).mpr hFG using 2
-  try (first | rfl | exact Subsingleton.elim _ _)
+  exact Subsingleton.elim _ _
 
 /-- `ShortComplex.Exact` in `ModuleCat ℤ` gives `Function.Exact` of the
 underlying additive maps.  Mirror of the `bridge` helper of
@@ -136,7 +136,7 @@ theorem seamLayerTate_primaryComponent_exact₃
     -- over `hV2` on the (defeq) functor image. `convert` leaves heterogeneous instance goals: the
     -- `AddCommMonoid`s are defeq, the `Module ℤ`s agree by `Subsingleton`.
     convert module_finite_fixedRep S.X₂ (L : Subgroup G) using 2 <;>
-      first | rfl | exact HEq.rfl | exact Subsingleton.elim _ _ | exact Subsingleton.helim rfl _ _
+      first | rfl | exact Subsingleton.elim _ _
   -- Unconditional finite-group Tate exactness at layer `L`.
   have hE := seamLayerTate_exact₃ S hS L (h₁.mono hL) (h₂.mono hL) (h₃.mono hL)
   -- The finite-layer Tate group at the seam source is finite, hence torsion; feed

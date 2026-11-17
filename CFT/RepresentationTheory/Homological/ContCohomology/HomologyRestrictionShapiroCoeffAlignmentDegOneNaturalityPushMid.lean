@@ -72,6 +72,8 @@ universe u
 variable {k G : Type u} [CommRing k] [Group G] [DecidableEq G]
     (A : Rep.{u} k G) (K : Subgroup G)
 
+omit [DecidableEq G] in
+open scoped Classical in
 /-- **Combined seam-killed, explicit-`DecidableEq` MIDDLE∘OUTER bar-side carrier peel**
 (`p15-degree-one-anchor-1-3-2`, route M1).
 

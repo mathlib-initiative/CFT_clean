@@ -205,8 +205,7 @@ theorem tateNegLayerPresentation_inclusion_conj (F : FlexibleFamily A)
         ≫ (tateNegLayerPresentation (A := A) U i n hmn).hom
       = (tateNegIsoHomology (F.residualRep U) i n hmn).hom
         ≫ groupHomology.map (MonoidHom.id (G ⧸ U.toSubgroup)) (F.inclusion U) n := by
-  simpa [tateNegLayerPresentation_hom] using
-    tateNegIsoHomology_hom_naturality (F.inclusion U) i n hmn
+  simp [tateNegLayerPresentation_hom]
 
 end Layer
 

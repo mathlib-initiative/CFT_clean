@@ -136,6 +136,7 @@ noncomputable def homNormTruncClass (m : ℕ) (z : (negTerm k G (m + 1 + 2)).V �
       ((forget₂ (ModuleCat.{u} k) Ab).map ((truncHomComplex A).homologyπ (m + 1))
         (homNormCycle A m z hz)))
 
+open scoped Classical in
 /-- **Value-function bridge for `reduce`** (`profinite-cup-1-1-1-4-1`), `n = m+2`.
 The Tate-model `reduce` of the norm-representative value function `xOfZ A (m+2) z`
 coincides with the truncated-Hom-model term identification `truncHomTermLEquiv`
@@ -145,7 +146,7 @@ in the two presentations (the coinvariants-tensor duality chain of `reduce`
 versus the `diagonalHomEquiv` of `truncHomTermLEquiv`). -/
 -- blueprint.tex profinite-cohom:deflation-chain
 -- (value-function identity: reduce = truncHomTermLEquiv on homNorm z)
-theorem reduce_xOfZ (m : ℕ) [DecidableEq G] (z : (negTerm k G (m + 1 + 2)).V →ₗ[k] A.V) :
+theorem reduce_xOfZ (m : ℕ) (z : (negTerm k G (m + 1 + 2)).V →ₗ[k] A.V) :
     TateCohomology.reduce A (m + 2) (xOfZ A (m + 2) z)
       = truncHomTermLEquiv A (m + 1) (homNorm (negTerm k G (m + 1 + 2)) A z) := by
   set f : negTerm k G (m + 1 + 2) ⟶ A := homNorm (negTerm k G (m + 1 + 2)) A z with hf
@@ -372,6 +373,7 @@ side through the ProfiniteCohomology `truncHomTermLEquiv` (duality of the diagon
 free module).  Their equality is the real content of the bridge and is isolated as
 the chain identity `homNormOneChain_eq_reduce` below. -/
 
+open scoped Classical in
 /-- **Boundary chain identity** (`profinite-cup-1-1-1-4-1-3`).  The two chain-level
 reductions of the `n = 1` norm representative agree in `(inhomogeneousChains A).X 1`:
 the truncated-Hom duality equivalence `truncHomTermLEquiv A 0` applied to
@@ -383,7 +385,7 @@ two independently-defined duality reductions (diagonal-free duality vs.
 dual-standard-complex self-duality coinvariants) on the same representative. -/
 -- blueprint.tex profinite-cohom:deflation-chain (n=1 boundary: truncHom duality reduction
 -- = Foundations reduce on the norm representative)
-theorem homNormOneChain_eq_reduce [DecidableEq G] (z : (negTerm k G 2).V →ₗ[k] A.V) :
+theorem homNormOneChain_eq_reduce (z : (negTerm k G 2).V →ₗ[k] A.V) :
     truncHomTermLEquiv A 0 (homNorm (negTerm k G 2) A z)
       = TateCohomology.reduce A 1 (xOfZ A 1 z) := by
   -- Mirror of `reduce_xOfZ` at the concrete boundary degree `n = 1`

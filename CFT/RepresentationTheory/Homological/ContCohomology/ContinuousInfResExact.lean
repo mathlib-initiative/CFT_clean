@@ -1683,8 +1683,9 @@ theorem continuousInfResShiftStep_comm_right_apex (m : ℕ) (hm : 1 ≤ m)
     forget_continuousRes_eq (H := (U : Subgroup G)), Category.assoc,
     Iso.inv_hom_id_assoc, Iso.hom_inv_id_assoc]
   -- `rw [reassoc_of% hc]` rewrites the LHS `δ_G ≫ homologyMap` to `homologyMap ≫ δ_U`, then closes
-  -- the goal via its trailing auto-`rfl`.  (Pre-bump a residual `oU_S.hom ≫ oU_S.inv` remained on the
-  -- RHS across the `homology`-vs-`forgottenContCohomologyFunctor` Quiver instance diamond, needing an
+  -- the goal via its trailing auto-`rfl`.  (Pre-bump a residual `oU_S.hom ≫ oU_S.inv`
+  -- remained on the RHS across the `homology`-vs-`forgottenContCohomologyFunctor`
+  -- Quiver instance diamond, needing an
   -- `erw [Iso.hom_inv_id_assoc, Category.assoc]` to cancel up to full defeq.  Mathlib #44011/#45277
   -- made the `homology` carrier `implicit_reducible`, so the diamond now resolves at the reducible
   -- transparency `rw` uses and the `erw` is redundant.)

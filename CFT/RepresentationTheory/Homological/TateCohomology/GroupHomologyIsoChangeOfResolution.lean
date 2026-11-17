@@ -50,6 +50,8 @@ noncomputable def resolutionToBar (P : ProjectiveResolution (Rep.trivial k H k))
     P.complex ⟶ (barResolution k H).complex :=
   ProjectiveResolution.lift (𝟙 _) P (barResolution k H)
 
+omit [DecidableEq H] in
+open scoped Classical in
 /-- `(groupHomologyIso A n (barResolution k H)).inv = homologyMap (inhomogeneousChainsIso A).inv n`:
 the `.inv` companion of `ShapiroGlueHomology.groupHomologyIso_barResolution_hom`. -/
 private lemma groupHomologyIso_barResolution_inv (A : Rep k H) (n : ℕ) :
@@ -63,6 +65,8 @@ private lemma groupHomologyIso_barResolution_inv (A : Rep k H) (n : ℕ) :
     rw [groupHomologyIso_barResolution_hom, HomologicalComplex.homologyMapIso_hom]
   rw [h, HomologicalComplex.homologyMapIso_inv]
 
+omit [DecidableEq H] in
+open scoped Classical in
 -- Flag width (PORT_STANDARD.md §3): `port-source` declares the narrower
 -- `backward.isDefEq.respectTransparency.types false` here.  Measured in this repository
 -- (2026-10-01): with the `.types` variant this proof fails with `unsolved goals` at the two

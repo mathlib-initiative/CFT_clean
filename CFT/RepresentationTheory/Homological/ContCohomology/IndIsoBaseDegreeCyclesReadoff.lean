@@ -203,6 +203,7 @@ theorem indStepCycles (w : (Rep.ind S.subtype A').V) :
   simp only [groupHomology.chainsIso₀, LinearEquiv.toModuleIso_inv, ModuleCat.hom_ofHom]
   rfl
 
+omit [DecidableEq G] in
 /-- Degree-`0` `inhomogeneousChainsIso.hom` read-off on `single default w`
 (stated for a general `B : Rep k G` so the unfolding stays cheap; instantiated at
 `B = Ind_S^G A'`). -/
@@ -226,6 +227,8 @@ theorem indStepShapiro (h : G) (x : A'.V) (v : (Rep.barComplex k G).X 0) :
     Iso.symm_inv, Rep.coinvariantsTensorIndNatIso_hom_app]
   exact Rep.coinvariantsTensorIndHom_mk_tmul_indVMk S.subtype h x v
 
+omit [DecidableEq G] in
+open scoped Classical in
 omit [DecidableEq ↥S] in
 /-- Combined degree-`0` `inhomogeneousChainsIso.hom` + Shapiro read-off on the
 generator `single default (IndV.mk h x)`.  The `exact` bridges the defeq
@@ -249,6 +252,7 @@ theorem indStepComparison (x : A'.V) (w : ((restrictedBarResolution S).complex.X
   simp only [indShapiroComparisonMap]
   rfl
 
+omit [DecidableEq ↥S] in
 omit [DecidableEq G] in
 /-- The degree-`0` cycles → coinvariants read-off on a single generator
 `⟦x ⊗ single i (single g r)⟧ ↦ r • ⟦x⟧`. -/
@@ -278,6 +282,8 @@ theorem indReadoffSingle (x : A'.V) (i : Fin 0 → ↥S) (g : ↥S) (r : k) :
   congr 1
   exact Coinvariants.mk_self_apply (ρ := A'.ρ) g⁻¹ x
 
+omit [DecidableEq ↥S] in
+open scoped Classical in
 omit [DecidableEq G] in
 /-- The degree-`0` cycles → coinvariants read-off `⟦x ⊗ w⟧ ↦ augTot w • ⟦x⟧`. -/
 theorem indReadoffMk (x : A'.V) (w : (Rep.barComplex k ↥S).X 0) :
@@ -364,6 +370,8 @@ noncomputable def indReadoffFull : (Rep.ind S.subtype A').V →ₗ[k] A'.ρ.Coin
   (HomologicalComplex.iCycles (inhomogeneousChains (Rep.ind S.subtype A')) 0).hom ∘ₗ
   (groupHomology.cyclesIso₀ (Rep.ind S.subtype A')).inv.hom
 
+omit [DecidableEq G] [DecidableEq ↥S] in
+open scoped Classical in
 /-- `indReadoffFull` is the base-degree coordinate read-off `indCoinvReadoff`.
 
 The eight-fold composite is only type-correct at default transparency (the
@@ -410,6 +418,9 @@ theorem indReadoffFull_eq : indReadoffFull S A' = indCoinvReadoff S A' := by
     (((Rep.barComplex k G).X 0).ρ h (single default (MonoidAlgebra.single (1:G) (1:k)))))) ?_
   rw [augTot_comparison_gen, one_smul]
 
+omit [DecidableEq G] in
+omit [DecidableEq ↥S] in
+open scoped Classical in
 /-- **Cycles-level degree-`0` Shapiro coordinate read-off.**
 
 The explicit degree-`0` cycles → coinvariants read-off from the parent's ROUTE-(A)
@@ -523,6 +534,8 @@ theorem indTraceCoinv_mk (z : (Rep.ind S.subtype A').V) :
     exact indTraceCoinv_mk_indVMk S A' h a
   exact DFunLike.congr_fun key z
 
+omit [DecidableEq G] in
+open scoped Classical in
 omit [DecidableEq ↥S] in
 /-- **Base-degree (`n = 0`) value of Shapiro's `groupHomology.indIso` on coinvariants.**
 

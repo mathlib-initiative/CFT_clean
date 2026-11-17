@@ -498,7 +498,10 @@ theorem coindBarShapiroCochainMap_f_zero_default_sub_mem {H : Subgroup G} [Finit
   rw [harg, sub_self]
   exact ⟨0, map_zero B.ρ.norm⟩
 
-attribute [local implicit_reducible] LinearEquiv.funUnique Rep.tateNorm LinearEquiv.toModuleIso groupCohomology.cochainsIso₀ Rep.norm CochainComplex.ConnectData.cochainComplex Equiv.piUnique Equiv.funUnique Set.range CochainComplex.ConnectData.X AddEquiv.funUnique in
+attribute [local implicit_reducible]
+  LinearEquiv.funUnique Rep.tateNorm LinearEquiv.toModuleIso groupCohomology.cochainsIso₀ Rep.norm
+  CochainComplex.ConnectData.cochainComplex Equiv.piUnique Equiv.funUnique Set.range
+  CochainComplex.ConnectData.X AddEquiv.funUnique in
 /-- **Degree-`0` chain-map component identity of the two Shapiro transports (mod
 the Tate norm image)** (`foundations:tate-cor-res`, Prop. 1.20; degree-`0` seam
 residual).  This is the pure mathematical content extracted from
@@ -589,7 +592,9 @@ theorem tateCoindStd_barShapiro_opcyclesSeam_component [DecidableEq G]
   rw [hp, ← LinearMap.comp_apply, ← ModuleCat.hom_comp]
   exact hz
 
-attribute [local implicit_reducible] CochainComplex.ConnectData.cochainComplex CochainComplex.ConnectData.X tateComplexFunctor groupCohomology.cochainsFunctor in
+attribute [local implicit_reducible]
+  CochainComplex.ConnectData.cochainComplex CochainComplex.ConnectData.X tateComplexFunctor
+  groupCohomology.cochainsFunctor in
 /-- **Degree-`0` cochain-component identity of the two Shapiro transports (mod the
 Tate norm image)** (`foundations:tate-cor-res`, Prop. 1.20; degree-`0` seam
 residual).  At degree `0`, the chapter-local coinduced Tate transport `κ`
@@ -685,7 +690,9 @@ theorem tateCohomologyCoindIso_zero_opcyclesSeam [DecidableEq G] {H : Subgroup G
   rw [hseam, reassoc_of% hnat]
 
 attribute [local instance] Fintype.ofFinite in
-attribute [local implicit_reducible] ComplexShape.down ComplexShape.down' ComplexShape.up ComplexShape.up' tateComplexFunctor tateCohomologyFunctor groupCohomology.cochainsFunctor in
+attribute [local implicit_reducible]
+  ComplexShape.down ComplexShape.down' ComplexShape.up ComplexShape.up' tateComplexFunctor
+  tateCohomologyFunctor groupCohomology.cochainsFunctor in
 /-- **Degree-`0` Tate–Shapiro / coinduced-bridge compatibility of the tying
 surjection** (`foundations:tate-cor-res`, Prop. 1.20; `foundations:restr-complete`,
 Lemma 1.19; degree-`0` seam).  This is the degree-`0` analogue of
@@ -733,7 +740,9 @@ theorem tateH0ToTateZero_comp_tateCohomologyCoindIso_zero {H : Subgroup G} [Fini
   exact tateCohomologyCoindIso_zero_opcyclesSeam B
 
 attribute [local instance] Fintype.ofFinite in
-attribute [local implicit_reducible] Inhabited.default HMul.hMul Quiver.Hom CategoryTheory.ShortComplex.leftHomologyMap' CategoryTheory.Adjunction.mk' Subgroup.subtype tateComplexFunctor tateCohomologyFunctor in
+attribute [local implicit_reducible]
+  Inhabited.default HMul.hMul Quiver.Hom CategoryTheory.ShortComplex.leftHomologyMap'
+  CategoryTheory.Adjunction.mk' Subgroup.subtype tateComplexFunctor tateCohomologyFunctor in
 /-- **Chain-level restriction bridge / naturality lemma** (`foundations:tate-cor-res`,
 Prop. 1.20).  The reusable naturality statement that discharges
 `tateRes_comp_iso_hom` (`foundations-10-2-5-1`); res-side mirror of

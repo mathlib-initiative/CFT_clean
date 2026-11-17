@@ -460,7 +460,7 @@ theorem tateCup_shift_right_down_rhs_inner (A B C : Rep k G) (p q r : ℤ) :
         MonoidalCategory.tensorHom (𝟙 (tateCohomology A p))
           (tateCup B C (B ⊗ C : Rep k G) (𝟙 (B ⊗ C : Rep k G)) q (r - 1) ≫
             TateCohomology.δ (shiftDownShortComplex_shortExact (B ⊗ C : Rep k G)) (q + (r - 1)) ≫
-            (eqToHom (by rw [show ((q + (r - 1)) + 1 : ℤ) = q + ((r - 1) + 1) by ring]; try rfl) :
+            (eqToHom (by rw [show ((q + (r - 1)) + 1 : ℤ) = q + ((r - 1) + 1) by ring]) :
               tateCohomology (shiftDown (B ⊗ C : Rep k G)) ((q + (r - 1)) + 1) ⟶
                 tateCohomology (shiftDown (B ⊗ C : Rep k G)) (q + ((r - 1) + 1))))
       = ((-1 : k) ^ q.natAbs) •
@@ -501,7 +501,7 @@ theorem tateCup_shift_right_down_rhs_inner (A B C : Rep k G) (p q r : ℤ) :
   -- `instances` transparency) as an opaque local before the scalar algebra.
   set M := tateCup B C (B ⊗ C : Rep k G) (𝟙 (B ⊗ C : Rep k G)) q (r - 1) ≫
       TateCohomology.δ (shiftDownShortComplex_shortExact (B ⊗ C : Rep k G)) (q + (r - 1)) ≫
-      (eqToHom (by rw [show ((q + (r - 1)) + 1 : ℤ) = q + ((r - 1) + 1) by ring]; try rfl) :
+      (eqToHom (by rw [show ((q + (r - 1)) + 1 : ℤ) = q + ((r - 1) + 1) by ring]) :
         tateCohomology (shiftDown (B ⊗ C : Rep k G)) ((q + (r - 1)) + 1) ⟶
           tateCohomology (shiftDown (B ⊗ C : Rep k G)) (q + ((r - 1) + 1)))
     with hM_def
@@ -641,7 +641,6 @@ private theorem isTateCupAssoc_shift_right_down_rhs_seam (A B C : Rep k G) (p q 
   rw [← MonoidalCategory.id_tensorHom_id (tateCohomology A p)
       (tateCohomology B q)]
   rw [← Category.assoc, MonoidalCategory.associator_naturality, Category.assoc]
-  try simp only [Category.assoc]
   -- Fold the inner (`(-1)^q`) `δ`-cup via the local seam `delta_right`.
   rw [← Category.assoc (𝟙 (tateCohomology A p) ⊗ₘ
         (𝟙 (tateCohomology B q) ⊗ₘ tateShiftDownδ C (r - 1)))

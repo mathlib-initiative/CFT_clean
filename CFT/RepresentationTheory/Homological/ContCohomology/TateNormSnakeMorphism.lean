@@ -54,7 +54,9 @@ variable {T : ShortComplex (Rep k G)}
 -- A named `local instance` is `instanceReducible`, so it unfolds at `.implicit` transparency and
 -- the statements below stay defeq-interchangeable with the `Fintype.ofFinite _` spelling used by
 -- the neighbouring modules (same idiom as `CFT/ProfiniteCohomology/TateShapiroNegDesc.lean`).
-noncomputable local instance instFintypeOfFiniteLocal_RepresentationTheory_Homological_ContCohomology_TateNormSnakeMorphism (α : Type*) [Finite α] : Fintype α :=
+noncomputable local instance
+    instFintypeOfFiniteLocal_RepresentationTheory_Homological_ContCohomology_TateNormSnakeMorphism
+    (α : Type*) [Finite α] : Fintype α :=
   Fintype.ofFinite α
 
 /-- The Tate snake input at the `(-1,0)` window: the `ShortComplex.SnakeInput`

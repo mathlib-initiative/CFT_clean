@@ -298,9 +298,7 @@ lemma diagonalSuccIsoFree_hom_single (g : Fin 1 → H) (a : k) :
         = a • MonoidAlgebra.single g (1 : k) by simp]
   rw [Rep.diagonalSuccIsoFree]
   simp only [Iso.trans_hom, Rep.hom_comp, Representation.IntertwiningMap.comp_apply,
-    Rep.mkIso_hom_hom, Functor.mapIso_hom, Iso.symm_hom, Functor.Monoidal.μIso_inv,
-    Rep.δ_def, MonoidalCategory.tensorIso_hom, Rep.hom_ofHom, Rep.hom_tensorHom,
-    map_smul]
+    Rep.mkIso_hom_hom, map_smul]
   change a • (Representation.leftRegularTensorTrivialIsoFree (Fin 0 → H))
       (((Representation.linearizeOfMulActionIso k H H).toIntertwiningMap.tensor
           (Representation.linearizeTrivialIso k H (Fin 0 → H)).toIntertwiningMap)

@@ -37,7 +37,7 @@ variable {H : Type} [Group H] [TopologicalSpace H] [IsTopologicalGroup H]
 `HasFiniteBiproducts.of_hasFiniteProducts` a non-instance), needed for the `⨁` in the statement
 below. One named local instance instead of a file-level `attribute [local instance]`
 (`TechDebt.md` Part II, "Replacing `attribute [local instance] Fintype.ofFinite`"). -/
-local instance instHasFiniteBiproductsRepIntLocal_RepresentationTheory_Homological_ContCohomology_ContinuousCohomologyBiproductZero :
+local instance instHasFiniteBiproductsRepInt_ContinuousCohomologyBiproductZero :
     HasFiniteBiproducts (Rep.{w} ℤ H) :=
   HasFiniteBiproducts.of_hasFiniteProducts
 

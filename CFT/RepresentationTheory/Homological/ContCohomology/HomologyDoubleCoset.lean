@@ -138,7 +138,9 @@ section Finite
 -- enumerations are supplied locally via Fintype.ofFinite (Route-P idiom); the
 -- proof-internal haveI Fintype.ofFinite instances remain compatible.
 -- Named replacement for `attribute [local instance] Fintype.ofFinite` (port standard rule 1).
-noncomputable local instance instFintypeOfFiniteLocal_RepresentationTheory_Homological_ContCohomology_HomologyDoubleCoset (α : Type*) [Finite α] : Fintype α :=
+noncomputable local instance
+    instFintypeOfFiniteLocal_RepresentationTheory_Homological_ContCohomology_HomologyDoubleCoset
+    (α : Type*) [Finite α] : Fintype α :=
   Fintype.ofFinite α
 variable [Finite G]
 

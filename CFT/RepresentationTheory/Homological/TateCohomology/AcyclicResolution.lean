@@ -417,9 +417,7 @@ noncomputable def fixedPointsToTotal :
     have hhor : R.fixedPointsToRow i ≫ (R.comparisonBicomplex.d 0 1).f i = 0 := by
       apply ModuleCat.hom_ext
       refine LinearMap.ext fun w => ?_
-      simp only [comparisonBicomplex, Functor.mapBifunctorHomologicalComplex_obj_obj_d_f,
-        Functor.flip_map_app, linearYoneda_obj_map, HomologicalComplex.op_d,
-        ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_ofHom,
+      simp only [comparisonBicomplex, ModuleCat.hom_comp, LinearMap.comp_apply,
         ModuleCat.hom_zero, LinearMap.zero_apply]
       change (Rep.barComplex k G).d 1 0 ≫ (barAug ≫ R.invariantToTrivialHom i w) = 0
       rw [← Category.assoc, key, Limits.zero_comp]
@@ -428,10 +426,8 @@ noncomputable def fixedPointsToTotal :
         = R.fixedPoints.d i j ≫ R.fixedPointsToRow j := by
       apply ModuleCat.hom_ext
       refine LinearMap.ext fun w => ?_
-      simp only [comparisonBicomplex, Functor.mapBifunctorHomologicalComplex_obj_obj_X_d,
-        Functor.flip_obj_map, linearYoneda_map_app, fixedPoints,
-        Functor.mapHomologicalComplex_obj_d, ModuleCat.hom_comp, LinearMap.comp_apply,
-        ModuleCat.hom_ofHom]
+      simp only [comparisonBicomplex, fixedPoints, Functor.mapHomologicalComplex_obj_d,
+        ModuleCat.hom_comp, LinearMap.comp_apply]
       change (barAug ≫ R.invariantToTrivialHom i w) ≫ R.Y.d i j
         = barAug ≫ R.invariantToTrivialHom j ((Rep.invariantsFunctor k G).map (R.Y.d i j) w)
       rw [Category.assoc, hcore w]
@@ -565,7 +561,11 @@ lemma fixedPointsToRow_comp_inhomIso (q : ℕ) :
   rw [invariantToTrivialHom_hom_apply, one_smul]
   rfl
 
-attribute [local implicit_reducible] HomologicalComplex₂.ofGradedObject CategoryTheory.Functor.mapBifunctorHomologicalComplex CategoryTheory.Functor.mapBifunctorHomologicalComplexObj CategoryTheory.GradedObject.mapBifunctor ComplexShape.down ComplexShape.down' ComplexShape.up ComplexShape.up' Rep.barResolution ChainComplex.linearYonedaObj in
+attribute [local implicit_reducible]
+  HomologicalComplex₂.ofGradedObject CategoryTheory.Functor.mapBifunctorHomologicalComplex
+  CategoryTheory.Functor.mapBifunctorHomologicalComplexObj CategoryTheory.GradedObject.mapBifunctor
+  ComplexShape.down ComplexShape.down' ComplexShape.up ComplexShape.up' Rep.barResolution
+  ChainComplex.linearYonedaObj in
 -- blueprint.tex foundations:acyclic-resolution: degree-0 homology of the column augmentation
 theorem fixedPointsAugCol_quasiIsoAt_zero (q : ℕ) :
     QuasiIsoAt (R.fixedPointsAugCol q) 0 := by
@@ -1525,7 +1525,9 @@ noncomputable def h1CokerIso {X : ShortComplex (Rep k G)} (hX : X.ShortExact)
       (groupCohomology.H0Iso X.X₂) (groupCohomology.H0Iso X.X₃)
       (groupCohomology.map_id_comp_H0Iso_hom X.g)
 
-attribute [local implicit_reducible] HomologicalComplex.HomologySequence.snakeInput groupCohomology.cochainsFunctor CategoryTheory.ShortComplex.ShortExact.δ in
+attribute [local implicit_reducible]
+  HomologicalComplex.HomologySequence.snakeInput groupCohomology.cochainsFunctor
+  CategoryTheory.ShortComplex.ShortExact.δ in
 lemma les_delta_comp_h1CokerIso_hom {X : ShortComplex (Rep k G)} (hX : X.ShortExact)
     (h1 : IsZero (groupCohomology X.X₂ 1)) :
     groupCohomology.δ hX 0 1 rfl ≫ (h1CokerIso hX h1).hom
@@ -5468,11 +5470,11 @@ dimension-shift isomorphism `R.shiftIso` upward: for `i : ℕ` and `d : ℤ`,
 noncomputable def chainUp (R : CompleteAcyclicResolution A) :
     (i : ℕ) → (d : ℤ) →
       tateCohomology (R.kernelObj (i : ℤ)) d ≅ tateCohomology (R.kernelObj 0) (d + (i : ℤ))
-  | 0, d => eqToIso (by first | rfl | (congr 1; first | rfl | (first | omega)))
+  | 0, d => eqToIso (by first | (congr 1; first | (first | omega)))
   | (i + 1), d =>
       eqToIso (by first | rfl) ≪≫
         R.shiftIso (i : ℤ) d ≪≫ chainUp R i (d + 1) ≪≫
-        eqToIso (by first | rfl | (congr 1; first | rfl | (first | omega)))
+        eqToIso (by first | (congr 1; first | (first | omega)))
 
 attribute [local instance] Fintype.ofFinite in
 /-- **Nonpositive dimension-shift chain.** Iterating the single-step Tate
@@ -5482,16 +5484,15 @@ dimension-shift isomorphism `R.shiftIso` downward: for `i : ℕ` and `d : ℤ`,
 noncomputable def chainDown (R : CompleteAcyclicResolution A) :
     (i : ℕ) → (d : ℤ) →
       tateCohomology (R.kernelObj (-(i : ℤ))) d ≅ tateCohomology (R.kernelObj 0) (d - (i : ℤ))
-  | 0, d => eqToIso (by first | rfl | (congr 1; first | rfl | (first | omega)))
+  | 0, d => eqToIso (by first | (congr 1; first | (first | omega)))
   | (i + 1), d =>
-      eqToIso (by first | rfl | (congr 1; first | rfl | (first | omega))) ≪≫
+      eqToIso (by first | (congr 1; first | (first | omega))) ≪≫
         (R.shiftIso (-((i : ℤ) + 1)) (d - 1)).symm ≪≫
         eqToIso (by
           first
-          | rfl
-          | (congr 1; first | rfl | (first | omega) | (congr 2; first | rfl | (first | omega)))) ≪≫
+          | (congr 1; first | (first | omega) | (congr 2; first | (first | omega)))) ≪≫
         chainDown R i (d - 1) ≪≫
-        eqToIso (by first | rfl | (congr 1; first | rfl | (first | omega)))
+        eqToIso (by first | (congr 1; first | (first | omega)))
 
 attribute [local instance] Fintype.ofFinite in
 /-- **Two-sided dimension-shift chain (base point `K^0`).** For every integer
@@ -5507,8 +5508,7 @@ noncomputable def kernelZeroChainIso (n : ℤ) :
         chainUp R i 0 ≪≫
         eqToIso (by
           first
-          | rfl
-          | (congr 1; first | rfl | (first | omega | (simp only [Int.ofNat_eq_natCast]; omega))))
+          | (congr 1; first | (first | omega | (simp only [Int.ofNat_eq_natCast]; omega))))
   | negSucc i =>
       exact eqToIso (by first | rfl) ≪≫
         chainDown R (i + 1) 0 ≪≫

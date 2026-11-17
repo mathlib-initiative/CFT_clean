@@ -81,7 +81,8 @@ formula (Mathlib's `transfer` builds this product over a fixed transversal). -/
 -- blueprint.tex foundations:transfer (Prop.)
 noncomputable def Ver [H.FiniteIndex] [Finite (G ⧸ H)] :
     Group.Abelianization G →* Group.Abelianization H :=
-  Group.Abelianization.lift (MonoidHom.transfer (Group.Abelianization.of : H →* Group.Abelianization H))
+  Group.Abelianization.lift
+    (MonoidHom.transfer (Group.Abelianization.of : H →* Group.Abelianization H))
 
 /-- `Ver` as a `ℤ`-linear map `Additive Gᵃᵇ →ₗ[ℤ] Additive Hᵃᵇ`, the form in
 which it is compared against the corestriction dual. -/
@@ -647,7 +648,8 @@ omit [Finite G] in
 /-- `(hTwoZDualIsoAbelianization G).symm` evaluated: Pontryagin reflexivity followed by
 the character dual of the presentation `H²(G, ℤ) ≃ (Gᵃᵇ →ₗ ℚ/ℤ) ≃ CharacterModule Gᵃᵇ`.
 Shared by `cor_dual_eq_transfer` and `res_dual_eq_pi`. -/
-theorem hTwoZDualIsoAbelianization_symm_apply_eq [Finite G] (x : Additive (Group.Abelianization G)) :
+theorem hTwoZDualIsoAbelianization_symm_apply_eq [Finite G]
+    (x : Additive (Group.Abelianization G)) :
     (hTwoZDualIsoAbelianization G).toLinearEquiv.symm x
       = CharacterModule.dual
           ((hTwoZIsoHOneQModZ G ≪≫ hOneQModZIsoHom G).toLinearEquiv.trans (homToChar G)).toLinearMap

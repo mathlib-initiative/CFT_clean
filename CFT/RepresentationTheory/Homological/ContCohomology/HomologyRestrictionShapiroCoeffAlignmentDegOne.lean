@@ -320,6 +320,8 @@ theorem groupHomology_map_eq_homologyMap_chainsMap
     groupHomology.map f φ n
       = HomologicalComplex.homologyMap (groupHomology.chainsMap f φ) n := rfl
 
+omit [DecidableEq ↥K] in
+open scoped Classical in
 omit [Finite G] [DecidableEq G] [Finite ↥K] in
 /-- **RHS cycles-level descent of the positive-part `groupHomologyIso` presentation.**
 
@@ -381,6 +383,8 @@ theorem groupHomologyπ_comp_groupHomologyIso_pos_hom_cyclesLevel :
   rw [HomologicalComplex.homologyπ_naturality]
   rfl
 
+omit [DecidableEq ↥K] in
+open scoped Classical in
 omit [Finite G] [DecidableEq G] [Finite ↥K] in
 /-- **STEP 2 recognition (lift-independent).**  The homology map of the fused RHS comparison
 chain map `(inhomogeneousChainsIso C).hom ≫ coinvariantsTensor.map ψ` (with `ψ` the

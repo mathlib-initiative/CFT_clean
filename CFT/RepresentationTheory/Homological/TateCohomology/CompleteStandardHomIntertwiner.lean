@@ -147,6 +147,7 @@ lemma coinvariantsTensorResProjectiveResolutionIso_inv_f (B : Rep k K) (n : ℕ)
   simp [groupHomology.coinvariantsTensorResProjectiveResolutionIso]
   rfl
 
+open scoped Classical in
 /-- Degreewise component read-off of the inhomogeneous-chains ↔ bar-resolution
 tensor-coinvariants comparison iso `groupHomology.inhomogeneousChainsIso`.  Mathlib builds it
 as `HomologicalComplex.Hom.isoOfComponents` from `(coinvariantsTensorFreeLEquiv B (Fin n → H)).
@@ -157,16 +158,17 @@ concretizes the two `inhomogeneousChainsIso` reindexing components of the degree
 generator-duality leaf (`p15-degree-one-anchor-1-4-1-4-1`) into the named free-basis equiv, the
 substrate the generator transcription runs `Coinvariants.induction_on`/free-generator `ext` on. -/
 -- blueprint.tex foundations:shapiro (Prop. 1.13) — inhomogeneous-chains free-basis component
-lemma inhomogeneousChainsIso_inv_f {H : Type u} [Group H] [DecidableEq H]
+lemma inhomogeneousChainsIso_inv_f {H : Type u} [Group H]
     (B : Rep k H) (n : ℕ) :
     (groupHomology.inhomogeneousChainsIso B).inv.f n
       = (Rep.coinvariantsTensorFreeLEquiv B (Fin n → H)).toModuleIso.hom :=
   rfl
 
+open scoped Classical in
 /-- `hom`-direction companion of `inhomogeneousChainsIso_inv_f`: the `.hom.f n` component is the
 inverse free-basis identification `((Fin n → H) →₀ A ≅ (A ⊗ P n)_G)`. -/
 -- blueprint.tex foundations:shapiro (Prop. 1.13) — inhomogeneous-chains free-basis component
-lemma inhomogeneousChainsIso_hom_f {H : Type u} [Group H] [DecidableEq H]
+lemma inhomogeneousChainsIso_hom_f {H : Type u} [Group H]
     (B : Rep k H) (n : ℕ) :
     (groupHomology.inhomogeneousChainsIso B).hom.f n
       = (Rep.coinvariantsTensorFreeLEquiv B (Fin n → H)).toModuleIso.inv :=

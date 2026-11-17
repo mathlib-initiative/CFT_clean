@@ -91,6 +91,8 @@ variable {k G : Type u} [CommRing k] [Group G] [Finite G] [DecidableEq G]
   (A : Rep k G) (U : Subgroup G) [U.Normal] [Finite U] [DecidableEq (G ⧸ U)]
   (K : Subgroup G) [Finite K]
 
+omit [DecidableEq (G ⧸ U)] in
+open scoped Classical in
 omit [DecidableEq G] [Finite U] in
 /-- **Coinvariants-side identification of the transport-tail residual with the
 common `K`-level Shapiro normal form** (`transportTailNormalForm`).
@@ -550,6 +552,7 @@ private theorem exists_transportTail_incl :
           Rep.res (corLayerEquiv K U).symm.toMonoidHom
             (Rep.quotientToInvariants (Rep.res K.subtype A) (U.subgroupOf K))), fun _ => rfl⟩
 
+omit [DecidableEq (G ⧸ U)] in
 omit [DecidableEq G] [Finite G] [Finite ↥U] [Finite ↥K] in
 /-- **Shapiro slide of the inclusion `ι`**: pushing the trailing `L`-coefficient map `ι` back
 through Shapiro's iso turns the invariants-side chain into a single coefficient corestriction
@@ -578,6 +581,8 @@ private theorem transportTail_shapiro_slide
   rw [Category.assoc, ← groupHomology.indIso_naturality, ← Category.assoc,
     ← groupHomology.map_id_comp, hΨ]
 
+omit [DecidableEq (G ⧸ U)] in
+open scoped Classical in
 omit [DecidableEq G] in
 /-- **Invariants-side identification of the transport-tail residual with the
 common `K`-level Shapiro normal form** (`transportTailNormalForm`).
@@ -699,6 +704,8 @@ theorem corLayerCoeff_transport_tail_lhs_eq_normalForm (n : ℕ) [NeZero n] :
   · simp only [Category.assoc]
   case hc => exact transportTail_coeff_eq A U K ι hι
 
+omit [DecidableEq (G ⧸ U)] in
+open scoped Classical in
 omit [DecidableEq G] in
 /-- **Coefficient tail of `corLayerCoeff_homology_transport`, past the shared
 coinflation prefix `coinflationHomology A U n`.**

@@ -181,14 +181,14 @@ theorem cofinalNonposLayerResidualNTEquiv_naturality (i : ℤ) (hi : i ≤ 0)
           (A.ρ.comp (V.obj : Subgroup G).subtype))).mpr
         (hAnoethV.noetherian (@Representation.invariants ℤ _ ↑A _ _ _ A.hV2
           (A.ρ.comp (V.obj : Subgroup G).subtype))) using 2
-      first | rfl | exact Subsingleton.elim _ _
+      exact Subsingleton.elim _ _
     haveI hfinAW : Module.Finite ℤ (Rep.quotientToInvariants A (W.obj : Subgroup G)) := by
       convert (@Module.Finite.iff_fg ℤ ↑A _ _ A.hV2
         (@Representation.invariants ℤ _ ↑A _ _ _ A.hV2
           (A.ρ.comp (W.obj : Subgroup G).subtype))).mpr
         (hAnoethV.noetherian (@Representation.invariants ℤ _ ↑A _ _ _ A.hV2
           (A.ρ.comp (W.obj : Subgroup G).subtype))) using 2
-      first | rfl | exact Subsingleton.elim _ _
+      exact Subsingleton.elim _ _
     -- `isTorsionFree_int_iff_isAddTorsionFree` and Mathlib's `HasUniqueDiv → IsTorsionFree ℤ`
     -- instance are over `AddCommGroup.toIntModule`; the hypotheses are over `A.hV2` (the default
     -- since Mathlib #44219).

@@ -671,7 +671,8 @@ theorem deltaOne_augElt (σ : G) :
             (TateCohomology.splittingSes1_shortExact (G := G))
             ((TateCohomology.tateCohomologyIsoGroupHomology
               (TateCohomology.splittingSes1 (G := G)).X₃ (-2) 1 (by norm_num)).hom
-              ((recipAbelianizationIso (G := G)).inv.hom (Additive.ofMul (Group.Abelianization.of σ))))
+              ((recipAbelianizationIso (G := G)).inv.hom
+                (Additive.ofMul (Group.Abelianization.of σ))))
         from hsqe.symm,
     hsrc, TateCohomology.tateNegTwoSeamBottom_H1π]
   -- `negTwoSeamBottomMap hS (single σ⁻¹) = ⟨[augElt σ], _⟩` (`[σ − 1]`).

@@ -238,7 +238,8 @@ noncomputable def homAbelianizationAddEquiv (M : Type) [AddCommGroup M] :
       ((Group.Abelianization.lift (A := Multiplicative M)).trans
         (MonoidHom.toAdditiveLeft (α := Group.Abelianization G) (β := M)))
   (AddEquiv.ofBijective precomp (by
-    have hcoe : (precomp : (Additive (Group.Abelianization G) →+ M) → (Additive G →+ M)) = E.symm := by
+    have hcoe : (precomp : (Additive (Group.Abelianization G) →+ M) → (Additive G →+ M))
+        = E.symm := by
       funext g; ext x
       simp [precomp, E, Group.Abelianization.lift]
     rw [hcoe]; exact E.symm.bijective)).symm

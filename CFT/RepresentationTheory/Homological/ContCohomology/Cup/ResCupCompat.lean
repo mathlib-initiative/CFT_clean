@@ -69,7 +69,9 @@ section ResCupCompat
 -- file-level `attribute [local instance] Fintype.ofFinite`, which the port standard (rule 1)
 -- forbids; a named `local instance` is `instanceReducible`, so it unfolds at `.implicit`
 -- transparency (same idiom as `CFT/ProfiniteCup/Compat.lean`).
-noncomputable local instance instFintypeOfFiniteLocal_RepresentationTheory_Homological_ContCohomology_Cup_ResCupCompat (α : Type*) [Finite α] : Fintype α :=
+noncomputable local instance
+    instFintypeOfFiniteLocal_RepresentationTheory_Homological_ContCohomology_Cup_ResCupCompat
+    (α : Type*) [Finite α] : Fintype α :=
   Fintype.ofFinite α
 
 variable {k G : Type u} [CommRing k]
@@ -110,7 +112,8 @@ theorem profiniteLayerCup_eq_id_comp_map (C : Rep k G) (φ : A ⊗ B ⟶ C)
     intro X Y ψ j h; subst h; simp
   have hn : i + m = ((i + m).toNat : ℤ) := (Int.toNat_of_nonneg (by omega)).symm
   -- BUMP (Mathlib v4.36): the `rw` chain now closes the goal by its own terminal `rfl`
-  -- (`groupCohomology.functor_map` lands the final spelling); the former explicit `rfl` is redundant.
+  -- (`groupCohomology.functor_map` lands the final spelling); the former explicit `rfl` is
+  -- redundant.
   rw [reassoc_of% hcast (fixedRepMap (A ⊗ B) C φ (V : Subgroup G)) hn,
       TateCohomology.tateCohomologyFunctor_map_comp_isoGroupCohomology,
       groupCohomology.functor_map]

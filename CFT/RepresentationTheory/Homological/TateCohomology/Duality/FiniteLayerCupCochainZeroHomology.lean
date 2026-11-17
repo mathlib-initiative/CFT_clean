@@ -148,7 +148,11 @@ theorem finiteLayerCupCochainMapZero_H2π
   dsimp only [Int.reduceToNat, Int.reduceAdd, Nat.reduceAdd] at hexp ⊢
   simp only [eqToHom_refl, CategoryTheory.id_apply]
   rw [hexp]
-  simp
+  simp only [HomologicalComplex.shortComplexFunctor_obj_X₂, Fin.isValue, Nat.cast_ofNat,
+    eqToHom_refl, ModuleCat.hom_id, Rep.tensor_V, Rep.tensor_ρ, Rep.hom_comp,
+    ShortComplex.moduleCatLeftHomologyData_K, HomologicalComplex.shortComplexFunctor_obj_X₃,
+    HomologicalComplex.shortComplexFunctor_obj_g, Representation.IntertwiningMap.comp_apply,
+    LinearMap.id_coe, id_eq, Iso.inv_hom_id_apply]
   have hcoceq : (fun g : Fin 2 → G ⧸ (V : Subgroup G) =>
         finiteLayerCupCochainZeroRaw A C V yVrep z (g 0, g 1))
       = (fun g : Fin 2 → G ⧸ (V : Subgroup G) =>

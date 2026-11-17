@@ -994,9 +994,7 @@ theorem inclusion_deflationLayer_naturality_neg (F : FlexibleFamily A)
     have hnat := (TateCohomology.isoGroupHomology (R := k)
       (G := G ⧸ V.toSubgroup) i n hmn).hom.naturality (F.inclusion V)
     simp only [groupHomology.functor_map] at hnat
-    first
-      | exact hnat.symm
-      | exact hnat
+    exact hnat
   -- Coefficient naturality of `tateNegIsoHomology` over `(G/V)/Q` for the
   -- layer subrepresentation inclusion `subrepUD ⊆ (A^V)^Q`.
   have natS : (tateNegIsoHomology (subrepUD h (F.sub U) (F.sub_le_comap U)) i n hmn).inv
@@ -1017,9 +1015,7 @@ theorem inclusion_deflationLayer_naturality_neg (F : FlexibleFamily A)
           (quotOfQuot V.toSubgroup U.toSubgroup))
         (SUdown h (F.sub U)) (SUdown_invariant h (F.sub U) (F.sub_le_comap U)))
     simp only [groupHomology.functor_map] at hnat
-    first
-      | exact hnat
-      | exact hnat.symm
+    exact hnat.symm
   -- Push the two `Θⁱ.map (subtype)` factors across the presentation isos
   -- (`natI`, `natS`), then close with the homology-level layer naturality.
   simp only [Category.assoc]
@@ -2954,9 +2950,7 @@ theorem restrictedDeflationTateNegLayer_naturality_neg'
     have hnat := (TateCohomology.isoGroupHomology (R := k)
       (G := G ⧸ V.toSubgroup) i n hmn).hom.naturality φV
     simp only [groupHomology.functor_map] at hnat
-    first
-      | exact hnat.symm
-      | exact hnat
+    exact hnat
   have natS : (tateNegIsoHomology (subrepUD h SU hU) i n hmn).inv
         ≫ (tateCohomologyFunctor i).map (subrepUDHom h hU hU' φU)
       = groupHomology.map
@@ -2967,9 +2961,7 @@ theorem restrictedDeflationTateNegLayer_naturality_neg'
       (G := (G ⧸ V.toSubgroup) ⧸ quotOfQuot V.toSubgroup U.toSubgroup) i n hmn).inv.naturality
       (subrepUDHom h hU hU' φU)
     simp only [groupHomology.functor_map] at hnat
-    first
-      | exact hnat
-      | exact hnat.symm
+    exact hnat.symm
   simp only [Category.assoc]
   rw [reassoc_of% natI, natS,
       reassoc_of% (restrictedDeflationHomology_naturality_neg' h hV hU hV' hU'

@@ -194,6 +194,7 @@ private theorem transportTailPrefix_eq_map (n : ℕ) :
           (quotientToCoinvariantsIndCorLayerIso A U K).hom n :=
   rfl
 
+omit [DecidableEq (G ⧸ U)] in
 omit [DecidableEq G] [Finite ↥U] in
 /-- **RHS factored form of the transport-tail normal form.**
 

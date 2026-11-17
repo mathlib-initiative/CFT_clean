@@ -314,7 +314,8 @@ theorem deflationHomology_transition_bridge_layer
     erw [← Category.assoc]
     simp only [← groupHomology_map_comp_of]
   -- BUMP (Mathlib v4.36 rc2): un-fuse the LHS single `groupHomology.map` back into the two-map
-  -- composite `map f₁ φ₁ ≫ map (id) φ₂` that `groupHomology_map_comp_cast_square` expects.  Pre-bump
+  -- composite `map f₁ φ₁ ≫ map (id) φ₂` that
+  -- `groupHomology_map_comp_cast_square` expects.  Pre-bump
   -- the primitive's unifier performed this un-fusion itself (via the reducible `map`/`map_comp`
   -- defeq); v4.36's stricter `isDefEq` makes that *implicit* un-fusion diverge (>1.6M heartbeats at
   -- `whnf`).  Doing it *explicitly* here with the forward `map_comp` turns the subsequent `refine`

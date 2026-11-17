@@ -894,7 +894,7 @@ theorem finite_tateProfiniteOne (A : Rep ℤ G) [Module.Finite ℤ A] [Module.Fr
     convert (@Module.Finite.iff_fg ℤ ↑A _ _ A.hV2
       (@Representation.invariants ℤ _ ↑A _ _ _ A.hV2
         (A.ρ.comp (U₀ : Subgroup G).subtype))).mpr hFG using 2
-    first | rfl | exact Subsingleton.elim _ _
+    first | exact Subsingleton.elim _ _
   -- The finite layer `H¹(G ⧸ U₀, A^{U₀})` is finite: it is the ordinary group
   -- cohomology of the *finite* group `G ⧸ U₀` with f.g. coefficients, obtained
   -- from Tate cohomology `Ĥ¹` (finite by `finite_tateCohomology`) across the

@@ -82,7 +82,9 @@ namespace ContinuousCohomology
 -- `attribute [local instance] Fintype.ofFinite`, which the port standard (rule 1) forbids.
 -- A named `local instance` is `instanceReducible`, so it unfolds at `.implicit` transparency
 -- (same idiom as `CFT/ProfiniteCohomology/TateShapiroNegDesc.lean`).
-noncomputable local instance instFintypeOfFiniteLocal_RepresentationTheory_Homological_ContCohomology_Cup_Compat (α : Type*) [Finite α] : Fintype α :=
+noncomputable local instance
+    instFintypeOfFiniteLocal_RepresentationTheory_Homological_ContCohomology_Cup_Compat
+    (α : Type*) [Finite α] : Fintype α :=
   Fintype.ofFinite α
 
 universe u
@@ -3298,9 +3300,9 @@ theorem profiniteCup_delta_both_pos_seam
   convert hGel using 2
   · rw [LinearMap.map_smul, ← LinearMap.comp_apply, ← ModuleCat.hom_comp, eqToHom_trans]
     congr!
-    first | rfl | exact Subsingleton.elim _ _
+    exact Subsingleton.elim _ _
   · congr!
-    first | rfl | exact Subsingleton.elim _ _
+    exact Subsingleton.elim _ _
 
 omit [TotallyDisconnectedSpace G] in
 /-- **L1 positive peel of the braided right cup over the `S` factor** (step `hE1` of
@@ -3717,9 +3719,9 @@ theorem profiniteCup_delta_both_pos_neg
   convert hGel using 2
   · rw [LinearMap.map_smul, ← LinearMap.comp_apply, ← ModuleCat.hom_comp, eqToHom_trans]
     congr!
-    first | rfl | exact Subsingleton.elim _ _
+    exact Subsingleton.elim _ _
   · congr!
-    first | rfl | exact Subsingleton.elim _ _
+    exact Subsingleton.elim _ _
 
 /-- **General two-sided profinite δ-compatibility combinator** (fixed target
 degree `m + q = 2`). This is the profinite element-level analog of the finite

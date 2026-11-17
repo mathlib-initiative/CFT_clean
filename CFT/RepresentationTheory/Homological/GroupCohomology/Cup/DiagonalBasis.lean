@@ -75,7 +75,10 @@ universe u
 variable (k : Type u) [CommRing k] (H : Type u) [Group H] [hfinH : Finite H] [DecidableEq H]
 
 include hfinH in
-noncomputable local instance fintypeOfFiniteH_RepresentationTheory_Homological_GroupCohomology_Cup_DiagonalBasis : Fintype H := Fintype.ofFinite H
+noncomputable
+local instance
+    fintypeOfFiniteH_RepresentationTheory_Homological_GroupCohomology_Cup_DiagonalBasis :
+    Fintype H := Fintype.ofFinite H
 
 open TateCohomology
 

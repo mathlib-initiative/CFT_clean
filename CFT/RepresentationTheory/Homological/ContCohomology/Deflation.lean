@@ -94,7 +94,9 @@ specialising `G := G/V`, `A := Rep.quotientToInvariants A V`, `U := U/V`; the bl
 -- A named `local instance` is `instanceReducible`, so it unfolds at `.implicit` transparency and
 -- the statements below stay defeq-interchangeable with the `Fintype.ofFinite _` spelling used by
 -- the neighbouring modules (cf. `CFT/ProfiniteCohomology/TateShapiroNegDesc.lean`).
-noncomputable local instance instFintypeOfFiniteLocal_RepresentationTheory_Homological_ContCohomology_Deflation (α : Type*) [Finite α] : Fintype α :=
+noncomputable local instance
+    instFintypeOfFiniteLocal_RepresentationTheory_Homological_ContCohomology_Deflation
+    (α : Type*) [Finite α] : Fintype α :=
   Fintype.ofFinite α
 
 open CategoryTheory Rep Representation

@@ -55,6 +55,7 @@ universe u
 
 variable {k : Type u} [CommRing k]
 
+open scoped Classical in
 /-- **`indIso` degree-`0` chain-level normal form (definitional).**
 
 For any subgroup `S ≤ G` and `S`-representation `C`, Mathlib's Shapiro iso
@@ -64,7 +65,7 @@ chain-level Shapiro map followed by the inverse of the restricted-bar
 `indIso_hom_eq_chainMap_comp_groupHomologyIso_inv`. -/
 -- blueprint.tex profinite-cohom:functor-limit (b) (Shapiro base-degree)
 theorem indIso_zero_hom_eq_chainMap_comp_groupHomologyIso_inv
-    {G : Type u} [Group G] [DecidableEq G] (S : Subgroup G) (C : Rep.{u} k S) :
+    {G : Type u} [Group G] (S : Subgroup G) (C : Rep.{u} k S) :
     (groupHomology.indIso S C 0).hom
       = HomologicalComplex.homologyMap
             ((groupHomology.inhomogeneousChainsIso (Rep.ind.{_, _, _, u} S.subtype C)).hom

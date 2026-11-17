@@ -346,7 +346,8 @@ noncomputable def finiteLayerHomologyEquiv :
 omit [TotallyDisconnectedSpace G] [Module.Finite ℤ A] [Finite (G ⧸ (U : Subgroup G))] in
 /-- `finiteLayerHomologyEquiv` evaluates as `moduleCatHomologyIso.hom` (the API consumers
 rewrite with instead of unfolding the definition). -/
-theorem finiteLayerHomologyEquiv_apply (x : (tateCohomologyFunctor i).obj (coeffMFiniteLayer A C U)) :
+theorem finiteLayerHomologyEquiv_apply
+    (x : (tateCohomologyFunctor i).obj (coeffMFiniteLayer A C U)) :
     finiteLayerHomologyEquiv A C U i x
       = (ShortComplex.moduleCatHomologyIso (finiteLayerSc A C U i)).hom.hom x :=
   rfl
@@ -692,7 +693,8 @@ omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
 @[simp]
 theorem deflZeroInvMap_coe (hVU : (V : Subgroup G) ≤ (U : Subgroup G))
     (x : letI := (coeffMFiniteLayer A C V).hV2;
-        letI : Module ℤ (Representation.invariants (coeffMFiniteLayer A C V).ρ) := Submodule.module _
+        letI : Module ℤ
+            (Representation.invariants (coeffMFiniteLayer A C V).ρ) := Submodule.module _
         (coeffMFiniteLayer A C V).ρ.invariants) :
     (((deflZeroInvMap A C hVU x).1.1 : (homRep A C).V)) = (x.1.1 : (homRep A C).V) :=
   rfl
@@ -748,9 +750,11 @@ noncomputable def deflationTateZeroConcrete
   letI := (coeffMFiniteLayer A C U).hV2
   letI : Module ℤ (Representation.invariants (coeffMFiniteLayer A C V).ρ) := Submodule.module _
   letI : Module ℤ (Representation.invariants (coeffMFiniteLayer A C U).ρ) := Submodule.module _
-  letI : Module ℤ (Representation.invariants (coeffMFiniteLayer A C V).ρ ⧸ normSubmodule (coeffMFiniteLayer A C V)) :=
+  letI : Module ℤ (Representation.invariants (coeffMFiniteLayer A C V).ρ
+      ⧸ normSubmodule (coeffMFiniteLayer A C V)) :=
     Submodule.Quotient.module _
-  letI : Module ℤ (Representation.invariants (coeffMFiniteLayer A C U).ρ ⧸ normSubmodule (coeffMFiniteLayer A C U)) :=
+  letI : Module ℤ (Representation.invariants (coeffMFiniteLayer A C U).ρ
+      ⧸ normSubmodule (coeffMFiniteLayer A C U)) :=
     Submodule.Quotient.module _
   -- Conjugate `Submodule.mapQ deflZeroInvMap` through the model identifications
   -- `finiteLayerQuot _ 0 ≅ (tate⁰).obj (coeffMFiniteLayer) ≅ (coeffMFiniteLayer)^{G/-}/N`
@@ -790,7 +794,8 @@ section DeflZeroInvariantsContinuity
 
 The coefficient-level continuity input feeding the degree-0 concrete deflation
 transition continuity (`dual-3-2-2-2-2-3-2`). The cross-level map
-`deflZeroInvMap A C hVU : (coeffMFiniteLayer V)^{G/V} → (coeffMFiniteLayer U)^{G/U}`, the identity on
+`deflZeroInvMap A C hVU : (coeffMFiniteLayer V)^{G/V} → (coeffMFiniteLayer U)^{G/U}`,
+the identity on
 underlying `Hom^G` vectors (`deflZeroInvMap_coe`), is continuous for the
 subspace topologies of the layer topologies `coeffTopology`.
 
@@ -810,7 +815,8 @@ variable (A C : Rep ℤ G) [Module.Finite ℤ A]
 omit [TotallyDisconnectedSpace G] [Module.Finite ℤ A] [IsTopologicalGroup G] [CompactSpace G] in
 /-- The `G/W`-invariants of the coefficient module `Hom(A,C)^W` form a closed subset for
 `coeffTopology`: they are the intersection over `q : G/W` of the equalisers of the continuous
-action map `(coeffMFiniteLayer A C W).ρ q` (`coeffTopology_continuous_rho`) and the identity. Extracted
+action map `(coeffMFiniteLayer A C W).ρ q` (`coeffTopology_continuous_rho`) and the identity.
+Extracted
 from `coeffTopology_continuous_deflZeroInvMap`, where it gives the compactness of `Hom^G`. -/
 -- blueprint.tex profinite-cohom:deflation (ii): invariants closed in the compact layer
 theorem coeffTopology_isClosed_invariants (W : OpenNormalSubgroup G) :
@@ -906,7 +912,8 @@ theorem coeffTopology_continuous_deflZeroInvMap
     refine (Representation.mem_invariants _ _).2 (fun q => ?_)
     refine QuotientGroup.induction_on q (fun g => ?_)
     apply Subtype.ext
-    change (((coeffMFiniteLayer A C V).ρ (QuotientGroup.mk g) (s1 (x : ↥(coeffMFiniteLayer A C U)))) : (homRep A C))
+    change (((coeffMFiniteLayer A C V).ρ (QuotientGroup.mk g)
+        (s1 (x : ↥(coeffMFiniteLayer A C U)))) : (homRep A C))
         = ((s1 (x : ↥(coeffMFiniteLayer A C U))) : (homRep A C))
     rw [fixedRep_rho_coe, hs1coe]
     exact hfixG x g
@@ -916,7 +923,8 @@ theorem coeffTopology_continuous_deflZeroInvMap
       invFun := fun y => deflZeroInvMap A C hVU y
       left_inv := fun x => by
         apply Subtype.ext; apply Subtype.ext
-        change (((deflZeroInvMap A C hVU ⟨s1 (x : ↥(coeffMFiniteLayer A C U)), hmemV x⟩)).1.1 : (homRep A C))
+        change (((deflZeroInvMap A C hVU ⟨s1 (x : ↥(coeffMFiniteLayer A C U)), hmemV x⟩)).1.1
+            : (homRep A C))
             = (((x : ↥(coeffMFiniteLayer A C U)) : (homRep A C)))
         rw [deflZeroInvMap_coe]
         exact hs1coe (x : ↥(coeffMFiniteLayer A C U))
@@ -937,7 +945,8 @@ theorem coeffTopology_continuous_deflZeroInvMap
   have hclosed : @IsClosed _ τUc (SetLike.coe (coeffMFiniteLayer A C U).ρ.invariants) :=
     coeffTopology_isClosed_invariants A C hlc U
   have hcpUi : @CompactSpace _ τUi := by
-    have hc : IsCompact (X := ↥(coeffMFiniteLayer A C U)) (SetLike.coe (coeffMFiniteLayer A C U).ρ.invariants) :=
+    have hc : IsCompact (X := ↥(coeffMFiniteLayer A C U))
+        (SetLike.coe (coeffMFiniteLayer A C U).ρ.invariants) :=
       hclosed.isCompact
     exact isCompact_iff_compactSpace.1 hc
   have ht2Vi : @T2Space _ τVi :=

@@ -130,8 +130,7 @@ theorem cokernelTateH0NormTrivialIsoZMod_naturality (e : G₁ ≃* G₂) :
     --   = ↑x' (subtype of the invariant).
     -- RHS: `φ (shortComplexH0 A₁).f (H0Iso A₁ (H0Iso A₁.inv x))` = ↑x (φ = id on ℤ).
     rw [(groupCohomology.H0Iso A₁).inv_hom_id_apply, hmapqx, ← hx'] at hnat
-    simp only [groupCohomology.shortComplexH0_f,
-      compatResSymmHom_hom_toLinearMap] at hnat
+    simp only [groupCohomology.shortComplexH0_f] at hnat
     exact hnat
   -- Assemble both sides.
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply]

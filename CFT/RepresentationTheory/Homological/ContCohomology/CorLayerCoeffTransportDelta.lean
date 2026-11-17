@@ -345,6 +345,7 @@ theorem corLayerCoeffHomologyTransport_δ_naturality
       (corLayerCoinvCompatIso T.X₃ U K) i).inv ≫ ·) hII).trans ?_
   exact (Category.assoc _ _ _).symm
 
+open scoped Classical in
 omit [Finite U] [Finite K] in
 /-- **Per-factor δ-square #2 of the coinvariants transport tail: the Shapiro
 `indIso` factor** (square `sqIndIso` of the coinvariants Mackey-side tail
@@ -377,7 +378,7 @@ avoiding a `whnf` of the enormous induced-representation objects.  The explicit
 application (ELABORATION.md technique 12, mirroring `groupHomology_indIso_δ_naturality`).
 
 -- blueprint.tex foundations:shapiro (Prop 1.13) (Shapiro homology δ-square, corLayer instance) -/
-theorem corLayerCoinvIndIso_δ_naturality [DecidableEq (G ⧸ U)]
+theorem corLayerCoinvIndIso_δ_naturality
     {T : ShortComplex (Rep k G)}
     (hCorCoinv : (corLayerCoinvShortComplex T U K).ShortExact)
     (hInd : (corLayerCoinvIndShortComplex T U K).ShortExact)

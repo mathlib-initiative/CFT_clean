@@ -933,7 +933,8 @@ is unaffected, as it only needs the two outer terms of the SES to be acyclic. -/
 -- blueprint.tex foundations:acyclic-resolution
 -- (inner truncation step: projection + single-column kernel)
 
-attribute [local implicit_reducible] HomologicalComplex.stupidTruncXIso HomologicalComplex.restrictionXIso in
+attribute [local implicit_reducible]
+  HomologicalComplex.stupidTruncXIso HomologicalComplex.restrictionXIso in
 /-- Differential of a stupid truncation at image degrees: at `i', j'` in the
 image of `e`, `(K.stupidTrunc e).d i' j'` is `K.d i' j'` conjugated by the
 truncation isomorphisms. -/

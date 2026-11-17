@@ -70,7 +70,9 @@ variable (k : Type u) [CommRing k] (H : Type u) [Group H] [Finite H]
 -- not a blanket `[Finite α] → Fintype α` (which would only be the banned construct
 -- renamed).  It does not occur in any statement of this file (`completeStandardResolution
 -- : CompleteResolution k H` mentions no `Fintype`), so the signatures are unchanged.
-noncomputable local instance fintypeOfFiniteH_RepresentationTheory_Homological_TateCohomology_CompleteResolutionInstances : Fintype H := Fintype.ofFinite H
+noncomputable local instance
+    fintypeOfFiniteH_RepresentationTheory_Homological_TateCohomology_CompleteResolutionInstances :
+    Fintype H := Fintype.ofFinite H
 
 /-- The **complete standard resolution** `X_•(H)` packaged as a term of the
 abstract `CompleteResolution k H` predicate: the two-sided complex

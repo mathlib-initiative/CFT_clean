@@ -71,7 +71,7 @@ variable {G : Type} [Group G] [TopologicalSpace G]
 `HasFiniteBiproducts.of_hasFiniteProducts` a non-instance), needed for the `⨁`-decomposition
 target and the additivity transport below. One named local instance instead of a file-level
 `attribute [local instance]`. -/
-local instance instHasFiniteBiproductsRepIntLocal_NumberTheory_ClassFieldTheory_ClassFormations_CofinalH1ZeroDualHomFormation {H : Type} [Group H] :
+local instance instHasFiniteBiproductsRepInt_CofinalH1ZeroDualHomFormation {H : Type} [Group H] :
     HasFiniteBiproducts (Rep.{0} ℤ H) :=
   HasFiniteBiproducts.of_hasFiniteProducts
 

@@ -124,7 +124,9 @@ variable {k G : Type u} [CommRing k] [Group G] [Finite G]
 -- (which replace the retired `TateCohomology` abbrevs) take `[Fintype _]`.  A named
 -- `local instance` supplies the same `Fintype.ofFinite` datum (idiom of
 -- `CFT/Foundations/TateGroupIso.lean`).
-noncomputable local instance instFintypeOfFiniteLocal_RepresentationTheory_Homological_GroupCohomology_Cup_TateExplicit (α : Type*) [Finite α] : Fintype α :=
+noncomputable local instance
+    instFintypeOfFiniteLocal_RepresentationTheory_Homological_GroupCohomology_Cup_TateExplicit
+    (α : Type*) [Finite α] : Fintype α :=
   Fintype.ofFinite α
 
 /-! ## The explicit `p = -1` cochain -/
@@ -16131,7 +16133,7 @@ lemma tateCocycleClass_eq_isoInv_H1π (B : Rep.{u} k G)
       Equiv.funUnique_symm_apply]
     -- residual (if any) is `y (uniqueElim g) = y (fun _ => g)`; `uniqueElim g` is
     -- defeq to `fun _ => g`, so `congr 1` closes it (no-op if simp already closed).
-    all_goals congr 1
+    congr 1
   have hi : Function.Injective ⇑(groupCohomology.iCocycles B 1) :=
     (ModuleCat.mono_iff_injective _).1 inferInstance
   have inner : (groupCohomology.π B 1).hom (groupCohomology.cocyclesMk y hy)

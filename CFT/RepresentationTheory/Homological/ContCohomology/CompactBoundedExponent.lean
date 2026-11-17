@@ -371,7 +371,7 @@ theorem translate_innerCLM_sub_le [CompactSpace M] (ψ : M → M →ᵇ ℝ) (h�
   have hshift : ∀ x, ‖ψ (g + x) - ψ x‖ ≤ ‖ψ g - ψ 0‖ := fun x => by
     have : ψ (g + x) - ψ x = (ψ g - ψ 0).compContinuous (ContinuousMap.addLeft (-x)) := by
       ext y
-      simp only [coe_sub, Pi.sub_apply, compContinuous_apply]
+      simp only [FunLike.coe_sub, Pi.sub_apply, compContinuous_apply]
       rw [← compContinuous_apply (ψ g), ← compContinuous_apply (ψ 0), hψt, hψt, sub_neg_eq_add,
         zero_sub, neg_neg]
     rw [this]
@@ -380,8 +380,8 @@ theorem translate_innerCLM_sub_le [CompactSpace M] (ψ : M → M →ᵇ ℝ) (h�
   have hD : ‖(B₀ v).compContinuous (ContinuousMap.addLeft g) - B₀ v‖ ≤
       ‖ι‖ * ‖ψ g - ψ 0‖ * ‖v‖ := by
     refine (BoundedContinuousFunction.norm_le (by positivity)).mpr fun x => ?_
-    simp only [coe_sub, Pi.sub_apply, compContinuous_apply, ContinuousMap.coe_addLeft, hB₀,
-      ← inner_sub_left, ← map_sub]
+    simp only [FunLike.coe_sub, Pi.sub_apply, compContinuous_apply, ContinuousMap.coe_addLeft,
+      hB₀, ← inner_sub_left, ← map_sub]
     calc _ ≤ _ := norm_inner_le_norm _ _
       _ ≤ ‖ι‖ * ‖ψ (g + x) - ψ x‖ * ‖v‖ := by gcongr; exact ContinuousLinearMap.le_opNorm _ _
       _ ≤ _ := by gcongr; exact hshift x

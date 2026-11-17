@@ -610,8 +610,10 @@ noncomputable def tateCup_shift_left_up_lhs_master (p q r : ℤ) (A B C : Rep k 
   tateCup_shift_left_up_master_assemble _ _ _ _ _ _
     (TateCohomology.δ
         (TateCohomology.shiftUpShortComplex_shortExact ((A ⊗ B) ⊗ C)) (p + q + r) ≫
-      eqToHom (show tateCohomology (TateCohomology.shiftUpShortComplex ((A ⊗ B) ⊗ C)).X₁ (p + q + r + 1)
-            = tateCohomology (TateCohomology.shiftUpShortComplex ((A ⊗ B) ⊗ C)).X₁ ((p + 1) + q + r) by
+      eqToHom (show tateCohomology (TateCohomology.shiftUpShortComplex ((A ⊗ B) ⊗ C)).X₁
+              (p + q + r + 1)
+            = tateCohomology (TateCohomology.shiftUpShortComplex ((A ⊗ B) ⊗ C)).X₁
+              ((p + 1) + q + r) by
           rw [show (p + q + r + 1 : ℤ) = (p + 1) + q + r from by ring]))
     (tateCup_shift_left_up_master_foldInner p q A B)
     (tateCup_shift_left_up_master_foldOuter p q r A B C)

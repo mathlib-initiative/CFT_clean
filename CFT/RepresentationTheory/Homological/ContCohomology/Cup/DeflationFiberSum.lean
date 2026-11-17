@@ -979,6 +979,8 @@ theorem deflTransfer_d_comm (n : ℕ) (c : (Fin (n + 1) → G) →₀ A) :
       congr 2
       exact (Fin.comp_contractNth (· * ·) (· * ·) hf j g).symm
 
+omit [DecidableEq G] in
+open scoped Classical in
 omit [DecidablePred (· ∈ U)] in
 /-- **`deflTransfer` computes `reduce ∘ deflFiberSumFun`**
 (`profinite-cup-1-1-1-6-3-2-2-2-1`).  The transversal fibre-sum value function and

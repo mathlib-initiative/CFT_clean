@@ -117,6 +117,7 @@ noncomputable def midMap :
       (Rep.barResolution k G)).symm).hom
 
 set_option maxHeartbeats 800000 in -- statement's literal MIDDLE `≫`: ~214000 (module doc)
+omit [DecidableEq G] in
 /-- Definitional unfolding of `midMap` onto the literal composite (for the consumer to fold its
 goal with `rw [← midMap_eq]`). -/
 theorem midMap_eq :
@@ -126,6 +127,7 @@ theorem midMap_eq :
           (Rep.barResolution k G)).inv :=
   rfl
 
+omit [DecidableEq G] in
 /-- **MIDDLE `homologyπ` push (element level, over the opaque carrier `midMap`).**
 `homologyMap midMap 1` intertwines `homologyπ` of `inhomogeneousChains (ind C)` with `homologyπ`
 of the restricted-bar `coinvariantsTensor` complex through `cyclesMap midMap 1`. -/
@@ -213,6 +215,8 @@ theorem outerMap_fold :
   congrArg (fun m => HomologicalComplex.homologyMap m 1) (outerMap_eq A K)
 
 set_option maxHeartbeats 800000 in -- statement's literal MIDDLE `≫`: ~214000 (module doc)
+omit [DecidableEq G] in
+open scoped Classical in
 /-- **MIDDLE `homologyMap` fold, carrier-into-literal (session 5 of `p15-degree-one-anchor-1`).**
 `homologyMap (midMap A K) 1 = homologyMap ⟨literal `inhomChainsIso ≫ ctrpri.inv`⟩ 1`, proved
 cheaply by `congrArg` on the `rfl` unfolding `midMap_eq` (see `outerMap_fold` for the directional
@@ -227,6 +231,8 @@ theorem midMap_fold :
   congrArg (fun m => HomologicalComplex.homologyMap m 1) (midMap_eq A K)
 
 set_option maxHeartbeats 800000 in -- statement's literal MIDDLE `≫`: ~214000 (module doc)
+omit [DecidableEq G] in
+open scoped Classical in
 /-- **Seam-killed bar-side OUTER∘MIDDLE fold (`p15-degree-one-anchor-1-3-1`, Route β).**
 Folds the two bar-side homology maps as they appear FULLY-UNFOLDED in the parent residual goal
 (`indCoind_coeff_alignment_pos_deg_one_inner_module`, the `sorry -- proof: p15-degree-one-anchor-1`)

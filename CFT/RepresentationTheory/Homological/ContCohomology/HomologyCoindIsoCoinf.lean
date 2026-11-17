@@ -53,6 +53,7 @@ universe u
 variable {k Q : Type u} [CommRing k] [Group Q] [Finite Q]
   (B : Rep k Q) (K N : Subgroup Q) [N.Normal]
 
+open scoped Classical in
 -- The Ind-side square, restated in `indIso.inv` normal form.  Declared *before* the
 -- `Fintype.ofFinite` local instances below: this Ind-side statement needs no `Fintype`, and
 -- keeping the noncomputable `Fintype.ofFinite` instances out of scope stops the elaborator
@@ -63,10 +64,12 @@ variable {k Q : Type u} [CommRing k] [Group Q] [Finite Q]
 -- blueprint.tex profinite-cohom:functor-limit (c) (Ind-side square, `indIso.inv` normal form)
 omit [Finite Q] in
 /-- The Ind-side square `indIso_coinflation_corLayer_compat` rearranged into the
-`indIso.inv` normal form consumed (via `reassoc`) by the coind-side square.  Uses opaque
-`DecidableEq` binders (rather than `open Classical`) so the elaborator does not unfold a
-`Classical.propDecidable` instance while `whnf`-reconciling the coinflation seam. -/
-theorem indIso_coinflation_corLayer_compat_invForm [DecidableEq Q] [DecidableEq (Q ⧸ N)]
+`indIso.inv` normal form consumed (via `reassoc`) by the coind-side square.  The
+`[DecidableEq (Q ⧸ N)]` binder was unused in the statement type (upstream dropped
+`DecidableEq` from the `groupHomology`/`indIso` API) and has been removed; the ambient
+`Classical.propDecidable` from the enclosing `open scoped Classical in` fills the seam with
+no `whnf` blow-up (build-certified green). -/
+theorem indIso_coinflation_corLayer_compat_invForm
     (n : ℕ) :
     (groupHomology.indIso K (Rep.res K.subtype B) n).inv
         ≫ coinflationHomology (Rep.ind.{_, _, _, u} K.subtype (Rep.res K.subtype B)) N n

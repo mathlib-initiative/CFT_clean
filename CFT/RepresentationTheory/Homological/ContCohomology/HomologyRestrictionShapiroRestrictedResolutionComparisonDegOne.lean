@@ -96,6 +96,8 @@ noncomputable abbrev restrictedBarCompleteStandardComparisonMapDegOne :
         (ComplexShape.down ℕ)).map
       (restrictedBarCompleteStandardComparison K (k := k) (G := G))) 1
 
+omit [DecidableEq ↥K] in
+open scoped Classical in
 omit [Finite G] [DecidableEq G] [Finite ↥K] in
 /-- **Degree-1 restricted-bar vs restricted-complete-standard agreement on
 `H₁(K, C)` (categorical form).**
@@ -131,6 +133,8 @@ theorem groupHomologyIso_restrictedBar_completeStandardPos_eq_homologyMap :
   -- (`Rep.resMap … ≫ Rep.resMap (𝟙 _)`); the `≫ 𝟙 _` is all that separates `h` from the goal.
   exact h.trans (Category.comp_id _)
 
+omit [DecidableEq ↥K] in
+open scoped Classical in
 omit [Finite G] [DecidableEq G] [Finite ↥K] in
 /-- **Degree-1 restricted-bar vs restricted-complete-standard agreement on
 `H₁(K, C)` (class level).**

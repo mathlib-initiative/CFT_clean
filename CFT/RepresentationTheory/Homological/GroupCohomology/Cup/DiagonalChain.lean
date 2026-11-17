@@ -5675,7 +5675,7 @@ theorem negPos_AW_lhs_term2_leading_match (n : ℕ) :
       = (Int.negOnePow (-((n : ℤ) + 2)) : k) •
           (MonoidalCategory.tensorHom
               (eqToHom (show (X).X (-((n + 2 : ℕ) : ℤ))
-                  = (X).X (-((n + 1 : ℕ) : ℤ) - ((1 : ℕ) : ℤ)) by congr 1; try omega))
+                  = (X).X (-((n + 1 : ℕ) : ℤ) - ((1 : ℕ) : ℤ)) by congr 1))
               (eqToHom (show (X).X (((n + 1 : ℕ) : ℤ)) = (X).X (((n + 1 : ℕ) : ℤ)) by
                 rfl))).hom
             (∑ τ : Fin (n + 2) → H,
@@ -6457,9 +6457,9 @@ private theorem diagonalφ_chain_negPos_AW_match_rest (n : ℕ)
     (MonoidalCategory.tensorHom
           (eqToHom (show (X).X (Int.negSucc (n + 1))
               = (X).X (-((n + 1 : ℕ) : ℤ) - ((1 : ℕ) : ℤ)) by
-            congr 1; try omega))
+            congr 1))
           (eqToHom (show (X).X (((0 : ℕ) : ℤ) + ((n + 1 : ℕ) : ℤ))
-              = (X).X (((n + 1 : ℕ) : ℤ)) by congr 1; try omega))).hom
+              = (X).X (((n + 1 : ℕ) : ℤ)) by congr 1; omega))).hom
         (∑ τ : Fin (n + 1) → H,
         ((termIso k H (Int.negSucc (n + 1))).inv.hom
             (∑ pos : Fin (n + 1 + 1), ∑ ν : H,
@@ -6474,7 +6474,7 @@ private theorem diagonalφ_chain_negPos_AW_match_rest (n : ℕ)
       + (Int.negOnePow (-((n : ℤ) + 2)) : k) •
           (MonoidalCategory.tensorHom
               (eqToHom (show (X).X (-((n + 2 : ℕ) : ℤ))
-                  = (X).X (-((n + 1 : ℕ) : ℤ) - ((1 : ℕ) : ℤ)) by congr 1; try omega))
+                  = (X).X (-((n + 1 : ℕ) : ℤ) - ((1 : ℕ) : ℤ)) by congr 1))
               (eqToHom (show (X).X (((n + 1 : ℕ) : ℤ)) = (X).X (((n + 1 : ℕ) : ℤ)) by
                 rfl))).hom
             (∑ τ : Fin (n + 2) → H,
@@ -6496,9 +6496,9 @@ private theorem diagonalφ_chain_negPos_AW_match_rest (n : ℕ)
       (MonoidalCategory.tensorHom
             (eqToHom (show (X).X (Int.negSucc (n + 1))
                 = (X).X (-((n + 1 : ℕ) : ℤ) - ((1 : ℕ) : ℤ)) by
-              congr 1; try omega))
+              congr 1))
             (eqToHom (show (X).X (((0 : ℕ) : ℤ) + ((n + 1 : ℕ) : ℤ))
-                = (X).X (((n + 1 : ℕ) : ℤ)) by congr 1; try omega))).hom
+                = (X).X (((n + 1 : ℕ) : ℤ)) by congr 1; omega))).hom
           (∑ τ : Fin (n + 1) → H,
           ((termIso k H (Int.negSucc (n + 1))).inv.hom
               (∑ pos : Fin (n + 1 + 1), ∑ ν : H,
@@ -6536,7 +6536,7 @@ private theorem diagonalφ_chain_negPos_AW_match_rest (n : ℕ)
   have hT2 :
       (MonoidalCategory.tensorHom
             (eqToHom (show (X).X (-((n + 2 : ℕ) : ℤ))
-                = (X).X (-((n + 1 : ℕ) : ℤ) - ((1 : ℕ) : ℤ)) by congr 1; try omega))
+                = (X).X (-((n + 1 : ℕ) : ℤ) - ((1 : ℕ) : ℤ)) by congr 1))
             (eqToHom (show (X).X (((n + 1 : ℕ) : ℤ)) = (X).X (((n + 1 : ℕ) : ℤ)) by
               rfl))).hom
           (∑ τ : Fin (n + 2) → H,
@@ -6653,9 +6653,9 @@ theorem diagonalφ_chain_negPos_AW_match (n : ℕ) (c : Fin (termEntries (0 : �
       = (MonoidalCategory.tensorHom
             (eqToHom (show (X).X (Int.negSucc (n + 1))
                 = (X).X (-((n + 1 : ℕ) : ℤ) - ((1 : ℕ) : ℤ)) by
-              congr 1; try omega))
+              congr 1))
             (eqToHom (show (X).X (((0 : ℕ) : ℤ) + ((n + 1 : ℕ) : ℤ))
-                = (X).X (((n + 1 : ℕ) : ℤ)) by congr 1; try omega))).hom
+                = (X).X (((n + 1 : ℕ) : ℤ)) by congr 1; omega))).hom
           (∑ τ : Fin (n + 1) → H,
           ((termIso k H (Int.negSucc (n + 1))).inv.hom
               (∑ pos : Fin (n + 1 + 1), ∑ ν : H,
@@ -6670,7 +6670,7 @@ theorem diagonalφ_chain_negPos_AW_match (n : ℕ) (c : Fin (termEntries (0 : �
         + (Int.negOnePow (-((n : ℤ) + 2)) : k) •
           (MonoidalCategory.tensorHom
               (eqToHom (show (X).X (-((n + 2 : ℕ) : ℤ))
-                  = (X).X (-((n + 1 : ℕ) : ℤ) - ((1 : ℕ) : ℤ)) by congr 1; try omega))
+                  = (X).X (-((n + 1 : ℕ) : ℤ) - ((1 : ℕ) : ℤ)) by congr 1))
               (eqToHom (show (X).X (((n + 1 : ℕ) : ℤ)) = (X).X (((n + 1 : ℕ) : ℤ)) by
                 rfl))).hom
           (∑ τ : Fin (n + 2) → H,
@@ -6707,7 +6707,7 @@ theorem diagonalφ_chain_negPos_AW_match (n : ℕ) (c : Fin (termEntries (0 : �
         = (Int.negOnePow (-((n : ℤ) + 2)) : k) •
             (MonoidalCategory.tensorHom
                 (eqToHom (show (X).X (-((n + 2 : ℕ) : ℤ))
-                    = (X).X (-((n + 1 : ℕ) : ℤ) - ((1 : ℕ) : ℤ)) by congr 1; try omega))
+                    = (X).X (-((n + 1 : ℕ) : ℤ) - ((1 : ℕ) : ℤ)) by congr 1))
                 (eqToHom (show (X).X (((n + 1 : ℕ) : ℤ)) = (X).X (((n + 1 : ℕ) : ℤ)) by
                   rfl))).hom
               (∑ τ : Fin (n + 2) → H,
@@ -6859,7 +6859,7 @@ theorem diagonalφ_negPos_seam_term2_bridge_gen (n : ℕ)
           ((termIso k H (P2 : ℤ)).inv.hom (MonoidAlgebra.single c (1 : k)))))
       = (MonoidalCategory.tensorHom
             (eqToHom (show (X).X (-((n + 2 : ℕ) : ℤ))
-                = (X).X (-((n + 1 : ℕ) : ℤ) - ((1 : ℕ) : ℤ)) by congr 1; try omega))
+                = (X).X (-((n + 1 : ℕ) : ℤ) - ((1 : ℕ) : ℤ)) by congr 1))
             (eqToHom (show (X).X (((n + 1 : ℕ) : ℤ)) = (X).X (((n + 1 : ℕ) : ℤ)) by
               rfl))).hom
           (∑ τ : Fin (n + 2) → H,

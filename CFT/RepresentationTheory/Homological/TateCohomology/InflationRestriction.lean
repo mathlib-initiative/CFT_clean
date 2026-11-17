@@ -76,7 +76,9 @@ open groupCohomology CategoryTheory
 
 variable (A : Rep k G) (H : Subgroup G) [H.Normal] (σ : G) (n : ℕ)
 
-attribute [local implicit_reducible] LinearMap.ofClass MonoidHom.mk' Subgroup.subtype Representation.IntertwiningMap.comp Subgroup.inclusion Representation.IntertwiningMap.id in
+attribute [local implicit_reducible]
+  LinearMap.ofClass MonoidHom.mk' Subgroup.subtype Representation.IntertwiningMap.comp
+  Subgroup.inclusion Representation.IntertwiningMap.id in
 omit [H.Normal] in
 /-- Restriction `res^G_H` factors through the top subgroup: it is the map
 `Hⁿ(G, A) → Hⁿ(⊤, A|_⊤)` followed by the internal restriction `⊤ ⊇ H`. This is
@@ -2303,7 +2305,8 @@ theorem conjInvariantsDimShiftEquiv_resToInvariantsHigher (n : ℕ) (hn : 0 < n)
     resToInvariantsHigher_apply_val]
   with_implicit exact hval
 
--- `Rep.quotientToInvariantsFunctor` is `@[implicit_reducible]` upstream (Mathlib v4.36); seal retired.
+-- `Rep.quotientToInvariantsFunctor` is `@[implicit_reducible]` upstream (Mathlib v4.36); seal
+-- retired.
 /-- **Recursion equation for `transgressionHigher` at `n = m + 2`.**
 Unfolds the `noncomputable def TateCohomology.transgressionHigher` on its
 `m + 2` branch, exposing the degree-`(m+2)` transgression for `A` as the
@@ -4003,7 +4006,8 @@ lemma kerInfShiftKerCompπ_codomain (A : Rep k G) (H : Subgroup G) [H.Normal] (m
 -- `HomologicalComplex.HomologySequence.snakeInput` / `groupCohomology` to unfold; no `CFT.*`
 -- definition is load-bearing any more (`TateCohomology.shiftUpShortComplex` is
 -- `@[implicit_reducible]`).
-attribute [local implicit_reducible] HomologicalComplex.HomologySequence.snakeInput groupCohomology.cochainsFunctor in
+attribute [local implicit_reducible]
+  HomologicalComplex.HomologySequence.snakeInput groupCohomology.cochainsFunctor in
 /-- The composite `kerInfShiftKerCompMono ≫ kerInfShiftKerCompπ = 0`. -/
 lemma kerInfShiftKerComp_comp_zero (A : Rep k G) (H : Subgroup G) [H.Normal] (m : ℕ) :
     kerInfShiftKerCompMono A H m ≫ kerInfShiftKerCompπ A H m = 0 := by
@@ -4436,7 +4440,9 @@ noncomputable def kerInfShiftKeyRHSNatTrans (H : Subgroup G) [H.Normal] (m : ℕ
 -- identity unfolds Mathlib's `groupCohomology.functor` / `cochainsFunctor` /
 -- `HomologicalComplex.homologyFunctor`; the `CFT.*` wrappers (`shiftUpFunctor`,
 -- `shiftUpShortComplex`) are `@[implicit_reducible]`.
-attribute [local implicit_reducible] HomologicalComplex.HomologySequence.snakeInput groupCohomology.infNatTrans groupCohomology.cochainsFunctor in
+attribute [local implicit_reducible]
+  HomologicalComplex.HomologySequence.snakeInput groupCohomology.infNatTrans
+  groupCohomology.cochainsFunctor in
 /-- **The compatibility square of the dimension-shift reduction, natural in `A`.**
 
 The categorical upgrade of `kerInfShift_key A H m` from a per-`A` identity to an

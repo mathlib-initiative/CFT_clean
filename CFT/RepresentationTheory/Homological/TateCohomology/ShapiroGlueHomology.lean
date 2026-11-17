@@ -64,6 +64,7 @@ universe u
 
 variable {k G : Type u} [CommRing k] [Group G] [DecidableEq G]
 
+omit [DecidableEq G] in
 set_option backward.isDefEq.respectTransparency false in
 /-- **Bar-resolution comparison (homology side).** For the bar resolution the
 `groupHomologyIso = groupHomologyIsoTor ≪≫ torIso` factorization has its two
@@ -79,6 +80,8 @@ theorem groupHomologyIso_barResolution_hom (A : Rep k G) (n : ℕ) :
   rw [Iso.inv_hom_id, Category.comp_id]
   rfl
 
+omit [DecidableEq G] in
+open scoped Classical in
 set_option backward.isDefEq.respectTransparency false in
 /-- **Degree-0 comparison glue for the bar resolution (homology side).** The
 transported comparison map
@@ -117,6 +120,7 @@ theorem barResolution_homologyπ_comp_groupHomologyIso_inv_H0Iso (A : Rep k G) :
   congr 1
   exact groupHomology.π_comp_H0Iso_hom (A := A)
 
+open scoped Classical in
 -- The `(by simpa using comm)` argument to `isoLeftDerivedObj_hom_naturality` must bridge
 -- `P.π.f 0` to `P.π.f 0 ≫ 𝟙 (Rep.trivial k H k)`; `Category.comp_id` fires only once `P.π.f 0`'s
 -- codomain `((single₀ _).obj _).X 0` reduces to `trivial` — the `rfl` of `single₀_obj_zero`, which
@@ -138,7 +142,7 @@ shared `groupHomologyIsoTor` factor cancels.  Note the comparison map runs
 `P.complex ⟶ bar.complex` — the opposite direction to the cohomology
 `linYonedaPrecomp bar P φ` — because `coinvariantsTensor` is covariant.
 -- blueprint.tex foundations:shapiro (Prop. 1.13) — resolution independence, homology -/
-theorem groupHomologyIso_inv_eq_barResolution {H : Type u} [Group H] [DecidableEq H]
+theorem groupHomologyIso_inv_eq_barResolution {H : Type u} [Group H]
     (A : Rep k H) (P : ProjectiveResolution (Rep.trivial k H k))
     (φ : P.complex ⟶ (Rep.barResolution k H).complex)
     (comm : φ.f 0 ≫ (Rep.barResolution k H).π.f 0 = P.π.f 0) (n : ℕ) :
@@ -159,6 +163,8 @@ theorem groupHomologyIso_inv_eq_barResolution {H : Type u} [Group H] [DecidableE
   simp only [groupHomologyIso, Iso.trans_inv]
   rw [hmap, Category.assoc, Iso.hom_inv_id_assoc]
 
+omit [DecidableEq G] in
+open scoped Classical in
 /-- **Degree-0 comparison glue for an arbitrary projective resolution (homology
 side).** For a group `G`, coefficients `A : Rep k G`, an arbitrary projective
 resolution `P` of `Rep.trivial k G k`, and an identity-covering comparison chain

@@ -76,7 +76,9 @@ variable {k : Type u} [CommRing k] {H₁ H₂ : Type u}
 -- `attribute [local instance] Fintype.ofFinite`); those are retired in favour of Mathlib's
 -- root `tateCohomology(Functor)`, which take `[Fintype _]`.  A named `local instance` supplies the
 -- same `Fintype.ofFinite` datum (idiom of `CFT/Foundations/TateGroupIso.lean`).
-noncomputable local instance instFintypeOfFiniteLocal_RepresentationTheory_Homological_GroupCohomology_Cup_TateGroupIso (α : Type*) [Finite α] : Fintype α :=
+noncomputable local instance
+    instFintypeOfFiniteLocal_RepresentationTheory_Homological_GroupCohomology_Cup_TateGroupIso
+    (α : Type*) [Finite α] : Fintype α :=
   Fintype.ofFinite α
 
 /-- **The group-relabeling of a coefficient pairing.**  For a group isomorphism

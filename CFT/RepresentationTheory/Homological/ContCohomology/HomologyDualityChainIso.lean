@@ -72,7 +72,9 @@ variable {k G : Type u} [CommRing k] [Group G] [Finite G] (A : Rep k G)
 -- the neighbouring modules. `private`: `HomologyRestrictionShapiroDesc` declares the same
 -- name in the same namespace, and the two meet in
 -- `HomologyRestrictionShapiroCoeffAlignmentDegOneNaturalityPush`.
-noncomputable local instance instFintypeOfFiniteLocal_RepresentationTheory_Homological_ContCohomology_HomologyDualityChainIso (α : Type*) [Finite α] : Fintype α :=
+noncomputable local instance
+    instFintypeOfFiniteLocal_RepresentationTheory_Homological_ContCohomology_HomologyDualityChainIso
+    (α : Type*) [Finite α] : Fintype α :=
   Fintype.ofFinite α
 
 /-- The **degree-`(·+1)`-shifted truncation** of the inhomogeneous chain complex

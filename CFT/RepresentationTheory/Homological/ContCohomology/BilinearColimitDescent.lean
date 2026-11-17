@@ -184,28 +184,24 @@ noncomputable def bilinDesc : cF.pt →ₗ[k] cF'.pt →ₗ[k] cH.pt :=
       obtain ⟨p, u₁, u₂, w, h₁, h₂, hw⟩ := exists_common_rep_left hF hF' x₁ x₂ x'
       rw [bilinDescFun_eq hF hF' μ hμ u₁ w h₁ hw,
         bilinDescFun_eq hF hF' μ hμ u₂ w h₂ hw,
-        bilinDescFun_eq hF hF' μ hμ (u₁ + u₂) w (by simp only [map_add, h₁, h₂]; try rfl) hw]
-      simp only [map_add, LinearMap.add_apply]
-      try rfl)
+        bilinDescFun_eq hF hF' μ hμ (u₁ + u₂) w (by simp only [map_add, h₁, h₂]) hw]
+      simp only [map_add, LinearMap.add_apply])
     (fun c x x' => by
       obtain ⟨p, u, w, hu, hw⟩ := exists_common_rep hF hF' x x'
       rw [bilinDescFun_eq hF hF' μ hμ u w hu hw,
-        bilinDescFun_eq hF hF' μ hμ (c • u) w (by simp only [map_smul, hu]; try rfl) hw]
-      simp only [map_smul, LinearMap.smul_apply]
-      try rfl)
+        bilinDescFun_eq hF hF' μ hμ (c • u) w (by simp only [map_smul, hu]) hw]
+      simp only [map_smul, LinearMap.smul_apply])
     (fun x x₁' x₂' => by
       obtain ⟨p, u, w₁, w₂, hu, h₁, h₂⟩ := exists_common_rep_right hF hF' x x₁' x₂'
       rw [bilinDescFun_eq hF hF' μ hμ u w₁ hu h₁,
         bilinDescFun_eq hF hF' μ hμ u w₂ hu h₂,
-        bilinDescFun_eq hF hF' μ hμ u (w₁ + w₂) hu (by simp only [map_add, h₁, h₂]; try rfl)]
-      simp only [map_add]
-      try rfl)
+        bilinDescFun_eq hF hF' μ hμ u (w₁ + w₂) hu (by simp only [map_add, h₁, h₂])]
+      simp only [map_add])
     (fun c x x' => by
       obtain ⟨p, u, w, hu, hw⟩ := exists_common_rep hF hF' x x'
       rw [bilinDescFun_eq hF hF' μ hμ u w hu hw,
-        bilinDescFun_eq hF hF' μ hμ u (c • w) hu (by simp only [map_smul, hw]; try rfl)]
-      simp only [map_smul]
-      try rfl)
+        bilinDescFun_eq hF hF' μ hμ u (c • w) hu (by simp only [map_smul, hw])]
+      simp only [map_smul])
 
 include hF hF' hμ in
 /-- **Factorisation compatibility.**  The induced bilinear map on the colimit

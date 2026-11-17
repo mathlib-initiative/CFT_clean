@@ -202,6 +202,7 @@ lemma coinvTensorTrivialIso_hom_coinvariantsTensorMk {Γ : Type u} [Group Γ] [D
   change Representation.Coinvariants.mk A.ρ ((1 : k) • w) = _
   rw [one_smul]
 
+open scoped Classical in
 -- BUMP: A.1 — `indTraceCoinv` is *defined* through the `Rep.res S.subtype (Rep.trivial k H k)`
 -- ≡ `Rep.trivial k S k` seam, so `ModuleCat.hom_comp` cannot split the composite at `implicit`.
 attribute [local implicit_reducible] Representation.trivial in
@@ -220,7 +221,7 @@ unfolded (which used to blow up `whnf`): the induced-side right-unitor inverse
 Shapiro map `Rep.coinvariantsTensorIndHom_mk_tmul_indVMk` drops `h`, and the
 base-side right-unitor (`coinvTensorTrivialIso_hom_coinvariantsTensorMk`) returns
 `⟦a⟧`. -/
-theorem indTraceCoinv_mk_indVMk {H : Type u} [Group H] [DecidableEq H]
+theorem indTraceCoinv_mk_indVMk {H : Type u} [Group H]
     (S : Subgroup H) (D : Rep.{u} k S) (h : H) (a : D.V) :
     (indTraceCoinv S D).hom
         (Representation.Coinvariants.mk (Rep.ind S.subtype D).ρ

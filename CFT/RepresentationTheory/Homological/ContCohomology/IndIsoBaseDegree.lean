@@ -133,6 +133,7 @@ lemma indCoinvReadoff_indVMk (g : G) (a : A'.V) :
       = Representation.Coinvariants.mk A'.ρ a := by
   simp [indCoinvReadoff, Representation.IndV.mk, indCoinvReadoffUnderlying]
 
+open scoped Classical in
 /-- **`indIso` degree-`0` in chain-level normal form (definitional, general form).**
 
 Analogue at `n = 0` of the degree-`1` normal form
@@ -145,7 +146,7 @@ Mathlib's own, keeping the definitional check cheap.
 
 -- blueprint.tex foundations:shapiro (Prop 1.13) -/
 theorem groupHomology.indIso_hom_zero_eq_chainMap_comp
-    {G : Type u} [Group G] [DecidableEq G] (S : Subgroup G) (C : Rep.{u} k S) :
+    {G : Type u} [Group G] (S : Subgroup G) (C : Rep.{u} k S) :
     (groupHomology.indIso S C 0).hom
       = HomologicalComplex.homologyMap
             ((groupHomology.inhomogeneousChainsIso (Rep.ind.{_, _, _, u} S.subtype C)).hom

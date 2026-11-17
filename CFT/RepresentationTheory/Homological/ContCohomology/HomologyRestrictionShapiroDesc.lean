@@ -92,7 +92,8 @@ universe u
 -- A named `local instance` is `instanceReducible`, so it unfolds at `.implicit` transparency and
 -- the statements below stay defeq-interchangeable with the `Fintype.ofFinite _` spelling used by
 -- the neighbouring modules.
-noncomputable local instance instFintypeOfFiniteLocal_RepresentationTheory_Homological_ContCohomology_HomologyRestrictionShapiroDesc (α : Type*) [Finite α] : Fintype α :=
+noncomputable local instance instFintypeOfFinite_ShapiroDesc
+    (α : Type*) [Finite α] : Fintype α :=
   Fintype.ofFinite α
 
 variable {k G : Type u} [CommRing k] [Group G] [Finite G]
@@ -115,6 +116,7 @@ lemma chainsIso_hom_f_single {G : Type u} [Group G] (C : Rep.{u} k G) (i : ℕ)
     finsuppToCoinvariantsTensorFree_single]
   rfl
 
+open scoped Classical in
 /-- Binder-instance variant of `chainsIso_hom_f_single`: same statement and proof, but with
 an explicit `[DecidableEq G]` binder (rather than the ambient `Classical.propDecidable` from
 `open Classical in`).  This makes the `inhomogeneousChainsIso` instance a shared binder, so it
@@ -123,7 +125,7 @@ can be rewritten inside lemmas that themselves carry `[DecidableEq G]` binders (
 -- Made public (was `private`): reused by the generator descent in
 -- `HomologyIndIsoCoinf.coinflationRelabelNormalFormChainMap_eq_D`, whose ambient groups carry
 -- explicit `[DecidableEq _]` instances (so the `Classical.propDecidable` variant does not match).
-lemma chainsIso_hom_f_single' {G : Type u} [Group G] [DecidableEq G]
+lemma chainsIso_hom_f_single' {G : Type u} [Group G]
     (C : Rep.{u} k G) (i : ℕ) (g : Fin i → G) (x : C) :
     ModuleCat.Hom.hom ((groupHomology.inhomogeneousChainsIso C).hom.f i) (Finsupp.single g x)
       = Coinvariants.mk _ (x ⊗ₜ[k] Finsupp.single g (MonoidAlgebra.single (1 : G) (1 : k))) := by
@@ -703,7 +705,8 @@ attribute [implicit_reducible] barFreeMapφ barMapφ
   freeMapφ_single_single φ i x g r
 
 set_option backward.isDefEq.respectTransparency.instanceSearchTypes false in
-attribute [local implicit_reducible] CategoryTheory.Functor.mapProjectiveResolution Rep.barResolution in
+attribute [local implicit_reducible]
+  CategoryTheory.Functor.mapProjectiveResolution Rep.barResolution in
 /-- **`D` is the `coinvariantsTensor` image of `(coeff, barMapφ)`, on generators.**
 
 The degreewise map `(D φ ψ hψ coeff).f i` acts on a coinvariants generator `⟦a ⊗ₜ b⟧`
@@ -863,6 +866,7 @@ lemma crossIndHom_Df_gen (i : ℕ) (h : G₁) (a : A₁) (g : Fin i → G₁) :
   erw [Df_mk]
   rfl
 
+open scoped Classical in
 /-- **Folded-factor form of the change-of-group naturality square on a generator.**
 
 This is the degreewise-on-generators identity that
@@ -887,13 +891,13 @@ whole `Ind`/`coinvariantsTensor` boundary through `whnf` (deterministic timeout)
 Here in the Shapiro file the same unfolding rewrites elaborate cheaply (native object
 form, small `.X i` free-module vertices), closing on `crossIndHom_Df_gen`; the folded
 statement then transports across the object seam by plain `exact` downstream because a
-generator identity has no `≫` intermediate object to disambiguate.  Carries explicit
-`[DecidableEq G₁] [DecidableEq G₂]` binders (rather than the ambient
-`Classical.propDecidable`) so downstream users whose groups carry `DecidableEq`
-instances match `chainsIso_hom_f_single'`.
+generator identity has no `≫` intermediate object to disambiguate.  The explicit
+`[DecidableEq G₂]` binder was unused in the statement type and has been removed (the
+section `[DecidableEq G₁]` instance the statement uses is retained); the downstream
+`exact` consumers are unaffected (build-certified green).
 
 -- blueprint.tex foundations:shapiro (Prop 1.13) -/
-lemma indChangeOfGroup_chainNaturality_gen [DecidableEq G₁] [DecidableEq G₂]
+lemma indChangeOfGroup_chainNaturality_gen
     (i : ℕ) (h : G₁) (a : A₁) (g : Fin i → G₁) :
     ModuleCat.Hom.hom
         ((groupHomology.coinvariantsTensorResProjectiveResolutionIso S₂ A₂
@@ -917,7 +921,9 @@ lemma indChangeOfGroup_chainNaturality_gen [DecidableEq G₁] [DecidableEq G₂]
   exact crossIndHom_Df_gen φ ψ hψ coeff i h a g
 
 -- The change-of-group generator computation is heartbeat-heavy.
-attribute [local implicit_reducible] LinearMap.mk₂ CategoryTheory.Functor.mapProjectiveResolution Rep.barResolution LinearMap.mk₂'ₛₗ Finsupp.singleAddHom HomologicalComplex.comp LinearMap.mk₂' TensorProduct.mk Finsupp.lsingle in
+attribute [local implicit_reducible]
+  LinearMap.mk₂ CategoryTheory.Functor.mapProjectiveResolution Rep.barResolution LinearMap.mk₂'ₛₗ
+  Finsupp.singleAddHom HomologicalComplex.comp LinearMap.mk₂' TensorProduct.mk Finsupp.lsingle in
 open Classical in
 /-- **Change-of-group chain-level naturality square for Shapiro's iso (on generators).**
 
@@ -969,7 +975,9 @@ theorem indChangeOfGroup_chainNaturality :
 end CrossGroupChainNaturality
 
 open Classical in
-attribute [local implicit_reducible] LinearMap.mk₂ CategoryTheory.Functor.mapProjectiveResolution Rep.barResolution LinearMap.mk₂'ₛₗ Finsupp.singleAddHom HomologicalComplex.comp LinearMap.mk₂' TensorProduct.mk Finsupp.lsingle in
+attribute [local implicit_reducible]
+  LinearMap.mk₂ CategoryTheory.Functor.mapProjectiveResolution Rep.barResolution LinearMap.mk₂'ₛₗ
+  Finsupp.singleAddHom HomologicalComplex.comp LinearMap.mk₂' TensorProduct.mk Finsupp.lsingle in
 /-- **Chain-level naturality square for Shapiro's iso.**
 
 The chain map `chainsMap (id G) (indMap S.subtype f)` intertwines, at the level
@@ -1011,13 +1019,14 @@ theorem indIso_chainNaturality {G : Type u} [Group G] (S : Subgroup G)
   exact indHom_coinvTensorMap_gen S f ((barComplex k G).X i) h a
     (Finsupp.single g (MonoidAlgebra.single (1 : G) (1 : k)))
 
+open scoped Classical in
 /-- **Chain-level naturality of `inhomogeneousChainsIso` in the coefficient.**
 `chainsMap (id) f` on inhomogeneous chains corresponds, under `inhomogeneousChainsIso`, to
 `(· ⊗ f)_S` applied degreewise to the bar complex.  Checked on generators `single g a`
 via `chainsIso_hom_f_single'` and `coinvariantsTensor_map_app_mk`.  The `[DecidableEq S]`
 binder (rather than `open Classical in`) lets it match the instance the `classical` consumer
 synthesises on a subgroup carrier. -/
-lemma inhomogeneousChainsIso_naturality_chainsMap_id {S : Type u} [Group S] [DecidableEq S]
+lemma inhomogeneousChainsIso_naturality_chainsMap_id {S : Type u} [Group S]
     {A B : Rep.{u} k S} (f : A ⟶ B) :
     groupHomology.chainsMap (MonoidHom.id S) f
         ≫ (groupHomology.inhomogeneousChainsIso B).hom
@@ -1214,7 +1223,9 @@ noncomputable def changeOfGroupNormalFormWitness
       (ProjectiveResolution.lift (𝟙 (Rep.trivial k G₂ k)) (barResolution k G₂) P₂)
 
 -- The change-of-group derived-functor/chain-level assembly is heartbeat-heavy.
-attribute [local implicit_reducible] groupHomologyIso Rep.barResolution CategoryTheory.ConcreteCategory.hom HomotopyEquiv.ofIso Rep.Tor groupHomologyIsoTor in
+attribute [local implicit_reducible]
+  groupHomologyIso Rep.barResolution CategoryTheory.ConcreteCategory.hom HomotopyEquiv.ofIso Rep.Tor
+  groupHomologyIsoTor in
 open Classical in
 /-- **Non-existential change-of-group naturality of `groupHomologyIso` for the named
 witness `changeOfGroupNormalFormWitness`.** -/
@@ -1300,6 +1311,7 @@ theorem changeOfGroupNormalFormWitness_naturality
   simp only [Category.assoc, Iso.hom_inv_id, Iso.hom_inv_id_assoc,
     Iso.inv_hom_id_assoc, Category.comp_id]
 
+open scoped Classical in
 open Classical in
 /-- **General change-of-group naturality of `groupHomologyIso`.**
 
@@ -1326,7 +1338,7 @@ via `Functor.leftDerived_map_eq`, and identifies the chains-iso factors via
 
 -- blueprint.tex foundations:shapiro (Prop 1.13) -/
 theorem groupHomologyIso_changeOfGroup_naturality
-    {G₁ G₂ : Type u} [Group G₁] [Group G₂] [DecidableEq G₁] [DecidableEq G₂]
+    {G₁ G₂ : Type u} [Group G₁] [Group G₂]
     (φ : G₁ →* G₂) {A₁ : Rep.{u} k G₁} {A₂ : Rep.{u} k G₂}
     (coeff : A₁ ⟶ Rep.res φ A₂) (n : ℕ)
     (P₁ : ProjectiveResolution (Rep.trivial k G₁ k))
@@ -1689,11 +1701,12 @@ lemma barCoinvψ_f_mk (i : ℕ) (x : Fin i → S₁) (g : S₁) (r : k) (a : A�
   simp only [barCoinvψ]
   exact barCoinvψUnderlying_mk ψ coeff i x g r a
 
+open scoped Classical in
 /-- **`barCoinvψ` on an `inhomogeneousChainsIso` generator.**  `barCoinvψ_f_mk` applied to the
 generator `chainsIso_hom_f_single'` produces, stated with the coinvariants element spelled as that
 lemma elaborates it (index and carrier unified from the iso's codomain, not from `barCoinvψ`'s
 domain), so consumers rewrite it by plain `rw`.  The carrier crossing happens once, here. -/
-lemma barCoinvψ_f_chainsIso_single [DecidableEq S₁] (i : ℕ) (g : Fin i → S₁) (a : A₁) :
+lemma barCoinvψ_f_chainsIso_single (i : ℕ) (g : Fin i → S₁) (a : A₁) :
     ModuleCat.Hom.hom ((barCoinvψ ψ coeff).f i)
         (ModuleCat.Hom.hom ((groupHomology.inhomogeneousChainsIso A₁).hom.f i) (Finsupp.single g a))
       = Coinvariants.mk _
@@ -1701,6 +1714,7 @@ lemma barCoinvψ_f_chainsIso_single [DecidableEq S₁] (i : ℕ) (g : Fin i → 
   rw [chainsIso_hom_f_single']
   exact (barCoinvψ_f_mk ψ coeff i g 1 1 a).trans (by rw [map_one])
 
+open scoped Classical in
 -- Coinvariants.lift / bar-differential generator computation is heartbeat-heavy.
 /-- **STEP B: chain-level normal-form identity for the middle factor of `Φ_w`.**
 
@@ -1711,14 +1725,14 @@ This is a genuine CHAIN-LEVEL identity (no homology isos), proved on generators 
 `indIso_chainNaturality`: `chainsMap ψ coeff` sends `single g a ↦ single (ψ ∘ g) (coeff.hom a)`,
 and the two `inhomogeneousChainsIso` bridges match the `Coinvariants.lift` descent `barCoinvψ`.
 
-Stated with explicit `[DecidableEq S₁] [DecidableEq S₂]` binders (rather than under
-`open Classical in`) so the two `groupHomology.inhomogeneousChainsIso` factors resolve their
-`[DecidableEq G]` instance from the shared binder.  This lets downstream users
-(`changeOfGroupNormalFormWitness_eq_coinvChangeMap`) `rw [barMapψ_chainNaturality]` with
-syntactically matching instances instead of the defeq-only `Classical.propDecidable` bridge.
+The explicit `[DecidableEq S₂]` binder was unused in the statement type and has been
+removed (the section `[DecidableEq S₁]` instance the two
+`groupHomology.inhomogeneousChainsIso` factors use is retained; the proof supplies the
+remaining instance via `classical`).  The downstream `rw [barMapψ_chainNaturality]` in
+`changeOfGroupNormalFormWitness_eq_coinvChangeMap` still matches (build-certified green).
 
 -- blueprint.tex foundations:shapiro (Prop 1.13) -/
-theorem barMapψ_chainNaturality [DecidableEq S₁] [DecidableEq S₂] :
+theorem barMapψ_chainNaturality :
     (groupHomology.inhomogeneousChainsIso A₁).inv ≫ groupHomology.chainsMap ψ coeff
         ≫ (groupHomology.inhomogeneousChainsIso A₂).hom
       = barCoinvψ ψ coeff := by
@@ -2020,7 +2034,8 @@ variable {G₁ G₂ : Type u} [Group G₁] [Group G₂]
   (hψ : S₂.subtype.comp ψ = φ.comp S₁.subtype)
   {A₁ : Rep.{u} k S₁} {A₂ : Rep.{u} k S₂} (coeff : A₁ ⟶ Rep.res ψ A₂)
 
-attribute [local implicit_reducible] CategoryTheory.Functor.mapProjectiveResolution Rep.barResolution in
+attribute [local implicit_reducible]
+  CategoryTheory.Functor.mapProjectiveResolution Rep.barResolution in
 /-- **DELIVERABLE 3(a): `D` is the generic `coinvChangeMap` of `barMapφ`.**
 
 The res-based cross-group normal-form chain map `D` is exactly the generic change-of-group
@@ -2051,8 +2066,8 @@ mediating chain map `changeOfGroupNormalFormWitness ψ coeff P₁ P₂` (with `P
 change-of-group coinvariants-tensor operation applied to the `Rep` chain map
 `cmp₁ ≫ barMapψ ψ ≫ res_ψ cmp₂`.  The middle three factors of the witness collapse to
 `barCoinvψ = coinvChangeMap (barMapψ)` via `barMapψ_chainNaturality` +
-`barCoinvψ_eq_coinvChangeMap` (now a syntactic `rw` since `barMapψ_chainNaturality`
-carries the shared `[DecidableEq ↥S₁] [DecidableEq ↥S₂]` binders); the two outer
+`barCoinvψ_eq_coinvChangeMap` (a syntactic `rw`, build-certified after
+`barMapψ_chainNaturality`'s vestigial `[DecidableEq ↥S₂]` binder was dropped); the two outer
 comparison lifts are matched on coinvariants generators via `coinvTensorObj_map_mk` +
 `coinvChangeMap_f_mk`.
 
@@ -2094,8 +2109,9 @@ theorem changeOfGroupNormalFormWitness_eq_coinvChangeMap
       ((Rep.resFunctor S₂.subtype).mapProjectiveResolution (barResolution k G₂)) with hcmp₂
   set c₁ := (F₁.mapHomologicalComplex (ComplexShape.down ℕ)).map cmp₁ with hc₁
   set c₂ := (F₂.mapHomologicalComplex (ComplexShape.down ℕ)).map cmp₂ with hc₂
-  -- Collapse the middle three factors to `coinvChangeMap (barMapψ)` (now a syntactic
-  -- rewrite thanks to the shared `[DecidableEq ↥Sᵢ]` binders on `barMapψ_chainNaturality`).
+  -- Collapse the middle three factors to `coinvChangeMap (barMapψ)` (a syntactic rewrite
+  -- against `barMapψ_chainNaturality`, build-certified after its vestigial `[DecidableEq ↥S₂]`
+  -- binder was dropped).
   have hmid :
       (groupHomology.inhomogeneousChainsIso A₁).inv ≫ groupHomology.chainsMap ψ coeff
           ≫ (groupHomology.inhomogeneousChainsIso A₂).hom
@@ -2182,7 +2198,12 @@ noncomputable def stepCPsiRelabel :
 -- Transparent wrapper: `Rep.ofHom` of `LinearMap.id` with its equivariance proof.
 attribute [implicit_reducible] stepCPsiRelabel
 
-attribute [local implicit_reducible] Representation.Equiv.symm Representation.IntertwiningMap.comp MulAction.toEndHom MulEquiv.toMonoidHom Representation.Equiv.mk Representation.ofMulAction Representation.linearizeOfMulActionIso LinearEquiv.refl Representation.linearizeTrivialIso MonoidAlgebra.mapDomainLinearMap Action.ofMulAction Equiv.refl Representation.linearize TypeCat.endEquiv in
+attribute [local implicit_reducible]
+  Representation.Equiv.symm Representation.IntertwiningMap.comp MulAction.toEndHom
+  MulEquiv.toMonoidHom Representation.Equiv.mk Representation.ofMulAction
+  Representation.linearizeOfMulActionIso LinearEquiv.refl Representation.linearizeTrivialIso
+  MonoidAlgebra.mapDomainLinearMap Action.ofMulAction Equiv.refl Representation.linearize
+  TypeCat.endEquiv in
 /-- **Bar/standard iso on the degree-0 free generator: the tensor/`μ` structural step.**
 Unfolding `Rep.diagonalSuccIsoTensorTrivial` (`Mathlib/RepresentationTheory/Rep/Iso.lean`) and
 pushing the free generator `single g 1 ⊗ₜ single x r` through the reversed chain
@@ -2212,7 +2233,11 @@ private lemma barPi_f0_tensorStep {G : Type u} [Group G] (x : Fin 0 → G) (g : 
   -- type-change equivalences are `Representation.Equiv.mk (.refl ..) _`, so `.symm` is `rfl`.
   rfl
 
-attribute [local implicit_reducible] Representation.Equiv.symm MulAction.toEndHom MulEquiv.toMonoidHom Representation.Equiv.mk Representation.ofMulAction Representation.linearizeOfMulActionIso LinearEquiv.refl MonoidAlgebra.mapDomainLinearMap Action.ofMulAction Equiv.refl Representation.linearize TypeCat.endEquiv in
+attribute [local implicit_reducible]
+  Representation.Equiv.symm MulAction.toEndHom MulEquiv.toMonoidHom Representation.Equiv.mk
+  Representation.ofMulAction Representation.linearizeOfMulActionIso LinearEquiv.refl
+  MonoidAlgebra.mapDomainLinearMap Action.ofMulAction Equiv.refl Representation.linearize
+  TypeCat.endEquiv in
 /-- **Bar/standard iso on the degree-0 free generator: the `μ`-evaluation step.**
 Evaluates the monoidal multiplication `μ (single g 1 ⊗ₜ single x r) = single (g, x) (1 · r)`
 (`Representation.LinearizeMonoidal.μ_apply_single_single`), transports it along
@@ -2237,7 +2262,12 @@ private lemma barPi_f0_muStep {G : Type u} [Group G] (x : Fin 0 → G) (g : G) (
     Representation.linearizeMap_single, Rep.mkIso_inv_hom_apply]
   rfl
 
-attribute [local implicit_reducible] Rep.barResolution Representation.IntertwiningMap.comp MulAction.toEndHom Rep.standardComplex.εToSingle₀ MulEquiv.toMonoidHom Representation.ofMulAction classifyingSpaceUniversalCover Rep.standardComplex.ε Rep.barComplex.isoStandardComplex Rep.standardComplex MonoidAlgebra.mapDomainLinearMap Action.ofMulAction Representation.linearize HomologicalComplex.single TypeCat.endEquiv MonoidAlgebra.single in
+attribute [local implicit_reducible]
+  Rep.barResolution Representation.IntertwiningMap.comp MulAction.toEndHom
+  Rep.standardComplex.εToSingle₀ MulEquiv.toMonoidHom Representation.ofMulAction
+  classifyingSpaceUniversalCover Rep.standardComplex.ε Rep.barComplex.isoStandardComplex
+  Rep.standardComplex MonoidAlgebra.mapDomainLinearMap Action.ofMulAction Representation.linearize
+  HomologicalComplex.single TypeCat.endEquiv MonoidAlgebra.single in
 /-- **Degree-0 augmentation of the bar resolution on a free generator.**
 The augmentation `(barResolution k G).π.f 0 : free k G (Fin 0 → G) ⟶ trivial k G k` sends a
 generator `single x (single g r)` to `r` (it is `ε`, the coefficient-sum map, precomposed with
@@ -2301,7 +2331,10 @@ lemma stepCSourceP₁π_f0_single (x : Fin 0 → G₁) (g : G₁) (r : k) :
     singleMapHC_down_hom_app_f0]
   exact barPi_f0_single x g r
 
-attribute [local implicit_reducible] CategoryTheory.Functor.mapProjectiveResolution Rep.barResolution Representation.trivial Representation.IntertwiningMap.comp HomologicalComplex.comp Function.Injective HomologicalComplex.single in
+attribute [local implicit_reducible]
+  CategoryTheory.Functor.mapProjectiveResolution Rep.barResolution Representation.trivial
+  Representation.IntertwiningMap.comp HomologicalComplex.comp Function.Injective
+  HomologicalComplex.single in
 /-- **STEP C.2 DELIVERABLE 2: LHS lifts `f`.** -/
 -- Long proof (~45 lines; rule 7). Necessary? Yes: both sides are maps into a
 -- `ChainComplex.single₀`, so the proof must pass through `ChainComplex.toSingle₀Equiv` and then
@@ -2402,7 +2435,8 @@ private lemma stepC_barMapψ_covers_aug :
       erw [barPi_f0_single, barPi_f0_single]
       rfl
 
-attribute [local implicit_reducible] CategoryTheory.Functor.mapProjectiveResolution Rep.barResolution Representation.trivial in
+attribute [local implicit_reducible]
+  CategoryTheory.Functor.mapProjectiveResolution Rep.barResolution Representation.trivial in
 /-- **STEP C.2 DELIVERABLE 3: RHS lifts `f`.** -/
 theorem stepCRhsComm :
     (ProjectiveResolution.lift (𝟙 (Rep.trivial k S₁ k)) (stepCSourceP₁ ψ) (barResolution k S₁)

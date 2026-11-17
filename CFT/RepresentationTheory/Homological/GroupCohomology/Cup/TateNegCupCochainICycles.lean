@@ -212,8 +212,8 @@ lemma componentNeg_reduce_tensor_termIso_single
   -- subsingleton `DecidableEq` mismatch on the `reduce`/`dualStandardComplex_xIso` leaves.
   rw [Rep.hom_tensorHom, Representation.IntertwiningMap.tensor_apply]
   refine congrArg (· ⊗ₜ[k] (Rep.Hom.hom g) b) ?_
-  convert tateComplexIsoLinearYoneda.componentNegEquiv_reduce_dsx_inv_single A n x u using 4 <;>
-    congr!
+  convert tateComplexIsoLinearYoneda.componentNegEquiv_reduce_dsx_inv_single A n x u using 4
+  congr!
 
 /-- **Second-degree-general seam transport** (analogue of
 `eqToHom_id_tensor_termIso_inv_single` with the *second* tensor factor at an
@@ -272,8 +272,8 @@ lemma componentNeg_reduce_tensor_termIso_single_gen
     eqToHom_id_tensor_termIso_inv_single_gen (n := n) (d := d) heq]
   rw [Rep.hom_tensorHom, Representation.IntertwiningMap.tensor_apply]
   refine congrArg (· ⊗ₜ[k] (Rep.Hom.hom g) b) ?_
-  convert tateComplexIsoLinearYoneda.componentNegEquiv_reduce_dsx_inv_single A n x u using 4 <;>
-    congr!
+  convert tateComplexIsoLinearYoneda.componentNegEquiv_reduce_dsx_inv_single A n x u using 4
+  congr!
 
 omit [Finite G] [DecidableEq G] in
 /-- **First-factor equivariant collapse.**  The negative-degree first factor value

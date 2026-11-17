@@ -41,6 +41,7 @@ universe u
 
 variable {k G : Type u} [CommRing k] [Group G] [DecidableEq G]
 
+omit [DecidableEq G] in
 set_option backward.isDefEq.respectTransparency false in
 /-- **Route (A) fold (generic Shapiro `indIso` re-assembly, ELABORATION.md technique 1).**
 

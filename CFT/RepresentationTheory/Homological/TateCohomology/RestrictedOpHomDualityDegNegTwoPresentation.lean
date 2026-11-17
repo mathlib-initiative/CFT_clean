@@ -119,7 +119,8 @@ theorem restrictedOpHomDualityDegNegTwo_hom_comp_posInv_eq_homologyMap_reindex :
             (tateComplexStandardHomIso (Rep.res K.subtype A)).inv (-2)
         ≫ ((tateComplexConnectData (Rep.res K.subtype A)).homologyIsoNeg 1 (-2)
             (by norm_num)).hom := by
-  -- Mathlib v4.36: the `rw` chain now closes the goal by `rfl`; the former terminal `rfl` is redundant.
+  -- Mathlib v4.36: the `rw` chain now closes the goal by `rfl`; the former terminal
+  -- `rfl` is redundant.
   rw [← homologyIsoOp_restricted_std_hom_seam_eq_posResolution,
     homologyMap_completeStdComparisonOpMapRev_eq_homologyIsoOp_hom,
     tateCohomologyIsoGroupHomology_eq]

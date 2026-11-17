@@ -57,7 +57,9 @@ variable {k G : Type u} [CommRing k] [Group G] [Finite G]
 -- A named `local instance` is `instanceReducible`, so it unfolds at `.implicit` transparency and
 -- the statements below stay defeq-interchangeable with the `Fintype.ofFinite _` spelling used by
 -- the neighbouring modules.
-noncomputable local instance instFintypeOfFiniteLocal_RepresentationTheory_Homological_ContCohomology_TateShapiroNegDesc (α : Type*) [Finite α] : Fintype α :=
+noncomputable local instance
+    instFintypeOfFiniteLocal_RepresentationTheory_Homological_ContCohomology_TateShapiroNegDesc
+    (α : Type*) [Finite α] : Fintype α :=
   Fintype.ofFinite α
 
 /-- **Coefficient naturality of `tateNegIsoHomology` in a fixed group `K`.**

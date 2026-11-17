@@ -165,7 +165,8 @@ theorem invariantsQuotientIso_hom_comp_f :
   apply ModuleCat.hom_ext; apply LinearMap.ext; intro y; rfl
 
 -- blueprint.tex rem:finrec-inflation-lean (degree-0 inflation iso)
--- `groupCohomology.shortComplexH0` is `@[implicit_reducible]` upstream (Mathlib v4.36); seal retired.
+-- `groupCohomology.shortComplexH0` is `@[implicit_reducible]` upstream (Mathlib v4.36); seal
+-- retired.
 /-- **The degree-`0` inflation map is an isomorphism** (`rem:finrec-inflation-lean`):
 `inf B H 0 : H⁰(Γ/Δ, B^Δ) → H⁰(Γ, B)` is an iso, being — under the
 `groupCohomology.H0Iso` identifications — the invariants identification
@@ -1155,7 +1156,8 @@ lemma hOneQModZIsoHom_apply_of {G' : Type} [Group G'] [Finite G']
     (w : groupCohomology (QZMod (G := G')) 1) (x : G') :
     (hOneQModZIsoHom G').hom.hom w (Additive.ofMul (Group.Abelianization.of x))
       = (groupCohomology.H1IsoOfIsTrivial (QZMod (G := G'))).hom w (Additive.ofMul x) := by
-  have h := TateCohomology.hOneQModZIsoHom_apply (G := G') w (Additive.ofMul (Group.Abelianization.of x))
+  have h := TateCohomology.hOneQModZIsoHom_apply (G := G') w
+    (Additive.ofMul (Group.Abelianization.of x))
   rw [TateCohomology.homAbelianizationAddEquiv_apply_of] at h
   exact h
 
@@ -1193,7 +1195,8 @@ lemma hOneQModZIsoHom_qzModInf1 (χ : groupCohomology (QZMod (G := G ⧸ H)) 1)
           (Additive.ofMul (Group.Abelianization.of x))
   have hpr : (pr H).hom (Additive.ofMul (Group.Abelianization.of x))
       = Additive.ofMul (Group.Abelianization.of (QuotientGroup.mk' H x)) := by
-    change Additive.ofMul (Group.Abelianization.map (QuotientGroup.mk' H) (Group.Abelianization.of x)) = _
+    change Additive.ofMul
+        (Group.Abelianization.map (QuotientGroup.mk' H) (Group.Abelianization.of x)) = _
     rw [Group.Abelianization.map_of]
   rw [hpr, hOneQModZIsoHom_apply_of, hOneQModZIsoHom_apply_of]
   -- Both reduce to a cocycle value; the bridge lemma matches them.

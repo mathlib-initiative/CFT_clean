@@ -367,7 +367,6 @@ theorem isTateCupAssoc_shift_mid_down_rhs_seam (p q r : ℤ) (A B C : Rep k G) :
             p ((q + 1) + r)) := by
   symm
   rw [← Category.assoc, MonoidalCategory.associator_naturality, Category.assoc]
-  try simp only [Category.assoc]
   rw [← Category.assoc (𝟙 (tateCohomology A p) ⊗ₘ
         (tateShiftDownδ B q ⊗ₘ 𝟙 (tateCohomology C r)))
       (𝟙 (tateCohomology A p) ⊗ₘ
@@ -451,7 +450,7 @@ theorem isTateCupAssoc_shift_mid_down_core_seam (p q r : ℤ)
     (isTateCupAssoc_iff A (TateCohomology.shiftDown B) C p (q + 1) r).mp
       (ih A (TateCohomology.shiftDown B) C),
     reassoc_of% (isTateCupAssoc_shift_mid_down_core_rhs_seam p q r A B C)]
-  try simp only [Category.assoc]
+  simp only [Category.assoc]
   rw [← tateCohomologyFunctor_map_eqToHom
       (MonoidalCategory.whiskerRight
           (shiftDownPairingRight A B ((A ⊗ B : Rep k G)) (𝟙 (A ⊗ B : Rep k G))) C ≫

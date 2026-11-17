@@ -104,7 +104,8 @@ noncomputable def tateInflationTateOne (A : Rep k G) (P : Subgroup G) [P.Normal]
 -- `rw [reassoc_of% hseam']` must unify across the
 -- `Rep.quotientToInvariants T.X₃ P ≡ (T.map (quotientToInvariantsFunctor k P)).X₃` object seam
 -- (`tasks/sources/BUMP.md` §A.1, translation 5).
--- `Rep.quotientToInvariantsFunctor` is `@[implicit_reducible]` upstream (Mathlib v4.36); seal retired.
+-- `Rep.quotientToInvariantsFunctor` is `@[implicit_reducible]` upstream (Mathlib v4.36); seal
+-- retired.
 /-- **Degree-`0/1` clause** of Tate-δ change-of-group: the "deflate–boundary
 –inflate" identity connecting the Tate connecting map `tateδ` over `G` and over
 `G ⧸ P` at degrees `0 → 1`.  The source change-of-group leg (degree `0`) is the

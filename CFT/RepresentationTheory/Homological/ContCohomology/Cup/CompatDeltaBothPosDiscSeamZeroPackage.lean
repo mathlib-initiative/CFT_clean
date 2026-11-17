@@ -130,7 +130,8 @@ theorem exists_seamZeroRepr_package
   -- the finite-layer descent (`hd2`), the `Ĥ⁰` class identification (`hd1`), and
   -- the seam layer factorization of `tateProfiniteδSeam` (`tateProfiniteδSeam_peel`).
   rw [hd2, hd1, tateProfiniteδSeam_peel T hT UT hT₁ hT₂ hT₃ W hWU]
-  -- BUMP (Mathlib v4.36): the `simp only` now closes the goal; the former explicit `rfl` is redundant.
+  -- BUMP (Mathlib v4.36): the `simp only` now closes the goal; the former explicit `rfl`
+  -- is redundant.
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply]
 
 end ContinuousCohomology

@@ -85,6 +85,8 @@ noncomputable abbrev completeStandardRestrictedComparisonMapDegOne :
     ((((Rep.coinvariantsTensor k ↥K).obj (Rep.res K.subtype A)).mapHomologicalComplex
         (ComplexShape.down ℕ)).map (completeStandardRestrictedComparison K)) 1
 
+omit [DecidableEq ↥K] in
+open scoped Classical in
 attribute [local implicit_reducible] HomologicalComplex.single in
 omit [Finite G] [Finite ↥K] in
 /-- **Degree-1 restricted-complete-standard vs intrinsic-standard agreement on
@@ -119,6 +121,8 @@ theorem groupHomologyIso_completeStandardRestricted_standardResolution_eq_homolo
     (Rep.standardResolution k ↥K)
   simp
 
+omit [DecidableEq ↥K] in
+open scoped Classical in
 omit [Finite G] [Finite ↥K] in
 /-- **Degree-1 restricted-complete-standard vs intrinsic-standard agreement on
 `H₁(K, C)` (class level).**

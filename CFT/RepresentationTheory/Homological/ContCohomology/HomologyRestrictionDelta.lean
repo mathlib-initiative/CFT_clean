@@ -56,6 +56,7 @@ variable {k G : Type u} [CommRing k] [Group G] [Finite G]
   (U : Subgroup G) [U.Normal] [Finite U]
   (K : Subgroup G) [Finite K]
 
+open scoped Classical in
 set_option maxHeartbeats 300000 in
 -- maxHeartbeats bump (perf annotation in dashboard/annotations.json): the cost is the
 -- *statement*, not the proof.  Trace profile (heartbeats, units of 1000): header 220.9,
@@ -84,7 +85,7 @@ analogue `TateCohomology.tateCohomologyCoindIso_naturality_δ`,
 LES instance (ELABORATION.md technique 12).
 -- blueprint.tex foundations:shapiro (Prop 1.13) (group-homology indIso δ-naturality) -/
 theorem groupHomology_indIso_δ_naturality {G' : Type u} [Group G'] [Finite G']
-    [DecidableEq G'] (K' : Subgroup G') [Finite K']
+    (K' : Subgroup G') [Finite K']
     {S : ShortComplex (Rep k G')}
     (hSind : (S.map (Rep.resFunctor K'.subtype ⋙ Rep.indFunctor k K'.subtype)).ShortExact)
     (hResS : (S.map (Rep.resFunctor K'.subtype)).ShortExact)

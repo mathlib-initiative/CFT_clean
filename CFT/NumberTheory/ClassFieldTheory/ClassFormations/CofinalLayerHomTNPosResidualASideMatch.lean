@@ -90,7 +90,7 @@ lemma module_finite_fixedRep {Γ : Type} [Group Γ] (M : Rep ℤ Γ) [Module.Fin
   convert (@Module.Finite.iff_fg ℤ ↑M _ _ M.hV2
     (@Representation.invariants ℤ _ ↑M _ _ _ M.hV2
       (M.ρ.comp (N : Subgroup Γ).subtype))).mpr hFG using 2
-  try (first | rfl | exact Subsingleton.elim _ _)
+  exact Subsingleton.elim _ _
 
 /-- **Invariants of a finite free `ℤ`-module are free.**  `M^N` is a finitely generated
 (`module_finite_fixedRep`) torsion-free (a submodule of the torsion-free `M`, scalar action

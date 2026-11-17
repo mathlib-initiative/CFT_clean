@@ -317,12 +317,7 @@ section FiniteTateNegOne
 
 variable {H : Type u} [Group H] [Finite H]
 
--- Route P: the binder is `[Finite H]`; the enumeration `Representation.norm` binds
--- (`[Fintype H]`) is supplied from `Fintype.ofFinite` by a named local instance scoped
--- to this section, rather than a file-level `attribute [local instance]`
--- (PORT_STANDARD.md rule 1).
-noncomputable local instance instFintypeTransitionNormColumn : Fintype H :=
-  Fintype.ofFinite _
+attribute [local instance] Fintype.ofFinite
 
 /-- The **norm kernel** `ₙM = ker (N_H)` of a finite-group representation, as a
 submodule of the carrier `M`.  For `M = Rep.of (resQuotRep A V U)` this is the

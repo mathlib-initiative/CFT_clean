@@ -62,12 +62,7 @@ variable {A : Rep k G₁} {B : Rep k G₂} (φ : Rep.res e.toMonoidHom B ≅ A)
 
 local instance instU1Normal_dhr : (U₂.comap e.toMonoidHom).Normal :=
   (‹U₂.Normal›).comap e.toMonoidHom
-noncomputable local instance instFintypeU2_dhr : Fintype U₂ := Fintype.ofFinite _
-noncomputable local instance instFintypeComapU2_dhr :
-    Fintype ↥(U₂.comap e.toMonoidHom) := Fintype.ofFinite _
-noncomputable local instance instFintypeQuotComapU2_dhr :
-    Fintype (G₁ ⧸ U₂.comap e.toMonoidHom) := Fintype.ofFinite _
-noncomputable local instance instFintypeQuotU2_dhr : Fintype (G₂ ⧸ U₂) := Fintype.ofFinite _
+attribute [local instance] Fintype.ofFinite
 
 omit [U₂.Normal] in
 /-- **The norm endomorphism commutes with the group relabel.**  For a compatible

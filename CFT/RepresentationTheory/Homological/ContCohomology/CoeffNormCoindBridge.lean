@@ -55,11 +55,7 @@ universe u
 variable {k Q : Type u} [CommRing k] [Group Q] [Finite Q]
   (B : Rep k Q) (K N : Subgroup Q) [N.Normal]
 
-noncomputable local instance instFintypeNCoeffNormBridge : Fintype ↥N := Fintype.ofFinite _
-noncomputable local instance instFintypeQuotNCoeffNormBridge : Fintype (Q ⧸ N) :=
-  Fintype.ofFinite _
-noncomputable local instance instFintypeCorLayerCoeffNormBridge :
-    Fintype ↥(corLayerSubgroup K N) := Fintype.ofFinite _
+attribute [local instance] Fintype.ofFinite
 
 open CoindFixed
 

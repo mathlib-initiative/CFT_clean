@@ -66,7 +66,7 @@ attribute [local instance] Fintype.ofFinite
 
 variable {k : Type u} [CommRing k] {G : Type u} [Group G] [Finite G] (H : Subgroup G)
 
-noncomputable local instance instFintypeSubgroupCRRLift : Fintype ↥H := Fintype.ofFinite _
+attribute [local instance] Fintype.ofFinite
 
 /-- The coordinatewise inclusion `↥H^{n+1} → G^{n+1}`, `c ↦ H.subtype ∘ c`.  It is
 `↥H`-equivariant because `↥H` acts on `G` through its inclusion `H.subtype`. -/

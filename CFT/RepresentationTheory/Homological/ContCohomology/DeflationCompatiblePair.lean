@@ -79,8 +79,7 @@ section TateNegIsoHomologyCompatiblePair
 variable {k : Type u} [CommRing k]
 variable {H₁ H₂ : Type u} [Group H₁] [Group H₂] [Finite H₁] [Finite H₂]
 
-noncomputable local instance instFintypeH1_dcp : Fintype H₁ := Fintype.ofFinite _
-noncomputable local instance instFintypeH2_dcp : Fintype H₂ := Fintype.ofFinite _
+attribute [local instance] Fintype.ofFinite
 
 /-- **Group-relabel naturality of the homology-duality iso `tateNegIsoHomology`.**
 For a group isomorphism `e : H₁ ≃* H₂`, coefficients `A : Rep k H₁`,
@@ -128,15 +127,7 @@ variable {A : Rep k G₁} {B : Rep k G₂} (φ : Rep.res e.toMonoidHom B ≅ A)
 -- resolve.
 local instance instU1Normal : (U₂.comap e.toMonoidHom).Normal :=
   (‹U₂.Normal›).comap e.toMonoidHom
-noncomputable local instance instFintypeG1_dcp : Fintype G₁ := Fintype.ofFinite _
-noncomputable local instance instFintypeG2_dcp : Fintype G₂ := Fintype.ofFinite _
-noncomputable local instance instFintypeU2_dcp : Fintype U₂ := Fintype.ofFinite _
-noncomputable local instance instFintypeComapU2_dcp : Fintype ↥(U₂.comap e.toMonoidHom) :=
-  Fintype.ofFinite _
-noncomputable local instance instFintypeQuotComapU2_dcp :
-    Fintype (G₁ ⧸ U₂.comap e.toMonoidHom) :=
-  Fintype.ofFinite _
-noncomputable local instance instFintypeQuotU2_dcp : Fintype (G₂ ⧸ U₂) := Fintype.ofFinite _
+attribute [local instance] Fintype.ofFinite
 
 /-- **Deflation vs. compatible-pair group-relabel square** (degree-generic in
 `i ≤ 0`).  The shared LHS = RHS equation asserting that the Tate `deflation`
@@ -355,12 +346,7 @@ variable (e : Γ' ≃* Γ) (A : Rep k Γ) (B : Rep k Γ')
 variable (φ : Rep.res e.toMonoidHom A ≅ B)
 variable (S : Subgroup Γ) [S.Normal] (S' : Subgroup Γ') [S'.Normal]
 
-noncomputable local instance instFintypeΓ_dcpg : Fintype Γ := Fintype.ofFinite _
-noncomputable local instance instFintypeΓ'_dcpg : Fintype Γ' := Fintype.ofFinite _
-noncomputable local instance instFintypeS_dcpg : Fintype ↥S := Fintype.ofFinite _
-noncomputable local instance instFintypeS'_dcpg : Fintype ↥S' := Fintype.ofFinite _
-noncomputable local instance instFintypeQuotS_dcpg : Fintype (Γ ⧸ S) := Fintype.ofFinite _
-noncomputable local instance instFintypeQuotS'_dcpg : Fintype (Γ' ⧸ S') := Fintype.ofFinite _
+attribute [local instance] Fintype.ofFinite
 
 /-- **General deflation compatible-pair transport naturality** (group-side
 analogue of `deflation_naturality` / `deflation_thirdIso_naturality`, for an

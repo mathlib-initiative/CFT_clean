@@ -63,15 +63,7 @@ universe u
 
 variable {Γ : Type} [Group Γ] [Finite Γ]
 
--- Route P: Mathlib's Tate API binds `[Fintype G]`, the statements below bind `[Finite _]`;
--- the enumeration is supplied from `Fintype.ofFinite` (proof-irrelevance defeq).  Declared
--- as narrow named instances rather than a file-level `attribute [local instance]`
--- (PORT_STANDARD.md rule 1); the instance term is the same `Fintype.ofFinite _` that
--- `CFT/Foundations/Tate.lean` pins into the consumed statements.
-noncomputable local instance instFintypeGammaTNCoind : Fintype Γ := Fintype.ofFinite _
-
-noncomputable local instance instFintypeQuotTNCoind (N : Subgroup Γ) [N.Normal]
-    [Finite (Γ ⧸ N)] : Fintype (Γ ⧸ N) := Fintype.ofFinite _
+attribute [local instance] Fintype.ofFinite
 
 -- `Hom(P, D)` out of an induced module `P` is induced
 -- (`TateCohomology.isInduced_ihom_of_isInduced_left`, the single source of truth

@@ -220,8 +220,7 @@ end Coeff
 
 section Main
 
-noncomputable local instance instFintypeQuotNCoindCoinv : Fintype (Q ⧸ N) :=
-  Fintype.ofFinite _
+attribute [local instance] Fintype.ofFinite
 
 set_option maxHeartbeats 400000 in
 -- Performance (`hygiene-heartbeats-20`): the Shapiro-route composite chains

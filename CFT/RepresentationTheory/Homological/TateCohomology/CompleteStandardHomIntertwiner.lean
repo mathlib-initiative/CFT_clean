@@ -95,8 +95,7 @@ universe u
 variable {k G : Type u} [CommRing k] [Group G] [Finite G] [DecidableEq G]
 variable (A : Rep.{u} k G) (K : Subgroup G) [Finite ↥K] [DecidableEq ↥K]
 
-noncomputable local instance instFintypeGIntertwiner : Fintype G := Fintype.ofFinite G
-noncomputable local instance instFintypeKIntertwiner : Fintype ↥K := Fintype.ofFinite ↥K
+attribute [local instance] Fintype.ofFinite
 
 -- `groupHomology.indIso` (in the statements below) synthesises
 -- `DecidableRel (QuotientGroup.rightRel K)` / `DecidableEq` instances; use the
@@ -784,9 +783,8 @@ theorem completeStandardHomComplexIsoGroupHomology_intertwines_resCoindYoneda_re
   -- reconciles the `barComplex`/`barResolution.complex` presentation seam by `isDefEq` in a clean
   -- context (≤800000 hb, ~3s).  BLOCKER (this session): applying that lemma HERE via `rw`/`conv rw`
   -- (motive focused on the block) `whnf`-times-out at 800000 hb.  Diagnosis: the file's
-  -- local `Fintype.ofFinite` instances (`instFintypeGIntertwiner`/`instFintypeKIntertwiner`)
-  -- drive a divergent
-  -- reduction on the giant coinvariants object when `rw` reconciles the block's boundary defeq
+  -- local `Fintype.ofFinite` instance drives a divergent reduction on the giant coinvariants
+  -- object when `rw` reconciles the block's boundary defeq
   -- (`homology (inhomogeneousChains (ind C))` ↔ `groupHomology (ind C)` domain, and the internal
   -- `barComplex`/`barResolution.complex` seam) — ELABORATION.md anti-pattern C.  So the fold is
   -- correct and reusable but cannot be wired in under the ambient `Fintype.ofFinite` instance.

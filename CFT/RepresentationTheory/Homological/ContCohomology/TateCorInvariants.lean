@@ -212,10 +212,7 @@ theorem coindFixedIso_hom_apply_mk (hNK : N ≤ K) (x : (Rep.quotientToInvariant
       ⟨x.1.1 g, value_mem_invariants hNK x g⟩ :=
   rfl
 
-noncomputable local instance instFintypeQuotNTateCorInv : Fintype (Q ⧸ N) :=
-  Fintype.ofFinite _
-noncomputable local instance instFintypeCorLayerTateCorInv :
-    Fintype ↑(corLayerSubgroup K N) := Fintype.ofFinite _
+attribute [local instance] Fintype.ofFinite
 
 omit [Finite Q] in
 variable {K N} in

@@ -360,7 +360,6 @@ theorem barResolution_extIso_hom_naturality {H : Type u} [Group H]
           HomologicalComplex.homologyMap (linYonedaMap (Rep.barComplex k H) f) n := by
         rw [Category.assoc, Iso.inv_hom_id, Category.comp_id]
 
-attribute [local implicit_reducible] isoOfQuasiIsoAt HomotopyEquiv.ofIso in
 /-- **General Ext-comparison naturality (isoExt-Ext square) over the bar resolution.**
 The comparison `groupCohomologyIsoExt : Hⁿ(H, -) ≅ Extⁿ(k, -)` is natural in the
 coefficient module. Stated for a plain group `H`. Assembled from the chain-level
@@ -567,7 +566,7 @@ lemma barChangeOfGroupComp_apply (H : Subgroup G) (i : ℕ) (c : Fin i → ↥H)
 
 open Finsupp in
 attribute [local implicit_reducible]
-  CategoryTheory.Functor.mapProjectiveResolution LinearMap.ofClass Rep.barResolution in
+  CategoryTheory.Functor.mapProjectiveResolution Rep.barResolution in
 /-- **Commutativity of the change-of-group components with the bar differential.**
 This is the naturality of the bar differential formula (`Rep.barComplex.d_single`)
 under the monoid hom `H.subtype`: `H.subtype` is multiplicative (so commutes with

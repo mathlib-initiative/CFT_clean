@@ -38,6 +38,16 @@ CFT_clean and local-cft). Supersedes the ad-hoc candidate notes in `g20-triage-p
 > **3 LEVER-WIN** (V2 red / V1 green, no over-solve); full build 10654 jobs green. `respectTransparency`
 > **481 → 478**, strict total 844 → 841. Both carriers already in `upstream-suggestions.md` §0 (plain upstream
 > `def`s, no upstream change needed). See TechDebt §G35.
+
+> **UPDATE — §C28 / idx-65: seal carrier-minimization (v4.36, 2026-11-18).** A PR #58 reviewer ask (idx-65)
+> to re-audit every `attribute [local implicit_reducible] … in` seal for its *minimal* carrier set. A per-seal
+> build-bisection (whole-dead → remove-one-rebuild → joint-confirm; `lake env lean` single-file recompile is a
+> complete file-local oracle) over all **99 seals / 255 carriers** retired **82 carriers across 11 files: 7 whole
+> seals deleted, 19 trimmed, 73 fully load-bearing kept** (0 mutual-redundancy fallback). Seal carrier-instances
+> **255 → 173**, seal lines **99 → 92**. One induced `unusedSimpArgs` warning (a trimmed carrier changed simp
+> keying in `stepCLhsComm`) fixed genuinely by dropping the dead simp arg. Authoritative full-census rebuild:
+> 10674 jobs green, 0 errors, **exactly the 7 documented residuals, zero new**. `respectTransparency` **unchanged**
+> (this is the carrier layer, not the `set_option` layer). See TechDebt §C28.
 >
 > **UPDATE — §G36: frontier-mining sweep, third increment (v4.36, 2026-11-07) — the big one.** A tight
 > V2-FIRST mining loop (probe → certify → expand sealable set → re-scan) retired **29 flags** across 10 modules:

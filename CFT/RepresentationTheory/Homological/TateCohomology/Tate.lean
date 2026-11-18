@@ -834,9 +834,6 @@ noncomputable def tateNegOneToH0 (A : Rep k G) :
 attribute [implicit_reducible] tateNegOneToH0
 
 
-attribute [local implicit_reducible]
-  CategoryTheory.ShortComplex.homologyIsoKernelDesc
-  CategoryTheory.ShortComplex.rightHomologyIsoKernelDesc in
 /-- Generic homological fact: the composite
 `homology → kernel(cokernel.desc S.f S.g S.zero) → cokernel S.f`, precomposed with
 the homology projection `homologyπ`, is the tautological cycle-to-cokernel map
@@ -921,7 +918,6 @@ private lemma tateNegOneToH0_eq (A : Rep k G) :
   -- `(inhomogeneousCochains A).X 0` (`ConnectData.X`); plain `rw [kernelIsIsoComp_hom, …]` too
   rw [reassoc_of% hk3, reassoc_of% hk2]
 
-attribute [local implicit_reducible] tateComplexFunctor tateCohomologyFunctor in
 -- blueprint.tex foundations:tate-def (Def. 1.11): value of the tying map on the
 -- `Ĥ⁻¹`-class of a norm-kernel cycle.
 /-- **`tateNegOneToH0` on a norm-kernel cycle class.** For `a : A.V` with

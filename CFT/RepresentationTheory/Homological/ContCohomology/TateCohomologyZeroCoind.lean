@@ -498,10 +498,7 @@ omit [Finite ↥H] in
 -- two shapes agree only at `default` (`ComplexShape.symm`/`down`/`up`).  The proof itself needs
 -- no `CFT.*` definition to unfold (annotation `…::standardHomEval_transported_zero_eq_…`).
 attribute [local implicit_reducible]
-  LinearEquiv.toModuleIso CategoryTheory.NatIso.mapHomologicalComplex
-  CategoryTheory.NatTrans.mapHomologicalComplex CategoryTheory.Linear.leftComp
-  HomologicalComplex.comp CategoryTheory.linearYoneda classifyingSpaceUniversalCover
-  Rep.standardComplex Action.ofMulAction in
+  classifyingSpaceUniversalCover Rep.standardComplex Action.ofMulAction in
 /-- **Evaluation-at-`1` identity for the transported comparison lift (degree-`0`).**
 The transported comparison lift `Ξ = (resCoindHomIso B).hom ≫ barCmpTransported`,
 read through the degree-`0` evaluation isos `standardHomEvalZeroIso`, is the

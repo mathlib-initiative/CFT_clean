@@ -306,8 +306,7 @@ open TateCohomology
 
 variable {k : Type} [CommRing k] {G : Type} [Group G] [Finite G]
 
-attribute [local implicit_reducible]
-  Rep.ihom Equiv.inv Function.Involutive.toPerm Representation.norm Representation.linHom in
+attribute [local implicit_reducible] Rep.ihom in
 /-- **Norm–evaluation adjunction on `Aᵛ = Hom(A, Q)`** (`tn:duality-QZ`, Case i = 0,
 ~L3494–3533, the "Well-defined" computation `f = N_G h ⇒ f(a) = h(N_G a)`).
 For a trivial coefficient module `Q`, `φ : A → Q` and `a : A`, evaluating the norm
@@ -476,8 +475,7 @@ lemma phi0Pairing_eq_zero_kills_kerNorm (A Q : Rep k G) [Q.ρ.IsTrivial]
   rw [hval] at h0
   exact h0
 
-attribute [local implicit_reducible]
-  Rep.ihom LinearMap.range Submodule.subtype Set.range Submodule.copy in
+attribute [local implicit_reducible] LinearMap.range Set.range Submodule.copy in
 /-- **Norm-lift by injectivity of the coefficient module** (`tate-nakayama-1-1-1-2-1`;
 blueprint.tex `tn:duality-QZ`, "Case i = 0", "Injective", ~L3494–3533). If `Q.V` is an
 injective (Baer) `k`-module and the invariant dual `f ∈ (Aᵛ)ᴳ` kills the norm-kernel of `A`
@@ -575,7 +573,7 @@ lemma phi0KerCompare_eq_kernelTateToKerNorm (A : Rep k G) :
   rw [← TateCohomology.tateCohomologyNegOneIso_trans_kernelTateToKerNorm,
     ← Category.assoc, Iso.inv_hom_id, Category.id_comp]
 
-attribute [local implicit_reducible] tateComplexFunctor tateCohomologyFunctor Rep.coinvariantsMk in
+attribute [local implicit_reducible] tateComplexFunctor tateCohomologyFunctor in
 /-- **Second-slot transport: `phi0KerCompare` on the explicit norm-kernel class**
 (`tate-nakayama-1-1-1-1-1-2-3-3-2-1`; blueprint.tex `tn:duality-QZ`, Case i = 0,
 ~L3494–3533). For `a : A.V` with `A.ρ.norm a = 0`, the norm-kernel class `y ∈
@@ -1430,9 +1428,7 @@ lemma evalPairingShiftDown_comm (A : Rep ℤ G) :
 -- (`CFT/Cup/TateAssocShiftRight.lean`, next to the `evalPairing` definition); it is
 -- consumed here and by `NakayamaPairingGroupIso` / `ContinuousCohomology.LayerEvalPairingBridge`.
 
-attribute [local implicit_reducible]
-  Rep.ihom Representation.IntertwiningMap.comp Rep.mkIso CategoryTheory.ihom LinearMap.compLeft
-  LinearMap.intertwiningMap_of_isIntertwiningMap in
+attribute [local implicit_reducible] Rep.ihom CategoryTheory.ihom in
 /-- **Module-level (`k = ℤ`) evaluation formula for the concrete first-slot pairing** `φ'`
 (`tate-nakayama-1-1-1-1-1-2-3-3-1`; blueprint.tex `tn:duality-QZ`, "Case i = 0", ~L3494–3533).
 Composing the concrete first-slot pairing `φ' = evalPairingShiftDown A` with the kernel

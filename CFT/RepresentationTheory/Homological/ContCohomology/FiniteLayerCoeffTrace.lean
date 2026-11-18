@@ -13,7 +13,6 @@ public import CFT.RepresentationTheory.Homological.ContCohomology.FiniteLayerRes
 
 public import CFT.RepresentationTheory.Homological.TateCohomology.ChangeCompat
 
-
 /-!
 # Coefficient corestriction (trace) for a finite layer `A^{H∩V} → A^V`
 
@@ -52,8 +51,6 @@ namespace ContinuousCohomology
 -- Route P (p15-finite-refactor-6-3): hypothesis binders [Fintype _] -> [Finite _];
 -- enumerations are supplied locally via Fintype.ofFinite (Route-P idiom).
 
-/-- Enumerations of the finite quotients are supplied by `Fintype.ofFinite` (the named
-replacement of a file-level `attribute [local instance] Fintype.ofFinite`). -/
 attribute [local instance] Fintype.ofFinite
 
 universe u
@@ -408,4 +405,3 @@ end Assembly
 end CoeffTrace
 
 end ContinuousCohomology
-

@@ -48,8 +48,6 @@ open CategoryTheory ContinuousCohomology groupHomology
 
 namespace TateCohomology
 
-/-- Module-local `Fintype` from `Finite` (replaces the blanket
-`attribute [local instance] Fintype.ofFinite`; `TechDebt.md` rule-1 recipe). -/
 attribute [local instance] Fintype.ofFinite
 
 variable {G : Type}

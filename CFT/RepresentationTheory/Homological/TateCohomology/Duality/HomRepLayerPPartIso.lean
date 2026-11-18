@@ -15,7 +15,6 @@ public import CFT.RepresentationTheory.Homological.TateCohomology.Annihilation
 
 public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ProfinitePSylow
 
-
 /-!
 # Part 10: the layerwise coefficient-side `p`-primary iso via the finite Tate LES
 
@@ -64,10 +63,6 @@ open TateCohomology ClassFieldTheory ContinuousCohomology
 
 namespace TateCohomology
 
-/-- Module-local `Fintype` from `Finite` (replaces the source's blanket
-`attribute [local instance] Fintype.ofFinite`, which PORT_STANDARD.md rule 1 forbids;
-same idiom as `CFT/Duality/ConcreteLayerDeflationNonpos.lean`). The finite Tate groups
-`tateCohomology` over `Γ` and `G ⧸ U` need `Fintype`, the statements bind `Finite`. -/
 attribute [local instance] Fintype.ofFinite
 
 universe u

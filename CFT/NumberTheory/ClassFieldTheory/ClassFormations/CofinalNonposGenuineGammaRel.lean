@@ -13,7 +13,6 @@ public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RelativeInflatio
 
 public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ResidualTateSurjInflationTransport
 
-
 /-!
 # Genuine degree-2 fundamental-class inflation compatibility at `q̄` (`hgamma`)
 
@@ -70,11 +69,6 @@ open TateCohomology TateCohomology ClassFieldTheory
 open ContinuousCohomology (IsFixedBy)
 
 namespace ClassFieldTheory
--- Route P (p15-finite-refactor-8-5): Fintype hypothesis binders generalized to
--- [Finite _]; enumerations needed by definition bodies / Mathlib APIs are supplied
--- locally via Fintype.ofFinite (proof-irrelevance defeq, Route-P idiom).
-/-- Mathlib's `tateCohomology` needs `Fintype`; the binders here are `[Finite _]`. Replaces
-port-source's file-level `attribute [local instance] Fintype.ofFinite` (rule 1). -/
 attribute [local instance] Fintype.ofFinite
 
 variable {G : Type} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]

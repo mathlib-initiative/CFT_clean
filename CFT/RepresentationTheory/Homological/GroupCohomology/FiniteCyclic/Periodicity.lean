@@ -52,8 +52,6 @@ namespace groupCohomology
 
 open TateCohomology
 
-/-- `Fintype` from `Finite`, module-local: Mathlib's Tate API binds `[Fintype G]` while this
-module works with `[Finite G]` (replaces a file-level `attribute [local instance]`). -/
 attribute [local instance] Fintype.ofFinite
 
 section RepExact

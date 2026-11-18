@@ -13,7 +13,6 @@ public import CFT.RepresentationTheory.Homological.ContCohomology.Cup.TateNegOne
 
 public import CFT.RepresentationTheory.Homological.ContCohomology.Cup.DeflationTateNegOne
 
-
 /-!
 # `tateSurjDeflation` cochain form at Tate degree `q = -1`
 
@@ -52,8 +51,6 @@ open TateCohomology ContinuousCohomology
 
 namespace ClassFieldTheory
 
-/-- Module-local `Fintype` from `Finite` (replaces port-source's file-level
-`attribute [local instance] Fintype.ofFinite`, PORT_STANDARD rule 1). -/
 attribute [local instance] Fintype.ofFinite
 
 universe u

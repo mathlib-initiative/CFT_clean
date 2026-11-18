@@ -159,7 +159,8 @@ the third-isomorphism transport `deflCoeffThird` leave the vectors unchanged. -/
 -- Long proof (≈49 tactic lines), PORT_STANDARD rule 7.
 -- * Necessary? It peels the three factors of `deflCoeffNeg` (`eqToHom` relabel, coinvariant
 --   projection, `coeffNorm ≫ deflCoeffThird`) on vectors. The coinvariant-projection step goes
---   through `toCoinvariantsMkQ_comp_resFunctor_map_hom_apply` (Mathlib `ofQuotient` seam stated once).
+--   through `toCoinvariantsMkQ_comp_resFunctor_map_hom_apply` (Mathlib `ofQuotient` seam
+--   stated once).
 -- * General lemma / construction? It *is* the extraction: before this port the body appeared
 --   twice (`deflCoeffNeg_norm_mapsTo_ker` and `coeffTopology_continuous_deflCoeffNeg`).
 --   Coercion lemmas for `deflCoeffThird`/`coeffNorm` at their definitions would shorten it.

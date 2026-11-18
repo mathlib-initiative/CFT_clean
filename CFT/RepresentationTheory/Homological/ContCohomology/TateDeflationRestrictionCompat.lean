@@ -1111,6 +1111,7 @@ theorem negOne_normEndo_coe
   rw [hcoe, ← hh, hrq, fixedRep_rho_coe, fixedRep_rho_coe]
   rfl
 
+set_option maxHeartbeats 600000 in
 -- maxHeartbeats 600000 (hygiene-heartbeats-8): >800000 override RETIRED.
 -- MEASURED (`lake build`, leanprover/lean4:v4.31.0): fails at 400000, green at
 -- 500000/600000; set to 600000 for merge-build headroom over the ~450k true
@@ -1128,7 +1129,6 @@ theorem negOne_normEndo_coe
 -- ModuleCat-morphism split (which would let the telescope keep its own budget) is
 -- blocked: `extract_goal` there emits eight anonymous `⋯` `Submodule.mapQ`
 -- well-definedness proofs, so the intermediate goal cannot be stated by hand.
-set_option maxHeartbeats 600000 in
 set_option backward.isDefEq.respectTransparency.types false in
 /-- Degree `-1` clause of `hSide_deflation_transition_transport_inner`. -/
 -- blueprint.tex profinite-cohom:functor-limit (b) — inner RHS transport, degree -1

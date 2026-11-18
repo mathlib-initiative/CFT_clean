@@ -15,7 +15,6 @@ public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DeflationChainsT
 
 public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateTransitionContinuity
 
-
 /-!
 # Whole-layer compact topology on the Tate layers `Θⁱ(G/U, A^U)`
 
@@ -58,8 +57,6 @@ namespace ClassFieldTheory
 
 universe u
 
-/-- `Fintype` from `Finite`, local to this module: the presentation isos, finite sums and norm
-maps need an enumeration of the finite (quotient) groups the statements carry as `[Finite _]`. -/
 attribute [local instance] Fintype.ofFinite
 
 variable {k G : Type u} [CommRing k] [Group G] [TopologicalSpace G]

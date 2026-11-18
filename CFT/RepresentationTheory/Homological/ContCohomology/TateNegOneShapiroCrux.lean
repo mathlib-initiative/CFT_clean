@@ -46,7 +46,11 @@ variable {k G : Type u} [CommRing k] [Group G] [Fintype G] [DecidableEq G]
 -- occurrences of `dualStandardComplex_xIso k ↥H 0` (one from the caller, one inside
 -- `gNegOne`) *syntactically identical*, so `Iso.inv_hom_id`-style cancellation fires
 -- without forcing `isDefEq`/`whnf` to unfold `transferOfMulAction`.
-attribute [local instance] Fintype.ofFinite
+-- NB: kept as a named `Fintype ↥H` wrapper rather than the blanket
+-- `attribute [local instance] Fintype.ofFinite` (idx-68 form): the blanket form re-routes the
+-- section's `[Fintype G]` → `Finite G` → `Finite ↥H` through a proof position, which regresses the
+-- `unusedSectionVars` linter on `homologyIsoOp_negOne_hom_eq_standardToRestrictedLift` below.
+noncomputable local instance instFintypeSubgroupCrux : Fintype ↥H := Fintype.ofFinite _
 
 /-- The transported comparison map at degree `(-1)`, the composite through the two
 degree-`(-1)` evaluation isos.  Mirrors the deg-`0`
@@ -143,7 +147,7 @@ front of `gNegOne H`.  Proved via `Iso.inv_comp_eq` (rather than `Iso.inv_hom_id
 so that the two occurrences of `dualStandardComplex_xIso k ↥H 0` — one from the caller's
 `dualHomChainsXEquiv_apply_default`, one baked into `gNegOne` — need not be *syntactically*
 the same iso.  The `Fintype ↥H`/`DecidableEq ↥H` instances are aligned with those baked into
-`gNegOne` by the local `Fintype.ofFinite` instance above.  The one remaining mismatch is
+`gNegOne` by the `local instance instFintypeSubgroupCrux` above.  The one remaining mismatch is
 the `Fintype G` instance of the `G`-side `dualStandardComplex_xIso k G 0`: `gNegOne` is stated
 over `[Finite G]` and uses `Fintype.ofFinite G`, this file uses the section's `[Fintype G]`.
 The two isos agree only after unfolding the self-duality `Rep.ofMulActionDualIso` (whose data

@@ -63,8 +63,6 @@ open CategoryTheory ContinuousCohomology Representation
 namespace ClassFieldTheory
 universe u
 
-/-- `Fintype` from `Finite`, local to this module: the presentation isos and finite sums
-need an enumeration of the finite (quotient) groups the statements carry as `[Finite _]`. -/
 attribute [local instance] Fintype.ofFinite
 
 variable {k G : Type u} [CommRing k] [Group G] [TopologicalSpace G]

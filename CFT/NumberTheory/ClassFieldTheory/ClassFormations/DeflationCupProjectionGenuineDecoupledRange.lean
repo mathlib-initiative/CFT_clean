@@ -13,7 +13,6 @@ public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DeflationCupProj
 
 public import CFT.RepresentationTheory.Homological.TateCohomology.NormKernelChangeOfGroup
 
-
 /-!
 # Decoupled genuine deflation–cup projection: the full-range identity
 
@@ -115,11 +114,6 @@ open TateCohomology TateCohomology ClassFieldTheory ContinuousCohomology groupCo
 
 namespace ClassFieldTheory
 
--- Finite refactor (FACT-1): route every `Fintype` requirement through the single
--- canonical `Fintype.ofFinite` term so raw Tate references stay defeq to the
--- migrated upstream `[Finite G]` objects.
-/-- Mathlib's `tateCohomology` needs `Fintype`; the binders here are `[Finite _]`. Replaces
-port-source's file-level `attribute [local instance] Fintype.ofFinite` (rule 1). -/
 attribute [local instance] Fintype.ofFinite
 
 variable {Γ' Γ : Type} [Group Γ'] [Group Γ] [Finite Γ'] [Finite Γ]

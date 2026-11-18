@@ -23,7 +23,6 @@ public import CFT.RepresentationTheory.Homological.ContCohomology.TateNegOneNatu
 
 public import CFT.RepresentationTheory.Homological.ContCohomology.DoubleCosetMatching
 
-
 /-!
 # Foundations finite-group lemma: Tate restriction commutes with deflation
 
@@ -74,9 +73,6 @@ namespace ContinuousCohomology
 
 universe u
 
-/-- Enumerations of the finite coset types (and the fibers of `corLayerRefine`) are supplied by
-`Fintype.ofFinite` (the named replacement of a file-level
-`attribute [local instance] Fintype.ofFinite`, matching `DoubleCosetMatching.lean`). -/
 attribute [local instance] Fintype.ofFinite
 
 /-- **The inverse of a compatible-pair homology isomorphism as a `groupHomology.map`.**

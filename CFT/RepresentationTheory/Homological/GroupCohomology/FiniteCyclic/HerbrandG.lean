@@ -9,7 +9,6 @@ public import CFT.RepresentationTheory.Homological.GroupCohomology.FiniteCyclic.
 
 public import CFT.RepresentationTheory.Homological.GroupCohomology.FiniteCyclic.Periodicity
 
-
 /-!
 # Cyclic: the Herbrand quotient `h(G, A)` and its multiplicativity
 
@@ -48,9 +47,6 @@ namespace groupCohomology
 
 open TateCohomology
 
-/-- `Fintype` from `Finite`, module-local: Mathlib's Tate API and the finite sums `∑ g : G` bind
-`[Fintype G]` while this module works with `[Finite G]` (replaces a file-level
-`attribute [local instance]`). -/
 attribute [local instance] Fintype.ofFinite
 
 variable {G : Type} [CommGroup G] [Finite G]

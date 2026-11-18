@@ -63,8 +63,6 @@ namespace ClassFieldTheory
 
 universe u
 
-/-- `Fintype` from `Finite`, local to this module: the presentation isos and finite sums
-need an enumeration of the finite (quotient) groups the statements carry as `[Finite _]`. -/
 attribute [local instance] Fintype.ofFinite
 
 variable {k G : Type u} [CommRing k] [Group G] [TopologicalSpace G]
@@ -1134,7 +1132,6 @@ lemma flexTransitionLift_desc (i : ℤ) (hi : i ≤ -1) (hi2 : i ≤ -2)
 `TransitionTermTopologyRealFactors`, once the six per-factor continuities are
 available. -/
 end TransitionContinuity
-
 
 section TransitionTermTopology
 

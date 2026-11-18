@@ -239,7 +239,6 @@ noncomputable def interLevelCompact (hlc : IsLevelCompact A) :
 
 variable (U : OpenNormalSubgroup G)
 
-
 omit [CompactSpace G] in
 /-- The layer topologies of `interLevelCompact` are the transported topologies
 `interTopology` (the unfolding point of `interLevelCompact`'s `topology` field). -/
@@ -502,9 +501,6 @@ continuous (indeed a homeomorphism onto its image). -/
 variable {H : Type u} [Group H] [TopologicalSpace H] [IsTopologicalGroup H]
   [CompactSpace H] [Finite H]
 
-/-- `Fintype H` from `[Finite H]`, local to this section: `normSubmodule` binds `[Fintype _]`.
-Replaces `port-source`'s file-level `attribute [local instance] Fintype.ofFinite`
-(PORT_STANDARD.md rule 1). -/
 attribute [local instance] Fintype.ofFinite
 
 omit [Finite H] [CompactSpace H] in
@@ -1121,7 +1117,6 @@ theorem interLayerTopology_continuous_deflationTateZero (hlc : IsLevelCompact A)
   refine (h3.comp (h2.comp h1)).congr (fun x => ?_)
   rw [deflationTateZero_eq]
   rfl
-
 
 section SigmaMapOneEmbedding
 

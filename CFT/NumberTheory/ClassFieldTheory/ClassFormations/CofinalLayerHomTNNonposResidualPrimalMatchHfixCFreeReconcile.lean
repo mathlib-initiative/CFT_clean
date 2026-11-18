@@ -7,7 +7,6 @@ module
 
 public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNNonposResidualPrimalMatchHfixCFreeDefs
 
-
 /-!
 # Honest (hfixC-free) PRE reconciliation lemma for the nonpos deflation transport
 (`class-formations-8-1-1-1-2-1-3-1-2-2-1-1-3-3-1-1-2-1`)
@@ -68,7 +67,6 @@ namespace ClassFieldTheory
 
 universe u v w
 
-
 variable {G : Type}
   [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
   [CompactSpace G] [TotallyDisconnectedSpace G]
@@ -96,8 +94,6 @@ private theorem fixedRep_apply_eq_one_of_fixedBy {k H : Type} [CommRing k] [Grou
 
 section CPMapIso
 
-/-- Canonical `Fintype` enumeration of a `Finite` group, for the Tate complexes of
-`tateCP_mapIso_inv_comp_refl_inv` (whose statement binds `[Finite H₁] [Finite H₂]`). -/
 attribute [local instance] Fintype.ofFinite
 
 /-- **`mapIso(P).inv ≫ CP(e, refl).inv = CP(e, P).inv`.**  Coefficient naturality of the
@@ -252,7 +248,6 @@ theorem nonposHomHfixCFreePRE_residual (i : ℤ) (V W : OpenNormalSubgroup G)
         (nonposHomHfixCFreeResidualCollapseIso A C W)) i ?_ ?_)
   · ext x; rfl
   · rfl
-
 
 omit [TotallyDisconnectedSpace G] in
 /-- **Honest (hfixC-free) PRE reconciliation lemma** (source side) for the nonpos

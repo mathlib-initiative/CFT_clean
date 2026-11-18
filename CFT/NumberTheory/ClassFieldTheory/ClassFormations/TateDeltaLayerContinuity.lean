@@ -7,7 +7,6 @@ module
 
 public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateSnakeRepr
 
-
 /-!
 # Continuity of the finite-layer Tate connecting map `tateδ` on the compact layer topologies
 
@@ -72,9 +71,6 @@ open TateCohomology
 
 universe u
 
-/-- `Fintype` from `Finite`, local to this module: Mathlib's `tateComplexFunctor` needs an
-enumeration of the finite group the statement carries as `[Finite F]` (replaces `port-source`'s
-file-level `attribute [local instance] Fintype.ofFinite`, which the port standard forbids). -/
 attribute [local instance] Fintype.ofFinite
 
 variable {k : Type u} [CommRing k]

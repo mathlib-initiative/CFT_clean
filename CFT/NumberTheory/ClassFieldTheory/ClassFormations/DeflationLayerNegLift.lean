@@ -13,7 +13,6 @@ public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RestrictedDeflat
 
 public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FlexibilityLayerCompact
 
-
 /-!
 # Part: degree `i = -(n+1) ≤ -2` term-level lift of the plain-coefficient deflation
 (`cf:universal-norms-lc`)
@@ -47,9 +46,6 @@ open CategoryTheory Representation ContinuousCohomology TateCohomology
 
 namespace ClassFieldTheory
 
-/-- `Fintype` from `Finite`, module-local: the definition bodies and Mathlib APIs used here bind
-`[Fintype _]`, while this module binds `[Finite _]` (`port-source`'s signatures; replaces its
-file-level `attribute [local instance] Fintype.ofFinite`, PORT_STANDARD.md rule 1). -/
 attribute [local instance] Fintype.ofFinite
 
 universe u

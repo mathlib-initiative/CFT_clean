@@ -11,7 +11,6 @@ public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RestrictedNormSn
 
 public import CFT.RepresentationTheory.Homological.ContCohomology.NormSnakeInputHomNegOne
 
-
 /-!
 # Honest single-`N_Q` degree-`(-1)` (Ĥ⁻¹) kernel leg of `normSESδ`
 
@@ -93,9 +92,6 @@ open ContinuousCohomology TateCohomology
 
 namespace ClassFieldTheory
 
-/-- `Fintype` from `Finite`, module-local: Mathlib's Tate API binds `[Fintype _]`, while this
-module binds `[Finite _]` (`port-source`'s signatures; replaces its file-level
-`attribute [local instance] Fintype.ofFinite`, PORT_STANDARD.md rule 1). -/
 attribute [local instance] Fintype.ofFinite
 
 variable {k G : Type u} [CommRing k] [Group G] [TopologicalSpace G]

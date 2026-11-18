@@ -7,7 +7,6 @@ module
 
 public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESDefs
 
-
 /-!
 # Part 9: The restricted (modified) deflation transition, degree `-1` clause
 
@@ -65,9 +64,6 @@ open CategoryTheory Representation ContinuousCohomology TateCohomology
 
 namespace ClassFieldTheory
 
-/-- `Fintype` from `Finite`, module-local: Mathlib's Tate API binds `[Fintype _]`, while this
-module binds `[Finite _]` (`port-source`'s signatures; replaces its file-level
-`attribute [local instance] Fintype.ofFinite`, PORT_STANDARD.md rule 1). -/
 attribute [local instance] Fintype.ofFinite
 
 universe u

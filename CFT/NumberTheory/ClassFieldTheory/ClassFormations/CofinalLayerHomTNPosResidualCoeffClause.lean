@@ -9,7 +9,6 @@ public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomT
 
 public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNPosResidualCoeffTransport
 
-
 /-!
 # Coefficient clause of the cofinal Hom-side positive-degree naturality square (`-3-2-2`)
 
@@ -65,8 +64,6 @@ namespace ClassFieldTheory
 
 open ContinuousCohomology (IsFixedBy)
 
-/-- Mathlib's `tateCohomology` needs `Fintype`; the binders here are `[Finite _]`. Replaces
-port-source's file-level `Fintype.ofFinite` local instance (rule 1). -/
 attribute [local instance] Fintype.ofFinite
 
 variable {G : Type}

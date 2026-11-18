@@ -9,7 +9,6 @@ public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RestrictedNormSn
 
 public import CFT.RepresentationTheory.Homological.ContCohomology.NormSnakeInputHomNegOne
 
-
 /-!
 # Position-3 kernel coherence C — change-of-group naturality of `kernelBridgeNegOne` (δ-free)
 
@@ -56,9 +55,6 @@ open ContinuousCohomology TateCohomology
 
 namespace ClassFieldTheory
 
-/-- `Fintype` from `Finite`, as `port-source`'s file-level `attribute [local instance]
-Fintype.ofFinite` did (the port standard forbids file-level attributes): the finite-group norms
-in the statements below need it. Same idiom as `RestrictedNormSnakeDeflation'.lean`. -/
 attribute [local instance] Fintype.ofFinite
 
 universe u
@@ -149,7 +145,6 @@ private lemma tateCohomologyNegOneIsoKerNorm_modHomIso_mk_coe'
     Submodule.subtype_apply] at happ
   rw [happ]
   exact modHomIso_tateNegOneToH0_H0Iso_mk' A c
-
 
 end ModHomIsoHelper
 

@@ -9,7 +9,6 @@ public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RestrictedNormSn
 
 public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RestrictedNormSnake'
 
-
 /-!
 # Restricted norm-snake DEFLATION rows, per-position ambient reps (`CompatibleRestrictedSES'`)
 
@@ -65,9 +64,6 @@ open ContinuousCohomology TateCohomology
 
 namespace ClassFieldTheory
 
-/-- `Fintype` from `Finite`, as `port-source`'s file-level `attribute [local instance]
-Fintype.ofFinite` did (the port standard forbids file-level attributes): the finite-group norms
-in the statements below need it. Same idiom as `RestrictedNormSnakeDeflation.lean`. -/
 attribute [local instance] Fintype.ofFinite
 
 section RestrictedDeflRows'
@@ -872,7 +868,6 @@ theorem restrictedNormSnakeCokerLeg_subrepU' (D : CompatibleRestrictedSES' (A₁
       Category.assoc, ← restrictedNormCokerLegTransport_a_eq']
   rfl
 
-
 end RestrictedNormCokerLegTransport'
 
 /-! ### The transported kernel leg `kernel N_{subrep_V₃} ⟶ kernel N_{subrep_U₃}`
@@ -978,7 +973,6 @@ noncomputable def restrictedNormKerLegTransport' (D : CompatibleRestrictedSES' (
 -- `…-Qfactor-refute-1-classeq-Qbug-2-1-hyp-1-2`).  The faithful degree-0 boundary
 -- `δ` is the snake `tateδZeroSnake`; the i≤-1 legs are kept (deflation (iii)).
 
-
 end RestrictedNormKerLegTransport'
 
 /-! ### Transported δ-naturality in the `subrep_U`/`G-U` picture (Q-leg-transport form)
@@ -1054,7 +1048,6 @@ theorem restrictedNormSnakeδ_naturality_QLegTransport'
   -- cancel the `(L₀X₃Q).hom ≫ (L₀X₃Q).inv` inserted between the kernel leg and the
   -- `Q`-invariants connecting map.
   simp only [Iso.hom_inv_id_assoc]
-
 
 end RestrictedNormSnakeδSubrepU'
 

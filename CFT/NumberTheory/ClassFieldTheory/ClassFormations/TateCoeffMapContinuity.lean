@@ -11,7 +11,6 @@ public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TransportTermCon
 
 public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LevelCompactMap
 
-
 /-!
 # Part 9: per-layer Tate continuity of a coefficient morphism `f : A ⟶ B`
 
@@ -48,9 +47,6 @@ open CategoryTheory Representation ContinuousCohomology
 
 namespace ClassFieldTheory
 
-/-- `Fintype` from `Finite`, module-local: the definition bodies and Mathlib APIs used here bind
-`[Fintype _]`, while this module binds `[Finite _]` (`port-source`'s signatures; replaces its
-file-level `attribute [local instance] Fintype.ofFinite`, PORT_STANDARD.md rule 1). -/
 attribute [local instance] Fintype.ofFinite
 
 universe u

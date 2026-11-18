@@ -7,7 +7,6 @@ module
 
 public import CFT.RepresentationTheory.Homological.ContCohomology.HomologyDeflationTransitionBridgeCorLayerFull
 
-
 /-!
 # Part 7 (c): atom-level naturality of the per-layer **Tate** corestriction
 
@@ -38,8 +37,6 @@ open CategoryTheory Rep Representation groupCohomology TateCohomology
 
 namespace ContinuousCohomology
 
-/-- Module-local `Fintype` from `Finite` (replaces port-source's file-level
-`attribute [local instance] Fintype.ofFinite`, PORT_STANDARD rule 1; TechDebt.md §21). -/
 attribute [local instance] Fintype.ofFinite
 
 section CorLayerCoeffCoe

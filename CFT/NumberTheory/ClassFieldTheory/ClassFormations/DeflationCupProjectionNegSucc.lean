@@ -7,7 +7,6 @@ module
 
 public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DeflationCupProjection
 
-
 /-!
 # Deflation–cup leg, `q ≤ -2` branch (`q = Int.negSucc m`, `m ≥ 1`)
 
@@ -41,8 +40,6 @@ open TateCohomology ContinuousCohomology
 
 namespace ClassFieldTheory
 
-/-- Module-local `Fintype` from `Finite` (replaces port-source's file-level
-`attribute [local instance] Fintype.ofFinite`, PORT_STANDARD rule 1). -/
 attribute [local instance] Fintype.ofFinite
 
 universe u

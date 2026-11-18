@@ -719,8 +719,6 @@ private theorem xOfZ_apply_norm {H : Type u} [Group H] [Finite H]
       = ∑ h : H, B.ρ h (w (MonoidAlgebra.single (h⁻¹ • s) (1 : k))) := by
   rw [xOfZ_apply, homNorm_apply, ← Representation.IntertwiningMap.coe_toLinearMap,
     homNormMor_toLinearMap]
-  change Representation.norm (Representation.linHom (negTerm k H (n + 1)).ρ B.ρ) w
-      (MonoidAlgebra.single s (1 : k)) = _
   rw [Representation.norm, LinearMap.sum_apply, LinearMap.coe_sum, Finset.sum_apply]
   refine Finset.sum_congr rfl fun h _ => ?_
   rw [Representation.linHom_apply, LinearMap.comp_apply, LinearMap.comp_apply]

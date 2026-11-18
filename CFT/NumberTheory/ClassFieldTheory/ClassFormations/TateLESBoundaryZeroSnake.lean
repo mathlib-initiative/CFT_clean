@@ -23,7 +23,6 @@ public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZ
 
 public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnakeDeflationKerMap
 
-
 /-!
 # Part 9: cofiltered inverse systems of the terminal deg-0 snake source/target
 
@@ -89,8 +88,6 @@ open CategoryTheory Limits Representation ContinuousCohomology
 
 namespace ClassFieldTheory
 
-/-- `Fintype` from `Finite`, for Mathlib's degree-`(-1)` Tate functor on `[Finite H]` groups
-(replaces port-source's file-level `attribute [local instance] Fintype.ofFinite`). -/
 attribute [local instance] Fintype.ofFinite
 
 universe u

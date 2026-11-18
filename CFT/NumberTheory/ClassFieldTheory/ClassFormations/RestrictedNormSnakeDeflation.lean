@@ -15,7 +15,6 @@ public import CFT.RepresentationTheory.Homological.ContCohomology.NormSnakeDefla
 
 public import CFT.RepresentationTheory.Homological.TateCohomology.NormKernelChangeOfGroup
 
-
 /-!
 # Restricted objectwise norm tying square (V → U), coinvariants coefficient-norm leg
 
@@ -164,8 +163,6 @@ open CategoryTheory Representation ContinuousCohomology TateCohomology
 
 namespace ClassFieldTheory
 
-/-- `Fintype` from `Finite`, as the file-level `Fintype.ofFinite` of the source did: the
-finite-group norms (`Representation.norm`) in the statements below need it. -/
 attribute [local instance] Fintype.ofFinite
 
 /-- Inverse form of `coinvariantsResEquiv_mk`: the change-of-group coinvariants relabel sends

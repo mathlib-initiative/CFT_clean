@@ -171,7 +171,8 @@ blueprint.tex `cup:tate` (proof, the degree formulas are defined on basis tuples
 noncomputable def freeHom {A : Rep k H} (f : S → A)
     (hf : ∀ (h : H) (s : S), f (h • s) = A.ρ h (f s)) :
     Rep.ofMulAction k H S ⟶ A :=
-  -- `Finsupp.lift` is precomposed with `MonoidAlgebra.coeffLinearEquiv` (as in `Rep.leftRegularHom`).
+  -- `Finsupp.lift` is precomposed with `MonoidAlgebra.coeffLinearEquiv`
+  -- (as in `Rep.leftRegularHom`).
   Rep.ofHom ⟨Finsupp.lift A k S f ∘ₗ (MonoidAlgebra.coeffLinearEquiv k).toLinearMap, fun h => by
     refine MonoidAlgebra.lhom_ext' fun s => LinearMap.ext_ring ?_
     simp [hf]⟩

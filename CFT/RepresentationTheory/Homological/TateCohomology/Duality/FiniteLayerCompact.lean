@@ -635,10 +635,6 @@ variable (A C : Rep ℤ G) {V U : OpenNormalSubgroup G}
 -- their own explicit pins (`@LinearMap … (Submodule.module _) …` / signature `letI`s), so this only
 -- fixes otherwise-ambient resolution inside proof terms and changes no statement's meaning.
 noncomputable local instance instModuleInvariantsCoeffMFiniteLayer (W : OpenNormalSubgroup G) :
-    -- The ambient `Module ℤ ↑(coeffMFiniteLayer A C W)` otherwise resolves to `AddCommGroup.toIntModule`,
-    -- while `Representation.invariants (…).ρ` is formed over the `Rep`'s own `.hV2`; pin `.hV2` in both
-    -- the type and the body so `Submodule.module _` builds the invariants ℤ-module over the matching
-    -- ambient (exactly the `letI := (…).hV2; … := Submodule.module _` pattern the proof bodies used).
     letI := (coeffMFiniteLayer A C W).hV2
     Module ℤ (Representation.invariants (coeffMFiniteLayer A C W).ρ) :=
   letI := (coeffMFiniteLayer A C W).hV2

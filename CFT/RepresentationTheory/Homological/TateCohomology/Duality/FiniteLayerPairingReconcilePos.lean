@@ -27,7 +27,6 @@ public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.Finite
 
 public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.FiniteLayerPairingResidualCollapseNonpos
 
-
 /-!
 # Finite-layer pairing reconciliation at each `U` (positive range `i ≥ 2`)
 
@@ -107,8 +106,6 @@ open ClassFieldTheory
 
 namespace TateCohomology
 
-/-- Module-local `Fintype` from `Finite` (replaces the blanket
-`attribute [local instance] Fintype.ofFinite`; `TechDebt.md` rule-1 recipe). -/
 attribute [local instance] Fintype.ofFinite
 
 variable {G : Type}

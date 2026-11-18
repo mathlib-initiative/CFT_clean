@@ -13,7 +13,6 @@ public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.HomRep
 
 public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.ThirdIsoReconcile
 
-
 /-!
 # Change-of-group relabelling of the truncated Hom-complex
 
@@ -50,8 +49,6 @@ open CategoryTheory Rep Representation
 
 namespace ContinuousCohomology
 
-/-- `Fintype` from `Finite`, module-local: the statements of `negD` and `truncHomD` take
-`[Fintype _]`, while this module binds `[Finite _]` (`port-source`'s signatures). -/
 attribute [local instance] Fintype.ofFinite
 
 section Relabel

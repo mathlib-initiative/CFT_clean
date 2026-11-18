@@ -7,7 +7,6 @@ module
 
 public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.DeflationLayerPreservation
 
-
 /-!
 # Direct degree-0 cocycle map `deflZeroCyclesMap : Z⁰_V → Z⁰_U`
 
@@ -38,9 +37,6 @@ open CategoryTheory ContinuousCohomology
 
 namespace TateCohomology
 
-/-- Module-local `Fintype` from `Finite` (replaces the source's blanket
-`attribute [local instance] Fintype.ofFinite`, which PORT_STANDARD.md rule 1 forbids;
-same idiom as `CFT/Duality/DeflationLayerPreservation.lean`). -/
 attribute [local instance] Fintype.ofFinite
 
 universe u
@@ -488,5 +484,3 @@ theorem deflZeroCyclesMap_val_cochainsIso
   exact hbridge.symm
 
 end TateCohomology
-
-

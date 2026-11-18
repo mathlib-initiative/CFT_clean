@@ -9,7 +9,6 @@ public import CFT.RepresentationTheory.Homological.ContCohomology.DoubleCosetInd
 
 public import CFT.RepresentationTheory.Homological.ContCohomology.Deflation
 
-
 /-!
 # Per-double-coset mod-augmentation matching for the degree-`(-1)` deflation/restriction crux
 
@@ -54,16 +53,12 @@ the `hmem` sorry.
 
 @[expose] public section
 
-
 open CategoryTheory Rep Representation
 
 namespace ContinuousCohomology
 
 universe u
 
-/-- Enumerations of the finite coset types (and the fibers of `corLayerRefine`) are supplied by
-`Fintype.ofFinite` (the named replacement of a file-level
-`attribute [local instance] Fintype.ofFinite`). -/
 attribute [local instance] Fintype.ofFinite
 
 variable {k G : Type u} [CommRing k] [Group G] [Finite G] (A : Rep k G)

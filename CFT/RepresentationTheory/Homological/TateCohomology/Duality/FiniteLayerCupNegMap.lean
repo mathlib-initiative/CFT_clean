@@ -17,7 +17,6 @@ public import CFT.RepresentationTheory.Homological.TateCohomology.Nakayama.Duali
 
 public import CFT.RepresentationTheory.Homological.ContCohomology.Cup.Basic
 
-
 /-!
 # Duality — the `i ≤ -2` finite-layer cup cochain map into `Z²(C^V)`
 
@@ -69,8 +68,6 @@ open groupCohomology
 
 namespace TateCohomology
 
-/-- Module-local `Fintype` from `Finite` (replaces the blanket
-`attribute [local instance] Fintype.ofFinite`; `TechDebt.md` rule-1 recipe). -/
 attribute [local instance] Fintype.ofFinite
 
 variable {G : Type}

@@ -532,7 +532,7 @@ lemma repCoprodVEquiv_ι (i : ι) (m : (M i).V) :
   have hP : (forget₂ (Rep k H) (ModuleCat k)).map (Sigma.ι M i) ≫
       (PreservesCoproduct.iso (forget₂ (Rep k H) (ModuleCat k)) M).hom
         = Sigma.ι (fun i => (forget₂ (Rep k H) (ModuleCat k)).obj (M i)) i := by
-    rw [← ι_comp_sigmaComparison, ← PreservesCoproduct.inv_hom, Category.assoc,
+    rw [← ι_comp_sigmaComparison, ← PreservesCoproduct.iso_inv, Category.assoc,
       Iso.inv_hom_id, Category.comp_id]
   have hcomp : (forget₂ (Rep k H) (ModuleCat k)).map (Sigma.ι M i) ≫
       (repCoprodModuleIso M).hom

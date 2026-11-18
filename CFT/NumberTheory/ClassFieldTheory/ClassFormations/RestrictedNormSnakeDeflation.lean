@@ -1711,10 +1711,10 @@ The restricted analogue of the `e_cok` step inside the whole-layer
 `restrictedNormSnakeHomQ' D = normSnakeHom D.shortExactV Q (restrictedShortExactQ D)`
 is LITERALLY the whole-layer `normSnakeHom` at the finite group `G ⧸ V`, subgroup
 `Q := quotOfQuot V U`, this outer-leg transport is PURE REUSE of the whole-layer
-cokernel-preservation naturality `preserves_cokernel_iso_comp_cokernel_map`
+cokernel-preservation naturality `preservesCokernelIso_comp_cokernelMap`
 (`Mathlib .../Preserves/Shapes/Kernels.lean:283`), exactly as the whole-layer
 proof discharges its `e_cok`.  No new content is fabricated: the term below is the
-same `(preserves_cokernel_iso_comp_cokernel_map …).symm` the whole-layer `have
+same `(preservesCokernelIso_comp_cokernelMap …).symm` the whole-layer `have
 e_cok` uses, instantiated at `hT := D.shortExactV`, `P := Q`,
 `hT' := restrictedShortExactQ D`.
 
@@ -1742,21 +1742,21 @@ variable {k G : Type u} [CommRing k] [Group G] [TopologicalSpace G]
 set_option linter.defProp false in
 /-- **Restricted cokernel-side (`Ĥ⁰`, `f₃.τ₁`) outer-leg transport, `Q`-invariants
 picture.**  The `e_cok` analogue for `restrictedNormSnakeHomQ'`: PURE REUSE of the
-whole-layer `preserves_cokernel_iso_comp_cokernel_map` at `G ⧸ V`, subgroup
+whole-layer `preservesCokernelIso_comp_cokernelMap` at `G ⧸ V`, subgroup
 `Q := quotOfQuot V U`.  Type left INFERRED for the Fintype-instance reason noted
 above; the statement is the cokernel-side leg square in the honest `Q`-invariants
 presentation. -/
 -- blueprint.tex cf:flexibility / profinite-cohom:tate-les (cokernel-leg transport, Q-invariants
 -- picture)
 noncomputable def restrictedNormSnakeQ_e_cok (D : CompatibleRestrictedSES (A := A) h) :=
-  (Limits.preserves_cokernel_iso_comp_cokernel_map (G := ShortComplex.π₁)
-      (f := normVert (ShortComplex.mk D.fV D.gV D.zeroV))
-      (normVert ((ShortComplex.mk D.fV D.gV D.zeroV).map
+  (Limits.preservesCokernelIso_comp_cokernelMap (G := ShortComplex.π₁)
+      (f := normVert ((ShortComplex.mk D.fV D.gV D.zeroV).map
         (Rep.quotientToInvariantsFunctor (k := k)
           (quotOfQuot V.toSubgroup U.toSubgroup))))
-      (coinvDeflHom D.shortExactV (quotOfQuot V.toSubgroup U.toSubgroup)
-        (restrictedShortExactQ D))
+      (normVert (ShortComplex.mk D.fV D.gV D.zeroV))
       (invDeflHom D.shortExactV (quotOfQuot V.toSubgroup U.toSubgroup)
+        (restrictedShortExactQ D))
+      (coinvDeflHom D.shortExactV (quotOfQuot V.toSubgroup U.toSubgroup)
         (restrictedShortExactQ D))
       (coinvDeflHom_comp_normVert D.shortExactV (quotOfQuot V.toSubgroup U.toSubgroup)
         (restrictedShortExactQ D))).symm
@@ -1771,10 +1771,10 @@ The restricted analogue of the `e_ker` step inside the whole-layer
 `restrictedNormSnakeHomQ' D = normSnakeHom D.shortExactV Q (restrictedShortExactQ D)`
 is LITERALLY the whole-layer `normSnakeHom` at the finite group `G ⧸ V`, subgroup
 `Q := quotOfQuot V U`, this outer-leg transport is PURE REUSE of the whole-layer
-kernel-preservation naturality `kernel_map_comp_preserves_kernel_iso_inv`
+kernel-preservation naturality `kernelMap_comp_preservesKernelIso_inv`
 (`Mathlib .../Preserves/Shapes/Kernels.lean`), exactly as the whole-layer proof
 discharges its `e_ker`.  The term below is the same
-`kernel_map_comp_preserves_kernel_iso_inv …` the whole-layer `have e_ker` uses
+`kernelMap_comp_preservesKernelIso_inv …` the whole-layer `have e_ker` uses
 (NOT `.symm`, unlike the cokernel leg), instantiated at `hT := D.shortExactV`,
 `P := Q`, `hT' := restrictedShortExactQ D`.
 
@@ -1803,14 +1803,14 @@ variable {k G : Type u} [CommRing k] [Group G] [TopologicalSpace G]
 set_option linter.defProp false in
 /-- **Restricted kernel-side (`Ĥ⁻¹`, `f₀.τ₃`) outer-leg transport, `Q`-invariants
 picture.**  The `e_ker` analogue for `restrictedNormSnakeHomQ'`: PURE REUSE of the
-whole-layer `kernel_map_comp_preserves_kernel_iso_inv` at `G ⧸ V`, subgroup
+whole-layer `kernelMap_comp_preservesKernelIso_inv` at `G ⧸ V`, subgroup
 `Q := quotOfQuot V U`.  Type left INFERRED for the Fintype-instance reason noted
 above; the statement is the kernel-side leg square in the honest `Q`-invariants
 presentation. -/
 -- blueprint.tex cf:flexibility / profinite-cohom:tate-les (kernel-leg transport, Q-invariants
 -- picture)
 noncomputable def restrictedNormSnakeQ_e_ker (D : CompatibleRestrictedSES (A := A) h) :=
-  Limits.kernel_map_comp_preserves_kernel_iso_inv (G := ShortComplex.π₃)
+  Limits.kernelMap_comp_preservesKernelIso_inv (G := ShortComplex.π₃)
       (f := normVert (ShortComplex.mk D.fV D.gV D.zeroV))
       (normVert ((ShortComplex.mk D.fV D.gV D.zeroV).map
         (Rep.quotientToInvariantsFunctor (k := k)
@@ -2183,7 +2183,7 @@ theorem restrictedNormCokerLegTransport_a_eq (D : CompatibleRestrictedSES (A := 
 `normSESdelta_deflation_naturality`, `NormSnakeDeflation.lean:227`).  Stated over a
 general finite group `H` so that the divergent *concrete* `isDefEq` never runs:
 the whole-layer proof discharges this square by pure reuse of
-`preserves_cokernel_iso_comp_cokernel_map`, and instantiating this abstract lemma
+`preservesCokernelIso_comp_cokernelMap`, and instantiating this abstract lemma
 at the finite subquotient `G ⧸ V` substitutes rather than re-checks the defeq
 (technique 1/6, ELABORATION.md). -/
 -- blueprint.tex profinite-cohom:tate-les (e_cok cokernel-leg square, abstract finite group)
@@ -2197,10 +2197,10 @@ theorem normSnakeCokerLeg_e_cok {H : Type u} [Group H] [Finite H]
               (T.map (Rep.quotientToInvariantsFunctor (k := k) P)).X₁) (h0CoeffNorm T.X₁ P)
             (ModuleCat.ofHom (invariantsInclToFixed T.X₁ P))
             (normCoinvariantsToInvariants_comp_invariantsInclToFixed T.X₁ P).symm :=
-  (Limits.preserves_cokernel_iso_comp_cokernel_map (G := ShortComplex.π₁)
-      (f := normVert T)
-      (normVert (T.map (Rep.quotientToInvariantsFunctor (k := k) P)))
-      (coinvDeflHom hT P hT') (invDeflHom hT P hT')
+  (Limits.preservesCokernelIso_comp_cokernelMap (G := ShortComplex.π₁)
+      (f := normVert (T.map (Rep.quotientToInvariantsFunctor (k := k) P)))
+      (normVert T)
+      (invDeflHom hT P hT') (coinvDeflHom hT P hT')
       (coinvDeflHom_comp_normVert hT P hT')).symm
 
 /-- **Object bridge for the cokernel-side leg** (technique 1/3, ELABORATION.md).
@@ -2258,7 +2258,7 @@ The cokernel-side outer leg `f₃.τ₁` of the change-of-group snake morphism
 Proof route (per the task/prerequisite `…-3-3-1-2-3` notes): the first two LHS
 factors are exactly the abstract cokernel-leg `e_cok` square
 `normSnakeCokerLeg_e_cok` (a pure-reuse instance of
-`preserves_cokernel_iso_comp_cokernel_map`) at the finite subquotient
+`preservesCokernelIso_comp_cokernelMap`) at the finite subquotient
 `H := G ⧸ V`, `P := Q := quotOfQuot V U`, `hT' := restrictedShortExactQ D`;
 rewriting by it and reassociating turns the LHS into the whole-layer iso followed
 by `step-A cokernel.map ≫ restrictedNormCokerBridge_a D`, which is definitionally
@@ -2460,7 +2460,7 @@ theorem restrictedNormSnakeQ_kerObjEq (D : CompatibleRestrictedSES (A := A) h) :
 `normSESδ_deflation_naturality`, `NormSnakeDeflation.lean:234`).  Position-3 /
 kernel mirror of `normSnakeCokerLeg_e_cok`.  Stated over a general finite group
 `H` so that the divergent *concrete* `isDefEq` never runs: the whole-layer proof
-discharges this square by pure reuse of `kernel_map_comp_preserves_kernel_iso_inv`,
+discharges this square by pure reuse of `kernelMap_comp_preservesKernelIso_inv`,
 and instantiating this abstract lemma at the finite subquotient `G ⧸ V` substitutes
 rather than re-checks the defeq (technique 1/6, ELABORATION.md). -/
 -- blueprint.tex profinite-cohom:tate-les (e_ker kernel-leg square, abstract finite group)
@@ -2474,7 +2474,7 @@ theorem normSnakeKerLeg_e_ker {H : Type u} [Group H] [Finite H]
           (normCoinvariantsToInvariants_comp_invariantsInclToFixed T.X₃ P)
         ≫ (normSnakeL₀X₃Iso hT').inv
       = (normSnakeL₀X₃Iso hT).inv ≫ (normSnakeHom hT P hT').f₀.τ₃ :=
-  Limits.kernel_map_comp_preserves_kernel_iso_inv (G := ShortComplex.π₃)
+  Limits.kernelMap_comp_preservesKernelIso_inv (G := ShortComplex.π₃)
       (f := normVert T)
       (normVert (T.map (Rep.quotientToInvariantsFunctor (k := k) P)))
       (coinvDeflHom hT P hT') (invDeflHom hT P hT')
@@ -2482,7 +2482,7 @@ theorem normSnakeKerLeg_e_ker {H : Type u} [Group H] [Finite H]
 
 /-- **Abstract kernel-leg `e_ker` square, `hom`-form** (position-3 / kernel mirror
 of `normSnakeCokerLeg_e_cok`, which is natively `hom`-oriented).  Mathlib only
-provides the `inv`-oriented `kernel_map_comp_preserves_kernel_iso_inv`; this is its
+provides the `inv`-oriented `kernelMap_comp_preservesKernelIso_inv`; this is its
 `hom` transpose, obtained by cancelling the presentation-iso `hom ≫ inv` pairs on
 the *leg* side (target/source `L₀.X₃` objects, cheap defeq).  This orientation is
 what the deliverable `restrictedNormSnakeKerLeg_subrepU` consumes: keeping the
@@ -2517,7 +2517,7 @@ Proof route (exact mirror of the cokernel deliverable / prerequisite `…-1-3-2-
 notes): the first two LHS factors `f₀.τ₃ ≫ (restrictedNormSnakeQL₀X₃Iso D).hom` are
 exactly the LHS of the abstract kernel-leg `e_ker` square (hom-form)
 `normSnakeKerLeg_e_ker_hom` (a pure-reuse transpose of
-`kernel_map_comp_preserves_kernel_iso_inv`) at the finite subquotient
+`kernelMap_comp_preservesKernelIso_inv`) at the finite subquotient
 `H := G ⧸ V`, `P := Q := quotOfQuot V U`, `hT' := restrictedShortExactQ D`;
 rewriting by it and reassociating turns the LHS into the whole-layer iso followed
 by `step-A kernel.map ≫ restrictedNormKerBridge_a D`, which is definitionally

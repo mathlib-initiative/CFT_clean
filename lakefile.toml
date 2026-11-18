@@ -12,7 +12,7 @@ maxSynthPendingDepth = 3
 [[require]]
 name = "mathlib"
 scope = "leanprover-community"
-rev = "1b009c293393414af1f12aee6defaf6768e335ba" # master HEAD 2026-11-17 (v4.36.0; NOW includes #45277 @fc6d5b3689 Algebra/Homology set_option removal + #46115 CategoryTheory/Triangulated set_option removal + #46107 HasProducts-as-class). Prev pin 0bc832 (2026-11-16) did NOT actually contain #45277 despite its comment.
+rev = "58187470c1169402745f3a49bb9235a33abd0005" # master HEAD 2026-11-18 (v4.36.0 toolchain; 45 commits past the previous pin 1b009c293 of 2026-11-17, incl. #43804 ShortComplex/Basic `to_dual`, #46125/#46132/#46134 Limits `to_dual` regenerations).
 
 [[require]]
 name = "aftk"

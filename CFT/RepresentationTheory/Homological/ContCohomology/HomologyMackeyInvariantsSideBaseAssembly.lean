@@ -77,9 +77,7 @@ open CategoryTheory Rep Representation TateCohomology
 
 namespace ContinuousCohomology
 
--- Named replacement for `attribute [local instance] Fintype.ofFinite` (port standard rule 1).
-noncomputable local instance instFintypeOfFiniteLocal_RepresentationTheory_Homological_ContCohomology_HomologyMackeyInvariantsSideBaseAssembly (α : Type*) [Finite α] : Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 universe u
 
@@ -156,8 +154,6 @@ theorem homologyMackeyInvariantsSide_H0Iso_base (x : A.V) :
     ⟨normEndo A U x, normEndo_mem_invariants A U x⟩ with hw
   -- Unfold the four-factor composite into nested applications.
   rw [homologyMackeyInvariantsSide]
-  -- BUMP (A.1): rewrite `functor_map` first, so the last composite's middle object is
-  -- `groupHomology _ 0` rather than `(functor _ _ 0).obj _` and `hom_comp` splits it.
   rw [groupHomology.functor_map]
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply]
   -- FACTOR-1 (deflation): `[x] ↦ (H0Iso A₁).inv [⟨N_U x⟩]`.
@@ -206,12 +202,10 @@ theorem homologyMackeyInvariantsSide_H0Iso_base (x : A.V) :
   -- `tateLayerRelabelIso` acts as the identity on underlying vectors.
   rw [tateLayerRelabelIso_hom_hom_apply]
   -- FACTOR-4 (coefficient inclusion) + final `H0Iso`: `[v] ↦ [fixedInclRes v]`.
-  -- BUMP (B.5): `coinvariantsMk_comp_H0Iso_inv_apply` now states `Coinvariants.mk A.ρ x` directly.
   rw [groupHomology.coinvariantsMk_comp_H0Iso_inv_apply,
     groupHomology.H0π_comp_map_apply,
     groupHomology.H0π_comp_H0Iso_hom_apply]
   -- Reconcile the transfer sum with the canonical `A^{U∩K}`-lift.
-  -- (A.3: `rw` now closes the goal itself; the trailing `rfl` is gone.)
   rw [invLift_eq_fixedInclRes_transferSum A K U x]
 
 end ContinuousCohomology

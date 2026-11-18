@@ -116,7 +116,7 @@ theorem syzygyCover_ι_single {n : ℕ} (x : Fin n → A) (i : Fin n) :
   simp only [Rep.hom_comp] at h
   refine h.trans ?_
   rw [Rep.leftRegularHom_hom_single, map_one]
-  simp only [Module.End.one_apply]
+  simp only [one_apply_eq_self]
   exact @one_smul ℤ ↑A _ A.hV2.toMulAction (x i)
 
 omit [Finite Γ] in

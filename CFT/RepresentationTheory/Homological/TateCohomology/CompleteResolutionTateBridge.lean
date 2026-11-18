@@ -298,9 +298,7 @@ lemma diagonalSuccIsoFree_hom_single (g : Fin 1 → H) (a : k) :
         = a • MonoidAlgebra.single g (1 : k) by simp]
   rw [Rep.diagonalSuccIsoFree]
   simp only [Iso.trans_hom, Rep.hom_comp, Representation.IntertwiningMap.comp_apply,
-    Rep.mkIso_hom_hom, Functor.mapIso_hom, Iso.symm_hom, Functor.Monoidal.μIso_inv,
-    Rep.δ_def, MonoidalCategory.tensorIso_hom, Rep.hom_ofHom, Rep.hom_tensorHom,
-    map_smul]
+    Rep.mkIso_hom_hom, map_smul]
   change a • (Representation.leftRegularTensorTrivialIsoFree (Fin 0 → H))
       (((Representation.linearizeOfMulActionIso k H H).toIntertwiningMap.tensor
           (Representation.linearizeTrivialIso k H (Fin 0 → H)).toIntertwiningMap)
@@ -540,7 +538,7 @@ lemma dualHomChainsXIso_symm_comm_combinatorial (B : Rep k H) (n : ℕ)
     congr 1
     rw [Fintype.sum_eq_single (Fin.partialProd g (Fin.succ j))]
     · -- value at the forced `h`
-      rw [hins0 j _, map_one, Module.End.one_apply]
+      rw [hins0 j _, map_one, one_apply_eq_self]
       have hkey : (g = fun i : Fin (n + 1) =>
           ((Fin.insertNth (Fin.succ j) (Fin.partialProd g (Fin.succ j)) c :
               Fin (n + 1 + 1) → H) (Fin.castSucc i))⁻¹ *
@@ -555,7 +553,7 @@ lemma dualHomChainsXIso_symm_comm_combinatorial (B : Rep k H) (n : ℕ)
           ite_eq_right hy]
     · -- other `h` give zero
       intro b hb
-      rw [hins0 j _, map_one, Module.End.one_apply, Finsupp.single_apply, ite_eq_right]
+      rw [hins0 j _, map_one, one_apply_eq_self, Finsupp.single_apply, ite_eq_right]
       intro hg
       exact hb ((hcond j b).1 hg.symm).1
 

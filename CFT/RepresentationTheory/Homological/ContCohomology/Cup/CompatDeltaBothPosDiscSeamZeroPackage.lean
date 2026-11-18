@@ -131,6 +131,5 @@ theorem exists_seamZeroRepr_package
   -- the seam layer factorization of `tateProfiniteδSeam` (`tateProfiniteδSeam_peel`).
   rw [hd2, hd1, tateProfiniteδSeam_peel T hT UT hT₁ hT₂ hT₃ W hWU]
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply]
-  rfl
 
 end ContinuousCohomology

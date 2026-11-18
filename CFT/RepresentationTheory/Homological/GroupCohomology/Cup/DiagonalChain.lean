@@ -2128,8 +2128,6 @@ private theorem diagonalφ_chain_plusMinus_interior (p q : ℤ) (hp : 0 ≤ p) (
   have hNL : ((A : ℤ) + ((R + 2 : ℕ) : ℤ) + -((R + 2 : ℕ) : ℤ)).toNat + 1 + 1 = A + 2 := by omega
   have hQL : (- -((R + 2 : ℕ) : ℤ)).toNat = R + 1 + 1 := by omega
   apply (MonoidAlgebra.mapDomainLinearEquiv k k E).injective
-  -- BUMP (B.1): `mixedTauCancel` is a genuine `Finsupp` identity while the goal lives in
-  -- `k[S × T]`; cross the (one-field) wrapper with `coeffLinearEquiv` first.
   apply (MonoidAlgebra.coeffLinearEquiv k).injective
   simp only [map_add, map_zsmul, map_sum, MonoidAlgebra.mapDomainLinearEquiv_single,
     MonoidAlgebra.coeffLinearEquiv_apply, MonoidAlgebra.coeff_single]
@@ -2212,7 +2210,6 @@ private theorem diagonalφ_chain_plusMinus_interior (p q : ℤ) (hp : 0 ≤ p) (
       -- PERF (hygiene-heartbeats-6-1): split `Finsupp.single key coeff` with an
       -- explicit `congr_arg₂ Finsupp.single` rather than `congr 1` (whose
       -- `whnf` on the appended/insertNth basis key dominated the budget).
-      -- (BUMP B.1: the goal is on the `Finsupp` side of the `coeffLinearEquiv` bridge.)
       refine congr_arg₂ Finsupp.single ?_ ?_
       · refine Prod.ext ?_ ?_
         · -- front block: `Fin.append c₀ τ'` vs `plusMinusFront`
@@ -2792,8 +2789,6 @@ lemma diagonalφ_posNeg_case_B_interior_cancel (R : ℕ)
   -- Fold the double/triple sums into sums over product types.
   rw [← Fintype.sum_prod_type', ← Fintype.sum_prod_type', ← Fintype.sum_prod_type']
   -- Reindex the term-2 family (over `((τ',pos),ν)`) back onto `(τ,j)` via `e`.
-  -- BUMP (A.1): `Finset.smul_sum` in the `simp only` above now also distributes the outer
-  -- `ℤ`-scalar into the term-2 sum, so the `ℤ → k` scalar bridge moves summand-wise below.
   rw [← Equiv.sum_comp e, ← Finset.sum_add_distrib]
   refine Finset.sum_eq_zero (fun p _ => ?_)
   obtain ⟨τ, j⟩ := p
@@ -3639,8 +3634,6 @@ private theorem diagonalφ_chain_posNeg_caseD (p q : ℤ) (hp : 0 ≤ p) (hq : q
       simp [termEntries_negSucc]
     rw [htq, hE1]; omega
   have key := diagonalAW_finsupp_identity k m (termEntries ((m : ℤ) + q + 1)) c
-  -- BUMP (B.1): `key` is a genuine `Finsupp` identity; cross into the `k[·]` carriers
-  -- with `coeffLinearEquiv.symm` on both tensor factors before the back reindex.
   have hmap := congrArg
     (TensorProduct.map ((MonoidAlgebra.coeffLinearEquiv k).symm.toLinearMap :
         ((Fin (m + 1) → H) →₀ k) →ₗ[k] MonoidAlgebra k (Fin (m + 1) → H))
@@ -4147,8 +4140,6 @@ lemma diagonalφ_minusPlus_interior_faceSum (P N : ℕ) (c : Fin (P + 2) → H)
   -- key-congruences (insertNth/append/faceDrop commuting with the arity `finCongr`s),
   -- deferred to the two per-family children.
   have key := diagonalφ_minusPlus_interior_faceSum_free (k := k) (H := H) P N c ε hε
-  -- BUMP (B.1): `key` is a genuine `Finsupp` identity; cross into the `k[·]` carrier with
-  -- `coeffLinearEquiv.symm` before the product reindex.
   have himg := congrArg
     ((MonoidAlgebra.coeffLinearEquiv k).symm.trans
       (MonoidAlgebra.mapDomainLinearEquiv k k (Equiv.prodCongr
@@ -5447,7 +5438,6 @@ theorem phiNegPos_dTensorOne_mixedDomainIso_ct_split
   rw [← TensorProduct.add_tmul]
   refine congr_arg₂ (· ⊗ₜ[k] ·) ?_ rfl
   rw [← map_add]
-  -- BUMP (B.1): the split lemma is a genuine `Finsupp` identity; cross into `k[·]` first.
   have hsplit := congrArg (MonoidAlgebra.coeffLinearEquiv k).symm
     (negPos_AW_front_ct_split_pq k P Q σ t)
   simp only [map_add, map_sum, MonoidAlgebra.coeffLinearEquiv_symm_apply,
@@ -5675,7 +5665,7 @@ theorem negPos_AW_lhs_term2_leading_match (n : ℕ) :
       = (Int.negOnePow (-((n : ℤ) + 2)) : k) •
           (MonoidalCategory.tensorHom
               (eqToHom (show (X).X (-((n + 2 : ℕ) : ℤ))
-                  = (X).X (-((n + 1 : ℕ) : ℤ) - ((1 : ℕ) : ℤ)) by congr 1; try omega))
+                  = (X).X (-((n + 1 : ℕ) : ℤ) - ((1 : ℕ) : ℤ)) by congr 1))
               (eqToHom (show (X).X (((n + 1 : ℕ) : ℤ)) = (X).X (((n + 1 : ℕ) : ℤ)) by
                 rfl))).hom
             (∑ τ : Fin (n + 2) → H,
@@ -6204,8 +6194,6 @@ private lemma negPos_AW_interior_term1_tRegion_cancel_succ (N Q : ℕ) [NeZero Q
   -- MAIN `P = N + 1 ≥ 1`: reduce to `negPos_AW_hB_reversal_cancel` per the route
   -- above (front/back map identification + `(-1)^Q` sign bookkeeping).
   -- Shared front/back maps and back-block constructor for the abstract core.
-  -- BUMP (B.1/A.1): `set` here `whnf`-timed out abstracting the `k[·]`-carrier composite
-  -- over the goal; introduce `fN` without abstracting (same `hfN : fN = …`).
   obtain ⟨fN, hfN⟩ : ∃ fN, fN = (Rep.Hom.hom (mixedNegIso k H (N + 1) (Q + 1)).inv).toLinearMap ∘ₗ
       MonoidAlgebra.mapDomainLinearMap k k
         (fun (θ : Fin (N + 1 + 1) → H) (x : Fin (N + 1 + Q + 1)) =>
@@ -6215,8 +6203,6 @@ private lemma negPos_AW_interior_term1_tRegion_cancel_succ (N Q : ℕ) [NeZero Q
   set bk : (Fin (N + 1) → H) → (Fin (N + 1 + 1) → H) :=
     fun z => Fin.snoc z (sigmaLast Q σ) with hbk
   -- The abstract reversal-cancellation core at these data (sorry-free, `-3-3`).
-  -- BUMP (A.1): giving `s` explicitly made the unifier re-check it against the copy in
-  -- `negPos_AW_sign` and time out; let it be read off `hsign` instead.
   have hlem := negPos_AW_hB_reversal_cancel (k := k) (H := H) N fN fP bk
     _ (negPos_AW_sign (k := k) N)
   -- (a) `term1_tRegion` in the abstract front/back frame, `(-1)^Q` pulled out.
@@ -6457,9 +6443,9 @@ private theorem diagonalφ_chain_negPos_AW_match_rest (n : ℕ)
     (MonoidalCategory.tensorHom
           (eqToHom (show (X).X (Int.negSucc (n + 1))
               = (X).X (-((n + 1 : ℕ) : ℤ) - ((1 : ℕ) : ℤ)) by
-            congr 1; try omega))
+            congr 1))
           (eqToHom (show (X).X (((0 : ℕ) : ℤ) + ((n + 1 : ℕ) : ℤ))
-              = (X).X (((n + 1 : ℕ) : ℤ)) by congr 1; try omega))).hom
+              = (X).X (((n + 1 : ℕ) : ℤ)) by congr 1; omega))).hom
         (∑ τ : Fin (n + 1) → H,
         ((termIso k H (Int.negSucc (n + 1))).inv.hom
             (∑ pos : Fin (n + 1 + 1), ∑ ν : H,
@@ -6474,7 +6460,7 @@ private theorem diagonalφ_chain_negPos_AW_match_rest (n : ℕ)
       + (Int.negOnePow (-((n : ℤ) + 2)) : k) •
           (MonoidalCategory.tensorHom
               (eqToHom (show (X).X (-((n + 2 : ℕ) : ℤ))
-                  = (X).X (-((n + 1 : ℕ) : ℤ) - ((1 : ℕ) : ℤ)) by congr 1; try omega))
+                  = (X).X (-((n + 1 : ℕ) : ℤ) - ((1 : ℕ) : ℤ)) by congr 1))
               (eqToHom (show (X).X (((n + 1 : ℕ) : ℤ)) = (X).X (((n + 1 : ℕ) : ℤ)) by
                 rfl))).hom
             (∑ τ : Fin (n + 2) → H,
@@ -6496,9 +6482,9 @@ private theorem diagonalφ_chain_negPos_AW_match_rest (n : ℕ)
       (MonoidalCategory.tensorHom
             (eqToHom (show (X).X (Int.negSucc (n + 1))
                 = (X).X (-((n + 1 : ℕ) : ℤ) - ((1 : ℕ) : ℤ)) by
-              congr 1; try omega))
+              congr 1))
             (eqToHom (show (X).X (((0 : ℕ) : ℤ) + ((n + 1 : ℕ) : ℤ))
-                = (X).X (((n + 1 : ℕ) : ℤ)) by congr 1; try omega))).hom
+                = (X).X (((n + 1 : ℕ) : ℤ)) by congr 1; omega))).hom
           (∑ τ : Fin (n + 1) → H,
           ((termIso k H (Int.negSucc (n + 1))).inv.hom
               (∑ pos : Fin (n + 1 + 1), ∑ ν : H,
@@ -6536,7 +6522,7 @@ private theorem diagonalφ_chain_negPos_AW_match_rest (n : ℕ)
   have hT2 :
       (MonoidalCategory.tensorHom
             (eqToHom (show (X).X (-((n + 2 : ℕ) : ℤ))
-                = (X).X (-((n + 1 : ℕ) : ℤ) - ((1 : ℕ) : ℤ)) by congr 1; try omega))
+                = (X).X (-((n + 1 : ℕ) : ℤ) - ((1 : ℕ) : ℤ)) by congr 1))
             (eqToHom (show (X).X (((n + 1 : ℕ) : ℤ)) = (X).X (((n + 1 : ℕ) : ℤ)) by
               rfl))).hom
           (∑ τ : Fin (n + 2) → H,
@@ -6653,9 +6639,9 @@ theorem diagonalφ_chain_negPos_AW_match (n : ℕ) (c : Fin (termEntries (0 : �
       = (MonoidalCategory.tensorHom
             (eqToHom (show (X).X (Int.negSucc (n + 1))
                 = (X).X (-((n + 1 : ℕ) : ℤ) - ((1 : ℕ) : ℤ)) by
-              congr 1; try omega))
+              congr 1))
             (eqToHom (show (X).X (((0 : ℕ) : ℤ) + ((n + 1 : ℕ) : ℤ))
-                = (X).X (((n + 1 : ℕ) : ℤ)) by congr 1; try omega))).hom
+                = (X).X (((n + 1 : ℕ) : ℤ)) by congr 1; omega))).hom
           (∑ τ : Fin (n + 1) → H,
           ((termIso k H (Int.negSucc (n + 1))).inv.hom
               (∑ pos : Fin (n + 1 + 1), ∑ ν : H,
@@ -6670,7 +6656,7 @@ theorem diagonalφ_chain_negPos_AW_match (n : ℕ) (c : Fin (termEntries (0 : �
         + (Int.negOnePow (-((n : ℤ) + 2)) : k) •
           (MonoidalCategory.tensorHom
               (eqToHom (show (X).X (-((n + 2 : ℕ) : ℤ))
-                  = (X).X (-((n + 1 : ℕ) : ℤ) - ((1 : ℕ) : ℤ)) by congr 1; try omega))
+                  = (X).X (-((n + 1 : ℕ) : ℤ) - ((1 : ℕ) : ℤ)) by congr 1))
               (eqToHom (show (X).X (((n + 1 : ℕ) : ℤ)) = (X).X (((n + 1 : ℕ) : ℤ)) by
                 rfl))).hom
           (∑ τ : Fin (n + 2) → H,
@@ -6707,7 +6693,7 @@ theorem diagonalφ_chain_negPos_AW_match (n : ℕ) (c : Fin (termEntries (0 : �
         = (Int.negOnePow (-((n : ℤ) + 2)) : k) •
             (MonoidalCategory.tensorHom
                 (eqToHom (show (X).X (-((n + 2 : ℕ) : ℤ))
-                    = (X).X (-((n + 1 : ℕ) : ℤ) - ((1 : ℕ) : ℤ)) by congr 1; try omega))
+                    = (X).X (-((n + 1 : ℕ) : ℤ) - ((1 : ℕ) : ℤ)) by congr 1))
                 (eqToHom (show (X).X (((n + 1 : ℕ) : ℤ)) = (X).X (((n + 1 : ℕ) : ℤ)) by
                   rfl))).hom
               (∑ τ : Fin (n + 2) → H,
@@ -6859,7 +6845,7 @@ theorem diagonalφ_negPos_seam_term2_bridge_gen (n : ℕ)
           ((termIso k H (P2 : ℤ)).inv.hom (MonoidAlgebra.single c (1 : k)))))
       = (MonoidalCategory.tensorHom
             (eqToHom (show (X).X (-((n + 2 : ℕ) : ℤ))
-                = (X).X (-((n + 1 : ℕ) : ℤ) - ((1 : ℕ) : ℤ)) by congr 1; try omega))
+                = (X).X (-((n + 1 : ℕ) : ℤ) - ((1 : ℕ) : ℤ)) by congr 1))
             (eqToHom (show (X).X (((n + 1 : ℕ) : ℤ)) = (X).X (((n + 1 : ℕ) : ℤ)) by
               rfl))).hom
           (∑ τ : Fin (n + 2) → H,

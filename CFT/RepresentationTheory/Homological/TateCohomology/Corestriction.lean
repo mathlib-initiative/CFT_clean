@@ -553,10 +553,10 @@ noncomputable def corCochainMap :
         have hz : (H.subtype (corArgs H (i + 1) x σ 0) : G)
             = corRep H x * σ 0 * (corRep H (Quotient.mk _ (corRep H x * σ 0)))⁻¹ := by
           rw [corArgs_succ]; simp [Fin.cons_zero]
-        rw [htail, hz, ← Module.End.mul_apply, ← map_mul,
+        rw [htail, hz, ← mul_apply_eq_comp, ← map_mul,
           show (corRep H x)⁻¹ * (corRep H x * σ 0 * (corRep H (Quotient.mk _ (corRep H x * σ 0)))⁻¹)
               = σ 0 * (corRep H (Quotient.mk _ (corRep H x * σ 0)))⁻¹ by group,
-          map_mul, Module.End.mul_apply]
+          map_mul, mul_apply_eq_comp]
       rw [Finset.sum_congr rfl (fun x _ => key x)]
       exact (Fintype.sum_equiv e
         (fun x => (A.ρ (σ 0)) ((A.ρ (corRep H (e x))⁻¹)
@@ -710,7 +710,7 @@ theorem corNormRaw_mem_invariants (a : (Rep.res H.subtype A).ρ.invariants) :
   -- Pure group identity: `τ (c̄)⁻¹ = (c̄')⁻¹ · [(c̄ τ⁻¹)(c̄')⁻¹]⁻¹`.
   have heqg : τ * (corRep H q)⁻¹
       = (corRep H (e q))⁻¹ * ((corRep H q * τ⁻¹) * (corRep H (e q))⁻¹)⁻¹ := by group
-  rw [← Module.End.mul_apply, ← map_mul, heqg, map_mul, Module.End.mul_apply,
+  rw [← mul_apply_eq_comp, ← map_mul, heqg, map_mul, mul_apply_eq_comp,
     hinv _ (H.inv_mem hrel)]
 
 -- blueprint.tex foundations:cor (In degree 0 it is the norm `N_{G/H} : Aᴴ → Aᴳ`.)
@@ -896,7 +896,7 @@ theorem cor_top (A : Rep k G) (n : ℕ) [Fintype (G ⧸ (⊤ : Subgroup G))] :
       apply Subtype.ext
       rw [corArgs_top_coe]
       rfl
-    rw [Module.End.one_apply, htuple, cochainsMap_f_hom]
+    rw [one_apply_eq_self, htuple, cochainsMap_f_hom]
     simp only [LinearMap.comp_apply, LinearMap.compLeft_apply, LinearMap.funLeft_apply,
       Function.comp_def]
     exact (eq_of_heq (hom_eqToHom_apply (res_top_eq A) _)).symm
@@ -1339,10 +1339,10 @@ noncomputable def corCochainMap' :
         have hz : (H.subtype (corArgs' rep hrep (i + 1) x σ 0) : G)
             = rep x * σ 0 * (rep (Quotient.mk _ (rep x * σ 0)))⁻¹ := by
           rw [corArgs'_succ rep hrep]; simp [Fin.cons_zero]
-        rw [htail, hz, ← Module.End.mul_apply, ← map_mul,
+        rw [htail, hz, ← mul_apply_eq_comp, ← map_mul,
           show (rep x)⁻¹ * (rep x * σ 0 * (rep (Quotient.mk _ (rep x * σ 0)))⁻¹)
               = σ 0 * (rep (Quotient.mk _ (rep x * σ 0)))⁻¹ by group,
-          map_mul, Module.End.mul_apply]
+          map_mul, mul_apply_eq_comp]
       rw [Finset.sum_congr rfl (fun x _ => key x)]
       exact (Fintype.sum_equiv e
         (fun x => (A.ρ (σ 0)) ((A.ρ (rep (e x))⁻¹)
@@ -1620,7 +1620,7 @@ theorem corResComp_eq_corCochainMap' :
         = A.ρ (H.subtype (corRep (F.subgroupOf H) d))⁻¹ := by
       change A.ρ (H.subtype ((corRep (F.subgroupOf H) d)⁻¹)) = _
       rw [map_inv]
-    rw [hz, ← Module.End.mul_apply, ← map_mul,
+    rw [hz, ← mul_apply_eq_comp, ← map_mul,
       show (corRep H c)⁻¹ * (H.subtype (corRep (F.subgroupOf H) d))⁻¹
           = (H.subtype (corRep (F.subgroupOf H) d) * corRep H c)⁻¹ by rw [mul_inv_rev]]
   -- reduce the single (RHS) composite to the product-transversal coset sum

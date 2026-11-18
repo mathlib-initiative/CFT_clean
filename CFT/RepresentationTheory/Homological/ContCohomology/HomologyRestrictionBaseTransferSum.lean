@@ -90,8 +90,6 @@ theorem homologyRes_zero_H0Iso_coinv
     simp only [ModuleCat.hom_comp, LinearMap.comp_apply]
     congr 1
     -- `(map id φ 0).hom ((H0Iso B).inv.hom ⟦w⟧) = (H0Iso ind).inv.hom ⟦φ w⟧`
-    -- BUMP (B.5): `coinvariantsMk_comp_H0Iso_inv_apply` now states `Coinvariants.mk A.ρ x`
-    -- directly, so the `show … = ((coinvariantsMk k Q).app _).hom _ from rfl` bridges are gone.
     rw [groupHomology.coinvariantsMk_comp_H0Iso_inv_apply,
         groupHomology.H0π_comp_map_apply,
         groupHomology.coinvariantsMk_comp_H0Iso_inv_apply]

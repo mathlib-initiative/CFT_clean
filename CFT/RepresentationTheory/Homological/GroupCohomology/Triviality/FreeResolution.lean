@@ -63,15 +63,7 @@ open CategoryTheory Limits
 
 namespace groupCohomology
 
--- p15-finite-refactor-4: enumerations obtained from `[Finite G]` via the
--- proof-irrelevant `Fintype.ofFinite` local instance (Route-P idiom). The source carried this as a
--- file-level `attribute [local instance] Fintype.ofFinite`, which the port standard (rule 1)
--- forbids; a named `local instance` is `instanceReducible`, so it unfolds at `.implicit`
--- transparency and the statements below stay defeq-interchangeable with the `Fintype.ofFinite _`
--- spelling of the neighbouring modules (same idiom as `CFT/Triviality/PElementary.lean`).
-noncomputable local instance instFintypeOfFiniteFreeResolution (α : Type*) [Finite α] :
-    Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 variable {k : Type} {G : Type} [CommRing k] [Group G] [Finite G]
 
@@ -138,7 +130,7 @@ noncomputable def freeResPi : TateCohomology.ind (freeBase A) ⟶ A :=
       -- `freeBase` has trivial action: `(freeBase A).ρ g = id`
       have htriv : (freeBase A).ρ g (x (g⁻¹ * (g * τ))) = x τ := by
         rw [inv_mul_cancel_left]; rfl
-      rw [htriv, ← Module.End.mul_apply, ← map_mul])
+      rw [htriv, ← mul_apply_eq_comp, ← map_mul])
 
 @[simp] lemma freeResPi_hom_apply (x : G → (freeBase A)) :
     (freeResPi A).hom x = ∑ τ : G, A.ρ τ (baseMap A (x τ)) := rfl

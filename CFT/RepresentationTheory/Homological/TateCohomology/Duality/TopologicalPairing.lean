@@ -829,7 +829,7 @@ theorem isDiscrete_homRep (A C : Rep ℤ G) [Module.Finite ℤ A]
   let S : Subgroup G :=
     { carrier := {g : G | (homRep A C).ρ g f = f}
       one_mem' := homRep_ext A C (fun a => by
-        simp only [map_one, Module.End.one_apply])
+        simp only [map_one, one_apply_eq_self])
       mul_mem' := fun {g h} hg hh => homRep_ext A C (fun a => by
         -- Let the `C.ρ`/`A.ρ` expressions *arise* from `simp only [homRepApply_rho]`
         -- (instances resolved correctly) rather than annotating them by hand,
@@ -839,17 +839,17 @@ theorem isDiscrete_homRep (A C : Rep ℤ G) [Module.Finite ℤ A]
         have hh' : ∀ b, homRepApply A C ((homRep A C).ρ h f) b = homRepApply A C f b :=
           fun b => congrArg (fun z => homRepApply A C z b) hh
         simp only [homRepApply_rho] at hg' hh' ⊢
-        simp only [mul_inv_rev, map_mul, Module.End.mul_apply, hh', hg'])
+        simp only [mul_inv_rev, map_mul, mul_apply_eq_comp, hh', hg'])
       inv_mem' := fun {g} hg => homRep_ext A C (fun a => by
         have hg' : ∀ b, homRepApply A C ((homRep A C).ρ g f) b = homRepApply A C f b :=
           fun b => congrArg (fun z => homRepApply A C z b) hg
         simp only [homRepApply_rho, inv_inv] at hg' ⊢
         have key := hg' (A.ρ g a)
-        simp only [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one,
-          Module.End.one_apply] at key
+        simp only [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one,
+          one_apply_eq_self] at key
         rw [← key]
-        simp only [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one,
-          Module.End.one_apply]) }
+        simp only [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one,
+          one_apply_eq_self]) }
   suffices hS : IsOpen (S : Set G) by exact hS
   -- The open subgroup `V` acting trivially on `A`.
   set V := (homRepFix A hA).toOpenSubgroup with hV
@@ -861,7 +861,7 @@ theorem isDiscrete_homRep (A C : Rep ℤ G) [Module.Finite ℤ A]
   have hWopen : IsOpen ((V : Set G) ∩ T) := V.isOpen.inter hTopen
   have hW1 : (1 : G) ∈ (V : Set G) ∩ T := by
     refine ⟨V.one_mem, ?_⟩
-    simp only [hT, Set.mem_iInter, Set.mem_ofPred_eq, map_one, Module.End.one_apply,
+    simp only [hT, Set.mem_iInter, Set.mem_ofPred_eq, map_one, one_apply_eq_self,
       implies_true]
   obtain ⟨N, hN⟩ :=
     ProfiniteGrp.exist_openNormalSubgroup_sub_open_nhds_of_one hWopen hW1

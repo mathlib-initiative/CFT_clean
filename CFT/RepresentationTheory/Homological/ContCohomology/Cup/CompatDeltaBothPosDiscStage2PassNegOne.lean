@@ -79,16 +79,7 @@ cocycle lemmas, `tateCupOfDiagonal_bridgeInv_homologyπ_tmul`) are imported. -/
 
 section DescentGlue
 
--- Route P (p15-finite-refactor-7): hypothesis binder [Fintype _] -> [Finite _];
--- enumerations required by definition bodies / Mathlib APIs are supplied
--- locally via Fintype.ofFinite (proof-irrelevance defeq, Route-P idiom).
--- `Fintype` out of `[Finite]`: `port-source` carried a section-level
--- `attribute [local instance] Fintype.ofFinite`, which the port standard (rule 1) forbids.
--- A named `local instance` supplies the same `Fintype.ofFinite` datum (idiom of
--- `CFT/ProfiniteCup/DeflationFiberSum.lean`).
-noncomputable local instance instFintypeOfFiniteCDBPS2PNO (α : Type*) [Finite α] :
-    Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 variable {H : Type} [Group H] [Finite H]
 
@@ -123,7 +114,6 @@ private lemma iCycles_comp_eqToHom_apply₃
       = (eqToHom (congrArg (fun n => K.X n) h)).hom ((K.iCycles a).hom z) := by
   subst h; simp
 
--- BUMP: A.1 `homCochainComplex` `linearYonedaObj` carrier seam (BUMP.md A.1 translation 5).
 set_option backward.isDefEq.respectTransparency.types false in
 /-- Degree-reindexing `eqToHom` on the `Hom`-cochain object is precomposition by
 the resolution's degree-`eqToHom`; local copy of the `private` helper
@@ -183,8 +173,6 @@ private lemma tateNegOneClass_eq_bridgeInv_homologyπ [DecidableEq H] (A : Rep �
     (congrArg (fun w => (tateCohomologyIsoLinearYonedaHomology A (Int.negSucc 0)).inv.hom w)
       (homologyπ_cyclesMk_nkNegOneCochain A a ha).symm)
 
--- `linearYonedaObj` carrier seam: the cochains are morphisms `X_n ⟶ A` fed to
--- `cyclesMk` on `(homCochainComplex A).X n` (BUMP.md A.1 translation 5).
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **A two-term cochain identity lifts to cycles.**  If the chain-level identity
 `a₁ ∪ b₃ + (-1)^p • a₃ ∪ b₁ = ∂ (a₂ ∪ b₂)` holds (degree bookkeeping by `eqToHom`), then
@@ -365,8 +353,7 @@ def Stage2aOutputNegOne
       = 0
 
 open scoped Classical in
--- BUMP: A.1 `homCochainComplex` `linearYonedaObj` carrier seam (BUMP.md A.1 translation 5).
-set_option backward.isDefEq.respectTransparency.types false in
+attribute [local implicit_reducible] CategoryTheory.linearYoneda ChainComplex.linearYonedaObj in
 /-- **Route-(1) final assembly, stage 2a — degree `-1` (`N = 0`) twin.**  Passing
 the stage-1 level-`W` `DeflLayerBothChainIdentityNegOne` cochain identity to
 layer-`W` `tateCohomology` classes yields, for the same open normal `W`, the

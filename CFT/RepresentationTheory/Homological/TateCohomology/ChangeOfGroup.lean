@@ -637,7 +637,7 @@ noncomputable def conjCoeff :
     intro τ' v
     simp only [MonoidHom.comp_apply]
     rw [show H.subtype (conjHom H σ τ') = σ⁻¹ * (τ' : G) * σ from by simp,
-      ← Module.End.mul_apply, ← Module.End.mul_apply, ← map_mul, ← map_mul]
+      ← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul]
     congr 2
     simp only [Subgroup.coe_subtype]
     group
@@ -784,7 +784,7 @@ theorem conj_mul (A : Rep k G) (H : Subgroup G) (σ τ : G) (n : ℕ) :
     Function.comp_apply, IntertwiningMap.coe_toLinearMap]
   rw [hom_eqToHom_incl_apply (conjSubgroup_conjSubgroup H σ τ), Rep.resMap_hom_apply,
     Rep.resMap_hom_apply, conjCoeff_hom_apply, conjCoeff_hom_apply, conjCoeff_hom_apply, map_mul,
-    Module.End.mul_apply]
+    mul_apply_eq_comp]
 
 /-! ### Conjugation is an isomorphism on cohomology (`foundations:conj`, Prop. 1.18)
 
@@ -940,7 +940,7 @@ noncomputable def conjQuotCoeff :
     simp only [MonoidHom.comp_apply, conjQuotCoeffLinear_val,
       conjQuotHom_coe, Rep.quotientToInvariants, Representation.ofQuotient_coe_apply,
       Representation.subrepresentation_apply, LinearMap.coe_restrict_apply]
-    rw [← Module.End.mul_apply, ← map_mul, ← Module.End.mul_apply, ← map_mul,
+    rw [← mul_apply_eq_comp, ← map_mul, ← mul_apply_eq_comp, ← map_mul,
       show σ * (σ⁻¹ * g * σ) = g * σ from by group]
 
 /-- **Conjugation on the inflation domain** `σ_* : Hⁿ(G/H, Aᴴ) → Hⁿ(G/(σHσ⁻¹), A^{σHσ⁻¹})`,

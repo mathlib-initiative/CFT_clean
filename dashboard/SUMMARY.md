@@ -1,6 +1,6 @@
 # Technical debt — live summary
 
-Generated **2026-10-21** at `942ada9d3` · interactive dashboard: `dashboard/index.html` in your checkout (self-contained — just open it in a browser) · playbook, ledger & log: [`TechDebt.md`](../TechDebt.md)
+Generated **2026-11-17** at `40f40da5a` · interactive dashboard: `dashboard/index.html` in your checkout (self-contained — just open it in a browser) · playbook, ledger & log: [`TechDebt.md`](../TechDebt.md)
 
 > This file is regenerated together with the dashboard (`python3 dashboard/generate.py`); GitHub renders it for everyone with read access.
 
@@ -9,28 +9,28 @@ Generated **2026-10-21** at `942ada9d3` · interactive dashboard: `dashboard/ind
 | class | open | files |
 |---|---:|---:|
 | change *(soft)* | 1696 | 428 |
-| respectTransparency | 544 | 241 |
-| erw | 235 | 55 |
-| linter | 143 | 63 |
-| maxHeartbeats | 34 | 25 |
-| maxRecDepth | 15 | 13 |
+| respectTransparency | 431 | 225 |
+| erw | 170 | 51 |
+| linter | 141 | 61 |
+| maxHeartbeats | 33 | 24 |
+| maxRecDepth | 14 | 12 |
 | synth maxHeartbeats | 2 | 2 |
 | other | 1 | 1 |
-| **total (strict)** | **974** | **316** |
+| **total (strict)** | **792** | **299** |
 
-Severity: 383 medium · 591 low · 1696 soft
+Severity: 312 medium · 480 low · 1696 soft
 
 *soft = recommended cleanup, not strict debt (`change` restates a goal up to defeq); excluded from the strict total.*
 
 ### respectTransparency — removable vs. upstream-mirrored
 
-Of the **544** strict `respectTransparency` flags, **16** are **upstream-mirrored**: Mathlib itself guards the identical carrier with `set_option backward.isDefEq.respectTransparency false in` (4184 such flags across 1469 Mathlib files; see [`TechDebt.md`](../TechDebt.md) §G17). Those fail the sweep's own premise — they are standard Mathlib idiom, not removable CFT debt — so they are kept visible in source but **moved out of the removable count** (the strict total above still counts them).
+Of the **431** strict `respectTransparency` flags, **4** are **upstream-mirrored**: Mathlib itself guards the identical carrier with `set_option backward.isDefEq.respectTransparency false in` (4184 such flags across 1469 Mathlib files; see [`TechDebt.md`](../TechDebt.md) §G17). Those fail the sweep's own premise — they are standard Mathlib idiom, not removable CFT debt — so they are kept visible in source but **moved out of the removable count** (the strict total above still counts them).
 
 | respectTransparency | flags |
 |---|---:|
-| strict total (in source) | 544 |
-| — upstream-mirrored (not removable) | 16 |
-| — **removable** (open to honest removal) | **528** |
+| strict total (in source) | 431 |
+| — upstream-mirrored (not removable) | 4 |
+| — **removable** (open to honest removal) | **427** |
 
 ## How the debt has moved
 
@@ -152,12 +152,11 @@ Inherited hidden `ours` seams in pre-existing modules: **134** remaining of 372 
 ## Deliberate sorries
 
 
-## Quick wins — 3 items worth a plain removal test
+## Quick wins — 2 items worth a plain removal test
 
 | site | option | declaration |
 |---|---|---|
 | [Induced.lean:1313](https://github.com/mathlib-initiative/CFT_clean/blob/main/CFT/RepresentationTheory/Homological/TateCohomology/Induced.lean#L1313) | `unusedFintypeInType false` | `isInduced_biprod` |
-| [CompleteResolutionTateBridgeGroupIsoRelabel.lean:142](https://github.com/mathlib-initiative/CFT_clean/blob/main/CFT/RepresentationTheory/Homological/TateCohomology/CompleteResolutionTateBridgeGroupIsoRelabel.lean#L142) | `unusedDecidableInType false` | `completeStandardHomComplex_d_apply` |
 | [CorestrictionTransfer.lean:214](https://github.com/mathlib-initiative/CFT_clean/blob/main/CFT/RepresentationTheory/Homological/TateCohomology/CorestrictionTransfer.lean#L214) | `unusedSectionVars false` | `include` |
 
 ## Fix order — set_option debt, bottom-up by dependency level
@@ -166,7 +165,7 @@ Level 0 imports no debt-carrying file; fix those first (blast = transitive impor
 
 | L | module | open | blast | after |
 |---:|---|---:|---:|---|
-| 0 | `RepresentationTheory.Homological.TateCohomology.Tate` | 29 | 1063 | — |
+| 0 | `RepresentationTheory.Homological.TateCohomology.Tate` | 17 | 1063 | — |
 | 0 | `RepresentationTheory.Homological.TateCohomology.StandardResolution` | 7 | 1059 | — |
 | 0 | `RepresentationTheory.Homological.ContCohomology.TateCohomologyZero` | 3 | 970 | — |
 | 0 | `RepresentationTheory.Homological.TateCohomology.DiagonalHomEquivComp` | 5 | 968 | — |
@@ -179,7 +178,7 @@ Level 0 imports no debt-carrying file; fix those first (blast = transitive impor
 | 0 | `RepresentationTheory.Homological.TateCohomology.InvariantsIhom` | 1 | 572 | — |
 | 0 | `RepresentationTheory.Homological.ContCohomology.BilinearColimitDescent` | 1 | 442 | — |
 | 0 | `RepresentationTheory.Homological.ContCohomology.RestrictionLimit` | 3 | 413 | — |
-| 0 | `RepresentationTheory.Homological.ContCohomology.HomologyBarResolutionBridge` | 10 | 197 | — |
+| 0 | `RepresentationTheory.Homological.ContCohomology.HomologyBarResolutionBridge` | 6 | 197 | — |
 | 0 | `RepresentationTheory.Homological.ContCohomology.Cup.HomLayerFinGenRep` | 7 | 107 | — |
 | 1 | `RepresentationTheory.Homological.TateCohomology.Induced` | 23 | 1040 | Tate |
 | 1 | `RepresentationTheory.Homological.TateCohomology.CompleteStandardComplexContractible` | 2 | 978 | StandardResolution |
@@ -192,26 +191,26 @@ Level 0 imports no debt-carrying file; fix those first (blast = transitive impor
 | 1 | `RepresentationTheory.Homological.TateCohomology.TateConnectingReprNeg` | 10 | 589 | Tate |
 | 1 | `RepresentationTheory.Homological.TateCohomology.DualStandardComplexRelabelIso` | 7 | 588 | StandardResolution |
 
-…and 529 more modules (see the dashboard).
+…and 517 more modules (see the dashboard).
 
 `–` = no dependency level: the module carries no core `set_option` flag (its debt is `erw`, `change` or linter suppressions only), which does not propagate through imports.
 
-## erw defeq bridges — 235 sites in 55 files
+## erw defeq bridges — 170 sites in 51 files
 
 Each `erw` marks statements that differ up to defeq; removal recipe in [`TechDebt.md`](../TechDebt.md) §10. Densest files:
 
 | module | erw rewrites |
 |---|---:|
 | `RepresentationTheory.Homological.ContCohomology.HomologyRestrictionShapiroDesc` | 22 |
-| `RepresentationTheory.Homological.TateCohomology.Tate` | 22 |
-| `RepresentationTheory.Homological.TateCohomology.Transfer` | 22 |
-| `RepresentationTheory.Homological.ContCohomology.Cup.Compat` | 19 |
-| `RepresentationTheory.Homological.TateCohomology.TateResCorBridge` | 8 |
-| `RepresentationTheory.Homological.ContCohomology.Cup.DeflationTateNegBridge` | 7 |
-| `RepresentationTheory.Homological.TateCohomology.InflationRestriction` | 7 |
-| `RepresentationTheory.Homological.TateCohomology.TateConnectingReprNeg` | 7 |
+| `RepresentationTheory.Homological.ContCohomology.Cup.Compat` | 18 |
 | `RepresentationTheory.Homological.GroupCohomology.Cup.TateComparison` | 6 |
 | `RepresentationTheory.Homological.TateCohomology.CoindHomTensorIndDuality` | 6 |
+| `RepresentationTheory.Homological.TateCohomology.ShapiroGlue` | 6 |
+| `RepresentationTheory.Homological.TateCohomology.Transfer` | 6 |
+| `NumberTheory.ClassFieldTheory.ClassFormations.FiniteNakayamaTatePontryaginNat` | 5 |
+| `RepresentationTheory.Homological.TateCohomology.CompleteResolutionComparisonExplicit` | 5 |
+| `RepresentationTheory.Homological.TateCohomology.TotalComplexQuasiIso` | 5 |
+| `NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNNonposStepC` | 4 |
 
 ## Alias retirement queue
 

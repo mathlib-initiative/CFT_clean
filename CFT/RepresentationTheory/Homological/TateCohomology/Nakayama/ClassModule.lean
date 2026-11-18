@@ -59,14 +59,7 @@ namespace TateCohomology
 
 universe u
 
--- Enumerations obtained from `[Finite _]` via the proof-irrelevant `Fintype.ofFinite` local
--- instance (Route-P idiom). The source carried a file-level `attribute [local instance]
--- Fintype.ofFinite`, which the port standard (rule 1) forbids; a named `local instance` is
--- `instanceReducible`, so the statements below stay defeq-interchangeable with the
--- `Fintype.ofFinite _` spelling (TechDebt.md §21; idiom of `CFT/Triviality/FreeResolution.lean`).
-noncomputable local instance instFintypeOfFiniteClassModule (α : Type*) [Finite α] :
-    Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 variable {G : Type} [Group G] [Finite G]
 

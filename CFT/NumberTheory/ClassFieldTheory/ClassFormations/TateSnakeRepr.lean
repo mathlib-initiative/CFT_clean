@@ -11,7 +11,6 @@ public import CFT.RepresentationTheory.Homological.TateCohomology.Tate
 
 public import Mathlib.Algebra.Homology.HomologySequence
 
-
 /-!
 # Representative-level snake formula for the Tate connecting map `TateCohomology.δ`
 
@@ -56,11 +55,7 @@ open TateCohomology
 
 universe u
 
-/-- `Fintype` from `Finite`, local to this module: Mathlib's `tateComplexFunctor` needs an
-enumeration of the finite group the statement carries as `[Finite G]`. -/
-noncomputable local instance instFintypeOfFiniteTateSnakeRepr (α : Type*) [Finite α] :
-    Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 variable {k G : Type u} [CommRing k] [Group G] [Finite G]
 

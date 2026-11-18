@@ -60,13 +60,7 @@ open ClassFieldTheory
 
 namespace ContinuousCohomology
 
--- `Fintype` out of `[Finite]`: `port-source` carried a file-level
--- `attribute [local instance] Fintype.ofFinite`, which the port standard (rule 1) forbids.
--- A named `local instance` supplies the same `Fintype.ofFinite` datum (idiom of
--- `CFT/ProfiniteCup/CompatDeflLayerBothProfinite.lean`).
-noncomputable local instance instFintypeOfFiniteLEPA (α : Type*) [Finite α] :
-    Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 -- Route P (p15-finite-refactor-7): hypothesis binder [Fintype _] -> [Finite _];
 -- enumerations required by definition bodies / Mathlib APIs are supplied
@@ -174,9 +168,6 @@ variable {SA : ShortComplex (Rep ℤ G)} {C : Rep ℤ G} {V : OpenNormalSubgroup
   [Module.Finite ℤ SA.X₂] [Module.Free ℤ SA.X₂]
   [Module.Finite ℤ SA.X₃]
 
--- BUMP (bump-final-green-16): the `show … from by simp only` recast and `rw [← key]` no longer
--- unify across the `tateCohomologyFunctor.obj ≡ tateCohomology` / degree-`eqToHom` seams
--- (BUMP.md A.1, translation 5).
 set_option backward.isDefEq.respectTransparency.types false in
 omit [TotallyDisconnectedSpace G] in
 /-- **Assembly of the two `profiniteLayerCup` finite evaluation terms**

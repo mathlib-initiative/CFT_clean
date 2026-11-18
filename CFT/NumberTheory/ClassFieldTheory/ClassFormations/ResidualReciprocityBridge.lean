@@ -37,7 +37,7 @@ specialised at:
   is discharged definitionally.
 
 The codomain relabel is the abelianization functoriality `abMapModule e_N`
-(`Additive (Abelianization Q) ≅ Additive (Abelianization Γ)`) and the domain
+(`Additive (Group.Abelianization Q) ≅ Additive (Group.Abelianization Γ)`) and the domain
 relabel is the norm-quotient transport `cokernelNormTransport e_N φ`.
 
 blueprint.tex: `def:finrec-rec`, `eq:finrec-infl-gamma` (reciprocity residual
@@ -68,7 +68,7 @@ layer class module `C^U` over `Γ = G ⧸ U`:
       ≫ (reciprocityIso (C^U) (fundamentalCocycleLayer fm U) …).hom.`
 
 The codomain end carries the abelianization functoriality `abMapModule e_N`
-(`Additive (Abelianization Q) ≅ Additive (Abelianization Γ)`) and the domain end
+(`Additive (Group.Abelianization Q) ≅ Additive (Group.Abelianization Γ)`) and the domain end
 the norm-quotient transport `cokernelNormTransport e_N (cofinalResidualLayerCollapseIso C U)`.
 
 This is a direct specialisation of the generic finite reciprocity group-iso

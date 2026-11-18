@@ -45,13 +45,7 @@ and upgrade to an isomorphism via `HomologicalComplex.isIso_of_components`.
 
 @[expose] public section
 
--- `Fintype` out of `[Finite]`: the source carried a file-level
--- `attribute [local instance] Fintype.ofFinite`, which the port standard (rule 1) forbids.
--- A named `local instance` is `instanceReducible`, so it unfolds at `.implicit` transparency and
--- the statements below stay defeq-interchangeable with the `Fintype.ofFinite _` spelling used by
--- the neighbouring modules (the idiom of `CFT/Foundations/{DimensionShift,Shapiro,Tate}.lean`).
-noncomputable local instance instFintypeOfFiniteLocal_RepresentationTheory_Homological_TateCohomology_TateGroupIso (α : Type*) [Finite α] : Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 open CategoryTheory Rep Representation groupCohomology groupHomology
 
@@ -803,9 +797,9 @@ theorem tateH0ToTateZero_comp_tateCohomologyIsoOfCompatiblePair_zero (e : H₁ �
       = HomologicalComplex.opcyclesMap (relabelCochains e X) 0 ≫ tateSnakeSeamOpcycles Y := by
     apply (cancel_epi (((cochainsFunctor k H₂).obj X).pOpcycles 0)).1
     rw [pOpcycles_tateSnakeSeamOpcycles_assoc]
-    erw [HomologicalComplex.p_opcyclesMap]
+    rw [HomologicalComplex.p_opcyclesMap]
     rw [← Category.assoc]
-    erw [HomologicalComplex.p_opcyclesMap, Category.assoc]
+    rw [HomologicalComplex.p_opcyclesMap, Category.assoc]
     erw [pOpcycles_tateSnakeSeamOpcycles]
     rw [hf0]
     rfl

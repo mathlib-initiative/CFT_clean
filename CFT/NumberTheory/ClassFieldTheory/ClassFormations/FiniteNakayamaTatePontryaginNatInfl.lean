@@ -49,13 +49,7 @@ open TateCohomology TateCohomology ClassFieldTheory ContinuousCohomology
 
 namespace ClassFieldTheory
 
--- Finite refactor (p15-finite-refactor-1-1-1, FACT-1): uniform Fintype.ofFinite
--- A named private local instance replaces port-source's file-level
--- `attribute [local instance] Fintype.ofFinite` (PORT_STANDARD rule 1).
-noncomputable local instance instFintypeOfFiniteFiniteNakayamaTatePontryaginNatInfl
-    (α : Type*) [Finite α] :
-    Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 universe u
 
@@ -145,7 +139,7 @@ theorem nakayamaTateDualIso_inflation_zmodQZ_content (π : Γ' →* Γ)
   simp only [← ModuleCat.comp_apply, eqToHom_trans, eqToHom_refl,
     Category.assoc, Category.comp_id]
 
-set_option backward.isDefEq.respectTransparency.types false in
+attribute [local implicit_reducible] CharacterModule in
 /-- **CharacterModule-level inflation naturality of `nakayamaTateDualIso`**
 (the mathematical content of deliverable 4, stripped of all Pontryagin-dual
 bookkeeping).  For a surjection `π : Γ' ↠ Γ`, `i ≥ 2`, class module `C` on `Γ`

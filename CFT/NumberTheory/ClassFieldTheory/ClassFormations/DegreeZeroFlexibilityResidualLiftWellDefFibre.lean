@@ -305,7 +305,6 @@ theorem continuous_normWitnessFibreMap {V U : OpenNormalSubgroup G} (h : V ≤ U
   let tU : TopologicalSpace (Rep.quotientToInvariants A U.toSubgroup) :=
       hlc.topology U.toOpenSubgroup
   have : @IsTopologicalAddGroup _ tU _ := hlc.topologicalAddGroup U.toOpenSubgroup
-  -- BUMP: A.1 — the scalar `ℕ` is no longer inferred through the `normWitnessFibreMap` unfolding.
   exact (continuous_normWitnessRawTransition hlc h).const_smul
     (Fintype.card (U.toSubgroup ⧸ V.toSubgroup.subgroupOf U.toSubgroup))
 

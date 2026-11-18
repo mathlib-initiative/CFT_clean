@@ -94,7 +94,6 @@ theorem tateInflationMapH1_comp_layerInfl_tail (A' : Rep ℤ G)
 -- reassociating the composition re-checks this junction at `instances`
 -- transparency, which does not see through Mathlib's `Rep.quotientToInvariantsFunctor`
 -- (annotated `upstream` in `dashboard/annotations.json`).
-set_option backward.isDefEq.respectTransparency false in
 /-- **The deflation transition intertwines the fixed-layer seam boundaries.**  For
 `L ≤ U₀`, the degree-`0` deflation transition `Ĥ⁰(G/L, A''^L) ⟶ Ĥ⁰(G/U₀, A''^{U₀})`
 followed by the fixed-`U₀`-layer seam boundary equals the fixed-`L`-layer seam

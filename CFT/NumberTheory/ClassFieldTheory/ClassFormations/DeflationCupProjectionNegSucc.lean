@@ -7,7 +7,6 @@ module
 
 public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DeflationCupProjection
 
-
 /-!
 # Deflation–cup leg, `q ≤ -2` branch (`q = Int.negSucc m`, `m ≥ 1`)
 
@@ -41,11 +40,7 @@ open TateCohomology ContinuousCohomology
 
 namespace ClassFieldTheory
 
-/-- Module-local `Fintype` from `Finite` (replaces port-source's file-level
-`attribute [local instance] Fintype.ofFinite`, PORT_STANDARD rule 1). -/
-noncomputable local instance instFintypeOfFiniteDCPNS (α : Type*) [Finite α] :
-    Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 universe u
 
@@ -448,7 +443,7 @@ theorem Phi_pull (π : Γ' →* Γ) (D : Rep ℤ Γ) (q : ℕ)
   simp only [groupCohomology.Phi, groupCohomology.pull_id_apply, LinearMap.coe_mk, AddHom.coe_mk,
     hpp']
 
-set_option backward.isDefEq.respectTransparency.types false in
+attribute [local implicit_reducible] Representation.tprod in
 open scoped Classical in
 open groupCohomology in
 omit [DecidableEq Γ'] in

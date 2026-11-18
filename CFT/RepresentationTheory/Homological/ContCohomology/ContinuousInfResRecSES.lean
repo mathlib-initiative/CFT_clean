@@ -329,7 +329,7 @@ theorem kerInfShiftKerPcatFunctorChange_naturality (q : G₂ →* G₁) (H₂ : 
       TateCohomology.kerInfShiftKerPcatFunctorChange_comp_ι q H₂ H₁ h N m,
       TateCohomology.kerInfShiftKerPcatFunctor_map_comp_ι H₂ m ((Rep.resFunctor q).map φ),
       ← Category.assoc, TateCohomology.kerInfShiftKerPcatFunctor_map_comp_ι H₁ m φ]
-  -- BUMP (A.1): the `@[reassoc]` form `kerInfShiftKerPcatFunctorChange_comp_ι_assoc` is emitted
+  -- The `@[reassoc]` form `kerInfShiftKerPcatFunctorChange_comp_ι_assoc` is emitted
   -- left-associated across the `Rep.res q M ≡ (Rep.resFunctor q).obj M` seam; reassociate by hand.
   rw [← Category.assoc (TateCohomology.kerInfShiftKerPcatFunctorChange q H₂ H₁ h M m),
     TateCohomology.kerInfShiftKerPcatFunctorChange_comp_ι q H₂ H₁ h M m]

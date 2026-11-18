@@ -52,11 +52,7 @@ namespace groupCohomology
 
 open TateCohomology
 
-/-- `Fintype` from `Finite`, module-local: Mathlib's Tate API binds `[Fintype G]` while this
-module works with `[Finite G]` (replaces a file-level `attribute [local instance]`). -/
-noncomputable local instance instFintypeOfFiniteCyclicPeriodicity (α : Type*) [Finite α] :
-    Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 section RepExact
 
@@ -121,8 +117,8 @@ noncomputable def dHom (σ : G) : Rep.leftRegular ℤ G ⟶ Rep.leftRegular ℤ 
       refine LinearMap.ext fun v => ?_
       change ((Rep.leftRegular ℤ G).ρ σ - 1) ((Rep.leftRegular ℤ G).ρ g v)
           = (Rep.leftRegular ℤ G).ρ g (((Rep.leftRegular ℤ G).ρ σ - 1) v)
-      simp only [LinearMap.sub_apply, Module.End.one_apply, map_sub]
-      rw [← Module.End.mul_apply, ← Module.End.mul_apply, ← map_mul, ← map_mul,
+      simp only [LinearMap.sub_apply, one_apply_eq_self, map_sub]
+      rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul,
         mul_comm])
 
 omit [Finite G] in

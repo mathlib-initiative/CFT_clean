@@ -78,9 +78,6 @@ variable {k : Type u} [CommRing k] {G : Type u} [Group G] [Finite G]
 -- not leak downstream — exactly as the already-ported `CFT/Cup/DiagonalDifferential.lean` does.
 noncomputable local instance fintypeOfFiniteTateComp : Fintype G := Fintype.ofFinite G
 
--- BUMP (A.1): the component isos live on `↧(eval.obj (barComplex) ⟶ A)`, which is only
--- `default`-defeq to `(barComplex.linearYonedaObj k A).X i`; the differential-square proof
--- rewrites through that seam, so the Mathlib-sanctioned option is set for this definition.
 set_option backward.isDefEq.respectTransparency false in
 /-- **Bar → standard transport of the linear-Yoneda cochain complex.** Applying
 the contravariant `Hom_{Rep}(-, A)` functor to Mathlib's bar↔standard resolution
@@ -125,7 +122,6 @@ noncomputable def inhomogeneousCochainsStandardIso (A : Rep k G) :
 
 omit [Finite G] in
 open CategoryTheory.Linear in
--- BUMP (A.1): unfolds `linearYonedaBarStandardIso` (see the option on that definition).
 set_option backward.isDefEq.respectTransparency false in
 /-- **Degree-`0` description of `inhomogeneousCochainsStandardIso`.** The
 degree-`0` component of the isomorphism
@@ -163,7 +159,6 @@ theorem inhomogeneousCochainsStandardIso_hom_f_zero (A : Rep k G)
 
 omit [Finite G] in
 open CategoryTheory.Linear in
--- BUMP (A.1): unfolds `linearYonedaBarStandardIso` (see the option on that definition).
 set_option backward.isDefEq.respectTransparency false in
 /-- **General degree-`n` description of `inhomogeneousCochainsStandardIso`.** For
 `f : (Fin n → G) → A`, the degree-`n` component of
@@ -412,15 +407,10 @@ precomposition with `i`.  Local copy of the `private` lemma in
 private theorem pre_app_hom_apply {N M : Rep k G} (i : N ⟶ M) (V : Rep k G)
     (φ : M.V →ₗ[k] V.V) :
     ((MonoidalClosed.pre i).app V).hom.toLinearMap φ = φ ∘ₗ i.hom.toLinearMap :=
-  -- BUMP (A.1): the old `uncurry_injective`/`rw [uncurry_pre, uncurry_eq]` route no longer
-  -- unifies through the `ihom` carrier; `(pre i).app V = ihomPrecomp i V` is definitional, so
-  -- reuse the single-source-of-truth description.
   TateCohomology.pre_app_hom_apply' i φ
 
 /-- Value of the dual-basis map `(MonoidAlgebra.basis S k).toDual` on a `single`: the pairing
 of a vector `x` with the basis functional dual to `single v c` is `c * x.coeff v`. -/
--- BUMP (B.1): `Finsupp.basisSingleOne` on `S →₀ k` → `MonoidAlgebra.basis S k` on `k[S]`,
--- coefficient `x v` → `x.coeff v`.
 private lemma toDual_single_apply {S : Type u} [DecidableEq S]
     (x : MonoidAlgebra k S) (v : S) (c : k) :
     (MonoidAlgebra.basis S k).toDual x (MonoidAlgebra.single v c) = c * x.coeff v := by
@@ -446,9 +436,6 @@ lemma tateComplexIsoLinearYoneda.componentNegEquiv_transposeE (n : ℕ) :
         (TateCohomology.dualStandardComplex k G).d n (n + 1) ≫
         (TateCohomology.dualStandardComplex_xIso k G (n + 1)).hom
       = ContinuousCohomology.negDiff (k := k) (G := G) (n + 1) := by
-  -- BUMP (B.1): the old dual-basis pairing computation (`Finsupp.lhom_ext` twice,
-  -- `Finsupp.basisSingleOne.toDual`) is replaced by the home-module coface formula
-  -- `dualStandardComplex_xIso_conj_d`, which is exactly this identity on generators.
   apply Rep.hom_ext
   refine Representation.IntertwiningMap.ext
     (MonoidAlgebra.lhom_ext' fun c => LinearMap.ext_ring ?_)
@@ -487,8 +474,6 @@ lemma tateComplexIsoLinearYoneda.componentNegEquiv_transposeComm_zero (A : Rep k
   classical
   apply Rep.hom_ext
   refine Representation.IntertwiningMap.ext ?_
-  -- BUMP (B.1): `k[Fin 1 → G]` is a `MonoidAlgebra` structure; ext via `MonoidAlgebra.lhom_ext'`
-  -- and generators `MonoidAlgebra.single`.
   refine MonoidAlgebra.lhom_ext' fun w => LinearMap.ext_ring ?_
   simp only [Rep.hom_comp, LinearMap.comp_apply, MonoidAlgebra.lsingle_apply,
     Representation.IntertwiningMap.toLinearMap_apply,
@@ -569,7 +554,7 @@ lemma tateComplexIsoLinearYoneda.componentNegEquiv_transposeComm_zero (A : Rep k
     simp only [Finsupp.add_apply, Finsupp.finsetSum_apply, Finsupp.smul_apply,
       Finsupp.single_apply, eq_iff_true_of_subsingleton, ite_true]
     rw [map_add, map_mul]
-    simp only [Module.End.mul_apply]
+    simp only [mul_apply_eq_comp]
     rw [Fin.sum_univ_one]
     simp only [Fin.val_zero, zero_add, pow_one, neg_one_smul, map_neg]
 
@@ -711,8 +696,6 @@ theorem tateComplexIsoLinearYoneda.comm_seam (A : Rep k G) :
       = fun _ : Fin 0 → G => Representation.norm A.ρ (f' default) := by
     rw [Rep.tateNorm_eq]
     funext y
-    -- BUMP (A.1): `Finsupp.lsum_apply`/`sum_fintype` no longer match through the
-    -- `(tateComplex A).X (-1)` carrier; state the evaluated form on `f'` (definitional).
     change (Finsupp.lsum k fun _ : Fin 0 → G => LinearMap.pi fun _ : Fin 0 → G => A.ρ.norm) f' y
       = A.ρ.norm (f' default)
     rw [Finsupp.lsum_apply, Finsupp.sum_fintype _ _ (fun _ => by simp)]
@@ -722,10 +705,6 @@ theorem tateComplexIsoLinearYoneda.comm_seam (A : Rep k G) :
     TateCohomology.completeSeam_comp_dualXIso_eq_norm]
   -- Both sides are Rep-homs `standardComplex.X 0 ⟶ A`; compare on the generators
   -- `single c 1` of `X₀ = k[G¹]`.
-  -- BUMP (A.1/B.1): the old route through `(diagonalHomEquiv 0 A).injective` and
-  -- `rw [diagonalHomEquiv_apply]` cannot abstract the `(standardComplex k G).X 0` vs
-  -- `Rep.diagonal k G (0 + 1)` seam any more; use the `MonoidAlgebra.lhom_ext'` ext chain
-  -- on `X₀` instead (the pattern of `completeSeam_comp_dualXIso_eq_norm`).
   set F : (Fin 0 → G) → A := Finsupp.linearEquivFunOnFinite k A (Fin 0 → G) f' with hF
   refine Rep.hom_ext (Representation.IntertwiningMap.ext
     (MonoidAlgebra.lhom_ext' fun (c : Fin 1 → G) => LinearMap.ext_ring ?_))
@@ -852,8 +831,6 @@ theorem tateCohomologyIsoLinearYonedaHomology_hom (A : Rep k G) (n : ℤ) :
     (tateCohomologyIsoLinearYonedaHomology A n).hom =
       eqToHom (TateCohomology.tateCohomology_def A n) ≫
         HomologicalComplex.homologyMap (tateComplexIsoLinearYoneda A).hom n :=
-  -- BUMP (A.1): `simp` no longer closes the `≪≫`/`mapIso` unfolding across the
-  -- `homologyFunctor.obj` seam; the equation is definitional.
   rfl
 
 /-- **`.inv` of the comparison bridge as a `homologyMap`.** The inverse map of

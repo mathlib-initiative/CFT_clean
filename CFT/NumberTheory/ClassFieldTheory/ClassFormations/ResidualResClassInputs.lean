@@ -15,7 +15,6 @@ public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomT
 
 public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.InvMap
 
-
 /-!
 # Residual class-module / fundamental-class inputs at `q̄` for the residual clause
 
@@ -69,14 +68,7 @@ open TateCohomology TateCohomology ClassFieldTheory
 open ContinuousCohomology (IsFixedBy)
 
 namespace ClassFieldTheory
--- Route P (p15-finite-refactor-8-4): Fintype hypothesis binders generalized to
--- [Finite _]; enumerations needed by definition bodies / Mathlib APIs are supplied
--- locally via Fintype.ofFinite (proof-irrelevance defeq, Route-P idiom).
-/-- Mathlib's `tateCohomology` needs `Fintype`; the binders here are `[Finite _]`. Replaces
-port-source's file-level `attribute [local instance] Fintype.ofFinite` (rule 1). -/
-noncomputable local instance instFintypeOfFiniteResidualResClassInputs
-    (α : Type*) [Finite α] : Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 /-- **Composition of `classIsoCocycle` transports.**  Transporting a `2`-cocycle
 along `ψ : C₁ ≅ C₂` and then `φ : C₂ ≅ C₃` is transport along `ψ ≪≫ φ`.  Immediate

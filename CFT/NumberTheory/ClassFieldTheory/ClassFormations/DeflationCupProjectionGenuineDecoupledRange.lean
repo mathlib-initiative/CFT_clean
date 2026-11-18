@@ -13,7 +13,6 @@ public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DeflationCupProj
 
 public import CFT.RepresentationTheory.Homological.TateCohomology.NormKernelChangeOfGroup
 
-
 /-!
 # Decoupled genuine deflation–cup projection: the full-range identity
 
@@ -115,14 +114,7 @@ open TateCohomology TateCohomology ClassFieldTheory ContinuousCohomology groupCo
 
 namespace ClassFieldTheory
 
--- Finite refactor (FACT-1): route every `Fintype` requirement through the single
--- canonical `Fintype.ofFinite` term so raw Tate references stay defeq to the
--- migrated upstream `[Finite G]` objects.
-/-- Mathlib's `tateCohomology` needs `Fintype`; the binders here are `[Finite _]`. Replaces
-port-source's file-level `attribute [local instance] Fintype.ofFinite` (rule 1). -/
-noncomputable local instance instFintypeOfFiniteDeflationCupProjectionGenuineDecoupledRange
-    (α : Type*) [Finite α] : Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 variable {Γ' Γ : Type} [Group Γ'] [Group Γ] [Finite Γ'] [Finite Γ]
   [DecidableEq Γ'] [DecidableEq Γ]
@@ -625,7 +617,7 @@ theorem deflCupGenuine'_negOne_cochain_eq (π : Γ' →* Γ) (hπ : Function.Sur
     intro t
     rw [normEndo_apply, map_sum]
     refine Finset.sum_congr rfl (fun u _ => ?_)
-    rw [← Module.End.mul_apply, ← map_mul]
+    rw [← mul_apply_eq_comp, ← map_mul]
   -- `π` through a prepended argument.
   have hcons : ∀ (x : Γ') (v : Fin (m + 1) → Γ'),
       (fun j => π ((Fin.cons x v : Fin (m + 2) → Γ') j))

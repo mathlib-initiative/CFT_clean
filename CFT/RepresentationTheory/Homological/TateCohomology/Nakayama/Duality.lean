@@ -90,13 +90,8 @@ namespace TateCohomology
 universe u
 
 -- Enumerations obtained from `[Finite _]` via the proof-irrelevant `Fintype.ofFinite` local
--- instance (Route-P idiom). The source carried a file-level `attribute [local instance]
--- Fintype.ofFinite`, which the port standard (rule 1) forbids; a named `local instance` is
--- `instanceReducible`, so the statements below stay defeq-interchangeable with the
--- `Fintype.ofFinite _` spelling (TechDebt.md §21; idiom of `CFT/Triviality/FreeResolution.lean`).
-noncomputable local instance instFintypeOfFiniteDuality (α : Type*) [Finite α] :
-    Fintype α :=
-  Fintype.ofFinite α
+-- instance.
+attribute [local instance] Fintype.ofFinite
 
 variable {G : Type} [Group G] [Finite G]
 
@@ -123,7 +118,7 @@ theorem evalPairing_hom_apply_tmul (A B : Rep ℤ G) (f : (Rep.ihom A).obj B) (a
     (evalPairing A B).hom (f ⊗ₜ[ℤ] a) = (show A.V →ₗ[ℤ] B.V from f) a :=
   rfl
 
-set_option backward.isDefEq.respectTransparency.types false in
+attribute [local implicit_reducible] CategoryTheory.ihom in
 omit [Finite G] in
 /-- **Naturality of the evaluation pairing in the coefficient.** For `g : X ⟶ Y`
 in `Rep ℤ G`, applying `Hom(A,-)` and pairing with `A` commutes with `g`:
@@ -311,7 +306,7 @@ open TateCohomology
 
 variable {k : Type} [CommRing k] {G : Type} [Group G] [Finite G]
 
-set_option backward.isDefEq.respectTransparency.types false in
+attribute [local implicit_reducible] Rep.ihom in
 /-- **Norm–evaluation adjunction on `Aᵛ = Hom(A, Q)`** (`tn:duality-QZ`, Case i = 0,
 ~L3494–3533, the "Well-defined" computation `f = N_G h ⇒ f(a) = h(N_G a)`).
 For a trivial coefficient module `Q`, `φ : A → Q` and `a : A`, evaluating the norm
@@ -480,7 +475,7 @@ lemma phi0Pairing_eq_zero_kills_kerNorm (A Q : Rep k G) [Q.ρ.IsTrivial]
   rw [hval] at h0
   exact h0
 
-set_option backward.isDefEq.respectTransparency.types false in
+attribute [local implicit_reducible] LinearMap.range Set.range Submodule.copy in
 /-- **Norm-lift by injectivity of the coefficient module** (`tate-nakayama-1-1-1-2-1`;
 blueprint.tex `tn:duality-QZ`, "Case i = 0", "Injective", ~L3494–3533). If `Q.V` is an
 injective (Baer) `k`-module and the invariant dual `f ∈ (Aᵛ)ᴳ` kills the norm-kernel of `A`
@@ -578,7 +573,7 @@ lemma phi0KerCompare_eq_kernelTateToKerNorm (A : Rep k G) :
   rw [← TateCohomology.tateCohomologyNegOneIso_trans_kernelTateToKerNorm,
     ← Category.assoc, Iso.inv_hom_id, Category.id_comp]
 
-set_option backward.isDefEq.respectTransparency.types false in
+attribute [local implicit_reducible] tateComplexFunctor tateCohomologyFunctor in
 /-- **Second-slot transport: `phi0KerCompare` on the explicit norm-kernel class**
 (`tate-nakayama-1-1-1-1-1-2-3-3-2-1`; blueprint.tex `tn:duality-QZ`, Case i = 0,
 ~L3494–3533). For `a : A.V` with `A.ρ.norm a = 0`, the norm-kernel class `y ∈
@@ -1433,7 +1428,7 @@ lemma evalPairingShiftDown_comm (A : Rep ℤ G) :
 -- (`CFT/Cup/TateAssocShiftRight.lean`, next to the `evalPairing` definition); it is
 -- consumed here and by `NakayamaPairingGroupIso` / `ContinuousCohomology.LayerEvalPairingBridge`.
 
-set_option backward.isDefEq.respectTransparency.types false in
+attribute [local implicit_reducible] Rep.ihom CategoryTheory.ihom in
 /-- **Module-level (`k = ℤ`) evaluation formula for the concrete first-slot pairing** `φ'`
 (`tate-nakayama-1-1-1-1-1-2-3-3-1`; blueprint.tex `tn:duality-QZ`, "Case i = 0", ~L3494–3533).
 Composing the concrete first-slot pairing `φ' = evalPairingShiftDown A` with the kernel

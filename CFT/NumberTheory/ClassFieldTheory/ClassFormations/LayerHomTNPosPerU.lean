@@ -459,7 +459,7 @@ theorem homSidePosLayerASideEquiv_naturality (hA : IsDiscrete A) (i : ℤ) (hi :
 -- `respectTransparency.types`: `(tateProfiniteDiagram …).obj U ≡
 -- (tateCohomologyFunctor …).obj (Rep.quotientToInvariants …)` carrier seam.
 omit [Module.Free ℤ A] in
-set_option backward.isDefEq.respectTransparency.types false in
+attribute [local implicit_reducible] FiniteGrp.of in
 /-- **Honest-functor form** of `homSidePosLayerASideEquiv_naturality`: the target
 deflation-dual is stated as `(aSidePosLayerDualFunctor A (2-i) _).map f` applied,
 matching the A-side layer-dual functor that appears in the assembled

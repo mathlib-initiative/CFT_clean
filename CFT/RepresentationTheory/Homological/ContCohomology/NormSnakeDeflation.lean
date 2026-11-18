@@ -51,14 +51,7 @@ open TateCohomology
 -- enumerations are supplied locally via Fintype.ofFinite (Route-P idiom).
 variable {k G : Type u} [CommRing k] [Group G] [Finite G]
 
--- `Fintype` out of `[Finite]`: the source carried a file-level
--- `attribute [local instance] Fintype.ofFinite`, which the port standard (rule 1) forbids.
--- A named `local instance` is `instanceReducible`, so it unfolds at `.implicit` transparency and
--- the statements below stay defeq-interchangeable with the `Fintype.ofFinite _` spelling used by
--- the neighbouring modules (same idiom as `CFT/ProfiniteCohomology/TateNormSnakeMorphism.lean`).
-noncomputable local instance instFintypeOfFiniteNormSnakeDefl (α : Type*) [Finite α] :
-    Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 section NormSnakeDeflation
 
@@ -181,7 +174,7 @@ noncomputable def normSnakeHom :
   f₃ := cokernel.map (normVert T)
           (normVert (T.map (Rep.quotientToInvariantsFunctor (k := k) P)))
           (coinvDeflHom hT P hT') (invDeflHom hT P hT')
-          (coinvDeflHom_comp_normVert hT P hT').symm
+          (coinvDeflHom_comp_normVert hT P hT')
   comm₀₁ := by
     dsimp only [normSnakeInput]
     exact (kernel.lift_ι _ _ _)
@@ -229,7 +222,7 @@ theorem normSESδ_deflation_naturality :
         (normCoinvariantsToInvariants.{u, u} (Rep.quotientToInvariants T.X₁ P))
         (h0CoeffNorm T.X₁ P)
         (ModuleCat.ofHom (invariantsInclToFixed T.X₁ P))
-        (normCoinvariantsToInvariants_comp_invariantsInclToFixed T.X₁ P)
+        (normCoinvariantsToInvariants_comp_invariantsInclToFixed T.X₁ P).symm
       = kernel.map (normCoinvariantsToInvariants.{u, u} T.X₃)
           (normCoinvariantsToInvariants.{u, u} (Rep.quotientToInvariants T.X₃ P))
           (h0CoeffNorm T.X₃ P)
@@ -244,7 +237,7 @@ theorem normSESδ_deflation_naturality :
         (normCoinvariantsToInvariants.{u, u}
           (T.map (Rep.quotientToInvariantsFunctor (k := k) P)).X₁)
         (h0CoeffNorm T.X₁ P) (ModuleCat.ofHom (invariantsInclToFixed T.X₁ P))
-        (normCoinvariantsToInvariants_comp_invariantsInclToFixed T.X₁ P)
+        (normCoinvariantsToInvariants_comp_invariantsInclToFixed T.X₁ P).symm
       = kernel.map (normCoinvariantsToInvariants.{u, u} T.X₃)
           (normCoinvariantsToInvariants.{u, u}
             (T.map (Rep.quotientToInvariantsFunctor (k := k) P)).X₃)
@@ -256,7 +249,7 @@ theorem normSESδ_deflation_naturality :
       (f := normVert T)
       (normVert (T.map (Rep.quotientToInvariantsFunctor (k := k) P)))
       (coinvDeflHom hT P hT') (invDeflHom hT P hT')
-      (coinvDeflHom_comp_normVert hT P hT').symm
+      (coinvDeflHom_comp_normVert hT P hT')
   have hker := kernel_map_comp_preserves_kernel_iso_inv (G := ShortComplex.π₃)
       (f := normVert T)
       (normVert (T.map (Rep.quotientToInvariantsFunctor (k := k) P)))
@@ -270,7 +263,7 @@ theorem normSESδ_deflation_naturality :
             (normCoinvariantsToInvariants.{u, u}
               (T.map (Rep.quotientToInvariantsFunctor (k := k) P)).X₁) (h0CoeffNorm T.X₁ P)
             (ModuleCat.ofHom (invariantsInclToFixed T.X₁ P))
-            (normCoinvariantsToInvariants_comp_invariantsInclToFixed T.X₁ P) := hcok.symm
+            (normCoinvariantsToInvariants_comp_invariantsInclToFixed T.X₁ P).symm := hcok.symm
   have e_ker : kernel.map (normCoinvariantsToInvariants.{u, u} T.X₃)
           (normCoinvariantsToInvariants.{u, u}
             (T.map (Rep.quotientToInvariantsFunctor (k := k) P)).X₃) (h0CoeffNorm T.X₃ P)

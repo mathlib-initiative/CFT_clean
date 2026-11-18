@@ -67,13 +67,7 @@ open TateCohomology TateCohomology ClassFieldTheory ContinuousCohomology
 
 namespace ClassFieldTheory
 
--- `Fintype` out of `[Finite]` (`tateCohomology`): `port-source` carried a file-level
--- `attribute [local instance] Fintype.ofFinite`, which the port standard (rule 1) forbids. A
--- named `local instance` is `instanceReducible`, so the statements stay defeq-interchangeable
--- with the `Fintype.ofFinite _` spelling of the neighbouring modules.
-noncomputable local instance instFintypeOfFiniteFiniteNakayamaTatePontryaginNat
-    (α : Type*) [Finite α] : Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 universe u
 
@@ -256,9 +250,6 @@ noncomputable def finiteHeartADeflation (π : Γ' →* Γ) (hπ : Function.Surje
   ContinuousCohomology.deflation (Rep.res π A) π.ker (2 - i) (by omega) ≫
     (TateCohomology.tateCohomologyIsoOfCompatiblePair (kerQuotEquiv π hπ)
       (resFixedTrivIso π (kerQuotEquiv π hπ)
-        -- BUMP (A.1): `Equiv.coe_fn_mk` no longer fires on the `quotientKerEquivOfRightInverse`
-        -- structure literal; the equation `kerQuotEquiv π hπ [x] = π x` is `rfl`
-        -- (`QuotientGroup.kerLift_mk` is `rfl`).
         (fun x => QuotientGroup.kerLift_mk π x) A) (2 - i)).inv
 
 /-- **The A-side deflation bundled as a `ContinuousMonoidHom`** on the
@@ -580,8 +571,6 @@ omit [Finite Γ'] [Finite Γ] [DecidableEq Γ'] [DecidableEq Γ] in
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — first isomorphism theorem compatibility
 lemma kerQuotEquiv_mk (π : Γ' →* Γ) (hπ : Function.Surjective π) (x : Γ') :
     kerQuotEquiv π hπ (QuotientGroup.mk x) = π x :=
-  -- BUMP (A.1): `Equiv.coe_fn_mk` no longer fires on the `quotientKerEquivOfRightInverse`
-  -- structure literal; the statement is `rfl` (`QuotientGroup.kerLift_mk` is `rfl`).
   QuotientGroup.kerLift_mk π x
 
 omit [Finite Γ'] [Finite Γ] [DecidableEq Γ'] [DecidableEq Γ] in

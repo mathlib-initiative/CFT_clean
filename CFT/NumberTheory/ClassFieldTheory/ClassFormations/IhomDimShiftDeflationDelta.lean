@@ -87,14 +87,7 @@ namespace ClassFieldTheory
 
 universe u
 
--- Route P (p15-finite-refactor-8-1): Fintype hypothesis binders generalized to
--- [Finite _]; enumerations needed by definition bodies / Mathlib APIs are supplied
--- locally via `Fintype.ofFinite`. A named `local instance` is `instanceReducible`, so it unfolds
--- at `.implicit` transparency and the statements below stay defeq-interchangeable with the
--- `Fintype.ofFinite _` spelling used by the neighbouring modules.
-noncomputable local instance instFintypeOfFiniteIhomDimShiftDeflationDelta (α : Type*)
-    [Finite α] : Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 section IhomDimShiftSES
 
@@ -198,10 +191,6 @@ theorem genuineDeflation_tateδ_naturality {N : Subgroup Γ'} [N.Normal] [Finite
       = ContinuousCohomology.deflation S.X₃ N m (by omega) ≫ TateCohomology.δ hSfix m :=
   ContinuousCohomology.tateδ_comp_deflation hS N hSfix m hm
 
--- Declared upstream seam: `tateδ hSfix` lives on `(S.map (quotientToInvariantsFunctor N)).Xᵢ`, the
--- compatible-pair isos on `Sᵢ.quotientToInvariants N`; matching them unfolds Mathlib's
--- `Rep.quotientToInvariantsFunctor` (dashboard/annotations.json).
-set_option backward.isDefEq.respectTransparency false in
 /-- **Transported genuine-deflation ↔ `tateδ` commutation (deliverable (2)).**  The
 genuine analogue of `deflationTransport_tateδ_naturality`
 (`CFT/ClassFormations/FiniteHeartADeflationDelta.lean`), keeping the coefficient

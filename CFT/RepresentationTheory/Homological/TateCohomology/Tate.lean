@@ -79,14 +79,7 @@ universe u
 
 variable {k G : Type u} [CommRing k] [Group G] [Finite G]
 
--- `Fintype` out of `[Finite]`: this module carried a file-level
--- `attribute [local instance] Fintype.ofFinite`, which the port standard (rule 1) forbids.
--- A named `local instance` is `instanceReducible`, so it unfolds at `.implicit` transparency and
--- every statement below stays defeq-interchangeable with the `Fintype.ofFinite _` spelling used
--- by the neighbouring modules (same pattern as
--- `CFT/ProfiniteCohomology/TateShapiroNegDeltaRHS.lean`).
-noncomputable local instance instFintypeOfFiniteLocal_RepresentationTheory_Homological_TateCohomology_Tate (α : Type*) [Finite α] : Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 /-- `tateCohomology A n` is by definition the `n`-th homology of
 the complete standard resolution `tateComplex A`. -/
@@ -291,9 +284,6 @@ noncomputable def tateKer0Iso :
 attribute [implicit_reducible] tateKer0Iso
 
 
-attribute [local implicit_reducible]
-    CochainComplex.ConnectData.cochainComplex
-    CochainComplex.ConnectData.X in
 lemma tateKer0Iso_hom_subtype :
     (tateKer0Iso A).hom ≫ ModuleCat.ofHom A.ρ.invariants.subtype =
       kernel.ι (tateSC0 A).g ≫ (cochainsIso₀ A).hom := by
@@ -342,13 +332,6 @@ lemma tateAlpha0_norm_subtype :
       (chainsIso₀ A).hom ≫ ModuleCat.ofHom (Representation.norm A.ρ) := by
   rw [tateAlpha0, Category.assoc, normMk_subtype]
 
--- `[local implicit_reducible]` seam, replacing a `respectTransparency false` flag (§G5, honest):
--- the `tateSC0.X₁ ≡ (inhomogeneousChains).X 0` defeq crosses `shortComplexFunctor'` (now
--- `implicit_reducible` globally upstream as of the master bump — no local set needed) + the
--- `ConnectData` dispatch (propose upstream).  Floor: reducible + local implicit seam (gate-verified).
-attribute [local implicit_reducible]
-    CochainComplex.ConnectData.cochainComplex
-    CochainComplex.ConnectData.X in
 lemma tateW0 :
     kernel.lift (tateSC0 A).g (tateSC0 A).f (tateSC0 A).zero ≫ (tateKer0Iso A).hom =
       (Iso.refl _).hom ≫ (tateAlpha0 A ≫ normCoinvariantsToInvariants A) := by
@@ -366,8 +349,8 @@ abstract norm `tateH0Norm : H₀ → H⁰`, since the latter differs from the fo
 the isomorphisms `H₀ ≅ A_G` and `H⁰ ≅ Aᴳ`. -/
 noncomputable def cokernelTateToNorm0 :
     cokernel (tateH0Norm A) ≅ cokernel (normCoinvariantsToInvariants A) :=
-  cokernelEpiComp (groupHomology.H0Iso A).hom
-      (normCoinvariantsToInvariants A ≫ (groupCohomology.H0Iso A).inv) ≪≫
+  cokernelEpiComp (normCoinvariantsToInvariants A ≫ (groupCohomology.H0Iso A).inv)
+      (groupHomology.H0Iso A).hom ≪≫
     (cokernel.mapIso _ (normCoinvariantsToInvariants A) (Iso.refl _)
       (groupCohomology.H0Iso A)
       (by rw [Category.assoc, Iso.inv_hom_id, Category.comp_id, Iso.refl_hom,
@@ -424,9 +407,6 @@ private lemma piD10_coinv :
   rw [← Category.assoc, ModuleCat.cokernel_π_cokernelIsoRangeQuotient_hom,
     rangeMkQ_quotEquiv]
 
-attribute [local implicit_reducible]
-    CochainComplex.ConnectData.cochainComplex
-    CochainComplex.ConnectData.X in
 private lemma tateCoker0Iso_pi :
     cokernel.π (tateSC1 A).f ≫ (tateCoker0Iso A).hom =
       (chainsIso₀ A).hom ≫ (Rep.coinvariantsMk k G).app A := by
@@ -457,7 +437,6 @@ lemma tateDescEq :
   rw [reassoc_of% tateCoker0Iso_pi]
   dsimp only [tateSC1, HomologicalComplex.sc', HomologicalComplex.shortComplexFunctor', tateComplex,
     CochainComplex.ConnectData.cochainComplex, CochainComplex.ConnectData.X_negOne]
-  rw [Category.assoc]
   exact (coinvNormSubtypeCochains A).symm
 
 /-- Dual to `cokernelTateToNorm0`: the kernel of the abstract norm agrees with the
@@ -471,9 +450,6 @@ noncomputable def kernelTateToNorm1 :
 attribute [implicit_reducible] kernelTateToNorm1
 
 
-attribute [local implicit_reducible]
-    CochainComplex.ConnectData.cochainComplex
-    CochainComplex.ConnectData.X in
 -- blueprint.tex foundations:tate-def (Def. 1.11): naturality of the `tateKer0Iso` bridge iso.
 /-- **Naturality of `tateKer0Iso`.** The bridge iso `ker d₀₁ ≅ Aᴳ` is natural in
 `A`: for `φ : A ⟶ B` the square with the induced `kernel.map` (along the Tate chain
@@ -500,13 +476,13 @@ lemma tateKer0Iso_naturality {A B : Rep k G} (φ : A ⟶ B) :
     rw [hinv, ← Category.assoc, tateKer0Iso_hom_subtype]
     -- erw: `rw` fails on the `≫` object `(tateSC0 A).X₂` vs `(inhomogeneousCochains A).X 0`
     -- (`ConnectData.X`)
-    erw [Category.assoc]
+    rw [Category.assoc]
   rw [← cancel_mono (ModuleCat.ofHom B.ρ.invariants.subtype),
     Category.assoc, tateKer0Iso_hom_subtype, ← Category.assoc, kernel.lift_ι,
     Category.assoc]
   -- erw: `rw [hstep]` fails: `kernel.lift_ι` leaves the `≫` objects at `(tateSC0 _).X₂`,
   -- `hstep` is typed at `(tateComplex _).X 0` (`shortComplexFunctor'`, `ConnectData.X`)
-  erw [hstep]
+  rw [hstep]
   exact hrhs.symm
 
 -- blueprint.tex foundations:tate-def (Def. 1.11): naturality of the `tateAlpha0` bridge epi.
@@ -569,12 +545,6 @@ lemma tateAlpha0Norm_naturality {A B : Rep k G} (φ : A ⟶ B) :
 
 -- blueprint.tex foundations:tate-def (Def. 1.11): naturality of the SC0 `cokernel.mapIso`
 -- factor (factor 3) of `tateCohomologyIsoNormQuotient`.
--- Same `[local implicit_reducible]` seam as `tateW0` (§G5): the SC0 defeq crosses
--- `shortComplexFunctor'` (now `implicit_reducible` globally upstream — no local set needed) +
--- `ConnectData` dispatch. Floor: reducible + seam.
-attribute [local implicit_reducible]
-    CochainComplex.ConnectData.cochainComplex
-    CochainComplex.ConnectData.X in
 /-- **Naturality of the `cokernel.mapIso` factor.** The iso
 `cokernel (kernel.lift (tateSC0).g (tateSC0).f _) ≅ cokernel (tateAlpha0 ≫ N)`
 built from `tateKer0Iso`/`tateW0` intertwines the `cokernel.map` induced by the
@@ -588,7 +558,7 @@ lemma cokernelMapIso_tateSC0_naturality {A B : Rep k G} (φ : A ⟶ B) :
         (tateSC0Map φ).τ₁
         (kernel.map (tateSC0 A).g (tateSC0 B).g ((tateComplex.map φ).f 0)
           ((tateComplex.map φ).f 1) (((tateComplex.map φ).comm 0 1).symm))
-        (kernelLift_tateSC0_naturality φ)
+        (kernelLift_tateSC0_naturality φ).symm
       ≫ (cokernel.mapIso _ (tateAlpha0 B ≫ normCoinvariantsToInvariants B) (Iso.refl _)
           (tateKer0Iso B) (tateW0 B)).hom
     = (cokernel.mapIso _ (tateAlpha0 A ≫ normCoinvariantsToInvariants A) (Iso.refl _)
@@ -597,7 +567,7 @@ lemma cokernelMapIso_tateSC0_naturality {A B : Rep k G} (φ : A ⟶ B) :
           (tateAlpha0 B ≫ normCoinvariantsToInvariants B)
           ((chainsMap (MonoidHom.id G) φ).f 0)
           ((Rep.invariantsFunctor k G).map φ)
-          (tateAlpha0Norm_naturality φ) := by
+          (tateAlpha0Norm_naturality φ).symm := by
   refine (cancel_epi (cokernel.π
     (kernel.lift (tateSC0 A).g (tateSC0 A).f (tateSC0 A).zero))).1 ?_
   simp only [cokernel.mapIso_hom, Category.assoc, cokernel.π_desc, cokernel.π_desc_assoc,
@@ -616,13 +586,13 @@ lemma cokernelEpiComp_tateAlpha0_naturality {A B : Rep k G} (φ : A ⟶ B) :
         (tateAlpha0 B ≫ normCoinvariantsToInvariants B)
         ((chainsMap (MonoidHom.id G) φ).f 0)
         ((Rep.invariantsFunctor k G).map φ)
-        (tateAlpha0Norm_naturality φ)
-      ≫ (cokernelEpiComp (tateAlpha0 B) (normCoinvariantsToInvariants B)).hom
-    = (cokernelEpiComp (tateAlpha0 A) (normCoinvariantsToInvariants A)).hom
+        (tateAlpha0Norm_naturality φ).symm
+      ≫ (cokernelEpiComp (normCoinvariantsToInvariants B) (tateAlpha0 B)).hom
+    = (cokernelEpiComp (normCoinvariantsToInvariants A) (tateAlpha0 A)).hom
       ≫ cokernel.map (normCoinvariantsToInvariants A) (normCoinvariantsToInvariants B)
           ((Rep.coinvariantsFunctor k G).map φ)
           ((Rep.invariantsFunctor k G).map φ)
-          (normCoinvariantsToInvariants_naturality φ).symm := by
+          (normCoinvariantsToInvariants_naturality φ) := by
   refine (cancel_epi (cokernel.π
     (tateAlpha0 A ≫ normCoinvariantsToInvariants A))).1 ?_
   simp only [cokernelEpiComp_hom, Category.assoc, cokernel.π_desc, cokernel.π_desc_assoc]
@@ -661,12 +631,12 @@ lemma homologyMap_comp_homologyIsoCokernelLift_hom
     ShortComplex.homologyMap ψ ≫ S'.homologyIsoCokernelLift.hom
       = S.homologyIsoCokernelLift.hom ≫
         cokernel.map (kernel.lift S.g S.f S.zero) (kernel.lift S'.g S'.f S'.zero)
-          ψ.τ₁ (kernel.map S.g S'.g ψ.τ₂ ψ.τ₃ ψ.comm₂₃.symm) hcomm := by
+          ψ.τ₁ (kernel.map S.g S'.g ψ.τ₂ ψ.τ₃ ψ.comm₂₃.symm) hcomm.symm := by
   let γ : ShortComplex.LeftHomologyMapData ψ
       (ShortComplex.LeftHomologyData.ofHasKernelOfHasCokernel S)
       (ShortComplex.LeftHomologyData.ofHasKernelOfHasCokernel S') :=
     { φK := kernel.map S.g S'.g ψ.τ₂ ψ.τ₃ ψ.comm₂₃.symm
-      φH := cokernel.map _ _ ψ.τ₁ _ hcomm
+      φH := cokernel.map _ _ ψ.τ₁ _ hcomm.symm
       commi := kernel.lift_ι _ _ _
       commf' := hcomm
       commπ := cokernel.π_desc _ _ _ }
@@ -707,7 +677,7 @@ lemma tateFrontFactors_naturality {A B : Rep k G} (φ : A ⟶ B)
                 (tateComplex.map φ)).τ₃
               ((HomologicalComplex.shortComplexFunctor' (ModuleCat k) _ (-1) 0 1).map
                 (tateComplex.map φ)).comm₂₃.symm)
-            hcomm := by
+            hcomm.symm := by
   rw [reassoc_of%
     (homologyMap_comp_homologyIsoSc'_hom (tateComplex.map φ) (-1) 0 1 (by simp) (by simp)),
     homologyMap_comp_homologyIsoCokernelLift_hom
@@ -741,12 +711,12 @@ induced by the concrete norm naturality square
 lemma cokernelTateToNorm0_naturality {A B : Rep k G} (φ : A ⟶ B) :
     cokernel.map (tateH0Norm A) (tateH0Norm B)
         (groupHomology.map (MonoidHom.id G) φ 0)
-        (groupCohomology.map (MonoidHom.id G) φ 0) (tateH0Norm_naturality φ).symm
+        (groupCohomology.map (MonoidHom.id G) φ 0) (tateH0Norm_naturality φ)
       ≫ (cokernelTateToNorm0 B).hom
     = (cokernelTateToNorm0 A).hom ≫
       cokernel.map (normCoinvariantsToInvariants A) (normCoinvariantsToInvariants B)
         ((Rep.coinvariantsFunctor k G).map φ) ((Rep.invariantsFunctor k G).map φ)
-        (normCoinvariantsToInvariants_naturality φ).symm := by
+        (normCoinvariantsToInvariants_naturality φ) := by
   refine (cancel_epi (cokernel.π (tateH0Norm A))).1 ?_
   simp only [cokernel.π_desc, cokernel.π_desc_assoc, π_comp_cokernelTateToNorm0_hom,
     π_comp_cokernelTateToNorm0_hom_assoc,
@@ -762,7 +732,7 @@ noncomputable def tateCohomologyIsoNormQuotient (A : Rep k G) :
     (tateSC0 A).homologyIsoCokernelLift ≪≫
     cokernel.mapIso _ (tateAlpha0 A ≫ normCoinvariantsToInvariants A) (Iso.refl _)
       (tateKer0Iso A) (tateW0 A) ≪≫
-    cokernelEpiComp (tateAlpha0 A) (normCoinvariantsToInvariants A) ≪≫
+    cokernelEpiComp (normCoinvariantsToInvariants A) (tateAlpha0 A) ≪≫
     (cokernelTateToNorm0 A).symm
 
 attribute [implicit_reducible] tateCohomologyIsoNormQuotient
@@ -864,7 +834,6 @@ noncomputable def tateNegOneToH0 (A : Rep k G) :
 attribute [implicit_reducible] tateNegOneToH0
 
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Generic homological fact: the composite
 `homology → kernel(cokernel.desc S.f S.g S.zero) → cokernel S.f`, precomposed with
 the homology projection `homologyπ`, is the tautological cycle-to-cokernel map
@@ -898,11 +867,10 @@ abstract cycle. -/
 private lemma moduleCatHomologyIso_inv_mk (S : ShortComplex (ModuleCat k)) [S.HasHomology]
     (x : LinearMap.ker S.g.hom) :
     S.moduleCatHomologyIso.inv.hom (Submodule.Quotient.mk x)
-      = S.homologyπ.hom (S.moduleCatCyclesIso.inv.hom x) := by
-  rw [ShortComplex.moduleCatCyclesIso_inv_π_apply]
-  rfl
+      = S.homologyπ.hom (S.moduleCatCyclesIso.inv.hom x) :=
+  (ShortComplex.moduleCatCyclesIso_inv_π_apply S x).symm
 
-set_option backward.isDefEq.respectTransparency false in
+attribute [local implicit_reducible] tateComplexFunctor tateCohomologyFunctor in
 -- blueprint.tex foundations:tate-def (Def. 1.11): the degree-(-1) tying map factored.
 /-- **`tateNegOneToH0` factored through the front homology identifications.** Peels
 `tateCohomologyNegOneIso` down to the leading `homologyIsoSc'`,
@@ -948,9 +916,8 @@ private lemma tateNegOneToH0_eq (A : Rep k G) :
   rw [hk5, reassoc_of% hk4]
   -- erw: `rw` fails on the implicit kernel object `(tateSC1 A).X₃` vs
   -- `(inhomogeneousCochains A).X 0` (`ConnectData.X`); plain `rw [kernelIsIsoComp_hom, …]` too
-  erw [reassoc_of% hk3, reassoc_of% hk2]
+  rw [reassoc_of% hk3, reassoc_of% hk2]
 
-set_option backward.isDefEq.respectTransparency false in
 -- blueprint.tex foundations:tate-def (Def. 1.11): value of the tying map on the
 -- `Ĥ⁻¹`-class of a norm-kernel cycle.
 /-- **`tateNegOneToH0` on a norm-kernel cycle class.** For `a : A.V` with
@@ -1007,10 +974,11 @@ lemma tateNegOneToH0_moduleCatHomologyClass (A : Rep k G) (a : A.V)
       = (Rep.coinvariantsMk k G).app A := by
     -- erw: `rw` fails on the source object `(tateSC1 A).X₂` vs `(inhomogeneousChains A).X 0`
     -- (`ConnectData.X`)
-    erw [tateCoker0Iso_pi]
+    rw [tateCoker0Iso_pi]
     rw [Iso.inv_hom_id_assoc]
   -- Rewrite the input class, apply `happ`, reduce the cycle, and evaluate (up to defeq).
-  rw [moduleCatHomologyIso_inv_mk, happ, ShortComplex.moduleCatCyclesIso_inv_iCycles_apply]
+  rw [moduleCatHomologyIso_inv_mk, happ]
+  rw [ShortComplex.moduleCatCyclesIso_inv_iCycles_apply]
   exact congrArg (groupHomology.H0Iso A).inv.hom (congrArg (fun m => m.hom a) hval0)
 
 /-- **Naturality of `ShortComplex.homologyIsoKernelDesc` in the short complex.** The
@@ -1022,26 +990,23 @@ lemma homologyMap_comp_homologyIsoKernelDesc_hom
     {C : Type*} [Category C] [Abelian C] {S S' : ShortComplex C}
     (ψ : S ⟶ S')
     (hcomm : cokernel.desc S.f S.g S.zero ≫ ψ.τ₃
-        = cokernel.map S.f S'.f ψ.τ₁ ψ.τ₂ ψ.comm₁₂.symm ≫ cokernel.desc S'.f S'.g S'.zero) :
+        = cokernel.map S.f S'.f ψ.τ₁ ψ.τ₂ ψ.comm₁₂ ≫ cokernel.desc S'.f S'.g S'.zero) :
     ShortComplex.homologyMap ψ ≫ S'.homologyIsoKernelDesc.hom
       = S.homologyIsoKernelDesc.hom ≫
         kernel.map (cokernel.desc S.f S.g S.zero) (cokernel.desc S'.f S'.g S'.zero)
-          (cokernel.map S.f S'.f ψ.τ₁ ψ.τ₂ ψ.comm₁₂.symm) ψ.τ₃ hcomm := by
+          (cokernel.map S.f S'.f ψ.τ₁ ψ.τ₂ ψ.comm₁₂) ψ.τ₃ hcomm := by
   let γ : ShortComplex.RightHomologyMapData ψ
       (ShortComplex.RightHomologyData.ofHasCokernelOfHasKernel S)
       (ShortComplex.RightHomologyData.ofHasCokernelOfHasKernel S') :=
-    { φQ := cokernel.map S.f S'.f ψ.τ₁ ψ.τ₂ ψ.comm₁₂.symm
+    { φQ := cokernel.map S.f S'.f ψ.τ₁ ψ.τ₂ ψ.comm₁₂
       φH := kernel.map (cokernel.desc S.f S.g S.zero) (cokernel.desc S'.f S'.g S'.zero)
-              (cokernel.map S.f S'.f ψ.τ₁ ψ.τ₂ ψ.comm₁₂.symm) ψ.τ₃ hcomm
+              (cokernel.map S.f S'.f ψ.τ₁ ψ.τ₂ ψ.comm₁₂) ψ.τ₃ hcomm
       commp := cokernel.π_desc _ _ _
       commg' := hcomm.symm
       commι := kernel.lift_ι _ _ _ }
   -- `homologyIsoKernelDesc = (ofHasCokernelOfHasKernel _).homologyIso` (defeq).
   exact γ.homologyMap_comm
 
-attribute [local implicit_reducible]
-    CochainComplex.ConnectData.cochainComplex
-    CochainComplex.ConnectData.X in
 -- blueprint.tex foundations:tate-def (Def. 1.11): naturality of the `tateCoker0Iso` bridge iso.
 /-- **Naturality of `tateCoker0Iso`.** The bridge iso `coker d₁₀ ≅ A_G` is natural
 in `A`: for `φ : A ⟶ B` the square with the `cokernel.map` induced by the
@@ -1060,7 +1025,7 @@ lemma tateCoker0Iso_naturality {A B : Rep k G} (φ : A ⟶ B) :
         ((HomologicalComplex.shortComplexFunctor' (ModuleCat k) (ComplexShape.up ℤ) (-2) (-1) 0).map
           (tateComplex.map φ)).τ₂
         ((HomologicalComplex.shortComplexFunctor' (ModuleCat k) (ComplexShape.up ℤ) (-2) (-1) 0).map
-          (tateComplex.map φ)).comm₁₂.symm
+          (tateComplex.map φ)).comm₁₂
       ≫ (tateCoker0Iso B).hom
     = (tateCoker0Iso A).hom ≫ (Rep.coinvariantsFunctor k G).map φ := by
   refine (cancel_epi (cokernel.π (tateSC1 A).f)).1 ?_
@@ -1072,7 +1037,7 @@ lemma tateCoker0Iso_naturality {A B : Rep k G} (φ : A ⟶ B) :
   rw [show φ.toModuleCatHom = (forget₂ (Rep k G) (ModuleCat k)).map φ from rfl,
     (Rep.coinvariantsMk k G).naturality φ]
 
-set_option backward.isDefEq.respectTransparency false in
+attribute [local implicit_reducible] tateCohomologyFunctor tateComplexFunctor in
 -- blueprint.tex foundations:tate-def (Def. 1.11): naturality of the degree-(-1) tying map.
 /-- **Naturality of `tateNegOneToH0`.** For `φ : A ⟶ B` in `Rep k G`, the
 degree-`(-1)` tying map `Ĥ⁻¹(G,A) → H₀(G,A)` intertwines
@@ -1099,7 +1064,7 @@ lemma tateNegOneToH0_naturality {A B : Rep k G} (φ : A ⟶ B) :
           ((HomologicalComplex.shortComplexFunctor' (ModuleCat k) (ComplexShape.up ℤ)
             (-2) (-1) 0).map (tateComplex.map φ)).τ₂
           ((HomologicalComplex.shortComplexFunctor' (ModuleCat k) (ComplexShape.up ℤ)
-            (-2) (-1) 0).map (tateComplex.map φ)).comm₁₂.symm
+            (-2) (-1) 0).map (tateComplex.map φ)).comm₁₂
         ≫ cokernel.desc (tateSC1 B).f (tateSC1 B).g (tateSC1 B).zero := by
     refine (cancel_epi (cokernel.π (tateSC1 A).f)).1 ?_
     rw [← Category.assoc, cokernel.π_desc, ← Category.assoc, cokernel.π_desc, Category.assoc,
@@ -1134,7 +1099,7 @@ private lemma homologyπ_homologyIsoCokernelLift_hom {C : Type*} [Category C]
           ≫ cokernel.π (kernel.lift S.g S.f S.zero) := by
   exact (ShortComplex.LeftHomologyData.ofHasKernelOfHasCokernel S).homologyπ_comp_homologyIso_hom
 
-set_option backward.isDefEq.respectTransparency false in
+attribute [local implicit_reducible] tateComplexFunctor tateCohomologyFunctor in
 -- blueprint.tex foundations:tate-def (Def. 1.11): value of the degree-0
 -- identification on the class of an explicit invariant cocycle.
 -- Consumed by finrec-3-2-1-3-1-1-2-1-2-3 (target-side column value lemma).
@@ -1172,17 +1137,16 @@ lemma tateCohomologyIsoNormQuotient_hom_liftCycles {A' : ModuleCat k} (A : Rep k
     simp only [Category.assoc]
     -- erw: `rw` fails on the `≫` objects `(tateSC0 A).X₂` vs `(tateComplex A).X 0` vs
     -- `(inhomogeneousCochains A).X 0` (`shortComplexFunctor'`, `ConnectData.X`)
-    erw [tateKer0Iso_hom_subtype]
+    rw [tateKer0Iso_hom_subtype]
     rw [← ShortComplex.LeftHomologyData.ofHasKernelOfHasCokernel_i (tateSC0 A)]
     -- erw: `rw` fails on the `≫` objects `(tateSC0 A).X₂` vs `(tateComplex A).X 0`
     -- (`shortComplexFunctor'`, `ConnectData.X`)
-    erw [ShortComplex.LeftHomologyData.cyclesIso_hom_comp_i_assoc,
-      HomologicalComplex.cyclesIsoSc'_hom_iCycles_assoc,
-      HomologicalComplex.liftCycles_i_assoc]
+    rw [ShortComplex.LeftHomologyData.cyclesIso_hom_comp_i_assoc,
+      HomologicalComplex.cyclesIsoSc'_hom_iCycles_assoc, HomologicalComplex.liftCycles_i_assoc]
     rw [hx]
     -- erw: after `rw [hx]` the `≫` objects mix `(tateComplex A).X 0` and
     -- `(inhomogeneousCochains A).X 0` (`ConnectData.X`); `rw` does not match
-    erw [Category.assoc, Category.assoc, Iso.inv_hom_id, Category.comp_id]
+    rw [Category.assoc, Category.assoc, Iso.inv_hom_id, Category.comp_id]
   -- The cokernel-side collapse `cokernel.π(N_G) ≫ cokernelTateToNorm0⁻¹`.
   have hπinv : cokernel.π (normCoinvariantsToInvariants A) ≫ (cokernelTateToNorm0 A).inv
       = (groupCohomology.H0Iso A).inv ≫ cokernel.π (tateH0Norm A) := by
@@ -1193,7 +1157,7 @@ lemma tateCohomologyIsoNormQuotient_hom_liftCycles {A' : ModuleCat k} (A : Rep k
         ≫ (cokernel.mapIso (kernel.lift (tateSC0 A).g (tateSC0 A).f (tateSC0 A).zero)
               (tateAlpha0 A ≫ normCoinvariantsToInvariants A) (Iso.refl _) (tateKer0Iso A)
               (tateW0 A)).hom
-        ≫ (cokernelEpiComp (tateAlpha0 A) (normCoinvariantsToInvariants A)).hom
+        ≫ (cokernelEpiComp (normCoinvariantsToInvariants A) (tateAlpha0 A)).hom
       = (tateKer0Iso A).hom ≫ cokernel.π (normCoinvariantsToInvariants A) := by
     rw [Limits.cokernel.mapIso_hom, Limits.cokernel.π_desc_assoc, Limits.cokernelEpiComp_hom,
       Category.assoc, Limits.cokernel.π_desc]
@@ -1202,9 +1166,9 @@ lemma tateCohomologyIsoNormQuotient_hom_liftCycles {A' : ModuleCat k} (A : Rep k
   simp only [Iso.trans_hom, Iso.symm_hom]
   -- erw: `rw` fails on the `≫` objects `(tateSC0 A).Xᵢ` vs `(tateComplex A).X i`
   -- (`shortComplexFunctor'`, `ConnectData.X`)
-  erw [HomologicalComplex.π_homologyIsoSc'_hom_assoc,
-    reassoc_of% (homologyπ_homologyIsoCokernelLift_hom (tateSC0 A)),
-    reassoc_of% hME, reassoc_of% key, hπinv]
+  rw [HomologicalComplex.π_homologyIsoSc'_hom_assoc,
+    reassoc_of% (homologyπ_homologyIsoCokernelLift_hom (tateSC0 A)), reassoc_of% hME,
+    reassoc_of% key, hπinv]
 
 /-- The map `H⁰(G, A) → Ĥ⁰(G, A)` of the tying exact sequence: the cokernel
 projection followed by the inverse of the degree-0 identification. -/
@@ -1217,7 +1181,7 @@ attribute [implicit_reducible] tateH0ToTateZero
 
 -- blueprint.tex foundations:tate-def (Def. 1.11): naturality of the degree-0
 -- identification `tateCohomologyIsoNormQuotient` (foundations-16-1-4-1-4).
-set_option backward.isDefEq.respectTransparency false in
+attribute [local implicit_reducible] tateComplexFunctor tateCohomologyFunctor in
 /-- **Naturality of `tateCohomologyIsoNormQuotient` (hom direction).** For
 `φ : A ⟶ B`, the degree-0 identification `Ĥ⁰(G,A) ≅ Aᴳ / N_G A` intertwines
 `homologyMap (tateComplex.map φ) 0` with the `cokernel.map` induced by the
@@ -1231,7 +1195,7 @@ lemma tateCohomologyIsoNormQuotient_hom_naturality {A B : Rep k G} (φ : A ⟶ B
       = (tateCohomologyIsoNormQuotient A).hom
         ≫ cokernel.map (tateH0Norm A) (tateH0Norm B)
             (groupHomology.map (MonoidHom.id G) φ 0)
-            (groupCohomology.map (MonoidHom.id G) φ 0) (tateH0Norm_naturality φ).symm := by
+            (groupCohomology.map (MonoidHom.id G) φ 0) (tateH0Norm_naturality φ) := by
   -- The hcomm witness shared by the front-factor lemma.
   have hcomm := kernelLift_tateSC0_naturality φ
   dsimp only [tateCohomologyIsoNormQuotient]
@@ -1247,10 +1211,10 @@ lemma tateCohomologyIsoNormQuotient_hom_naturality {A B : Rep k G} (φ : A ⟶ B
   -- Final `cokernelTateToNorm0` factor, in the inverse direction.
   have htail : cokernel.map (normCoinvariantsToInvariants A) (normCoinvariantsToInvariants B)
         ((Rep.coinvariantsFunctor k G).map φ) ((Rep.invariantsFunctor k G).map φ)
-        (normCoinvariantsToInvariants_naturality φ).symm ≫ (cokernelTateToNorm0 B).inv
+        (normCoinvariantsToInvariants_naturality φ) ≫ (cokernelTateToNorm0 B).inv
       = (cokernelTateToNorm0 A).inv ≫ cokernel.map (tateH0Norm A) (tateH0Norm B)
           (groupHomology.map (MonoidHom.id G) φ 0)
-          (groupCohomology.map (MonoidHom.id G) φ 0) (tateH0Norm_naturality φ).symm := by
+          (groupCohomology.map (MonoidHom.id G) φ 0) (tateH0Norm_naturality φ) := by
     rw [Iso.comp_inv_eq, Category.assoc, cokernelTateToNorm0_naturality,
       Iso.inv_hom_id_assoc]
   rw [htail]
@@ -1260,7 +1224,7 @@ lemma tateCohomologyIsoNormQuotient_hom_naturality {A B : Rep k G} (φ : A ⟶ B
 -- `tateH0ToTateZero` (foundations-16-1-4-1-4).
 -- GENUINE-DEFAULT flag (§G5): `rw`-keying on `homologyMap (tateComplex.map φ) 0` needs default;
 -- an `implicit_reducible` seam over-unfolds `ConnectData` and breaks the rw patterns. Keep.
-set_option backward.isDefEq.respectTransparency false in
+attribute [local implicit_reducible] tateCohomologyFunctor tateComplexFunctor in
 /-- **Naturality of `tateH0ToTateZero`.** The tying-sequence surjection
 `H⁰(G,A) → Ĥ⁰(G,A)` is natural in `A`: for `φ : A ⟶ B` in `Rep k G`,
 `homologyMap (cochainsMap (.id G) φ) 0 ≫ tateH0ToTateZero B
@@ -1277,7 +1241,7 @@ theorem tateH0ToTateZero_naturality {A B : Rep k G} (φ : A ⟶ B) :
         ≫ HomologicalComplex.homologyMap (tateComplex.map φ) 0
       = cokernel.map (tateH0Norm A) (tateH0Norm B)
           (groupHomology.map (MonoidHom.id G) φ 0)
-          (groupCohomology.map (MonoidHom.id G) φ 0) (tateH0Norm_naturality φ).symm
+          (groupCohomology.map (MonoidHom.id G) φ 0) (tateH0Norm_naturality φ)
         ≫ (tateCohomologyIsoNormQuotient B).inv := by
     rw [Iso.inv_comp_eq, ← Category.assoc, Iso.eq_comp_inv,
       tateCohomologyIsoNormQuotient_hom_naturality]
@@ -1285,7 +1249,7 @@ theorem tateH0ToTateZero_naturality {A B : Rep k G} (φ : A ⟶ B) :
   -- `cokernel.π (tateH0Norm A) ≫ cokernel.map … = (H⁰ map) ≫ cokernel.π (tateH0Norm B)`.
   have hpi : cokernel.π (tateH0Norm A) ≫ cokernel.map (tateH0Norm A) (tateH0Norm B)
         (groupHomology.map (MonoidHom.id G) φ 0)
-        (groupCohomology.map (MonoidHom.id G) φ 0) (tateH0Norm_naturality φ).symm
+        (groupCohomology.map (MonoidHom.id G) φ 0) (tateH0Norm_naturality φ)
       = groupCohomology.map (MonoidHom.id G) φ 0 ≫ cokernel.π (tateH0Norm B) :=
     cokernel.π_desc _ _ _
   rw [reassoc_of% hpi]
@@ -1383,9 +1347,6 @@ noncomputable def tateCyclesIsoPosOne (A : Rep k G) :
 attribute [implicit_reducible] tateCyclesIsoPosOne
 
 
-attribute [local implicit_reducible]
-    CochainComplex.ConnectData.cochainComplex
-    CochainComplex.ConnectData.X in
 /-- Naturality of `tateCyclesIsoPosOne`: for `φ : X ⟶ Y` in `Rep k G`, the
 degree-`1` cycles iso commutes with the induced `cyclesMap`s on the cochains and
 Tate complexes. -/
@@ -1402,9 +1363,6 @@ lemma tateCyclesIsoPosOne_inv_naturality {X Y : Rep k G} (φ : X ⟶ Y) :
     HomologicalComplex.restrictionCyclesIso_hom_iCycles_assoc]
   simp
 
-attribute [local implicit_reducible]
-    CochainComplex.ConnectData.cochainComplex
-    CochainComplex.ConnectData.X in
 /-- Compatibility of `tateCyclesIsoPosOne` with the cycles inclusions: since the
 Tate complex agrees with the cochains complex in degrees `≥ 0`, the inverse cycles
 iso composed with the Tate `iCycles 1` is the cochains `iCycles 1`. -/
@@ -1465,14 +1423,14 @@ noncomputable def tateSnakeSeamOpcycles (A : Rep k G) :
 attribute [implicit_reducible] tateSnakeSeamOpcycles
 
 
-set_option backward.isDefEq.respectTransparency false in
+attribute [local implicit_reducible] tateComplexFunctor groupCohomology.cochainsFunctor in
 @[reassoc]
 lemma pOpcycles_tateSnakeSeamOpcycles (A : Rep k G) :
     ((cochainsFunctor k G).obj A).pOpcycles 0 ≫ tateSnakeSeamOpcycles A
       = ((tateComplexFunctor k G).obj A).pOpcycles 0 := by
   simp [tateSnakeSeamOpcycles]
 
-set_option backward.isDefEq.respectTransparency false in
+attribute [local implicit_reducible] tateComplexFunctor groupCohomology.cochainsFunctor in
 /-- The `comm₁₂` seam square at a single object `A`: the opcycles seam followed by
 the Tate `opcyclesToCycles 0 1` equals the cochains `opcyclesToCycles 0 1`
 followed by the cycles seam iso `(tateCyclesIsoPosOne A).inv`. Both sides classify
@@ -1651,9 +1609,6 @@ lemma homologyIsoCokernelLift_inv_comp_homologyι {C : Type*} [Category C] [Abel
   rw [cokernel.π_desc]
   exact key
 
-attribute [local implicit_reducible]
-    CochainComplex.ConnectData.cochainComplex
-    CochainComplex.ConnectData.X in
 /-- The bridge iso `tateKer0Iso` inverse composed with the categorical kernel
 inclusion unwinds to `subtype ≫ (cochainsIso₀).inv`, the transpose of
 `tateKer0Iso_hom_subtype`. -/
@@ -1876,8 +1831,8 @@ noncomputable def cokernelTateH0NormTrivialIsoZMod (G : Type) [Group G] [Finite 
   -- `cokernel N_G ≅ cokernel (n • ·)`.
   have hcok1 : cokernel (tateH0Norm A)
       ≅ cokernel (normCoinvariantsToInvariants A) :=
-    cokernelEpiComp (groupHomology.H0Iso A).hom
-        (normCoinvariantsToInvariants A ≫ (groupCohomology.H0Iso A).inv) ≪≫
+    cokernelEpiComp (normCoinvariantsToInvariants A ≫ (groupCohomology.H0Iso A).inv)
+        (groupHomology.H0Iso A).hom ≪≫
       cokernel.mapIso _ (normCoinvariantsToInvariants A) (Iso.refl _)
         (groupCohomology.H0Iso A)
         (by rw [Category.assoc, Iso.inv_hom_id, Category.comp_id, Iso.refl_hom,
@@ -2011,9 +1966,6 @@ noncomputable def tateCyclesIsoNegOne (A : Rep k G) :
 
 attribute [implicit_reducible] tateCyclesIsoNegOne
 
-attribute [local implicit_reducible]
-    CochainComplex.ConnectData.cochainComplex
-    CochainComplex.ConnectData.X in
 /-- Compatibility of `tateCyclesIsoNegOne` with the cycles inclusion: the seam iso
 followed by `kernel.ι (Rep.tateNorm A)` is the Tate `iCycles (-1)`. Analogue of
 `tateCyclesIsoPosOne_inv_iCycles`. -/
@@ -2032,7 +1984,7 @@ lemma tateCyclesIsoNegOne_hom_ι_d (A : Rep k G) :
       = (tateComplex A).iCycles (-1) :=
   tateCyclesIsoNegOne_hom_ι A
 
-set_option backward.isDefEq.respectTransparency false in
+attribute [local implicit_reducible] CochainComplex.ConnectData.d tateComplexConnectData in
 /-- **Naturality of `tateCyclesIsoNegOne`.** For `φ : A ⟶ B`, the degree-`(-1)`
 cycles seam iso commutes with `cyclesMap` on the Tate side and `kernel.map` of the
 norm on the kernel side. Analogue of `tateCyclesIsoPosOne_inv_naturality`. -/
@@ -2063,9 +2015,6 @@ noncomputable def tateOpcyclesIsoZero (A : Rep k G) :
 
 attribute [implicit_reducible] tateOpcyclesIsoZero
 
-attribute [local implicit_reducible]
-    CochainComplex.ConnectData.cochainComplex
-    CochainComplex.ConnectData.X in
 /-- Compatibility of `tateOpcyclesIsoZero` with the opcycles projection: the Tate
 `pOpcycles 0` followed by the seam iso is `cokernel.π (Rep.tateNorm A)`. Analogue
 of `pOpcycles_tateSnakeSeamOpcycles`. -/
@@ -2077,7 +2026,7 @@ lemma pOpcycles_tateOpcyclesIsoZero (A : Rep k G) :
     ShortComplex.opcyclesIsoCokernel_hom, ShortComplex.p_descOpcycles_assoc,
     π_comp_cokernelIsoOfEq_hom]
 
-set_option backward.isDefEq.respectTransparency false in
+attribute [local implicit_reducible] CochainComplex.ConnectData.d tateComplexConnectData in
 /-- **Naturality of `tateOpcyclesIsoZero`.** For `φ : A ⟶ B`, the degree-`0`
 opcycles seam iso commutes with `opcyclesMap` on the Tate side and `cokernel.map`
 of the norm on the cokernel side. -/
@@ -2086,7 +2035,7 @@ lemma tateOpcyclesIsoZero_naturality {A B : Rep k G} (φ : A ⟶ B) :
       = (tateOpcyclesIsoZero A).hom ≫
         cokernel.map ((tateComplex A).d (-1) 0) ((tateComplex B).d (-1) 0)
           ((tateComplex.map φ).f (-1)) ((tateComplex.map φ).f 0)
-          ((tateComplex.map φ).comm (-1) 0).symm := by
+          ((tateComplex.map φ).comm (-1) 0) := by
   refine (cancel_epi ((tateComplex A).pOpcycles 0)).1 ?_
   rw [← Category.assoc, HomologicalComplex.p_opcyclesMap, Category.assoc,
     pOpcycles_tateOpcyclesIsoZero, ← Category.assoc, pOpcycles_tateOpcyclesIsoZero]
@@ -2144,7 +2093,7 @@ lemma pOpcycles_tateOpcyclesIsoNegOne_coinvariants (A : Rep k G) :
       = (chainsIso₀ A).hom ≫ (Rep.coinvariantsMk k G).app A := by
   rw [pOpcycles_tateOpcyclesIsoNegOne, tateCoker0Iso_pi]
 
-set_option backward.isDefEq.respectTransparency false in
+attribute [local implicit_reducible] tateCohomologyFunctor tateComplexFunctor in
 -- blueprint.tex foundations:tate-les (Thm. 1.12): comm₀₁ per-object seam at the (-1,0) window.
 /-- **Per-object `comm₀₁` seam square at the `(-1,0)` window.** At each
 representation `A`, the degree-`(-1)` tying map `tateNegOneToH0 A : Ĥ⁻¹ → H₀`
@@ -2184,9 +2133,6 @@ noncomputable def tateCyclesIsoZero (A : Rep k G) :
 
 attribute [implicit_reducible] tateCyclesIsoZero
 
-attribute [local implicit_reducible]
-    CochainComplex.ConnectData.cochainComplex
-    CochainComplex.ConnectData.X in
 /-- Compatibility of `tateCyclesIsoZero` with the invariants inclusion: the seam
 iso followed by the invariants `subtype` is the Tate `iCycles 0` followed by
 `cochainsIso₀`. -/
@@ -2198,9 +2144,6 @@ lemma tateCyclesIsoZero_hom_subtype (A : Rep k G) :
     ShortComplex.cyclesIsoKernel_hom, kernel.lift_ι_assoc,
     HomologicalComplex.cyclesIsoSc'_hom_iCycles_assoc]
 
-attribute [local implicit_reducible]
-    CochainComplex.ConnectData.cochainComplex
-    CochainComplex.ConnectData.X in
 /-- **The `(-1,0)` `opcyclesToCycles` seam-square (v₁₂ compatibility).** The
 exact analogue of `tateSnakeSeam_opcyclesToCycles` one degree window lower: the
 degree-`(-1)` opcycles bridge iso, composed with the Tate
@@ -2233,9 +2176,6 @@ squares consumed by the `comm₁₂`/`comm₂₃` fields of the middle columns `
 of the `(-1,0)` Tate → norm-complex snake-input morphism.
 -/
 
-attribute [local implicit_reducible]
-    CochainComplex.ConnectData.cochainComplex
-    CochainComplex.ConnectData.X in
 -- blueprint.tex foundations:tate-les (Thm. 1.12): naturality of the `(-1)` opcycles seam iso.
 /-- **Naturality of `tateOpcyclesIsoNegOne`.** The bridge iso
 `opcycles(-1) ≅ A_G` is natural in `A`: for `φ : A ⟶ B` the square with the Tate
@@ -2256,9 +2196,6 @@ lemma tateOpcyclesIsoNegOne_naturality {A B : Rep k G} (φ : A ⟶ B) :
   rw [show φ.toModuleCatHom = (forget₂ (Rep k G) (ModuleCat k)).map φ from rfl,
     (Rep.coinvariantsMk k G).naturality φ]
 
-attribute [local implicit_reducible]
-    CochainComplex.ConnectData.cochainComplex
-    CochainComplex.ConnectData.X in
 -- blueprint.tex foundations:tate-les (Thm. 1.12): naturality of the `0` cycles seam iso.
 /-- **Naturality of `tateCyclesIsoZero`.** The bridge iso `cycles(0) ≅ Aᴳ` is
 natural in `A`: for `φ : A ⟶ B` the square with the Tate `cyclesMap` (at degree
@@ -2283,7 +2220,7 @@ lemma tateCyclesIsoZero_naturality {A B : Rep k G} (φ : A ⟶ B) :
     rw [hinv, ← Category.assoc, tateCyclesIsoZero_hom_subtype]
     -- erw: `rw` fails on the `≫` object `(tateComplex A).X 0` vs `(inhomogeneousCochains A).X 0`
     -- (`ConnectData.X`)
-    erw [Category.assoc]
+    rw [Category.assoc]
   rw [← cancel_mono (ModuleCat.ofHom B.ρ.invariants.subtype),
     Category.assoc, tateCyclesIsoZero_hom_subtype, ← Category.assoc,
     HomologicalComplex.cyclesMap_i, Category.assoc]

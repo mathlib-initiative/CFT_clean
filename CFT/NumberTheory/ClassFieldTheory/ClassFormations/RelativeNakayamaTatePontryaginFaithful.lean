@@ -39,13 +39,7 @@ open ContinuousCohomology (botLayerSourceIso multiplicativeCtsHom)
 
 namespace ClassFieldTheory
 
--- `Fintype` out of `[Finite]` for Mathlib's Tate cohomology: the source carried a file-level
--- `attribute [local instance] Fintype.ofFinite`, which the port standard (rule 1) forbids; a named
--- `local instance` is `instanceReducible`, so statements stay defeq-interchangeable with the
--- `Fintype.ofFinite _` spelling.
-noncomputable local instance instFintypeOfFiniteRelativeNTPFaithful (α : Type*) [Finite α] :
-    Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 variable {Γ : Type} [Group Γ] [Finite Γ] [DecidableEq Γ]
 

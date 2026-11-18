@@ -239,11 +239,6 @@ theorem tateδZero_comp_tateProfiniteMap_zero (hA' : IsLevelCompact A')
     tateδLES_comp_tateLESMapι i j hij hexact hmono hA' hA hA'' hi hj h (-1) (le_refl (-1))
   rw [tateδLES_neg_one, tateLESMapι] at H
   simp only [eqToHom_refl, Category.id_comp] at H
-  -- BUMP (A.1): `eqToHom_refl` now also collapses the
-  -- `tateProfinite A' 0 = tateProfinite A' (-1+1)` cast (`whnf`-equal degrees), leaving
-  -- `𝟙 (tateProfinite A' 0) ≫ tateProfiniteMap … (-1+1)` that `Category.id_comp` cannot
-  -- strip at `implicit` transparency.  Re-read `H` at degree `0` (`default`-defeq) and
-  -- strip the identity there.
   -- H : tateδZero ≫ 𝟙 (tateProfinite A' 0) ≫ tateProfiniteMap A' A i (-1+1) = 0
   have H2 : tateδZero A' A A'' i j hij hexact hmono hA' hA hA'' hi hj h
       ≫ (𝟙 (tateProfinite A' 0) ≫ tateProfiniteMap A' A i 0) = 0 := H

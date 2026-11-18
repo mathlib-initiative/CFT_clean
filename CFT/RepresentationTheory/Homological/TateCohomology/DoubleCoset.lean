@@ -299,7 +299,7 @@ theorem corNormRaw_eq_sum_dcTerm_zero [Fintype (G ⧸ V)]
     rw [QuotientGroup.rightRel_apply] at hxy
     have hyx : y⁻¹ = x⁻¹ * (y * x⁻¹)⁻¹ := by group
     change A.ρ x⁻¹ aa = A.ρ y⁻¹ aa
-    rw [hyx, map_mul, Module.End.mul_apply, hVinv _ (V.inv_mem hxy)]
+    rw [hyx, map_mul, mul_apply_eq_comp, hVinv _ (V.inv_mem hxy)]
   set Fbar : Quotient (QuotientGroup.rightRel V) → A := Quotient.lift F hFrel with hFbardef
   -- The reindexing map `⊔_σ (Lσ \ U) → V \ G`, `u ↦ V σ⁻¹ u`.
   set φ : (Σ q : DoubleCoset.Quotient (U : Set G) V,
@@ -328,7 +328,7 @@ theorem corNormRaw_eq_sum_dcTerm_zero [Fintype (G ⧸ V)]
     have hval : Fbar (φ ⟨q, p⟩) = A.ρ (up⁻¹ * dcRep U V q) aa := by
       change A.ρ ((dcRep U V q)⁻¹ * up)⁻¹ aa = A.ρ (up⁻¹ * dcRep U V q) aa
       rw [mul_inv_rev, inv_inv]
-    rw [key, ← Module.End.mul_apply, ← map_mul, hval]
+    rw [key, ← mul_apply_eq_comp, ← map_mul, hval]
   -- The right-hand side as a double sum of `Fbar ∘ φ`.
   have hR : (∑ q : DoubleCoset.Quotient (U : Set G) V,
         corNormRaw (Rep.res U.subtype A) ((Lsub U V (dcRep U V q)).subgroupOf U)

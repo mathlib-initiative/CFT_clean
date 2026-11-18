@@ -7,7 +7,6 @@ module
 
 public import CFT.RepresentationTheory.Homological.ContCohomology.HomologyDeflationTransitionBridgeCorLayerFull
 
-
 /-!
 # Part 7 (c): atom-level naturality of the per-layer **Tate** corestriction
 
@@ -38,11 +37,7 @@ open CategoryTheory Rep Representation groupCohomology TateCohomology
 
 namespace ContinuousCohomology
 
-/-- Module-local `Fintype` from `Finite` (replaces port-source's file-level
-`attribute [local instance] Fintype.ofFinite`, PORT_STANDARD rule 1; TechDebt.md §21). -/
-noncomputable local instance instFintypeOfFiniteTateCorestrictionNaturality (α : Type*)
-    [Finite α] : Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 section CorLayerCoeffCoe
 variable {k G : Type u} [CommRing k] [Group G] {A : Rep k G} {H : Subgroup G}
@@ -598,10 +593,10 @@ private lemma corInvariants_corLayer_cosetSum (U : Subgroup G) [U.Normal] (hUH :
   have hinj : Function.Injective (A.ρ (q.out)) := by
     intro a b hab
     have := congrArg (A.ρ (q.out)⁻¹) hab
-    simpa [← Module.End.mul_apply, ← map_mul] using this
+    simpa [← mul_apply_eq_comp, ← map_mul] using this
   apply hinj
-  rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply,
-    ← Module.End.mul_apply, ← map_mul]
+  rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self,
+    ← mul_apply_eq_comp, ← map_mul]
   exact (hxinv _ hmem).symm
 
 omit [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G]
@@ -737,10 +732,10 @@ private lemma corInvariants_doubleLayer_cosetSum
   have hinj : Function.Injective (A.ρ (q.out)) := by
     intro a b hab
     have := congrArg (A.ρ (q.out)⁻¹) hab
-    simpa [← Module.End.mul_apply, ← map_mul] using this
+    simpa [← mul_apply_eq_comp, ← map_mul] using this
   apply hinj
-  rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply,
-    ← Module.End.mul_apply, ← map_mul]
+  rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self,
+    ← mul_apply_eq_comp, ← map_mul]
   exact (hxinv _ hH).symm
 
 -- `linter.unusedVariables` kept off: the bound `x` of the port-source statement's

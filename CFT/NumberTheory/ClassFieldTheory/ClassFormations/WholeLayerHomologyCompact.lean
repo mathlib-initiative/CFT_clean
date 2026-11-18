@@ -15,7 +15,6 @@ public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DeflationChainsT
 
 public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateTransitionContinuity
 
-
 /-!
 # Whole-layer compact topology on the Tate layers `Θⁱ(G/U, A^U)`
 
@@ -58,11 +57,7 @@ namespace ClassFieldTheory
 
 universe u
 
-/-- `Fintype` from `Finite`, local to this module: the presentation isos, finite sums and norm
-maps need an enumeration of the finite (quotient) groups the statements carry as `[Finite _]`. -/
-noncomputable local instance instFintypeOfFiniteWholeLayerHomologyCompact (α : Type*)
-    [Finite α] : Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 variable {k G : Type u} [CommRing k] [Group G] [TopologicalSpace G]
   [IsTopologicalGroup G] [CompactSpace G]
@@ -374,7 +369,6 @@ theorem wholeLayerTermTopology_continuous_chain_d (m : ℕ) :
         = ⇑(groupHomology.inhomogeneousChains.d
             (Rep.quotientToInvariants A U.toSubgroup) m).hom := by
     rw [tateComplex_d_neg, groupHomology.inhomogeneousChains.d_def]
-    rfl
   set eD : ((Fin (m + 1) → (G ⧸ U.toSubgroup)) →₀ (↥(Rep.quotientToInvariants A U.toSubgroup))) ≃+
       ((Fin (m + 1) → (G ⧸ U.toSubgroup)) → (↥(Rep.quotientToInvariants A U.toSubgroup))) :=
     Finsupp.addEquivFunOnFinite with hEDdef

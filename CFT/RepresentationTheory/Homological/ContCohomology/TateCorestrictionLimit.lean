@@ -79,13 +79,7 @@ open CategoryTheory Rep Representation groupCohomology TateCohomology
 
 namespace ContinuousCohomology
 
--- `Fintype` out of `[Finite]`: the source carried a file-level
--- `attribute [local instance] Fintype.ofFinite`, which the port standard (rule 1) forbids.
--- A named `local instance` is `instanceReducible`, so the statements below stay
--- defeq-interchangeable with the `Fintype.ofFinite _` spelling (TechDebt.md Part II, rule 1 idiom).
-noncomputable local instance instFintypeOfFiniteTateCorestrictionLimit (α : Type*)
-    [Finite α] : Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 universe u
 
@@ -283,8 +277,8 @@ theorem corNormKerMap_coe (A : Rep k G) (H : Subgroup G) [Finite ↥H]
       have hrel := QuotientGroup.rightRel_apply.mp (Quotient.exact heq)
       simpa using hrel
     rw [dite_eq_left hmem]
-    simp only [MonoidHom.comp_apply, Subgroup.coe_subtype, ← Module.End.mul_apply, ← map_mul,
-      inv_mul_cancel, map_one, Module.End.one_apply]
+    simp only [MonoidHom.comp_apply, Subgroup.coe_subtype, ← mul_apply_eq_comp, ← map_mul,
+      inv_mul_cancel, map_one, one_apply_eq_self]
   · -- every other coset: representative avoids `H`, so the concentrated value is `0`.
     intro q _ hq
     rw [shapiroCoeff_coe_apply, dite_eq_right]
@@ -407,10 +401,10 @@ theorem corCosetEquiv_out_inv_coe (q : Quotient (QuotientGroup.rightRel K))
   have hinj : Function.Injective (B.ρ (q.out)) := by
     intro a b hab
     have := congrArg (B.ρ (q.out)⁻¹) hab
-    simpa [← Module.End.mul_apply, ← map_mul] using this
+    simpa [← mul_apply_eq_comp, ← map_mul] using this
   apply hinj
-  rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply,
-    ← Module.End.mul_apply, ← map_mul]
+  rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self,
+    ← mul_apply_eq_comp, ← map_mul]
   exact (hw _ hmem).symm
 
 /-- **Invariants-level coset-sum reconciliation** underlying the degree-`0`
@@ -793,11 +787,6 @@ theorem shapiroHomologyIsoNeg_deflationHomology_square
   -- Both sides now agree up to the single (RHS) deflation-split re-association.
   exact (Category.assoc _ _ _).symm
 
--- BUMP: A.1 (`backward.isDefEq.respectTransparency.types` default `true`): the
--- `Iso.symm_hom`/`Iso.trans_hom`/`Iso.eq_comp_inv` steps thread through the
--- `tateCohomology A i ≡ (tateCohomologyFunctor i).obj A` / `groupHomology A n ≡
--- (groupHomology.functor k G n).obj A` seams baked into `TateCohomology.isoGroupHomology`.
--- (The former `maxHeartbeats 400000` override is retired: the proof fits the default budget.)
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **Tate-level Shapiro-side square** (negative Tate degree `i = -(n+1) ≤ -2`,
 `\label{profinite-cohom:functor-limit}` (c), Shapiro side, Tate form).

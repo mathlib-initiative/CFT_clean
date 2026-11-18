@@ -103,7 +103,7 @@ theorem linYonedaMap_unit_comp_iso_inv (B : Rep k G) (H : Subgroup G) :
   exact resCoindHomEquiv_symm_comp_unit H g
 
 -- blueprint.tex foundations:shapiro (Prop. 1.13) — chain-level res correspondence
-set_option backward.isDefEq.respectTransparency false in
+attribute [local implicit_reducible] Rep.barResolution in
 /-- **Chain-level identity behind the `res` correspondence.** The composite of the
 coefficient cochain map for the adjunction unit `i` with Shapiro's cochain map
 `shPhi` equals the inhomogeneous-cochain comparison of `B` followed by the

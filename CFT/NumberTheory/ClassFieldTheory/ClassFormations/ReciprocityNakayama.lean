@@ -129,7 +129,7 @@ theorem layerPontryaginDualMulEquiv_eq_cofinalCodomainBridge
     Subgroup.quotient_finite_of_isOpen (U : Subgroup G) U.isOpen
   let : Fintype (G ⧸ (U : Subgroup G)) := Fintype.ofFinite _
   let : DecidableEq (G ⧸ (U : Subgroup G)) := Classical.decEq _
-  have : Finite (Abelianization (G ⧸ (U : Subgroup G))) := Quotient.finite _
+  have : Finite (Group.Abelianization (G ⧸ (U : Subgroup G))) := Quotient.finite _
   -- The `Ĥ² ↔ H²` Tate comparison and the layer coefficient-collapse iso `eCoh`,
   -- with the *folded* layer object as domain (so the layer topology instance is
   -- found), matching the internal isos of `cofinalCodomainBridge`.

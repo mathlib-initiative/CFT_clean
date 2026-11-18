@@ -57,7 +57,6 @@ noncomputable local instance fintypeOfFiniteDegreeZeroCModelBridge : Fintype G :
 
 open TateCohomology
 
--- BUMP: A.1 — `X.X 0 ⟶ C` vs `Rep.diagonal k G (0+1) ⟶ C` seam in `diagonalHomEquiv_apply` motive
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **Augmentation cochain of the invariant read off a degree-`0` cocycle.**
 For an inhomogeneous `0`-cocycle `f : (Fin 0 → G) → C` (with

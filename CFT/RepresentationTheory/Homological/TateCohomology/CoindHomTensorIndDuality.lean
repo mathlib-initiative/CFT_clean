@@ -158,19 +158,21 @@ noncomputable def tensorIndTransport :
         ((kLinearDualFunctor k ↥K).map
           (resFreeIso k K Quotient.out (fun q => Quotient.out_eq q) α).inv.op).op
 
+open scoped Classical in
 /-- `Rep.coinvariantsTensorFreeLEquiv` on a generator (equivalence-applied form of
 `Rep.coinvariantsTensorFreeToFinsupp_mk_tmul_single`). -/
 lemma coinvariantsTensorFreeLEquiv_mk_tmul_single {H : Type u} [Group H] (A : Rep k H)
-    {β : Type u} [DecidableEq β] (x : A) (i : β) (h : H) (r : k) :
+    {β : Type u} (x : A) (i : β) (h : H) (r : k) :
     (A.coinvariantsTensorFreeLEquiv β)
         (Representation.Coinvariants.mk _ (x ⊗ₜ single i (MonoidAlgebra.single h r)))
       = single i (r • A.ρ h⁻¹ x) :=
   coinvariantsTensorFreeToFinsupp_mk_tmul_single (A := A) x i h r
 
+open scoped Classical in
 /-- `Rep.coinvariantsTensorFreeLEquiv.symm` on `single i x` (equivalence-applied form of
 `Rep.finsuppToCoinvariantsTensorFree_single`). -/
 lemma coinvariantsTensorFreeLEquiv_symm_single {H : Type u} [Group H] (A : Rep k H)
-    {β : Type u} [DecidableEq β] (i : β) (x : A) :
+    {β : Type u} (i : β) (x : A) :
     (A.coinvariantsTensorFreeLEquiv β).symm (single i x)
       = Representation.Coinvariants.mk _ (x ⊗ₜ single i (MonoidAlgebra.single (1 : H) (1 : k))) :=
   finsuppToCoinvariantsTensorFree_single i x
@@ -194,6 +196,8 @@ lemma coinvariantsTensorIndHom_mk_tmul_indVMk_apply {H L : Type u} [Group H] [Gr
       = Representation.Coinvariants.mk (A ⊗ Rep.res φ B).ρ (x ⊗ₜ B.ρ h y) :=
   coinvariantsTensorIndHom_mk_tmul_indVMk φ h x y
 
+omit [DecidableEq α] in
+open scoped Classical in
 omit [DecidableEq G] [DecidableEq ↥K] [Finite α] in
 open scoped Classical in
 /-- The ind/tensor-coinvariants chain `cTFLE(Coind C) ≫ mapRange(indCoindIso⁻¹) ≫ cTFLE(Ind C)⁻¹
@@ -344,7 +348,7 @@ theorem coindHomDuality_eq_tensorIndTransport :
         ⟨g' * (Quotient.out (Quotient.mk _ g'))⁻¹,
           resFree_mem K Quotient.out (fun q => Quotient.out_eq q) g'⟩)
   rw [Finset.sum_congr rfl (fun q _ => hT q)]
-  simp only [one_smul, inv_one, map_one, Module.End.one_apply, Prod.mk.injEq]
+  simp only [one_smul, inv_one, map_one, one_apply_eq_self, Prod.mk.injEq]
   by_cases hj : j = i
   · subst hj
     simp only [true_and, ite_true, Finset.sum_ite_eq, Finset.mem_univ]

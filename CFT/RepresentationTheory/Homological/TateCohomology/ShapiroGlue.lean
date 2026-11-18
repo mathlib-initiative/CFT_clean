@@ -83,8 +83,6 @@ universe u
 
 variable {k G : Type u} [CommRing k] [Group G]
 
--- `HomologicalComplex.op`/`.unop`/`.opFunctor`/`.unopFunctor` are `@[implicit_reducible]` natively
--- in Mathlib v4.35.0, so only the two CFT-local carriers still need the decl-local seam.
 attribute [local implicit_reducible] ChainComplex.linearYonedaObj linearYoneda
 
 lemma HomologicalComplex.unop_op {V : Type*} [Category V] [Preadditive V]
@@ -223,8 +221,7 @@ variable (R : Type*) [Ring R] {C : Type*} [Category* C] [Abelian C] [Linear R C]
 -- `ChainComplex.linearYonedaObj` (shape `ComplexShape.up ℕ`) but built from
 -- `isoLeftDerivedObj`, `HomologicalComplex.homologyFunctor` and `homologyUnop` (shape
 -- `(ComplexShape.down ℕ).symm`).
-attribute [local implicit_reducible] Ext HomologicalComplex.homologyFunctor ComplexShape.up
-  ComplexShape.down ComplexShape.up' ComplexShape.down'
+attribute [local implicit_reducible] Ext
 
 /-- **`isoExt` naturality in the coefficient, any `R`-linear abelian category.** For a
 projective resolution `P` of `X` and `f : A ⟶ B`, any chain map `φ` equal to the
@@ -363,7 +360,6 @@ theorem barResolution_extIso_hom_naturality {H : Type u} [Group H]
           HomologicalComplex.homologyMap (linYonedaMap (Rep.barComplex k H) f) n := by
         rw [Category.assoc, Iso.inv_hom_id, Category.comp_id]
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **General Ext-comparison naturality (isoExt-Ext square) over the bar resolution.**
 The comparison `groupCohomologyIsoExt : Hⁿ(H, -) ≅ Extⁿ(k, -)` is natural in the
 coefficient module. Stated for a plain group `H`. Assembled from the chain-level
@@ -421,7 +417,6 @@ theorem groupCohomologyIsoExt_inv_naturality_general {A B : Rep k G} (f : A ⟶ 
         HomologicalComplex.homologyMap (groupCohomology.cochainsMap (MonoidHom.id _) f) n :=
   groupCohomologyIsoExt_inv_naturality' f n
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **General `groupCohomologyIso` naturality.** `groupCohomologyIso` for an
 arbitrary projective resolution `P` is natural in the coefficient module `A`: the
 postcomposition map `linYonedaMap` on `Hom(P, -)` corresponds, across the inverse
@@ -441,7 +436,6 @@ theorem groupCohomologyIso_inv_naturality_general
   rw [reassoc_of% hii]
   rw [hi]
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **G-side glue (identity group map), general resolution.** For any group `G`,
 any projective resolution `P` of the trivial representation, coefficient
 representations `A B : Rep k G` and `f : A ⟶ B`, the coefficient functoriality
@@ -571,7 +565,8 @@ lemma barChangeOfGroupComp_apply (H : Subgroup G) (i : ℕ) (c : Fin i → ↥H)
     MonoidAlgebra.smul_single, smul_eq_mul, mul_one]
 
 open Finsupp in
-set_option backward.isDefEq.respectTransparency false in
+attribute [local implicit_reducible]
+  CategoryTheory.Functor.mapProjectiveResolution Rep.barResolution in
 /-- **Commutativity of the change-of-group components with the bar differential.**
 This is the naturality of the bar differential formula (`Rep.barComplex.d_single`)
 under the monoid hom `H.subtype`: `H.subtype` is multiplicative (so commutes with
@@ -907,7 +902,7 @@ theorem map_subtype_eq_glue (B : Rep k G) (H : Subgroup G) (n : ℕ) :
   congr 1
   exact cochainsMap_subtype_chainId B H
 
-set_option backward.isDefEq.respectTransparency false in
+attribute [local implicit_reducible] Rep.barResolution in
 /-- **Degree-0 comparison glue for the bar resolution.** The transported
 comparison map
 `(groupCohomologyIso A 0 (barResolution k G)).inv ≫ (H0Iso A).hom`, precomposed

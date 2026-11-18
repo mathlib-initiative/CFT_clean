@@ -78,12 +78,7 @@ open TateCohomology groupCohomology ContinuousCohomology
 
 namespace ContinuousCohomology
 
--- `Fintype` out of `[Finite]`: the source carried a file-level
--- `attribute [local instance] Fintype.ofFinite`, which the port standard (rule 1) forbids.
--- A named `local instance` is `instanceReducible`, so it unfolds at `.implicit` transparency
--- (same idiom as `CFT/ProfiniteCohomology/TateShapiroNegDesc.lean`).
-noncomputable local instance instFintypeOfFiniteLocal_RepresentationTheory_Homological_ContCohomology_Cup_Compat (α : Type*) [Finite α] : Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 universe u
 
@@ -299,7 +294,6 @@ theorem tateCast_comp_groupCohomology_map {Q : Type u} [Group Q] [Finite Q] {X Y
     simp only [Category.assoc, eqToHom_trans, eqToHom_refl, Category.comp_id]
   rw [reassoc_of% heq]
   rw [hnat]
-  rfl
 
 
 omit [TotallyDisconnectedSpace G] in
@@ -322,7 +316,6 @@ theorem tateProfiniteMap_comp_ι (A B : Rep k G) (f : A ⟶ B) (n : ℤ) (hn : �
   simp only [Category.assoc, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
   rw [ι_colimMap_assoc]
   rw [finiteLayerSystemNatTrans_app]
-  rfl
 
 omit [TotallyDisconnectedSpace G] in
 set_option backward.isDefEq.respectTransparency.types false in
@@ -405,7 +398,6 @@ theorem profiniteLayerCup_coeff_naturality
           ((tateCohomologyFunctor m).map (fixedRepMap B B' fB (U : Subgroup G))) := by
     rw [MonoidalCategory.tensorHom_comp_tensorHom, MonoidalCategory.tensorHom_comp_tensorHom,
       Category.comp_id, Category.id_comp, hbrB]
-    rfl
   -- Expand both finite-layer cups and reduce to `hfun` via the two bridges.
   rw [profiniteLayerCup, profiniteLayerCup]
   erw [reassoc_of% hlead]
@@ -413,7 +405,6 @@ theorem profiniteLayerCup_coeff_naturality
   rw [reassoc_of% hfun]
   rw [hbrC]
   simp only [Category.assoc]
-  rfl
 
 omit [TotallyDisconnectedSpace G] in
 set_option backward.isDefEq.respectTransparency.types false in
@@ -484,7 +475,6 @@ theorem profiniteLayerCupPos_coeff_naturality
     rw [MonoidalCategory.tensorHom_comp_tensorHom, MonoidalCategory.tensorHom_comp_tensorHom]
     erw [Category.comp_id]
     rw [hbrA]
-    rfl
   -- Expand `profiniteLayerCupPos` on both sides and reduce to `hcoeff` via `hlead`.
   simp only [profiniteLayerCupPos]
   erw [reassoc_of% hlead, Category.assoc]
@@ -634,7 +624,6 @@ theorem profiniteCup_compat_naturality (C A' B' C' : Rep k G)
   rw [hπA, comp_tensorHom_id_fst]
   rw [Category.assoc]
   erw [reassoc_of% hcoeff]
-  erw [Category.assoc]
 
 omit [TotallyDisconnectedSpace G] in
 /-- **`prop:profinite-cup-compat` (ii), both-positive range** — functoriality /
@@ -3292,9 +3281,9 @@ theorem profiniteCup_delta_both_pos_seam
   convert hGel using 2
   · rw [LinearMap.map_smul, ← LinearMap.comp_apply, ← ModuleCat.hom_comp, eqToHom_trans]
     congr!
-    first | rfl | exact Subsingleton.elim _ _
+    exact Subsingleton.elim _ _
   · congr!
-    first | rfl | exact Subsingleton.elim _ _
+    exact Subsingleton.elim _ _
 
 omit [TotallyDisconnectedSpace G] in
 /-- **L1 positive peel of the braided right cup over the `S` factor** (step `hE1` of
@@ -3711,9 +3700,9 @@ theorem profiniteCup_delta_both_pos_neg
   convert hGel using 2
   · rw [LinearMap.map_smul, ← LinearMap.comp_apply, ← ModuleCat.hom_comp, eqToHom_trans]
     congr!
-    first | rfl | exact Subsingleton.elim _ _
+    exact Subsingleton.elim _ _
   · congr!
-    first | rfl | exact Subsingleton.elim _ _
+    exact Subsingleton.elim _ _
 
 /-- **General two-sided profinite δ-compatibility combinator** (fixed target
 degree `m + q = 2`). This is the profinite element-level analog of the finite

@@ -67,12 +67,9 @@ open CategoryTheory CategoryTheory.Limits Rep TateCohomology
 
 namespace ContinuousCohomology
 
-/-- `Fintype` from `Finite`, for Mathlib's Tate API (`tateCohomology`, `TateCohomology.δ`,
-`tateCohomologyIsoGroupCohomology` take `[Fintype]`). Replaces port-source's file-level
-`attribute [local instance] Fintype.ofFinite` (`PORT_STANDARD.md` rule 1). -/
-noncomputable local instance instFintypeOfFiniteTateSeamH1System (α : Type*) [Finite α] :
-    Fintype α :=
-  Fintype.ofFinite α
+-- `Fintype` from `Finite`, for Mathlib's Tate API (`tateCohomology`, `TateCohomology.δ`,
+-- `tateCohomologyIsoGroupCohomology` take `[Fintype]`).
+attribute [local instance] Fintype.ofFinite
 
 section
 
@@ -471,7 +468,6 @@ theorem layerCogTauThree_tateδ_eq_deflation_comp
   rfl
 
 omit [TotallyDisconnectedSpace G] in
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Tate-level image factorization of the seam connecting map** (the genuine
 cohomological core). At each layer `V ≤ U₀`, the `Ĥ⁰`-source Tate boundary at the
 fixed layer `G/U₀`, inflated up to `G/V` via the Tate `Ĥ¹`-inflation
@@ -507,7 +503,6 @@ theorem tateδ_tateInflationMapH1_range_eq_layerδ
     (layerDeflationTateZero_range_eq_top S U₀ V hVU₀)).symm
 
 omit [TotallyDisconnectedSpace G] in
-set_option backward.isDefEq.respectTransparency false in
 theorem seamConnectingNatTrans_app_range_eq_layerδ
     (V : ({V : OpenNormalSubgroup G // V ≤ U₀})ᵒᵖ) :
     LinearMap.range ((seamConnectingNatTrans S hS U₀ h₁ h₂ h₃).app V).hom
@@ -871,6 +866,11 @@ theorem tateProfiniteδPSeam_range_eq_seamColim
     rw [tateProfiniteδPSeamFixedLayer, seamConnectingNatTrans_app]
     simp only [Opposite.unop_op, inflationMap_refl, Category.assoc]
     congr 2
+    -- The leading `𝟙 ≫` blocks head
+    -- unification for `ι_colimitIso_hom_assoc`, so the `exact`'s underscores can't pin the
+    -- `HasColimit` instance ("typeclass instance problem is stuck: HasColimit ?m"); collapse it
+    -- with `Category.id_comp` first, then the colimit-leg identity closes the goal.
+    rw [Category.id_comp]
     exact Functor.Final.ι_colimitIso_hom_assoc _ _ _ _
   -- Assemble the colimit-`ι` identity.
   have hkey :

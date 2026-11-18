@@ -52,11 +52,7 @@ universe u
 
 variable {k G : Type u} [CommRing k] [Group G] [Finite G]
 
--- PORT (PORT_STANDARD.md rule 1): the source supplied this enumeration with a file-level
--- `attribute [local instance] Fintype.ofFinite`, which the port standard forbids.  It is declared
--- here as a named `local instance` instead — the same `Fintype.ofFinite` datum, `local` so it does
--- not leak downstream — exactly as `CFT/Cup/TateAssocSlotA.lean` does.
-noncomputable local instance fintypeOfFiniteTateAssocSlotB : Fintype G := Fintype.ofFinite G
+attribute [local instance] Fintype.ofFinite
 
 /-! ## Associator `δ`-naturality bridge (seam form) -/
 
@@ -367,7 +363,6 @@ theorem isTateCupAssoc_shift_mid_down_rhs_seam (p q r : ℤ) (A B C : Rep k G) :
             p ((q + 1) + r)) := by
   symm
   rw [← Category.assoc, MonoidalCategory.associator_naturality, Category.assoc]
-  try simp only [Category.assoc]
   rw [← Category.assoc (𝟙 (tateCohomology A p) ⊗ₘ
         (tateShiftDownδ B q ⊗ₘ 𝟙 (tateCohomology C r)))
       (𝟙 (tateCohomology A p) ⊗ₘ
@@ -451,7 +446,7 @@ theorem isTateCupAssoc_shift_mid_down_core_seam (p q r : ℤ)
     (isTateCupAssoc_iff A (TateCohomology.shiftDown B) C p (q + 1) r).mp
       (ih A (TateCohomology.shiftDown B) C),
     reassoc_of% (isTateCupAssoc_shift_mid_down_core_rhs_seam p q r A B C)]
-  try simp only [Category.assoc]
+  simp only [Category.assoc]
   rw [← tateCohomologyFunctor_map_eqToHom
       (MonoidalCategory.whiskerRight
           (shiftDownPairingRight A B ((A ⊗ B : Rep k G)) (𝟙 (A ⊗ B : Rep k G))) C ≫

@@ -1237,7 +1237,6 @@ lemma augmentation_hom_single (x : H¹₀) :
     (completeStandardComplex.augmentation k H).hom (MonoidAlgebra.single x (1 : k)) = 1 := by
   change (Rep.standardComplex.ε k H).hom (MonoidAlgebra.single x (1 : k)) = 1
   simp only [Rep.standardComplex.ε, Rep.hom_ofHom]
-  -- BUMP (B.2): `ε` now factors through `MonoidAlgebra.coeffLinearEquiv`.
   change Finsupp.linearCombination k (fun _ => (1 : k)) (MonoidAlgebra.single x (1 : k)).coeff = 1
   rw [MonoidAlgebra.coeff_single, Finsupp.linearCombination_single, smul_eq_mul, mul_one]
 
@@ -1247,11 +1246,8 @@ return the single-entry tuple `σ`). -/
 lemma phiNonneg_zero_zero_hom_single (σ : Fin (0 + 1) → H) :
     (phiNonneg k H 0 0).hom (MonoidAlgebra.single σ (1 : k))
       = MonoidAlgebra.single σ (1 : k) ⊗ₜ[k] MonoidAlgebra.single σ (1 : k) := by
-  -- BUMP (A.1): the old `simp only [phiNonneg, Nat.add_zero, …]` rewrote the degree
-  -- `↑(0+0)` inside `termIso`, leaving a goal that is not type-correct at `instances`
-  -- transparency, so the following `erw`s could not fire.  Instead take the general
-  -- basis formula `phiNonneg_hom_termIso_inv_single` at `p = q = 0`, ascribed the
-  -- `(0 : ℕ)`-literal type (the degree `↑(0+0)` is `rfl`-equal to `↑0`, and
+  -- Take the general basis formula `phiNonneg_hom_termIso_inv_single` at `p = q = 0`, ascribed
+  -- the `(0 : ℕ)`-literal type (the degree `↑(0+0)` is `rfl`-equal to `↑0`, and
   -- `termIso` at degree `0` is the identity on the permutation basis).
   have key : (phiNonneg k H 0 0).hom (MonoidAlgebra.single σ (1 : k))
       = ((termIso k H ((0 : ℕ) : ℤ)).inv.hom
@@ -1271,9 +1267,7 @@ lemma phiNonneg_zero_zero_hom_single (σ : Fin (0 + 1) → H) :
 lemma diagonalφ_zero_zero_hom_single (σ : H¹₀) :
     (diagonalφ k H 0 0).hom (MonoidAlgebra.single σ (1 : k))
       = MonoidAlgebra.single σ (1 : k) ⊗ₜ[k] MonoidAlgebra.single σ (1 : k) := by
-  -- BUMP (A.1): the old `simp only [reindexDiag, …]; erw [phiNonneg_zero_zero_hom_single]`
-  -- now hits an `isDefEq` timeout while collapsing the three `eqToHom` casts at the
-  -- element level.  Collapse them at the morphism level instead: all reindexing
+  -- Collapse the three `eqToHom` casts at the morphism level: all reindexing
   -- equations are between `rfl`-equal degrees (`0 + 0`, `↑(Int.toNat 0 + Int.toNat 0)`,
   -- `↑(0 + 0)`), so `reindexDiag` is the identity frame and `diagonalφ 0 0 = phiNonneg 0 0`.
   have h1 : diagonalφ k H 0 0 = phiNonneg k H 0 0 := by
@@ -1337,8 +1331,6 @@ lemma diagonalφ_counit_hom_single (σ : H¹₀) :
     simp only [Representation.IntertwiningMap.toLinearMap_apply,
       Representation.Equiv.coe_toIntertwiningMap]
     rfl
-  -- BUMP (A.1): `rw [Representation.IntertwiningMap.comp_apply]` no longer fires across the
-  -- `H¹₀` vs `↑(X.X 0)` carrier; state the pointwise composite directly.
   change (((completeStandardComplex.augmentation k H) ▷ ((X).X 0))
         ≫ (λ_ ((X).X 0)).hom).hom ((diagonalφ k H 0 0).hom (MonoidAlgebra.single σ (1 : k)))
       = MonoidAlgebra.single σ (1 : k)

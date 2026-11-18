@@ -49,8 +49,6 @@ Deliverables B (Tate) + C (Tate) + final bundle of
 -- automatically from the [Finite] binders below at the tier boundary.
 -- `tateComplex` is assembled with `CochainComplex.ConnectData`; unfolding it at implicit
 -- transparency lets its `Int.negSucc`-indexed differentials meet the chain-level ones.
-attribute [local implicit_reducible] CochainComplex.ConnectData.cochainComplex
-  CochainComplex.ConnectData.X
 
 open CategoryTheory CategoryTheory.Limits groupCohomology groupHomology
 
@@ -66,10 +64,7 @@ variable (H : Subgroup Γ)
 -- A subgroup of a finite group is finite; `tateComplex`/`tateCohomology` need
 -- `Fintype` instances on the subgroup carriers.  (Cf. `instFintypeSubgroup` in
 -- `CompleteResolutionComparisonExplicit.lean`.)
-noncomputable local instance instFintypeSubgroupTate : Fintype ↥H := Fintype.ofFinite _
-attribute [local instance] Fintype.ofFinite in
-noncomputable local instance instFintypeModelSubgroupTate :
-    Fintype ↥(modelSubgroup H) := Fintype.ofFinite _
+attribute [local instance] Fintype.ofFinite
 
 /-! ### The chain-half `LinearEquiv` -/
 
@@ -337,11 +332,7 @@ section Bundle
 
 variable {k Γ : Type u} [CommRing k] [Group Γ] [Finite Γ] (A : Rep k Γ) [Small.{0} A.V]
 
-noncomputable local instance instFintypeSubgroupTate' (H : Subgroup Γ) : Fintype ↥H :=
-  Fintype.ofFinite _
-attribute [local instance] Fintype.ofFinite in
-noncomputable local instance instFintypeModelSubgroupTate' (H : Subgroup Γ) :
-    Fintype ↥(modelSubgroup H) := Fintype.ofFinite _
+attribute [local instance] Fintype.ofFinite
 
 attribute [local instance] Fintype.ofFinite in
 /-- **Final bundle.**  The Type-0 `ℤ`-model of a finite `A : Rep k Γ` (its group is

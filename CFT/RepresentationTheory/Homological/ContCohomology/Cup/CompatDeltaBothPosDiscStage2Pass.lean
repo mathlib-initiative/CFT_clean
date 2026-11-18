@@ -66,13 +66,7 @@ open CategoryTheory CategoryTheory.Limits MonoidalCategory
 
 namespace ContinuousCohomology
 
--- `Fintype` out of `[Finite]`: `port-source` carried a file-level
--- `attribute [local instance] Fintype.ofFinite`, which the port standard (rule 1) forbids.
--- A named `local instance` supplies the same `Fintype.ofFinite` datum (idiom of
--- `CFT/ProfiniteCup/DeflationFiberSum.lean`).
-noncomputable local instance instFintypeOfFiniteCDBPS2P (α : Type*) [Finite α] :
-    Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 open TateCohomology ContinuousCohomology groupCohomology
 
@@ -240,9 +234,8 @@ private lemma iCycles_comp_eqToHom_apply'
   subst h; simp
 
 omit [DecidableEq H] in
--- BUMP: `(homCochainComplex M).X a ≡ ((completeStandardComplex ℤ H).X a ⟶ M)` is a
--- `linearYonedaObj` carrier seam, `default`-only (BUMP.md A.1 translation 5,
--- `linearYonedaObj` row).
+-- `(homCochainComplex M).X a ≡ ((completeStandardComplex ℤ H).X a ⟶ M)` is a
+-- `linearYonedaObj` carrier seam, `default`-only.
 set_option backward.isDefEq.respectTransparency.types false in
 /-- Degree-reindexing `eqToHom` on the `Hom`-cochain object is precomposition by
 the resolution's degree-`eqToHom`; local copy of the `private` helper. -/
@@ -312,7 +305,7 @@ theorem tateCupOfDiagonal_bridgeInv_homologyπ_tmul (D : DiagonalApprox ℤ H)
 
 omit [DecidableEq H] in
 -- `linearYonedaObj` carrier seam: the cochains are morphisms `X_n ⟶ A` fed to
--- `cyclesMk` on `(homCochainComplex A).X n` (BUMP.md A.1 translation 5).
+-- `cyclesMk` on `(homCochainComplex A).X n`.
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **A two-term cochain identity lifts to cycles.**  If the chain-level identity
 `a₁ ∪ b₃ + (-1)^p • a₃ ∪ b₁ = ∂ (a₂ ∪ b₂)` holds (degree bookkeeping by `eqToHom`), then
@@ -542,7 +535,7 @@ theorem botRelabelNegCochain_eq_componentNegEquiv_reduce (A : Rep ℤ H) (N : �
   · convert (tateComplexIsoLinearYoneda.componentNegEquiv_reduce_dsx_inv_single
         A N y u).symm using 1000
 
--- BUMP: A.1 `linearYonedaObj` carrier seam (`iCycles_cyclesMk` on `homCochainComplex`).
+-- `linearYonedaObj` carrier seam (`iCycles_cyclesMk` on `homCochainComplex`).
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **The reconciled `⊥`-layer negative cochain `botRelabelNegCochain A N y`
 represents the negative Tate class `tateNegClass A N y hy`.**  Its class in
@@ -704,9 +697,9 @@ def Stage2aOutput
       = 0
 
 open scoped Classical in
--- BUMP: A.1 `linearYonedaObj` carrier seam (`iCycles_cyclesMk`, `ConcreteCategory.comp_apply`
+-- `linearYonedaObj` carrier seam (`iCycles_cyclesMk`, `ConcreteCategory.comp_apply`
 -- on `homCochainComplex`).
-set_option backward.isDefEq.respectTransparency.types false in
+attribute [local implicit_reducible] CategoryTheory.linearYoneda ChainComplex.linearYonedaObj in
 /-- **Route-(1) final assembly, stage 2a.**  Passing the stage-1 level-`W`
 `DeflLayerBothChainIdentity` cochain identity to layer-`W` `tateCohomology`
 classes yields, for the same open normal `W`, the `Stage2aOutput` package: the RHS

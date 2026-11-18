@@ -23,7 +23,7 @@ duality turns this filtered colimit of finite discrete groups into the
 *cofiltered limit* of the duals.  This module scaffolds the target and comparison
 map of that duality — mirroring the abelianization-limit construction
 `abelianizedFiniteQuotientFunctor`/`abelianizedDiagram`/`toAbelianizedLimit`/
-`continuousMulEquivAbelianizedLimit` in `Abelianization.lean` — and *states* the
+`continuousMulEquivAbelianizedLimit` in `Group.Abelianization.lean` — and *states* the
 comparison equivalence `finiteLayerPontryaginDualEquiv` with its proof deferred to
 `foundations-14-3-4-2-2`.
 

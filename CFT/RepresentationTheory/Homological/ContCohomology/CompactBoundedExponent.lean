@@ -73,23 +73,23 @@ theorem eq_of_pow_eq_one_of_norm_sub_le {E : Type*} [NormedAddCommGroup E] [Norm
   have hpow : ∀ k w, ‖(A ^ k) w‖ = ‖w‖ := by
     intro k; induction k with
     | zero => simp
-    | succ k ih => intro w; rw [pow_succ', Module.End.mul_apply, hA, ih]
+    | succ k ih => intro w; rw [pow_succ', mul_apply_eq_comp, hA, ih]
   have hk : ∀ (k : ℕ) (w : E), ‖(A ^ k) w - w‖ ≤ k * ‖A w - w‖ := by
     intro k w; induction k with
     | zero => simp
     | succ k ih =>
       have : (A ^ (k + 1)) w - w = (A ^ k) (A w - w) + ((A ^ k) w - w) := by
-        rw [pow_succ, Module.End.mul_apply, map_sub]; abel
+        rw [pow_succ, mul_apply_eq_comp, map_sub]; abel
       rw [this]
       calc _ ≤ ‖(A ^ k) (A w - w)‖ + ‖(A ^ k) w - w‖ := norm_add_le _ _
         _ ≤ ‖A w - w‖ + k * ‖A w - w‖ := by rw [hpow]; gcongr
         _ = _ := by push_cast; ring
   have hsum : ∑ k ∈ Finset.range n, (A ^ k) (A v - v) = 0 := by
     have h := Finset.sum_range_sub (fun k => (A ^ k) v) n
-    simp only [pow_zero, Module.End.one_apply, hAn, sub_self] at h
+    simp only [pow_zero, one_apply_eq_self, hAn, sub_self] at h
     rw [← h]
     refine Finset.sum_congr rfl fun k _ => ?_
-    rw [map_sub, pow_succ, Module.End.mul_apply]
+    rw [map_sub, pow_succ, mul_apply_eq_comp]
   rw [← sub_eq_zero, ← norm_eq_zero]
   generalize A v - v = w at hsum hsmall ⊢
   have hn' : (n : ℝ) * ‖w‖ ≤ n * (n * δ) * ‖w‖ := by
@@ -132,7 +132,7 @@ theorem translate_pow_apply (T : M → E →ₗᵢ[ℝ] E) (hT0 : ∀ v, T 0 v =
     ((T g).toLinearMap ^ k) w = T (k • g) w := by
   induction k with
   | zero => simp [hT0]
-  | succ k ih => rw [pow_succ', Module.End.mul_apply, ih, LinearIsometry.coe_toLinearMap, hTadd,
+  | succ k ih => rw [pow_succ', mul_apply_eq_comp, ih, LinearIsometry.coe_toLinearMap, hTadd,
       succ_nsmul']
 
 /-- Eigenvectors of `B† B` for a nonzero eigenvalue are fixed by translations close to `0`. -/
@@ -371,7 +371,7 @@ theorem translate_innerCLM_sub_le [CompactSpace M] (ψ : M → M →ᵇ ℝ) (h�
   have hshift : ∀ x, ‖ψ (g + x) - ψ x‖ ≤ ‖ψ g - ψ 0‖ := fun x => by
     have : ψ (g + x) - ψ x = (ψ g - ψ 0).compContinuous (ContinuousMap.addLeft (-x)) := by
       ext y
-      simp only [coe_sub, Pi.sub_apply, compContinuous_apply]
+      simp only [FunLike.coe_sub, Pi.sub_apply, compContinuous_apply]
       rw [← compContinuous_apply (ψ g), ← compContinuous_apply (ψ 0), hψt, hψt, sub_neg_eq_add,
         zero_sub, neg_neg]
     rw [this]
@@ -380,8 +380,8 @@ theorem translate_innerCLM_sub_le [CompactSpace M] (ψ : M → M →ᵇ ℝ) (h�
   have hD : ‖(B₀ v).compContinuous (ContinuousMap.addLeft g) - B₀ v‖ ≤
       ‖ι‖ * ‖ψ g - ψ 0‖ * ‖v‖ := by
     refine (BoundedContinuousFunction.norm_le (by positivity)).mpr fun x => ?_
-    simp only [coe_sub, Pi.sub_apply, compContinuous_apply, ContinuousMap.coe_addLeft, hB₀,
-      ← inner_sub_left, ← map_sub]
+    simp only [FunLike.coe_sub, Pi.sub_apply, compContinuous_apply, ContinuousMap.coe_addLeft,
+      hB₀, ← inner_sub_left, ← map_sub]
     calc _ ≤ _ := norm_inner_le_norm _ _
       _ ≤ ‖ι‖ * ‖ψ (g + x) - ψ x‖ * ‖v‖ := by gcongr; exact ContinuousLinearMap.le_opNorm _ _
       _ ≤ _ := by gcongr; exact hshift x

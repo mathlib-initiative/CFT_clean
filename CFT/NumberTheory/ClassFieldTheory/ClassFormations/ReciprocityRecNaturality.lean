@@ -42,7 +42,7 @@ disconnected `G`.
   `reciprocityIso_naturality_groupIso` (`class-formations-9-1-4-2`).
 * `rec_layer_naturality` — the naturality square specialised to the layers: for
   `w : H⁰(Γ/Δ, B^Δ)`,
-  `Abelianization.map e (rec (B^Δ) c' … w) = rec (C^K) c_K … (recDomainTransport … w)`,
+  `Group.Abelianization.map e (rec (B^Δ) c' … w) = rec (C^K) c_K … (recDomainTransport … w)`,
   linking the inflated finite reciprocity map `rec (B^Δ) c'` to the profinite
   layer map `rec (C^K) c_K`.
 -/
@@ -55,19 +55,12 @@ open ClassFieldTheory
 
 namespace ClassFieldTheory
 
--- Finite refactor (p15-finite-refactor-1-1-1, FACT-1): uniform Fintype.ofFinite
--- A named private local instance replaces port-source's file-level
--- `attribute [local instance] Fintype.ofFinite` (PORT_STANDARD rule 1).
-noncomputable local instance instFintypeOfFiniteReciprocityRecNaturality
-    (α : Type*) [Finite α] :
-    Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 variable {G : Type} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
   [CompactSpace G] [TotallyDisconnectedSpace G]
 variable {A : Rep ℤ G}
 
--- BUMP: A.1 (`respectTransparency.types`): `reciprocityDelta U K ≡ Subgroup.map (mk' U) K` seam.
 omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **Bridge lemma.**  The degree-`0` compatible-pair cohomology transport
@@ -148,12 +141,12 @@ theorem rec_naturality_square {G₁ G₂ : Type} [Group G₁] [Group G₂]
   slice_lhs 1 2 => rw [h1]
   simp only [Category.assoc]
 
-/-- `abMapModule e` is `Abelianization.map e` on the `Additive` carriers (the API consumers
+/-- `abMapModule e` is `Group.Abelianization.map e` on the `Additive` carriers (the API consumers
 rewrite with instead of unfolding `abMapModule`). -/
 private theorem abMapModule_toMul_apply {G₁ G₂ : Type} [Group G₁] [Group G₂] (e : G₁ ≃* G₂)
-    (y : ↑(ModuleCat.of ℤ (Additive (Abelianization G₁)))) :
+    (y : ↑(ModuleCat.of ℤ (Additive (Group.Abelianization G₁)))) :
     Additive.toMul ((abMapModule e).hom y)
-      = Abelianization.map e.toMonoidHom (Additive.toMul y) := by
+      = Group.Abelianization.map e.toMonoidHom (Additive.toMul y) := by
   simp only [abMapModule, TateCohomology.abMap, TateCohomology.abMapLin, ModuleCat.hom_ofHom,
     AddMonoidHom.coe_toIntLinearMap, MonoidHom.toAdditive_apply_apply]
   rfl
@@ -164,14 +157,14 @@ omit [TotallyDisconnectedSpace G] in
 `e = reciprocityQuotientEquiv U K π : Γ⧸Δ ≃* G⧸K`, the inflated finite reciprocity
 map `rec (B^Δ) c'` (with `c' = reciprocityCocycleLayer fm U K π`) and the
 profinite layer map `rec (C^K) c_K` (with `c_K = fundamentalCocycleLayer fm K`)
-are intertwined by the abelianization relabel `Abelianization.map e` on the
+are intertwined by the abelianization relabel `Group.Abelianization.map e` on the
 codomain and the layer-rep domain transport `recDomainTransport` on the domain.
 
 Proof: apply the generic square `rec_naturality_square` at `e`, the layer-rep iso
 `φ = layerQuotientInvariantsIso A h`, and `c₂ = fundamentalCocycleLayer fm K`;
 evaluate at `w`, rewrite the degree-`0` cohomology transport to
 `recDomainTransport` via `recDomainTransport_apply_compatiblePair`, and unfold the
-codomain relabel `abMapModule e` to `Abelianization.map e`.  Here `c' =
+codomain relabel `abMapModule e` to `Group.Abelianization.map e`.  Here `c' =
 reciprocityCocycleLayer fm U K π` is definitionally the transported cocycle
 `(mapCocycles₂ e φ.inv).hom c₂`. -/
 -- blueprint.tex cf:rec / prop:finrec-inflation (change-of-group naturality of `rec`)
@@ -183,7 +176,7 @@ theorem rec_layer_naturality (fm : FormationModule A)
     (w : groupCohomology.H0
       ((Rep.quotientToInvariants A U.toSubgroup).quotientToInvariants
         (reciprocityDelta U K))) :
-    Abelianization.map (reciprocityQuotientEquiv U K π).toMonoidHom
+    Group.Abelianization.map (reciprocityQuotientEquiv U K π).toMonoidHom
         (Additive.toMul
           ((ClassFieldTheory.finiteRec
               ((Rep.quotientToInvariants A U.toSubgroup).quotientToInvariants
@@ -218,7 +211,7 @@ theorem rec_layer_naturality (fm : FormationModule A)
   rw [hrec _ _ (reciprocityCocycleLayer_eq fm U K π) _
       (reciprocityCocycleLayer_eq fm U K π ▸ reciprocityLayer_isFundamental fm U K π),
     ← recDomainTransport_apply_compatiblePair U K π w]
-  -- Evaluate the square at `w`; `abMapModule e` is `Abelianization.map e` on `Additive`.
+  -- Evaluate the square at `w`; `abMapModule e` is `Group.Abelianization.map e` on `Additive`.
   have hw := congrArg (fun f => ModuleCat.Hom.hom f w) key
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at hw
   rw [← abMapModule_toMul_apply]

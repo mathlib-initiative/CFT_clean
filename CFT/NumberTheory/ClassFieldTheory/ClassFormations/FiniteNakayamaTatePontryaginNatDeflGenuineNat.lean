@@ -83,12 +83,7 @@ namespace ClassFieldTheory
 
 universe u
 
--- FACT-1 (finite-refactor): canonical enumeration file-wide; binders generalized.
--- A named private local instance replaces port-source's file-level
--- `attribute [local instance] Fintype.ofFinite` (PORT_STANDARD rule 1).
-noncomputable local instance instFintypeOfFiniteNatDeflGenuineNat
-    (α : Type*) [Finite α] : Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 variable {Γ' Γ : Type} [Group Γ'] [Group Γ] [Finite Γ'] [Finite Γ]
   [DecidableEq Γ'] [DecidableEq Γ]
@@ -97,7 +92,6 @@ variable (C : Rep ℤ Γ) (c : cocycles₂ C)
 
 /-! ## The genuine-fine `invTop` inflation compatibility (strictly-smaller obligation) -/
 
-set_option linter.unusedDecidableInType false in
 omit [DecidableEq Γ'] [DecidableEq Γ] in
 /-- **Genuine-fine degree-`2` fundamental-class inflation relation** (`cf:inv-map`
 (ii), the crux of `invTopGenuine_deflInfl_eq`).  For a surjection `π : Γ' ↠ Γ`, a
@@ -324,7 +318,7 @@ theorem nakayamaTateDualIso_deflationGenuine_zmodQZ_content (π : Γ' →* Γ)
 
 /-! ## The `CharacterModule`-level content lemma (proven via reduction) -/
 
-set_option backward.isDefEq.respectTransparency.types false in
+attribute [local implicit_reducible] CharacterModule in
 /-- **CharacterModule-level genuine-fine deflation naturality of `nakayamaTateDualIso`**
 (mathematical content of the deliverable, stripped of all Pontryagin-dual
 bookkeeping).  The `CharacterModule`-form NT duality iso for `(C, c)` over `Γ`

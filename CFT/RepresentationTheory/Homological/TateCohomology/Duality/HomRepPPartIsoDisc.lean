@@ -135,7 +135,7 @@ theorem isDiscrete_repQuotient {A : Rep ℤ G} (W : Submodule ℤ A.V)
       ⊆ {g : G | (Rep.quotient A W le_comap).ρ g (W.mkQ x) = W.mkQ x} := by
     rintro _ ⟨h, hh, rfl⟩
     simp only [Set.mem_ofPred_eq] at hh ⊢
-    rw [hrho, map_mul, Module.End.mul_apply, hh, ← hrho]
+    rw [hrho, map_mul, mul_apply_eq_comp, hh, ← hrho]
     simpa only [Set.mem_ofPred_eq] using hs
   refine Filter.mem_of_superset ?_ hsub
   refine IsOpen.mem_nhds ?_ ⟨1, by simp, by simp⟩

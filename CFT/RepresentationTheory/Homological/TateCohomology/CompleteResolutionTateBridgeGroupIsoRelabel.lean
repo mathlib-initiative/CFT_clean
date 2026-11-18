@@ -138,8 +138,8 @@ noncomputable def relabelStandardHomComplexXIso (e : H₁ ≃* H₂) (B : Rep k 
   | (n : ℕ) => (homRelabelEquiv e (resDiagCongr e (n + 1)) B).toModuleIso
   | Int.negSucc n => (homRelabelEquiv e (resDualDiagCongr e n) B).toModuleIso
 
+open scoped Classical in
 attribute [local instance] Fintype.ofFinite in
-set_option linter.unusedDecidableInType false in
 /-- **The complete-standard differential of the Hom complex, evaluated on an
 element.**  For `f : (completeStandardComplex k H).X i ⟶ B` (an element of the
 degree-`i` object of the contravariant Hom complex), the Hom differential
@@ -148,7 +148,7 @@ degree-`i` object of the contravariant Hom complex), the Hom differential
 `Linear.leftComp` applied to the opposite resolution differential
 `(complex.op).d i j = (complex.d j i).op`.
 -- blueprint.tex foundations:tate-def (Def. 1.11) — Hom-complex differential eval -/
-lemma completeStandardHomComplex_d_apply {H : Type u} [Group H] [Finite H] [DecidableEq H]
+lemma completeStandardHomComplex_d_apply {H : Type u} [Group H] [Finite H]
     (B : Rep k H) (i j : ℤ) (f : (completeStandardComplex k H).X i ⟶ B) :
     (ModuleCat.Hom.hom ((completeStandardHomComplex B).d i j)) f
       = (completeStandardComplex k H).d j i ≫ f := by

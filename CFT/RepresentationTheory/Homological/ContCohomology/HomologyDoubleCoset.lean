@@ -110,7 +110,7 @@ noncomputable def conjCoeffHomology (A : Rep k G) (H : Subgroup G) (σ : G) :
     simp only [MonoidHom.comp_apply]
     rw [show (conjSubgroup H σ).subtype (conjHomForward H σ τ) = σ * (H.subtype τ) * σ⁻¹ from by
           simp,
-      ← Module.End.mul_apply, ← Module.End.mul_apply, ← map_mul, ← map_mul]
+      ← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul]
     congr 2
     simp only [Subgroup.coe_subtype]
     group
@@ -137,9 +137,7 @@ section Finite
 -- Route P (p15-finite-refactor-6-4): hypothesis binders [Fintype _] -> [Finite _];
 -- enumerations are supplied locally via Fintype.ofFinite (Route-P idiom); the
 -- proof-internal haveI Fintype.ofFinite instances remain compatible.
--- Named replacement for `attribute [local instance] Fintype.ofFinite` (port standard rule 1).
-noncomputable local instance instFintypeOfFiniteLocal_RepresentationTheory_Homological_ContCohomology_HomologyDoubleCoset (α : Type*) [Finite α] : Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 variable [Finite G]
 
 /-! ## Homology change-of-group maps -/
@@ -243,7 +241,6 @@ theorem corHomology_res_zero_H0Iso (A : Rep.{u} k G) (U H : Subgroup G) (x : A.V
   classical
   have : Fintype ↥H := Fintype.ofFinite _
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply]
-  -- BUMP (B.5): `coinvariantsMk_comp_H0Iso_inv_apply` now states `Coinvariants.mk A.ρ x` directly.
   rw [groupHomology.coinvariantsMk_comp_H0Iso_inv_apply,
       show corHomology A H 0
             = groupHomology.map H.subtype (𝟙 (Rep.res H.subtype A)) 0 from rfl,
@@ -297,7 +294,6 @@ theorem dcTermHomology_zero_H0Iso (U H : Subgroup G) (A : Rep.{u} k G) (σ : G) 
     rw [show p = rfl from rfl]; simp
   rw [dcTermHomology]
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply]
-  -- BUMP (B.5): `coinvariantsMk_comp_H0Iso_inv_apply` now states `Coinvariants.mk A.ρ x` directly.
   rw [groupHomology.coinvariantsMk_comp_H0Iso_inv_apply]
   rw [homologyRes_zero_H0π]
   rw [groupHomology.H0π_comp_map_apply,
@@ -312,7 +308,7 @@ theorem dcTermHomology_zero_H0Iso (U H : Subgroup G) (A : Rep.{u} k G) (σ : G) 
   rw [hom_eqToHom_res_res_apply, conjCoeffHomology_hom_apply, hom_eqToHom_res_res_single_apply,
     map_sum]
   refine Finset.sum_congr rfl (fun c _ => ?_)
-  rw [Rep.res_obj_ρ, MonoidHom.comp_apply, ← Module.End.mul_apply, ← map_mul,
+  rw [Rep.res_obj_ρ, MonoidHom.comp_apply, ← mul_apply_eq_comp, ← map_mul,
     Subgroup.coe_subtype]
 
 /-! ## Double-coset reindexing of right cosets
@@ -468,7 +464,7 @@ theorem mackeyNorm_coinv_eq_sum_dcTermHomology_zero
       = Representation.Coinvariants.mk (Rep.res U.subtype A).ρ (A.ρ b x)
     have hcompute : (Rep.res U.subtype A).ρ ⟨b * a⁻¹, hab⟩ (A.ρ a x) = A.ρ b x := by
       change A.ρ (b * a⁻¹) (A.ρ a x) = A.ρ b x
-      rw [← Module.End.mul_apply, ← map_mul, show (b * a⁻¹) * a = b from by group]
+      rw [← mul_apply_eq_comp, ← map_mul, show (b * a⁻¹) * a = b from by group]
     rw [← hcompute, Representation.Coinvariants.mk_self_apply]
   set Fbar : rightCosets U → Representation.Coinvariants (Rep.res U.subtype A).ρ :=
     Quotient.lift F hFrel with hFbardef

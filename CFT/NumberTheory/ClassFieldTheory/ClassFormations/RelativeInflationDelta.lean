@@ -80,18 +80,7 @@ namespace ClassFieldTheory.RelativeInflation
 
 variable {Γ' : Type} [Group Γ'] (N : Subgroup Γ') [N.Normal]
 
--- Route P (p15-finite-refactor-8-1): Fintype hypothesis binders are generalized to
--- [Finite _]; the enumerations that Mathlib's Tate API binds (`[Fintype G]`) are supplied
--- locally from `Fintype.ofFinite` (proof-irrelevance defeq, Route-P idiom).  Declared as
--- narrow named instances rather than a file-level `attribute [local instance]`
--- (PORT_STANDARD.md rule 1), exactly as `CFT/ClassFormations/RelativeInflation.lean` does;
--- the instance *term* is the same `Fintype.ofFinite _` that `CFT/Foundations/Tate.lean`
--- pins into the statements consumed below.
-noncomputable local instance instFintypeGammaRelInflΔ [Finite Γ'] : Fintype Γ' :=
-  Fintype.ofFinite _
-
-noncomputable local instance instFintypeQuotRelInflΔ [Finite (Γ' ⧸ N)] : Fintype (Γ' ⧸ N) :=
-  Fintype.ofFinite _
+attribute [local instance] Fintype.ofFinite
 
 set_option backward.isDefEq.respectTransparency false in
 /-- **δ-naturality of `tateInflation N · n` across a dimension-shift SES.**

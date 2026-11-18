@@ -139,8 +139,6 @@ noncomputable def kerUnLayerNormToTate :
       have hx : layerNorm A'' U (x.1.1 : Rep.quotientToInvariants A'' U.toSubgroup) = 0 :=
         (mem_ker_unLayerNorm_iff A'' U x.1).1 x.2
       apply Subtype.ext
-      -- BUMP (A.1, translation 1): pin the element so the `↥(layerUniversalNorms A'' U)` vs
-      -- `↑((univNormFamily A'').residualRep U)` carrier seam is unified at `default`.
       refine (residualRep_norm_coe A'' U (x.1 : (univNormFamily A'').residualRep U)).trans ?_
       rw [hx]; rfl⟩
   map_add' x y := Subtype.ext (map_add _ _ _)

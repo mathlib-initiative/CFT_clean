@@ -173,7 +173,6 @@ theorem tateInflationTransport_eq (U₀ : OpenNormalSubgroup G)
       ← Category.assoc, Iso.hom_inv_id, Category.id_comp]
     -- `canonicalInf` and `TateCohomology.inf` are the same map on the layer `U₀/V`.
     rw [canonicalInf, groupCohomology.infNatTrans_app]
-    rfl
   -- Assemble: unfold both Tate inflations, cancel the comparison isos via the
   -- compatible-pair/comparison compatibility, then use `mid`.  `hk` is `key`
   -- with the degree index displayed as the ℤ-literal `1` (defeq to `↑(1 : ℕ)`).
@@ -281,8 +280,6 @@ noncomputable def layerDeflationTateZero
 -- Strategy?  Specialise the general finite-group square and transport along the third iso;
 -- not circular.
 omit [TotallyDisconnectedSpace G] in
--- `rw [← Category.assoc, hA']` must unify across the `Rep.quotientToInvariants …` ≡
--- `(T.map …).Xᵢ` coefficient seam of `TateCohomology.δ hT'` (BUMP.md A.1, translation 5).
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **The degree-0/1 Tate `δ` change-of-group square as an EQUATION OF
 MORPHISMS** (no `∃`, no image quotient). At each layer `V ≤ U₀`, the layer-`V`

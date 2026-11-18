@@ -211,7 +211,7 @@ theorem quotientToCoinvariantsIndCorLayerIso_hom_mk (g : G) (a : Rep.res K.subty
     -- step (6): transport along `restrictionQuotientMap = subtype ∘ corLayerEquiv`
     Rep.ind_eqToIso_mk (subtype_comp_corLayerEquiv (H := K) (U := U)).symm,
     Rep.indComp_hom_mk_index, Rep.indMap_mk, indEquivRes_hom_mk]
-  simp only [map_one, mul_one, inv_one, Module.End.one_apply, corLayerCoinvCoeff]
+  simp only [map_one, mul_one, inv_one, one_apply_eq_self, corLayerCoinvCoeff]
 
 /-- **Sealed-carrier form of the cross-quotient base change.**  Definitionally equal (by
 `rfl`) to `quotientToCoinvariantsIndCorLayerIso`, but its *stated type* names the sealed core

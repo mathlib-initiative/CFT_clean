@@ -15,7 +15,6 @@ public import CFT.RepresentationTheory.Homological.ContCohomology.NormSnakeDefla
 
 public import CFT.RepresentationTheory.Homological.TateCohomology.NormKernelChangeOfGroup
 
-
 /-!
 # Restricted objectwise norm tying square (V → U), coinvariants coefficient-norm leg
 
@@ -164,11 +163,7 @@ open CategoryTheory Representation ContinuousCohomology TateCohomology
 
 namespace ClassFieldTheory
 
-/-- `Fintype` from `Finite`, as the file-level `Fintype.ofFinite` of the source did: the
-finite-group norms (`Representation.norm`) in the statements below need it. -/
-noncomputable local instance instFintypeOfFiniteRestrictedNormSnakeDeflation (α : Type*)
-    [Finite α] : Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 /-- Inverse form of `coinvariantsResEquiv_mk`: the change-of-group coinvariants relabel sends
 the class of `x` back to the class of `x`. -/
@@ -273,7 +268,7 @@ private lemma norm_normToInvariants_coe {H : Type u} [Group H] [Finite H]
       refine ⟨⟨g₀⁻¹ * hh, ?_⟩, ?_⟩
       · exact QuotientGroup.eq.1 hhh.symm
       · exact Subtype.ext (by simp)
-  · simp only [← Module.End.mul_apply, ← map_mul]
+  · simp only [← mul_apply_eq_comp, ← map_mul]
 
 omit [Finite ↥(quotOfQuot V.toSubgroup U.toSubgroup)] [Finite (G ⧸ V.toSubgroup)] in
 /-- Underlying-vector value of the `subrepUD`-norm (specialisation of
@@ -1764,7 +1759,7 @@ noncomputable def restrictedNormSnakeQ_e_cok (D : CompatibleRestrictedSES (A := 
       (invDeflHom D.shortExactV (quotOfQuot V.toSubgroup U.toSubgroup)
         (restrictedShortExactQ D))
       (coinvDeflHom_comp_normVert D.shortExactV (quotOfQuot V.toSubgroup U.toSubgroup)
-        (restrictedShortExactQ D)).symm).symm
+        (restrictedShortExactQ D))).symm
 
 end RestrictedNormSnakeCokerLeg
 
@@ -1893,7 +1888,7 @@ noncomputable def restrictedNormCokerBridge (D : CompatibleRestrictedSES (A := A
           ((G ⧸ V.toSubgroup) ⧸ quotOfQuot V.toSubgroup U.toSubgroup)).map
         (restrictedInvCoeffNormLE h D.SV₁ D.SU₁ D.hV₁ D.hU₁ D.hcompat₁))
       (normCoinvariantsToInvariants_naturality
-        (restrictedInvCoeffNormLE h D.SV₁ D.SU₁ D.hV₁ D.hU₁ D.hcompat₁)).symm
+        (restrictedInvCoeffNormLE h D.SV₁ D.SU₁ D.hV₁ D.hU₁ D.hcompat₁))
     ≫ (restrictedNormCokerConjIso h D.SU₁ D.hU₁).hom
 
 /-- **The functor-image-domain BRIDGE cokernel morphism** (task …-3-3-1-2-3).
@@ -1950,7 +1945,7 @@ noncomputable def restrictedNormCokerBridge_a (D : CompatibleRestrictedSES (A :=
             = (Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) D.SV₁
                 D.hV₁).quotientToInvariants
                 (quotOfQuot V.toSubgroup U.toSubgroup))
-          ≫ restrictedInvCoeffNormLE h D.SV₁ D.SU₁ D.hV₁ D.hU₁ D.hcompat₁)).symm
+          ≫ restrictedInvCoeffNormLE h D.SV₁ D.SU₁ D.hV₁ D.hU₁ D.hcompat₁))
     ≫ (restrictedNormCokerConjIso h D.SU₁ D.hU₁).hom
 
 /-- **The BRIDGE kernel morphism** `kernel N_{(subrep_V₃)^Q} ⟶ kernel
@@ -2130,7 +2125,7 @@ noncomputable def restrictedNormCokerLegTransport (D : CompatibleRestrictedSES (
         (quotOfQuot V.toSubgroup U.toSubgroup)))
       (normCoinvariantsToInvariants_comp_invariantsInclToFixed
         (Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) D.SV₁ D.hV₁)
-        (quotOfQuot V.toSubgroup U.toSubgroup))
+        (quotOfQuot V.toSubgroup U.toSubgroup)).symm
     ≫ restrictedNormCokerBridge D
 
 /-- **The functor-image-form transported cokernel leg** (task …-3-3-1-2-3).
@@ -2165,7 +2160,7 @@ noncomputable def restrictedNormCokerLegTransport_a (D : CompatibleRestrictedSES
         (quotOfQuot V.toSubgroup U.toSubgroup)))
       (normCoinvariantsToInvariants_comp_invariantsInclToFixed (Rep.subrepresentation
           (Rep.quotientToInvariants A V.toSubgroup) D.SV₁ D.hV₁)
-        (quotOfQuot V.toSubgroup U.toSubgroup))
+        (quotOfQuot V.toSubgroup U.toSubgroup)).symm
     ≫ restrictedNormCokerBridge_a D
 
 /-- The functor-image-form leg `restrictedNormCokerLegTransport_a` is the SAME
@@ -2201,12 +2196,12 @@ theorem normSnakeCokerLeg_e_cok {H : Type u} [Group H] [Finite H]
             (normCoinvariantsToInvariants.{u, u}
               (T.map (Rep.quotientToInvariantsFunctor (k := k) P)).X₁) (h0CoeffNorm T.X₁ P)
             (ModuleCat.ofHom (invariantsInclToFixed T.X₁ P))
-            (normCoinvariantsToInvariants_comp_invariantsInclToFixed T.X₁ P) :=
+            (normCoinvariantsToInvariants_comp_invariantsInclToFixed T.X₁ P).symm :=
   (Limits.preserves_cokernel_iso_comp_cokernel_map (G := ShortComplex.π₁)
       (f := normVert T)
       (normVert (T.map (Rep.quotientToInvariantsFunctor (k := k) P)))
       (coinvDeflHom hT P hT') (invDeflHom hT P hT')
-      (coinvDeflHom_comp_normVert hT P hT').symm).symm
+      (coinvDeflHom_comp_normVert hT P hT')).symm
 
 /-- **Object bridge for the cokernel-side leg** (technique 1/3, ELABORATION.md).
 The honest-`Q` presentation cokernel appears in two definitionally-equal but

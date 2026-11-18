@@ -62,13 +62,7 @@ namespace ContinuousCohomology
 
 universe u
 
--- The statements below enumerate `G` through `Fintype.ofFinite` (the `[Finite G]`-parameterized
--- upstream, e.g. `tateCohomologyIsoGroupHomology`). A named module-local instance replaces
--- `port-source`'s file-level `attribute [local instance] Fintype.ofFinite` (PORT_STANDARD.md
--- rule 1), as in `HomologyRestrictionShapiroCoeffAlignmentDegOne.lean`.
-noncomputable local instance instFintypeOfFiniteHRShapiroChainIdDegOne (α : Type*)
-    [Finite α] : Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 variable {k G : Type u} [CommRing k] [Group G] [Finite G]
     (A : Rep.{u} k G) (K : Subgroup G) [Finite ↥K]

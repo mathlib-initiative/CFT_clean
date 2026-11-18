@@ -95,12 +95,7 @@ open ContinuousCohomology.BilinearColimitDescent
 
 namespace ContinuousCohomology
 
--- `Fintype` out of `[Finite]`: `port-source` carried a file-level
--- `attribute [local instance] Fintype.ofFinite`, which the port standard (rule 1) forbids.
--- A named `local instance` supplies the same `Fintype.ofFinite` datum (TechDebt.md Part II).
-noncomputable local instance instFintypeOfFinitePCBasic (α : Type*) [Finite α] :
-    Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 universe u
 
@@ -663,7 +658,7 @@ theorem infCochain_tateNegOneCupCochain (m : ℕ) (a : A)
         (A.ρ (g₀ * (x : G))) a ⊗ₜ[k] (B.ρ (g₀ * (x : G))) (w : B.V)
           = (A.ρ g₀) ((A.ρ (x : G)) a) ⊗ₜ[k] (B.ρ g₀) (w : B.V) := by
       intro x
-      rw [map_mul, map_mul, Module.End.mul_apply, Module.End.mul_apply]
+      rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp]
       congr 1
       exact congrArg (B.ρ g₀) (w.2 x)
     rw [normEndo_apply, Finset.sum_congr rfl (fun x _ => hRHS x),
@@ -1136,7 +1131,7 @@ theorem tateH0ToTateZero_comp_tateCohomologyZeroIso_hom (A : Rep k G) :
   -- likewise spelled two ways (`kernel _` vs `.K`, `.K` vs `↧ker`), so `rw` misses `hP`.
   -- Closing the tail first (`π ≫ e = ofHom _`) and reassociating by fully explicit
   -- `← Category.assoc` still fails to match with the `.types` flag on; see the `erw=` annotation.
-  erw [reassoc_of% hP]
+  rw [reassoc_of% hP]
   -- Now both projections compose to `mkQ`.
   apply ModuleCat.hom_ext
   ext x
@@ -1258,7 +1253,7 @@ theorem deflationCupEq_zero (i n : ℤ) (hi : i ≤ 0) (hq : 1 ≤ i + n)
   have hincl : (((invariantsInclToFixed A U x : (Rep.quotientToInvariants A U).ρ.invariants) :
       Rep.quotientToInvariants A U) : A.V) = (x : A.V) := rfl
   rw [infCochain, cupCochain_apply, cupCochain_apply, infCochain, hp, hp, map_one, map_one,
-    Module.End.one_apply, Module.End.one_apply, Rep.hom_id, Representation.IntertwiningMap.id_apply,
+    one_apply_eq_self, one_apply_eq_self, Rep.hom_id, Representation.IntertwiningMap.id_apply,
     ofHom_quotientToInvariants_lift_apply, ofHom_quotientToInvariants_lift_apply,
     tensorCoeff_hom_apply_tmul, hincl]
 
@@ -1868,7 +1863,6 @@ theorem profiniteLayerCup_deflation_square (C : Rep k G) (φ : A ⊗ B ⟶ C)
     have hn : i + m = ((i + m).toNat : ℤ) := (Int.toNat_of_nonneg (by omega)).symm
     rw [reassoc_of% hcast (fixedRepMap (A ⊗ B) C φ (V : Subgroup G)) hn,
         tateCohomologyFunctor_map_comp_isoGroupCohomology, groupCohomology.functor_map]
-    rfl
   -- Coefficient/inflation naturality of `fixedRepMap φ` (inline; cf. the later
   -- `functorMap_fixedRepMap_comp_inflationMap`), via `groupCohomology.map`
   -- bifunctoriality.
@@ -2316,10 +2310,6 @@ theorem profiniteLayerCupPos_apply (C : Rep k G) (φ : A ⊗ B ⟶ C)
   simp only [Int.toNat_natCast,
     LinearMap.id_apply, eqToHom_refl, ModuleCat.hom_id, ModuleCat.hom_inv_apply]
   -- Collapse the target comparison-iso envelope across `m + n = (↑m + ↑n).toNat`.
-  -- BUMP (bump-final-green-16): the `simp only [eqToHom_refl]` above now also collapses the two
-  -- degree `eqToHom`s between `m + n` and `(↑m + ↑n).toNat` (`rfl`-equal degrees) *and* the
-  -- outer `eqToHom` on the RHS, so `tateIso_eqToHom_collapse` no longer finds its pattern; the
-  -- envelope `iso_b.hom (iso_a.inv Z)` with `a ≡ b` is cancelled directly at `default`.
   -- `Z` is typed in the goal's spelling `(groupCohomology.functor _ _ (m + n)).obj _` (the
   -- `simp only` above leaves `cupH x y` as an argument of that type), so plain `rw [hcol]`
   -- finds the occurrence.
@@ -2338,11 +2328,6 @@ theorem profiniteLayerCupPos_apply (C : Rep k G) (φ : A ⊗ B ⟶ C)
   rw [CategoryTheory.Functor.map_comp]
   simp only [finiteLayerCup_apply,
     groupCohomology.functor_map]
-  -- BUMP (bump-final-green-16): with the degree `eqToHom`s already collapsed, the
-  -- `simp only` above (`finiteLayerCup_apply`, `ModuleCat.hom_inv_apply` on the two
-  -- positive-factor isos) leaves both sides syntactically `map (fixedRepMap φ) (map
-  -- tensorCoeff (cupH x y))`, differing only in `default`-defeq implicit carriers; the
-  -- former `congr 1` / `unfold finiteLayerCup` / `show` / `exact` tail is dead (A.3).
   rfl
 
 omit [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in

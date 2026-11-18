@@ -704,7 +704,7 @@ theorem tateCohomologyNegOneIso_comp_tateNegSeamBottom
   have hx₁' : x₁ ≫ (tateComplex S.X₁).d 0 1 = 0 := by
     rw [hx₁def]
     simp only [Category.assoc]
-    erw [hd01, ← Category.assoc (ModuleCat.ofHom S.X₁.ρ.invariants.subtype), hsub0]
+    rw [hd01, ← Category.assoc (ModuleCat.ofHom S.X₁.ρ.invariants.subtype), hsub0]
     simp
   -- `hx₁ : x₁ ≫ f = x₂ ≫ ∂⁻¹`.  Compared through the mono `cochainsIso₀ S.X₂ .hom`.
   -- The intermediate `chainsIso₀`/`cochainsIso₀`-of-generator values are pinned by `congrArg`

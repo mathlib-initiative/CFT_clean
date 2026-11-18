@@ -275,7 +275,7 @@ theorem continuous_layerNormTransition (hlc : IsLevelCompact A)
   have hinclcont : Continuous incl :=
     hlc.continuous_sigmaMap U.toOpenSubgroup V.toOpenSubgroup (1 : G) hσincl
   have hinclinj : Function.Injective incl := fun x y hxy => Subtype.ext <| by
-    simpa only [hincl, sigmaMap_apply, map_one, Module.End.one_apply] using
+    simpa only [hincl, sigmaMap_apply, map_one, one_apply_eq_self] using
       congrArg Subtype.val hxy
   have hemb := hinclcont.isClosedEmbedding hinclinj
   -- the coset action maps `sigmaMap A (out s) : A^V → A^V` (V normal)
@@ -293,7 +293,7 @@ theorem continuous_layerNormTransition (hlc : IsLevelCompact A)
     funext a
     apply Subtype.ext
     rw [Function.comp_apply]
-    simp only [hincl, sigmaMap_apply, map_one, Module.End.one_apply]
+    simp only [hincl, sigmaMap_apply, map_one, one_apply_eq_self]
     rw [layerNormTransition_coe_sum, AddSubmonoidClass.coe_finsetSum]
     refine Finset.sum_congr rfl (fun s _ => ?_)
     rw [sigmaMap_apply]

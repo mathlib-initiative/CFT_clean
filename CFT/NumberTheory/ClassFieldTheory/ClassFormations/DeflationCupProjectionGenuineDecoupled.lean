@@ -9,7 +9,6 @@ public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DeflationCupProj
 
 public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DeflationCupProjection
 
-
 /-!
 # The DECOUPLED genuine deflation–cup projection predicate
 
@@ -81,12 +80,7 @@ open TateCohomology TateCohomology ClassFieldTheory ContinuousCohomology groupCo
 
 namespace ClassFieldTheory
 
-/-- Mathlib's `tateCohomology` needs `Fintype`; the binders here are `[Finite _]`. Replaces
-port-source's file-level `Fintype.ofFinite` local instance (rule 1). -/
-noncomputable local instance instFintypeOfFiniteDeflCupGenuineDecoupled
-    (α : Type*) [Finite α] :
-    Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 variable {Γ' Γ : Type} [Group Γ'] [Group Γ] [Finite Γ'] [Finite Γ]
   [DecidableEq Γ'] [DecidableEq Γ]

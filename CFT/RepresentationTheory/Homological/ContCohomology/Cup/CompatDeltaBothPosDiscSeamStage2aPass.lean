@@ -86,13 +86,7 @@ variable {G : Type} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
 
 section DescentGlue
 
--- `Fintype` out of `[Finite]`: `port-source` carried a section-level
--- `attribute [local instance] Fintype.ofFinite`, which the port standard (rule 1) forbids.
--- A named `local instance` supplies the same `Fintype.ofFinite` datum (idiom of
--- `CompatDeltaBothPosDiscStage2Pass.lean`).
-noncomputable local instance instFintypeOfFiniteCDBPSS2aP (α : Type*) [Finite α] :
-    Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 variable {H : Type} [Group H] [Finite H] [DecidableEq H]
 

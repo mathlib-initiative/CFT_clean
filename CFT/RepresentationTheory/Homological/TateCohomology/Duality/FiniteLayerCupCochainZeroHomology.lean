@@ -148,7 +148,11 @@ theorem finiteLayerCupCochainMapZero_H2π
   dsimp only [Int.reduceToNat, Int.reduceAdd, Nat.reduceAdd] at hexp ⊢
   simp only [eqToHom_refl, CategoryTheory.id_apply]
   rw [hexp]
-  simp
+  simp only [HomologicalComplex.shortComplexFunctor_obj_X₂, Fin.isValue, Nat.cast_ofNat,
+    eqToHom_refl, ModuleCat.hom_id, Rep.tensor_V, Rep.tensor_ρ, Rep.hom_comp,
+    ShortComplex.moduleCatLeftHomologyData_K, HomologicalComplex.shortComplexFunctor_obj_X₃,
+    HomologicalComplex.shortComplexFunctor_obj_g, Representation.IntertwiningMap.comp_apply,
+    LinearMap.id_coe, id_eq, Iso.inv_hom_id_apply]
   have hcoceq : (fun g : Fin 2 → G ⧸ (V : Subgroup G) =>
         finiteLayerCupCochainZeroRaw A C V yVrep z (g 0, g 1))
       = (fun g : Fin 2 → G ⧸ (V : Subgroup G) =>
@@ -162,9 +166,20 @@ theorem finiteLayerCupCochainMapZero_H2π
     funext g
     simp only [finiteLayerCupCochainZeroRaw, finiteLayerCupCoeff,
       cupCochain, LinearMap.mk₂_apply, cupCochainFun, cupPrefix, List.ofFn_zero,
-      List.prod_nil, map_one, Module.End.one_apply]
+      List.prod_nil, map_one, one_apply_eq_self]
     rfl
-  simp only [hcoceq]
+  -- We avoid `simp`/`rw` on the whole goal: peel the `π` class map with `congrArg`, reduce
+  -- `cocyclesMk = cocyclesMk` to an equality of the underlying cochains via `iCocycles`
+  -- injectivity (the idiom at `isoCocycles₂_inv_eq_cocyclesMk` above), then close with the
+  -- cochain bridge `hcoceq` term-mode — `exact` does the `MapZero`≡`…Raw` /
+  -- `zeroTateCoord`≡`deflZeroCyclesEquivIso` coe matching at `default` transparency.
+  refine congrArg (ModuleCat.Hom.hom
+    (groupCohomology.π (Rep.quotientToInvariants C (V : Subgroup G)) 2)) ?_
+  refine (ModuleCat.mono_iff_injective
+    (groupCohomology.iCocycles (Rep.quotientToInvariants C (V : Subgroup G)) 2)).1
+      inferInstance ?_
+  rw [groupCohomology.iCocycles_mk, groupCohomology.iCocycles_mk]
+  exact hcoceq
 
 /-- **The source Tate class of a degree-`0` cocycle** `z`, as an element of
 `Ĥ⁰(G/V, Hom(A,C)^V) = (tateCohomologyFunctor 0).obj (Rep.quotientToInvariants (homRep A C) V)`.

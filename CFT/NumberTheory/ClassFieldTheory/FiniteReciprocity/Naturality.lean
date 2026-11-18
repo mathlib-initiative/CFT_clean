@@ -46,7 +46,7 @@ This lets `ρ_H := rho (Rep.res H.subtype C) (resClassCocycle …) …` and
 
 1. `verticalVer` — `Ver : Gᵃᵇ → Hᵃᵇ` (transfer), reusing `TateCohomology.verLinear`.
 2. `verticalPi` — `π : Hᵃᵇ → Gᵃᵇ` induced by `H ↪ G`, reusing
-   `Abelianization.map H.subtype`.
+   `Group.Abelianization.map H.subtype`.
 3. `verticalInclNorm` — `C^G/N_G C → C^H/N_H C` induced by `C^G ↪ C^H`: the
    degree-`0` Tate restriction `tateRes C H 0` transported through
    `tateCohomologyIsoNormQuotient` on both ends.
@@ -77,14 +77,7 @@ open CategoryTheory CategoryTheory.Limits MonoidalCategory
 
 namespace ClassFieldTheory
 
--- Enumerations obtained from `[Finite _]` via the proof-irrelevant `Fintype.ofFinite` local
--- instance. The source carried a file-level `attribute [local instance] Fintype.ofFinite`, which
--- the port standard (rule 1) forbids; a named `local instance` is `instanceReducible`, so the
--- statements below stay defeq-interchangeable with the `Fintype.ofFinite _` spelling
--- (TechDebt.md §21; idiom of `CFT/FiniteReciprocity/NakayamaMap.lean`).
-noncomputable local instance instFintypeOfFiniteNaturality (α : Type*) [Finite α] :
-    Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 variable {G : Type} [Group G] [Finite G] [DecidableEq G]
 variable (C : Rep ℤ G) (c : cocycles₂ C)
@@ -167,7 +160,7 @@ theorem isFundamentalClassRes (hC : IsClassModule C)
 noncomputable def rhoH (hC : IsClassModule C)
     (hγ : IsFundamentalClass C (tateClassOfCocycle C c)) (H : Subgroup G) :
     letI : Fintype ↥H := Fintype.ofFinite _
-    ModuleCat.of ℤ (Additive (Abelianization ↥H)) ≅
+    ModuleCat.of ℤ (Additive (Group.Abelianization ↥H)) ≅
       tateCohomology (Rep.res H.subtype C) 0 :=
   letI : Fintype ↥H := Fintype.ofFinite _
   rho (Rep.res H.subtype C) (resClassCocycle C c H) (isClassModuleRes C hC H)
@@ -179,7 +172,7 @@ map. -/
 @[implicit_reducible] noncomputable def rhoHNormQuot (hC : IsClassModule C)
     (hγ : IsFundamentalClass C (tateClassOfCocycle C c)) (H : Subgroup G) :
     letI : Fintype ↥H := Fintype.ofFinite _
-    ModuleCat.of ℤ (Additive (Abelianization ↥H)) ≅
+    ModuleCat.of ℤ (Additive (Group.Abelianization ↥H)) ≅
       cokernel (tateH0Norm (Rep.res H.subtype C)) :=
   letI : Fintype ↥H := Fintype.ofFinite _
   -- Canonicalise `DecidableEq ↥H` to `Classical.decEq` to match the instance used
@@ -211,7 +204,7 @@ noncomputable def recH (hC : IsClassModule C)
     (hγ : IsFundamentalClass C (tateClassOfCocycle C c)) (H : Subgroup G) :
     letI : Fintype ↥H := Fintype.ofFinite _
     groupCohomology.H0 (Rep.res H.subtype C) ⟶
-      ModuleCat.of ℤ (Additive (Abelianization ↥H)) :=
+      ModuleCat.of ℤ (Additive (Group.Abelianization ↥H)) :=
   letI : Fintype ↥H := Fintype.ofFinite _
   finiteRec (Rep.res H.subtype C) (resClassCocycle C c H) (isClassModuleRes C hC H)
     (isFundamentalClassRes C c hC hγ H)
@@ -224,20 +217,20 @@ noncomputable def recH (hC : IsClassModule C)
 -- blueprint.tex prop:finrec-naturality (1), foundations:transfer
 @[implicit_reducible] noncomputable def verticalVer (H : Subgroup G) :
     letI : Fintype (G ⧸ H) := Fintype.ofFinite _
-    ModuleCat.of ℤ (Additive (Abelianization G)) ⟶
-      ModuleCat.of ℤ (Additive (Abelianization ↥H)) :=
+    ModuleCat.of ℤ (Additive (Group.Abelianization G)) ⟶
+      ModuleCat.of ℤ (Additive (Group.Abelianization ↥H)) :=
   letI : Fintype (G ⧸ H) := Fintype.ofFinite _
   ModuleCat.ofHom (verLinear G H)
 
 /-- **Vertical map 2** — `π : Hᵃᵇ → Gᵃᵇ` induced by the inclusion `H ↪ G`, i.e.
-abelianization functoriality `Abelianization.map H.subtype` (as a `ℤ`-linear map
+abelianization functoriality `Group.Abelianization.map H.subtype` (as a `ℤ`-linear map
 on the `Additive`-abelianizations).  This is the left vertical of clause 2
 (`it:finrec-nat-cor`). -/
 -- blueprint.tex prop:finrec-naturality (2) (π induced by H ↪ G)
 @[implicit_reducible] noncomputable def verticalPi (H : Subgroup G) :
-    ModuleCat.of ℤ (Additive (Abelianization ↥H)) ⟶
-      ModuleCat.of ℤ (Additive (Abelianization G)) :=
-  ModuleCat.ofHom (MonoidHom.toAdditive (Abelianization.map H.subtype)).toIntLinearMap
+    ModuleCat.of ℤ (Additive (Group.Abelianization ↥H)) ⟶
+      ModuleCat.of ℤ (Additive (Group.Abelianization G)) :=
+  ModuleCat.ofHom (MonoidHom.toAdditive (Group.Abelianization.map H.subtype)).toIntLinearMap
 
 omit [Finite G] [DecidableEq G] in
 /-- `verticalPi` is the `ModuleCat` image of `TateCohomology.piLinear`: the API lemma
@@ -364,7 +357,7 @@ private theorem tnTargetDual_toLinearEquiv_apply (K : Type) [Group K] [Finite K]
 
 /-- The `symm` form of `tnTargetDual_toLinearEquiv_apply`. -/
 private theorem tnTargetDual_toLinearEquiv_symm_apply (K : Type) [Group K] [Finite K]
-    (a : Additive (Abelianization K)) :
+    (a : Additive (Group.Abelianization K)) :
     (tnTargetDual (G := K)).toLinearEquiv.symm a
       = CharacterModule.dual (compZ K).toLinearMap
           ((hTwoZDualIsoAbelianization K).toLinearEquiv.symm a) := by
@@ -578,7 +571,7 @@ transported through the degree-`2` Tate–group comparison
 -- foundations:H-2-ab (res∨ = π)
 theorem tnTargetDual_dual_tateRes_eq_piLinear (H : Subgroup G) [H.FiniteIndex]
     [Finite ↑H] [Finite (G ⧸ H)]
-    (a : Additive (Abelianization ↑H)) :
+    (a : Additive (Group.Abelianization ↑H)) :
     (tnTargetDual (G := G)).toLinearEquiv
         ((resDualTate H) ((tnTargetDual (G := ↑H)).toLinearEquiv.symm a))
       = piLinear G H a := by

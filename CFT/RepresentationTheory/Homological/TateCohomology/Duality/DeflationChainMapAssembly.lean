@@ -116,7 +116,7 @@ theorem quotient_prod_quotOfQuot_bijective :
     -- Project to `G/U` to conclude `t = t'`.
     have ht : t = t' := by
       have hmap := congrArg (QuotientGroup.map V U (MonoidHom.id G) hVU) heq
-      -- [BUMP A.1] `hVU : V ≤ U` vs `V ≤ U.comap (MonoidHom.id G)`: instantiate explicitly.
+      -- `hVU : V ≤ U` vs `V ≤ U.comap (MonoidHom.id G)`: instantiate explicitly.
       rw [QuotientGroup.map_mk V U (MonoidHom.id G) hVU
           (Quotient.out t * Quotient.out (s : G ⧸ V)),
         QuotientGroup.map_mk V U (MonoidHom.id G) hVU
@@ -212,12 +212,11 @@ theorem deflCoeffNeg_norm_mapsTo_ker (y : (Rep.quotientToInvariants (homRep A C)
       have hfix : (homRep A C).ρ (g₁⁻¹ * g₂) (y : homRep A C) = (y : homRep A C) := by
         have := (Representation.mem_invariants ((homRep A C).ρ.comp V.subtype)
           (y : homRep A C)).mp y.2 ⟨g₁⁻¹ * g₂, hmem⟩
-        -- [BUMP A.1] `simpa` no longer crosses the `Subgroup.subtype` seam; the two sides are
-        -- `rfl`.
+        -- The two sides are `rfl`.
         exact this
       have hkey : (homRep A C).ρ g₂ (y : homRep A C) = (homRep A C).ρ g₁ (y : homRep A C) := by
         conv_lhs => rw [show g₂ = g₁ * (g₁⁻¹ * g₂) by group]
-        rw [map_mul, Module.End.mul_apply, hfix]
+        rw [map_mul, mul_apply_eq_comp, hfix]
       exact hkey.symm
     -- Expand `N_{U/V} y = normEndo` as a sum over `Q = U/V ⊆ G ⧸ V` on `M`-vectors.
     have hNE : ((normEndo (Rep.quotientToInvariants (homRep A C) V) (quotOfQuot V U) y :
@@ -236,7 +235,7 @@ theorem deflCoeffNeg_norm_mapsTo_ker (y : (Rep.quotientToInvariants (homRep A C)
       refine Finset.sum_congr rfl (fun t _ => ?_)
       rw [hNE, map_sum]
       refine Finset.sum_congr rfl (fun τ _ => ?_)
-      rw [map_mul, Module.End.mul_apply]
+      rw [map_mul, mul_apply_eq_comp]
     -- The right-hand side `N_{G/V} y` as a sum over `G ⧸ V`.
     have hRHS : ((Representation.norm (Rep.quotientToInvariants (homRep A C) V).ρ y :
           (Rep.quotientToInvariants (homRep A C) V).V) : homRep A C)

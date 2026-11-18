@@ -179,9 +179,6 @@ set_option linter.unusedDecidableInType false in
 -- Kept suppression (TechDebt.md Part I §12): the `[DecidableEq G] [DecidableEq (G ⧸ U)]` binders
 -- are part of the `port-source` statement (the proof uses `classical`); dropping them is a
 -- statement change the textual sigdiff rejects, so they stay and are listed for Edison.
--- BUMP (A.1): the goal's middle object is `(quotientToCoinvariantsFunctor k U).obj (ind …)` while
--- `quotientToCoinvariantsIndCorLayerIso` is typed at `(ind …).quotientToCoinvariants U`; the
--- `rw [Category.assoc]` motive is only type-correct at `default` transparency.
 set_option backward.isDefEq.respectTransparency.types false in
 omit [Finite U] [Finite K] in
 /-- **Rep-level naturality of the composite coinvariants transport-prefix
@@ -345,7 +342,8 @@ theorem corLayerCoeffHomologyTransport_δ_naturality
       (corLayerCoinvCompatIso T.X₃ U K) i).inv ≫ ·) hII).trans ?_
   exact (Category.assoc _ _ _).symm
 
-omit [Finite U] [Finite K] in
+open scoped Classical in
+omit [Finite G] [Finite U] [Finite K] in
 /-- **Per-factor δ-square #2 of the coinvariants transport tail: the Shapiro
 `indIso` factor** (square `sqIndIso` of the coinvariants Mackey-side tail
 assembly `homologyMackeyCoinvariantsSide_δ_naturality_tail`).
@@ -377,7 +375,7 @@ avoiding a `whnf` of the enormous induced-representation objects.  The explicit
 application (ELABORATION.md technique 12, mirroring `groupHomology_indIso_δ_naturality`).
 
 -- blueprint.tex foundations:shapiro (Prop 1.13) (Shapiro homology δ-square, corLayer instance) -/
-theorem corLayerCoinvIndIso_δ_naturality [DecidableEq (G ⧸ U)]
+theorem corLayerCoinvIndIso_δ_naturality
     {T : ShortComplex (Rep k G)}
     (hCorCoinv : (corLayerCoinvShortComplex T U K).ShortExact)
     (hInd : (corLayerCoinvIndShortComplex T U K).ShortExact)
@@ -388,12 +386,6 @@ theorem corLayerCoinvIndIso_δ_naturality [DecidableEq (G ⧸ U)]
       = (groupHomology.indIso (corLayerSubgroup K U)
               (corLayerCoinvShortComplex T U K).X₃ i).hom
         ≫ groupHomology.δ hCorCoinv i j hij := by
-  -- Align the ambient `DecidableEq (G ⧸ U)` with the `Classical.decEq` used by
-  -- `indIso_naturality_δ` (both `Subsingleton`), so the two `indIso` occurrences use the
-  -- same instance and the application does not whnf-loop reconciling the induced-resolution
-  -- objects across differing instances (ELABORATION.md technique 12).
-  have hdec : ‹DecidableEq (G ⧸ U)› = Classical.decEq (G ⧸ U) := Subsingleton.elim _ _
-  rw [hdec]
   -- Unfold `corLayerCoinvIndShortComplex` in `hInd` to the `.map (indFunctor …)` normal
   -- form (a single def-unfold), so `groupHomology.δ hInd` in the goal matches the
   -- `indIso_naturality_δ` output *syntactically* on the induced short complex.

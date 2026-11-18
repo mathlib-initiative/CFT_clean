@@ -42,12 +42,7 @@ blueprint.tex foundations:tate-les (Thm. 1.12); tn:nakayama-tate.
 
 open CategoryTheory CategoryTheory.Limits Rep
 
-/-- `Fintype` from `Finite`, module-local: Mathlib's Tate API binds `[Fintype _]`, while this
-module binds `[Finite _]` (`port-source`'s signatures; replaces its file-level
-`attribute [local instance] Fintype.ofFinite`, PORT_STANDARD.md rule 1). -/
-noncomputable local instance instFintypeOfFiniteRelativeTNDimShift (α : Type*) [Finite α] :
-    Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 namespace ClassFieldTheory
 

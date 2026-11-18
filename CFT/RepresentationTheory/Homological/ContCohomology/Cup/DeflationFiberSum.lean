@@ -59,13 +59,7 @@ open ContinuousCohomology
 
 namespace ContinuousCohomology
 
--- `Fintype` out of `[Finite]`: `port-source` carried a file-level
--- `attribute [local instance] Fintype.ofFinite`, which the port standard (rule 1) forbids.
--- A named `local instance` supplies the same `Fintype.ofFinite` datum (idiom of
--- `CFT/ProfiniteCup/DeflationTateNeg.lean`).
-noncomputable local instance instFintypeOfFiniteDFS (α : Type*) [Finite α] :
-    Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 universe u
 
@@ -226,7 +220,6 @@ theorem isCompleteResolutionCocycle_of_insertNth_sum {H : Type u} [Group H] [Fin
     refine Finset.sum_congr rfl fun p _ => ?_
     rw [map_sum]
     refine Finset.sum_congr rfl fun g _ => ?_
-    -- BUMP (B.1): no `MonoidAlgebra.smul_single_one`; `smul_single'` + `mul_one`.
     rw [show (MonoidAlgebra.single (Fin.insertNth p g c) ((-1 : k) ^ (p : ℕ))
           : MonoidAlgebra k (Fin (m + 2) → H))
         = (-1 : k) ^ (p : ℕ) • MonoidAlgebra.single (Fin.insertNth p g c) (1 : k) by
@@ -279,8 +272,8 @@ private theorem deflFiberSumRaw_insertNth_alternating
               then (x : (Fin (m + 2) → G) → A) τ else 0 := by
     intro t
     rw [deflFiberSumRaw, ← Finset.sum_filter]
-    -- BUMP (A.1): plain `simp` rewrites `mk'` inside the filter predicate before
-    -- `Finset.mem_filter` can fire (instance no longer unifies); use the targeted set.
+    -- Plain `simp` rewrites `mk'` inside the filter predicate before
+    -- `Finset.mem_filter` can fire; use the targeted set.
     exact (Finset.sum_subtype _
       (fun τ => by simp only [Finset.mem_filter, Finset.mem_univ, true_and])
       (fun τ => (x : (Fin (m + 2) → G) → A) τ)).symm
@@ -520,7 +513,7 @@ theorem homNorm_negTerm_surjective (i : ℕ) [NeZero i] :
   -- norm `N_G z` reconstructs `f` orbit-by-orbit.
   intro f
   set f' : (negTerm k G i).V →ₗ[k] A.V := f.hom.toLinearMap with hf'
-  -- BUMP (B.1): `k[Fin i → G]` is a one-field structure; build the cochain with the
+  -- `k[Fin i → G]` is a one-field structure; build the cochain with the
   -- `Finsupp` API and precompose with `MonoidAlgebra.coeffLinearEquiv`.
   refine ⟨Finsupp.linearCombination k
       (fun t : Fin i → G => if t 0 = 1 then f' (MonoidAlgebra.single t 1) else 0) ∘ₗ
@@ -726,9 +719,6 @@ private theorem xOfZ_apply_norm {H : Type u} [Group H] [Finite H]
       = ∑ h : H, B.ρ h (w (MonoidAlgebra.single (h⁻¹ • s) (1 : k))) := by
   rw [xOfZ_apply, homNorm_apply, ← Representation.IntertwiningMap.coe_toLinearMap,
     homNormMor_toLinearMap]
-  change Representation.norm (Representation.linHom (negTerm k H (n + 1)).ρ B.ρ) w
-      (MonoidAlgebra.single s (1 : k)) = _
-  -- BUMP (D.3): `LinearMap.coeFn_sum` → `LinearMap.coe_sum`.
   rw [Representation.norm, LinearMap.sum_apply, LinearMap.coe_sum, Finset.sum_apply]
   refine Finset.sum_congr rfl fun h _ => ?_
   rw [Representation.linHom_apply, LinearMap.comp_apply, LinearMap.comp_apply]
@@ -762,7 +752,7 @@ private theorem quotientToInvariants_ρ_normToInvariants_coe (q : G ⧸ U) (V : 
     · intro u _; apply Subtype.ext; simp
     · intro h _; simp [mul_inv_cancel_left]
     · intro u _
-      rw [map_mul, Module.End.mul_apply]
+      rw [map_mul, mul_apply_eq_comp]
 
 omit [DecidableEq G] in
 /-- **Fibre-sum identification** (`profinite-cup-1-1-1-6-3-2`).  The deflated
@@ -979,6 +969,8 @@ theorem deflTransfer_d_comm (n : ℕ) (c : (Fin (n + 1) → G) →₀ A) :
       congr 2
       exact (Fin.comp_contractNth (· * ·) (· * ·) hf j g).symm
 
+omit [DecidableEq G] in
+open scoped Classical in
 omit [DecidablePred (· ∈ U)] in
 /-- **`deflTransfer` computes `reduce ∘ deflFiberSumFun`**
 (`profinite-cup-1-1-1-6-3-2-2-2-1`).  The transversal fibre-sum value function and

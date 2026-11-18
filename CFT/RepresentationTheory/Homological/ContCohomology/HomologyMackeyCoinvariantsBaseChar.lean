@@ -202,9 +202,8 @@ lemma coinvTensorTrivialIso_hom_coinvariantsTensorMk {Γ : Type u} [Group Γ] [D
   change Representation.Coinvariants.mk A.ρ ((1 : k) • w) = _
   rw [one_smul]
 
--- BUMP: A.1 — `indTraceCoinv` is *defined* through the `Rep.res S.subtype (Rep.trivial k H k)`
--- ≡ `Rep.trivial k S k` seam, so `ModuleCat.hom_comp` cannot split the composite at `implicit`.
-set_option backward.isDefEq.respectTransparency.types false in
+open scoped Classical in
+attribute [local implicit_reducible] Representation.trivial in
 set_option linter.unusedDecidableInType false in
 -- blueprint.tex profinite-cohom:functor-limit (b) (Shapiro base-degree trace on generators)
 /-- **The Shapiro trace `indTraceCoinv` on an induced-module generator.**  On the
@@ -220,7 +219,7 @@ unfolded (which used to blow up `whnf`): the induced-side right-unitor inverse
 Shapiro map `Rep.coinvariantsTensorIndHom_mk_tmul_indVMk` drops `h`, and the
 base-side right-unitor (`coinvTensorTrivialIso_hom_coinvariantsTensorMk`) returns
 `⟦a⟧`. -/
-theorem indTraceCoinv_mk_indVMk {H : Type u} [Group H] [DecidableEq H]
+theorem indTraceCoinv_mk_indVMk {H : Type u} [Group H]
     (S : Subgroup H) (D : Rep.{u} k S) (h : H) (a : D.V) :
     (indTraceCoinv S D).hom
         (Representation.Coinvariants.mk (Rep.ind S.subtype D).ρ
@@ -304,11 +303,6 @@ private lemma quotientToCoinvariantsFunctor_map_mk_gen {H : Type u} [Group H]
         (Representation.Coinvariants.mk (X.ρ.comp S.subtype) v)
       = Representation.Coinvariants.mk (Y.ρ.comp S.subtype) (ψ.hom v) := rfl
 
--- BUMP: A.1 — `restrictNormCoeffComposite` is *defined* through the
--- `(quotientToCoinvariantsFunctor k U).obj A` ≡ `Coinvariants (A.ρ.comp U.subtype)` seam.
--- With `restrictNormCoeffComposite`, `coinvRelabelCorLayer`, `indTraceCoinv` all
--- `@[implicit_reducible]` the marker is still needed: without it `simp only [ModuleCat.hom_comp,
--- LinearMap.comp_apply]` stops at that junction and the `erw` below finds no pattern (2026-10).
 set_option backward.isDefEq.respectTransparency.types false in
 -- blueprint.tex profinite-cohom:functor-limit (b) (base-degree double-coset coefficient identity)
 /-- **Base-degree coinvariants double-coset identity** (crux; deferred to the

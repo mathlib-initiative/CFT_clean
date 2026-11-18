@@ -76,7 +76,7 @@ open groupCohomology CategoryTheory
 
 variable (A : Rep k G) (H : Subgroup G) [H.Normal] (σ : G) (n : ℕ)
 
-set_option backward.isDefEq.respectTransparency false in
+attribute [local implicit_reducible] MonoidHom.mk' Subgroup.subtype Subgroup.inclusion in
 omit [H.Normal] in
 /-- Restriction `res^G_H` factors through the top subgroup: it is the map
 `Hⁿ(G, A) → Hⁿ(⊤, A|_⊤)` followed by the internal restriction `⊤ ⊇ H`. This is
@@ -2031,7 +2031,7 @@ theorem resTgComplex_exact : (resTgComplex A H).Exact := by
   have hz1 : (↑(z (1 : G ⧸ H)) : A.V) = 0 := by
     have h := hinfz 1 1
     rw [hP11] at h
-    simpa [map_one, Module.End.one_apply] using h
+    simpa [map_one, one_apply_eq_self] using h
   -- The corrected global 1-cochain `X σ = y σ − ↑(z (σH))` is a genuine `G`-1-cocycle.
   have hXmem : (fun σ => extendedCochain s hs hdatum.choose hdatum.choose_spec.choose σ
       - (↑(z (mk' H σ)) : A.V)) ∈ cocycles₁ A := by
@@ -2303,7 +2303,6 @@ theorem conjInvariantsDimShiftEquiv_resToInvariantsHigher (n : ℕ) (hn : 0 < n)
     resToInvariantsHigher_apply_val]
   with_implicit exact hval
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Recursion equation for `transgressionHigher` at `n = m + 2`.**
 Unfolds the `noncomputable def TateCohomology.transgressionHigher` on its
 `m + 2` branch, exposing the degree-`(m+2)` transgression for `A` as the
@@ -4003,7 +4002,7 @@ lemma kerInfShiftKerCompπ_codomain (A : Rep k G) (H : Subgroup G) [H.Normal] (m
 -- `HomologicalComplex.HomologySequence.snakeInput` / `groupCohomology` to unfold; no `CFT.*`
 -- definition is load-bearing any more (`TateCohomology.shiftUpShortComplex` is
 -- `@[implicit_reducible]`).
-set_option backward.isDefEq.respectTransparency false in
+attribute [local implicit_reducible] groupCohomology.cochainsFunctor in
 /-- The composite `kerInfShiftKerCompMono ≫ kerInfShiftKerCompπ = 0`. -/
 lemma kerInfShiftKerComp_comp_zero (A : Rep k G) (H : Subgroup G) [H.Normal] (m : ℕ) :
     kerInfShiftKerCompMono A H m ≫ kerInfShiftKerCompπ A H m = 0 := by
@@ -4436,7 +4435,7 @@ noncomputable def kerInfShiftKeyRHSNatTrans (H : Subgroup G) [H.Normal] (m : ℕ
 -- identity unfolds Mathlib's `groupCohomology.functor` / `cochainsFunctor` /
 -- `HomologicalComplex.homologyFunctor`; the `CFT.*` wrappers (`shiftUpFunctor`,
 -- `shiftUpShortComplex`) are `@[implicit_reducible]`.
-set_option backward.isDefEq.respectTransparency false in
+attribute [local implicit_reducible] groupCohomology.cochainsFunctor in
 /-- **The compatibility square of the dimension-shift reduction, natural in `A`.**
 
 The categorical upgrade of `kerInfShift_key A H m` from a per-`A` identity to an
@@ -4768,12 +4767,12 @@ lemma kerInflationShiftIso_hom_comp_ι_δ (A : Rep k G) (H : Subgroup G) [H.Norm
   -- flag, and each fails the strict re-test (`set_option backward.isDefEq.respectTransparency
   -- true in with_implicit rw [_]`): the pattern meets Mathlib's `kernel`/`inv` instance
   -- arguments and the `(Rep.quotientToInvariantsFunctor k H).obj A` object label (upstream).
-  slice_lhs 3 4 => erw [kernel.lift_ι]
-  slice_lhs 2 3 => erw [kernelIsoOfEq_hom_comp_ι]
-  slice_lhs 1 2 => erw [kernel.lift_ι]
-  erw [Category.assoc]
-  erw [CategoryTheory.IsIso.inv_hom_id]
-  erw [Category.comp_id]
+  slice_lhs 3 4 => rw [kernel.lift_ι]
+  slice_lhs 2 3 => rw [kernelIsoOfEq_hom_comp_ι]
+  slice_lhs 1 2 => rw [kernel.lift_ι]
+  rw [Category.assoc]
+  rw [CategoryTheory.IsIso.inv_hom_id]
+  rw [Category.comp_id]
 
 /-- **Naturality square of the dimension-shift kernel iso.**
 

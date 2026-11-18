@@ -19,7 +19,7 @@ This module collects the reusable, `sorry`-free algebraic facts needed to identi
 the **codomain** of the per-`U` cofinal degree-`0` layer Nakayama–Tate `MulEquiv`
 `cofinalHomSideNonposLayerPontryaginEquiv (Rep.trivial ℤ G ℤ) _ fm 0 (le_refl 0) U hAU`
 (`CFT/ClassFormations/CofinalLayerHomTNNonpos.lean`) with the blueprint codomain
-`Additive (Abelianization (G ⧸ U))` of `recLayerHom fm U`
+`Additive (Group.Abelianization (G ⧸ U))` of `recLayerHom fm U`
 (`CFT/ClassFormations/Reciprocity.lean`).
 
 The relevant factor is
@@ -190,7 +190,7 @@ variable {G : Type}
 `PD(Multiplicative ((finiteLayerSystem (Rep.trivial ℤ G ℤ) 2).obj (Opposite.op U)))`
 `= PD(Multiplicative H²(G ⧸ U, Rep.quotientToInvariants (Rep.trivial ℤ G ℤ) U))`
 (`FiniteLayers.lean:200`), is identified with the blueprint codomain
-`Additive (Abelianization (G ⧸ U))` of `recLayerHom fm U` (`Reciprocity.lean`).
+`Additive (Group.Abelianization (G ⧸ U))` of `recLayerHom fm U` (`Reciprocity.lean`).
 
 The iso is the explicit composite of the four bridges spelled out in the finite
 heart (`nakayamaTatePontryaginEquiv_zrep_zero_eq_reciprocityIso`,
@@ -211,7 +211,7 @@ by `pontryaginDualLayerCongr eCoh` and read backwards (`.symm`) into
 3. the Pontryagin / `CharacterModule` reconciliation
    `(characterModulePontryaginDualEquiv ↥(Ĥ²(Γ,ℤ))).symm`
    (`LayerPontryaginDual.lean:150`), and
-4. `tnTargetDual (G := Γ) : CharacterModule Ĥ²(Γ,ℤ) ≅ Additive (Abelianization Γ)`
+4. `tnTargetDual (G := Γ) : CharacterModule Ĥ²(Γ,ℤ) ≅ Additive (Group.Abelianization Γ)`
    (`FiniteReciprocity/NakayamaMap.lean:344`).
 
 This is deliverable (a) — the object identification only; the commuting-square
@@ -223,7 +223,7 @@ noncomputable def cofinalCodomainBridge (U : OpenNormalSubgroup G)
     (_hAU : IsFixedBy (Rep.trivial ℤ G ℤ) (U : Subgroup G)) :
     PontryaginDual (Multiplicative
         ↥((finiteLayerSystem (Rep.trivial ℤ G ℤ) 2).obj (Opposite.op U)))
-      ≃* Multiplicative (Additive (Abelianization (G ⧸ (U : Subgroup G)))) := by
+      ≃* Multiplicative (Additive (Group.Abelianization (G ⧸ (U : Subgroup G)))) := by
   classical
   letI : (U : Subgroup G).Normal := U.isNormal'
   haveI : Finite (G ⧸ (U : Subgroup G)) :=

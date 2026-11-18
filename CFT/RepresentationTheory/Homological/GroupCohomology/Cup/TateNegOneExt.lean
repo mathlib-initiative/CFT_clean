@@ -94,7 +94,6 @@ lemma repHomExt_negOne (C : Rep k G)
       a.hom ((mixedDomainIso k G 1).inv.hom (MonoidAlgebra.single σ c))
         = b.hom ((mixedDomainIso k G 1).inv.hom (MonoidAlgebra.single σ c)) := by
     intro σ c
-    -- BUMP (B.1): `Rep.ofMulAction` carrier is now `k[Fin 1 → G]`; `MonoidAlgebra.single`.
     rw [show (MonoidAlgebra.single σ c) = c • (MonoidAlgebra.single σ (1 : k)) by
       rw [MonoidAlgebra.smul_single, smul_eq_mul, mul_one]]
     simp only [map_smul]

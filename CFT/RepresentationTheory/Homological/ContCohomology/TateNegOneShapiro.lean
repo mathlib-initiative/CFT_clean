@@ -95,7 +95,7 @@ noncomputable def shapiroCoeff (B : Rep k ↥H) :
     rw [dite_eq_left hgx, dite_eq_left hx]
     have heq : (⟨H.subtype g₀ * x, hgx⟩ : ↥H) = g₀ * ⟨x, hx⟩ := by
       apply Subtype.ext; rfl
-    rw [heq, map_mul, Module.End.mul_apply]
+    rw [heq, map_mul, mul_apply_eq_comp]
   · have hgx : (H.subtype g₀ * x) ∉ H := by
       intro hc
       apply hx
@@ -208,7 +208,7 @@ lemma shapiroCoeff_rho (B : Rep k ↥H) (h : ↥H) (b : B.V) :
   · have hxh : (x * H.subtype h) ∈ H := H.mul_mem hx h.2
     rw [dite_eq_left hx, dite_eq_left hxh]
     have heq : (⟨x * H.subtype h, hxh⟩ : ↥H) = ⟨x, hx⟩ * h := Subtype.ext rfl
-    rw [heq, map_mul, Module.End.mul_apply]
+    rw [heq, map_mul, mul_apply_eq_comp]
   · have hxh : (x * H.subtype h) ∉ H := by
       intro hc
       apply hx

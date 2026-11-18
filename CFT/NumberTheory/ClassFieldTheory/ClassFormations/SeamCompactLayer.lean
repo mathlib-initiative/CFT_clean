@@ -366,7 +366,7 @@ theorem seamCompactInvariant_continuous (j : A ⟶ A'') (hlcA : IsLevelCompact A
     continuous_fixedRepMap hf U
   refine (hfr.comp hval).congr (fun a => ?_)
   apply Subtype.ext
-  simp only [hincl_def, Function.comp_apply, sigmaMap_apply, map_one, Module.End.one_apply]
+  simp only [hincl_def, Function.comp_apply, sigmaMap_apply, map_one, one_apply_eq_self]
   rw [invariantsEquivTop, LinearEquiv.coe_ofEq_apply, seamCompactInvariant_val,
     Representation.IntertwiningMap.toLinearMap_apply, fixedRepMap_val]
 

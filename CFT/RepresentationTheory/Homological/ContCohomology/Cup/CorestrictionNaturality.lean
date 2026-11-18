@@ -60,21 +60,12 @@ universe u
 -- enumerations required by definition bodies / Mathlib APIs are supplied
 -- locally via Fintype.ofFinite (proof-irrelevance defeq, Route-P idiom).
 
--- `Fintype` out of `[Finite]`: `port-source` carried a file-level
--- `attribute [local instance] Fintype.ofFinite`, which the port standard (rule 1) forbids.
--- A named `local instance` supplies the same `Fintype.ofFinite` datum (idiom of
--- `CFT/ProfiniteCup/DeflationFiberSum.lean`).
-noncomputable local instance instFintypeOfFiniteCN (α : Type*) [Finite α] :
-    Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 variable {k G : Type u} [CommRing k] [TopologicalSpace k] [DiscreteTopology k]
   [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
   [CompactSpace G] [TotallyDisconnectedSpace G]
 
--- BUMP (bump-final-green-16): `simp only [Category.assoc, eqToHom_trans_assoc]` no longer fires on
--- the `IsLimit.lift` composite whose source is `(corestrictionCone A H i hi).pt ≡ tateProfinite
--- (res H.subtype A) i` (BUMP.md A.1, translation 5).
 omit [TopologicalSpace k] [DiscreteTopology k] in
 /-- **π-corestriction naturality (deflation-limit regime, `i ≤ 0`).** For a
 discrete `G`-module `A`, an **open** subgroup `H ≤ G` (`[Finite (G ⧸ H)]`), and
@@ -106,8 +97,6 @@ theorem tateProfiniteCorNonpos_comp_tateProfiniteπ (A : Rep k G) (H : Subgroup 
   simp only [eqToHom_refl, Category.id_comp]
   exact h
 
--- BUMP (bump-final-green-16): `Category.assoc`/`eqToHom_trans` in `e1` no longer fire across the
--- `tateProfinite (res H.subtype A) i ≡ colimit (finiteLayerSystem …)` seam (A.1, translation 5).
 omit [TopologicalSpace k] [DiscreteTopology k] in
 /-- **ι-corestriction naturality (inflation-colimit regime, `i ≥ 1`).** For a
 discrete `G`-module `A`, an **open** subgroup `H ≤ G` (`[Finite (G ⧸ H)]`), and

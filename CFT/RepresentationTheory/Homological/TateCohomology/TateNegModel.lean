@@ -347,6 +347,7 @@ lemma dualityCoinvMap_ofMulActionValueEquiv_symm (A : Rep k G) (n : ℕ)
   refine Finset.sum_congr rfl fun y _ => ?_
   rw [Rep.ofMulActionValueEquiv_symm_hom_single]
 
+omit [DecidableEq G] in
 attribute [local instance] Fintype.ofFinite in
 /-- **reduce written from the value function.**  Unfolding `reduce` and applying the
 duality identity above, `reduce A n x` is the duality sum `∑_τ ⟦ x(τ) ⊗ e_τ ⟧`,
@@ -380,6 +381,7 @@ lemma coinvariantsTensor_obj_map_hom_coinvariantsTensorMk
       = coinvariantsTensorMk A B' a (φ.hom b) := by
   rfl
 
+open scoped Classical in
 omit [Finite G] [DecidableEq G] in
 /-- **The free-coinvariants identification on a generator, at the `coinvariantsTensorMk`
 spelling.**  `Rep.coinvariantsTensorFreeLEquiv` sends the class `⟦ x ⊗ single i (single h r) ⟧`
@@ -388,13 +390,15 @@ to `single i (r • A.ρ h⁻¹ x)`.  This is Mathlib's
 `coinvariantsTensorMk`/`LinearEquiv` spelling the consumers below produce, so they rewrite with
 it by plain `rw`. -/
 lemma coinvariantsTensorFreeLEquiv_coinvariantsTensorMk_single (A : Rep k G)
-    {β : Type u} [DecidableEq β] (x : A) (i : β) (h : G) (r : k) :
+    {β : Type u} (x : A) (i : β) (h : G) (r : k) :
     Rep.coinvariantsTensorFreeLEquiv A β
         (coinvariantsTensorMk A (Rep.free k G β) x
           (Finsupp.single i (MonoidAlgebra.single h r)))
       = Finsupp.single i (r • A.ρ h⁻¹ x) :=
   Rep.coinvariantsTensorFreeToFinsupp_mk_tmul_single (A := A) x i h r
 
+omit [DecidableEq G] in
+open scoped Classical in
 attribute [local instance] Fintype.ofFinite in
 /-- **Clean coefficient form of `reduce`** (blueprint.tex `foundations:tate-def`,
 Def. 1.11).  After collapsing each `G`-orbit to its section representative
@@ -419,6 +423,8 @@ lemma reduce_apply_single_sum (A : Rep k G) (n : ℕ)
     h0, hd, coinvariantsTensorFreeLEquiv_coinvariantsTensorMk_single, inv_one, map_one]
   simp
 
+omit [DecidableEq G] in
+open scoped Classical in
 /-- **Injectivity of `reduce`** (blueprint.tex `foundations:tate-def`, Def. 1.11).
 The `k`-linear duality reduction is injective: it is the clean inhomogeneous chain
 `∑_y MonoidAlgebra.single y (x (Fin.partialProd y))`, whose `y`-coefficient recovers
@@ -624,6 +630,8 @@ theorem isCompleteResolutionCocycle_iff (A : Rep k G) (n : ℕ)
         (dualStandardComplexValueEquiv A n).symm x = 0 := by
   rw [IsCompleteResolutionCocycle]
 
+omit [DecidableEq G] in
+open scoped Classical in
 omit [Finite G] in
 /-- **Naturality helper for `reduce_chainMap`: transport of a duality basis tensor
 through `diagonalSuccIsoFree` and `coinvariantsTensorFreeLEquiv`.**
@@ -1135,6 +1143,8 @@ lemma reduce_eq_d_of_isCompleteResolutionCoboundary (A : Rep k G) (n : ℕ)
   rw [hnext] at hcm
   rw [hcm, hb, LinearEquiv.apply_symm_apply]
 
+omit [DecidableEq G] in
+open scoped Classical in
 attribute [local instance] Fintype.ofFinite in
 /-- **Surjectivity of `reduce`** (blueprint.tex `foundations:tate-def`, Def. 1.11).
 The `k`-linear duality reduction is surjective: given a chain
@@ -1154,7 +1164,7 @@ lemma reduce_surjective (A : Rep k G) (n : ℕ) :
     have hdiff : (fun i : Fin n => (g * τ i.castSucc)⁻¹ * (g * τ i.succ))
         = fun i : Fin n => (τ i.castSucc)⁻¹ * τ i.succ := by
       funext i; group
-    rw [hdiff, map_mul, Module.End.mul_apply]
+    rw [hdiff, map_mul, mul_apply_eq_comp]
   · -- the section values recover `w`
     rw [reduce_apply_single_sum]
     have hval : ∀ y : Fin n → G,
@@ -1215,11 +1225,7 @@ lemma reduceCycle_π_eq_zero_iff_boundary (A : Rep k G) (n : ℕ)
   -- Move through the homology iso and the mkQ description.
   change S.homologyπ.hom z = 0 ↔ _
   rw [← map_eq_zero_iff _ hmono, ShortComplex.π_moduleCatCyclesIso_hom_apply]
-  have hmk : (ConcreteCategory.hom S.moduleCatLeftHomologyData.π)
-        (S.moduleCatCyclesIso.hom.hom z) = 0
-      ↔ S.moduleCatCyclesIso.hom.hom z ∈ LinearMap.range S.moduleCatToCycles :=
-    Submodule.Quotient.mk_eq_zero _
-  rw [hmk, ← hexiv]
+  rw [Submodule.Quotient.mk_eq_zero, ← hexiv]
   constructor
   · intro hc
     obtain ⟨w, hw⟩ := hc
@@ -1313,6 +1319,8 @@ theorem IsCompleteResolutionCoboundary.map {A B : Rep k G} {n : ℕ}
   rw [dualStandardComplexValueEquiv_symm_mapValueFun,
     dualStandardComplexValueEquiv_symm_mapValueFun, ← Category.assoc, hb]
 
+omit [DecidableEq G] in
+open scoped Classical in
 /-- **Coefficient naturality of `reduce`** (blueprint.tex `foundations:tate-def`,
 Def. 1.11).  The duality reduction commutes with coefficient change: reducing the
 transported value function `mapValueFun φ x` equals applying the coefficient map

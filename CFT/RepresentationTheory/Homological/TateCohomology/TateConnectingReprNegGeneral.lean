@@ -154,7 +154,7 @@ lemma negDegSeamLift_g (τ : Fin (n + 2) → G) :
     show (x : (Fin (n + 2) → G) → S.X₃) ((τ 0)⁻¹ • τ)
         = S.X₃.ρ (τ 0)⁻¹ ((x : (Fin (n + 2) → G) → S.X₃) τ)
       from Rep.EquivariantValueFun.apply_smul x (τ 0)⁻¹ τ,
-    ← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+    ← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
 
 omit [Finite G] [DecidableEq G] in
 /-- The lift is `G`-equivariant (blueprint.tex `foundations:dim-shift`). -/
@@ -165,7 +165,7 @@ lemma negDegSeamLift_equivariant (g : G) (τ : Fin (n + 2) → G) :
     funext i
     simp only [Pi.smul_apply, smul_eq_mul]
     group
-  rw [negDegSeamLift, negDegSeamLift, hτ, h0, map_mul, Module.End.mul_apply]
+  rw [negDegSeamLift, negDegSeamLift, hτ, h0, map_mul, mul_apply_eq_comp]
 
 attribute [local instance] Fintype.ofFinite in
 /-- **Value-level seam differential of the lift** (blueprint.tex
@@ -611,7 +611,7 @@ lemma normHom_negDegSeamLiftCanon (τ : Fin (n + 2) → G) :
     show (x : (Fin (n + 2) → G) → A) ((τ 0)⁻¹ • τ)
         = A.ρ (τ 0)⁻¹ ((x : (Fin (n + 2) → G) → A) τ)
       from Rep.EquivariantValueFun.apply_smul x (τ 0)⁻¹ τ,
-    ← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+    ← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
 
 /-- The canonical lift is `G`-equivariant.  Same proof as
 `negDegSeamLift_equivariant`: the `τ 0`-normalisation carries the equivariance,
@@ -624,7 +624,7 @@ lemma negDegSeamLiftCanon_equivariant (g : G) (τ : Fin (n + 2) → G) :
     funext i
     simp only [Pi.smul_apply, smul_eq_mul]
     group
-  rw [negDegSeamLiftCanon, negDegSeamLiftCanon, hτ, h0, map_mul, Module.End.mul_apply]
+  rw [negDegSeamLiftCanon, negDegSeamLiftCanon, hτ, h0, map_mul, mul_apply_eq_comp]
 
 attribute [local instance] Fintype.ofFinite in
 -- blueprint.tex foundations:dim-shift ; cup:tate-explicit (Prop. 2.14, case p ≤ -2)

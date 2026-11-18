@@ -53,6 +53,7 @@ universe u
 variable {k Q : Type u} [CommRing k] [Group Q] [Finite Q]
   (B : Rep k Q) (K N : Subgroup Q) [N.Normal]
 
+open scoped Classical in
 -- The Ind-side square, restated in `indIso.inv` normal form.  Declared *before* the
 -- `Fintype.ofFinite` local instances below: this Ind-side statement needs no `Fintype`, and
 -- keeping the noncomputable `Fintype.ofFinite` instances out of scope stops the elaborator
@@ -63,10 +64,12 @@ variable {k Q : Type u} [CommRing k] [Group Q] [Finite Q]
 -- blueprint.tex profinite-cohom:functor-limit (c) (Ind-side square, `indIso.inv` normal form)
 omit [Finite Q] in
 /-- The Ind-side square `indIso_coinflation_corLayer_compat` rearranged into the
-`indIso.inv` normal form consumed (via `reassoc`) by the coind-side square.  Uses opaque
-`DecidableEq` binders (rather than `open Classical`) so the elaborator does not unfold a
-`Classical.propDecidable` instance while `whnf`-reconciling the coinflation seam. -/
-theorem indIso_coinflation_corLayer_compat_invForm [DecidableEq Q] [DecidableEq (Q ⧸ N)]
+`indIso.inv` normal form consumed (via `reassoc`) by the coind-side square.  The
+`[DecidableEq (Q ⧸ N)]` binder was unused in the statement type (upstream dropped
+`DecidableEq` from the `groupHomology`/`indIso` API) and has been removed; the ambient
+`Classical.propDecidable` from the enclosing `open scoped Classical in` fills the seam with
+no `whnf` blow-up (build-certified green). -/
+theorem indIso_coinflation_corLayer_compat_invForm
     (n : ℕ) :
     (groupHomology.indIso K (Rep.res K.subtype B) n).inv
         ≫ coinflationHomology (Rep.ind.{_, _, _, u} K.subtype (Rep.res K.subtype B)) N n
@@ -81,10 +84,7 @@ theorem indIso_coinflation_corLayer_compat_invForm [DecidableEq Q] [DecidableEq 
     Category.assoc, Category.assoc]
   exact E
 
-noncomputable local instance instFintypeKCoindIsoCoinf : Fintype ↥K := Fintype.ofFinite _
-noncomputable local instance instFintypeQuotNCoindIsoCoinf : Fintype (Q ⧸ N) := Fintype.ofFinite _
-noncomputable local instance instFintypeCorLayerCoindIsoCoinf :
-    Fintype ↥(corLayerSubgroup K N) := Fintype.ofFinite _
+attribute [local instance] Fintype.ofFinite
 
 /-- The compatible coefficient iso feeding the `K`-side relabel on the
 coinvariants/coind route: `Rep.res (corLayerEquiv K N) (Res(B_N)) ≅ (Res_K B)_{N∩K}`.
@@ -259,11 +259,6 @@ theorem coindCoinvIso_coinflation_shapiro_compat (hNK : N ≤ K)
   rw [← hcoind, groupHomology.map_id_comp, ← Category.assoc, ← Category.assoc]
   congr 1
   rw [Iso.inv_comp_eq, ← Category.assoc, Iso.eq_comp_inv]
-  -- The goal carries Mathlib's `QuotientGroup` `DecidableEq (Q ⧸ N)` instance where `h` (from
-  -- `groupHomology.indIso_naturality`) carries `Classical.propDecidable`; unify the two by a
-  -- genuine `Subsingleton.elim` rewrite (TechDebt §8) so the tail is a plain `exact h`.
-  rw [show (QuotientGroup.instDecidableEqQuotientSubgroupOfDecidablePredMem N :
-      DecidableEq (Q ⧸ N)) = fun a b => Classical.propDecidable (a = b) from Subsingleton.elim _ _]
   exact h
 
 end ContinuousCohomology

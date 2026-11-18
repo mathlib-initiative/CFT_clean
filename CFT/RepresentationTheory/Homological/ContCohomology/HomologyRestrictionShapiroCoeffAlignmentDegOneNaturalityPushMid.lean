@@ -72,6 +72,8 @@ universe u
 variable {k G : Type u} [CommRing k] [Group G] [DecidableEq G]
     (A : Rep.{u} k G) (K : Subgroup G)
 
+omit [DecidableEq G] in
+open scoped Classical in
 /-- **Combined seam-killed, explicit-`DecidableEq` MIDDLE∘OUTER bar-side carrier peel**
 (`p15-degree-one-anchor-1-3-2`, route M1).
 
@@ -110,11 +112,11 @@ theorem indIso_hom_eq_midMap_outerMap_carrier (instK : DecidableEq ↥K)
               (Rep.ind.{_, _, _, u} K.subtype (Rep.res K.subtype A))).hom ≫
             (groupHomology.coinvariantsTensorResProjectiveResolutionIso K (Rep.res K.subtype A)
                 (Rep.barResolution k G)).inv) 1
-        ≫ (@groupHomologyIso k ↥K _ _ instK (Rep.res K.subtype A) 1
+        ≫ (@groupHomologyIso k ↥K _ _ (Rep.res K.subtype A) 1
             ((Rep.resFunctor K.subtype).mapProjectiveResolution (Rep.barResolution k G))).inv
       = HomologicalComplex.homologyMap (midMap A K) 1
         ≫ HomologicalComplex.homologyMap (outerMap A K) 1
-        ≫ (@groupHomologyIso k ↥K _ _ instK (Rep.res K.subtype A) 1
+        ≫ (@groupHomologyIso k ↥K _ _ (Rep.res K.subtype A) 1
             (completeStandardRestrictedPosResolution (k := k) (G := G) K)).inv := by
   rw [barGroupHomologyIso_inv_peel_carrier A K instK comm]
   conv_rhs => rw [midMap_fold]
@@ -196,7 +198,11 @@ theorem indIso_hom_eq_carriers_classical
   -- whole-goal `exact`/`.trans` isDefEq that storms reconciling the giant object).
   conv_lhs =>
     rw [indIso_hom_eq_chainMap_comp_groupHomologyIso_inv_classical K (Rep.res K.subtype A)]
-  rw [barGroupHomologyIso_inv_peel_carrier A K _ comm]
+  -- `barGroupHomologyIso_inv_peel_carrier`'s `instK` param survives the bump (still fed to
+  -- `groupHomologyIso_comparison_eq_homologyMap`, which keeps its own `[DecidableEq G]`), but the
+  -- rewritten LHS no longer carries a `DecidableEq ↥K` term for a `_` to unify against (upstream
+  -- dropped it from `groupHomologyIso`/`indIso`), so supply the classical instance explicitly.
+  rw [barGroupHomologyIso_inv_peel_carrier A K (Classical.decEq ↥K) comm]
   conv_rhs => rw [midMap_fold]
 
 open Classical in

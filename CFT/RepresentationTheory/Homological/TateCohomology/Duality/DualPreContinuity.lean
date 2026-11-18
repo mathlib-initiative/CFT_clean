@@ -72,7 +72,6 @@ noncomputable def homRepLevelCompact (A C : Rep ℤ G) [Module.Finite ℤ A]
   topologicalAddGroup := homRep_layer_topologicalAddGroup A C hA hC
   continuous_sigmaMap := homRep_continuous_sigmaMap A C hA hC
 
--- BUMP: A.1 (`respectTransparency.types`), per-declaration knob.
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **Continuity on fixed points of `(pre h).app C`**
 (`dual:topological-pairing`(a); `dual:abstract`(i), Step 2).  For the canonical
@@ -157,7 +156,7 @@ theorem isContinuousFixedMap_pre {X Y : Rep ℤ G} (C : Rep ℤ G)
   rw [AddSubmonoidClass.coe_finsetSum]
   change (∑ i, (c i • η i f).1 : C) = (ι (homRepEv X C hX V _ j) : C)
   rw [hι]
-  simp only [sigmaMap_apply, map_one, Module.End.one_apply]
+  simp only [sigmaMap_apply, map_one, one_apply_eq_self]
   -- The precomposition value formula (defeq through `fixedRepMap_val`); its LHS
   -- `homApply X C (((pre h).app C).hom f.1) bⱼ` is defeq to the goal RHS
   -- `homRepApply X C ((fixedRepMap …).val) bⱼ`, so we never restate the map.
@@ -173,7 +172,7 @@ theorem isContinuousFixedMap_pre {X Y : Rep ℤ G} (C : Rep ℤ G)
     rw [show ((c i • η i f).1 : C) = c i • ((η i f).1 : C) from
       map_zsmul (invSub C W'').subtype (c i) (η i f)]
     rw [hη]
-    simp only [sigmaMap_apply, map_one, Module.End.one_apply]
+    simp only [sigmaMap_apply, map_one, one_apply_eq_self]
     rw [homRepEv_apply_coe]
     rfl]
   -- The goal RHS still holds the compiled map; unfold `homRepEv` there (no restatement)

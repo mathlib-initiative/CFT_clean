@@ -59,13 +59,7 @@ open CategoryTheory Rep Representation groupCohomology
 
 namespace ContinuousCohomology
 
--- `Fintype` out of `[Finite]`: the source carried a file-level
--- `attribute [local instance] Fintype.ofFinite`, which the port standard (rule 1) forbids.
--- A named `local instance` is `instanceReducible`, so it unfolds at `.implicit` transparency and
--- the statements below stay defeq-interchangeable with the `Fintype.ofFinite _` spelling.
-noncomputable local instance instFintypeOfFiniteCorestrictionLimit (α : Type*)
-    [Finite α] : Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 universe u
 
@@ -370,8 +364,6 @@ theorem corArgs'_repBar_eq :
         apply Subtype.ext
         rw [corLayerEquiv_coe]
         simp only []
-        -- BUMP (A.1): `map_mk'` must be instantiated explicitly (`U.subgroupOf H` vs
-        -- `Subgroup.comap H.subtype U` in the `h` argument only unify at `default`).
         rw [hcoset, hrepbar, hrepbar, restrictionQuotientMap,
           QuotientGroup.map_mk' (N := U.subgroupOf H) U H.subtype le_rfl]
         simp only [QuotientGroup.mk'_apply, ← QuotientGroup.mk_inv, ← QuotientGroup.mk_mul]

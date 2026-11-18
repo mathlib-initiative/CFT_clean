@@ -60,6 +60,7 @@ universe u
 variable {k G : Type u} [CommRing k] [Group G] [Finite G] [DecidableEq G]
     (A : Rep.{u} k G) (K : Subgroup G) [Finite ↥K] [DecidableEq ↥K]
 
+open scoped Classical in
 /-- **`indIso` degree-1 in chain-level normal form (definitional, general form).**
 
 For any subgroup `S ≤ G` and `S`-representation `C`, Mathlib defines
@@ -78,7 +79,7 @@ flagged in `GroupHomology/Shapiro.lean`).
 
 -- blueprint.tex foundations:shapiro (Prop. 1.13) -/
 theorem indIso_hom_eq_chainMap_comp_groupHomologyIso_inv
-    {G : Type u} [Group G] [DecidableEq G] (S : Subgroup G) (C : Rep.{u} k S) :
+    {G : Type u} [Group G] (S : Subgroup G) (C : Rep.{u} k S) :
     (groupHomology.indIso S C 1).hom
       = HomologicalComplex.homologyMap
             ((groupHomology.inhomogeneousChainsIso (Rep.ind.{_, _, _, u} S.subtype C)).hom
@@ -113,6 +114,7 @@ theorem indIso_hom_eq_chainMap_comp_groupHomologyIso_inv_classical
               (Rep.barResolution k G))).inv :=
   rfl
 
+omit [DecidableEq G] [DecidableEq ↥K] in
 omit [Finite G] [Finite ↥K] in
 /-- **BAR-side presentation bridge (cycles / class level): `indIso` fed into the
 restricted-bar `groupHomologyIso` presentation and `restrictedBarComparisonMapDegOne`.**

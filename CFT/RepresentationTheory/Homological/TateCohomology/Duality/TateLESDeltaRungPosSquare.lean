@@ -72,8 +72,6 @@ variable {G : Type} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
 
 open MonoidalCategory in
 open scoped TensorProduct in
--- BUMP (A.1): the `AddEquiv.apply_symm_apply` rewrite motive carries the swapped cup at
--- `(m + 1)`/`(2 - (m + 1))` degrees, `default`-defeq only; needs the `.types` knob.
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **Pos δ-rung (connecting-map) square of the `i ≥ 2` five-lemma ladder**
 (blueprint `dual:abstract`(ii) Step 3 / `prop:profinite-cup-compat`(v'-β); the

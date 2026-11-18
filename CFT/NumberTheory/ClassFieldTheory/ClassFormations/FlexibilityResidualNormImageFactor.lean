@@ -65,9 +65,6 @@ theorem layerUniversalNorms_le_range_residualNormTransitionMap (F : FlexibleFami
   obtain ⟨c, hc, hca⟩ := Submodule.mem_map.mp (hstep a.2)
   refine ⟨⟨c, F.layerUniversalNorms_le V hc⟩, ?_⟩
   apply Subtype.ext
-  -- BUMP (bump-final-green-16): `rw` no longer unifies the anonymous-constructor witness
-  -- `⟨c, _⟩ : ↥(F.sub V)` with the lemma's `(F.residualRep V).V` (BUMP.md A.1, translation 1):
-  -- instantiate the lemma and close by `Eq.trans` at `default`.
   exact (F.residualNormTransitionMap_coe hVU ⟨c, F.layerUniversalNorms_le V hc⟩).trans hca
 
 /-- **Residual analogue of `unInclusion`**: the UN inclusion `UN_U ↪ A(U)` factors

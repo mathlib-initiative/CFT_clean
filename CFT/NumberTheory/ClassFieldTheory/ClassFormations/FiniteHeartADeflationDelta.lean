@@ -9,7 +9,6 @@ public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FiniteNakayamaTa
 
 public import CFT.RepresentationTheory.Homological.ContCohomology.TateDeltaDeflationNegOne
 
-
 /-!
 # δ-naturality of the A-side finite-heart deflation
 
@@ -65,12 +64,7 @@ namespace ClassFieldTheory
 
 universe u
 
-/-- `Fintype` from `Finite`, for the Mathlib `tateCohomology`/`TateCohomology.δ` API (which takes
-`[Fintype]` where the statements below bind `[Finite]`). One named module-local instance instead
-of a file-level `attribute [local instance] Fintype.ofFinite` (`TechDebt.md` Part II). -/
-noncomputable local instance instFintypeOfFiniteFiniteHeartADeflationDelta
-    (α : Type*) [Finite α] : Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 variable {Γ' Γ : Type} [Group Γ'] [Group Γ] [Finite Γ'] [Finite Γ]
 

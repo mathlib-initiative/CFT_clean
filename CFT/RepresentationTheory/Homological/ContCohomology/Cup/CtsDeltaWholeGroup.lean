@@ -207,7 +207,8 @@ theorem tateProfiniteδPosDisc_contClass (hSE : S.ShortExact) (hd₁ : IsDiscret
     (hd₂ : IsDiscrete S.X₂) (hd₃ : IsDiscrete S.X₃) (m : ℤ) (hm : 1 ≤ m)
     (hmn : m.toNat + 1 = (m + 1).toNat)
     (z'' : contCochainSubmodule S.X₃ m.toNat)
-    (hz'' : (toAbWholeGroup (k := k)).map ((contCochainComplex S.X₃).d m.toNat (m + 1).toNat) z'' = 0)
+    (hz'' : (toAbWholeGroup (k := k)).map
+      ((contCochainComplex S.X₃).d m.toNat (m + 1).toNat) z'' = 0)
     (z : contCochainSubmodule S.X₂ m.toNat)
     (hlift : ∀ g, S.g.hom (z.val g) = z''.val g)
     (x : contCochainSubmodule S.X₁ (m + 1).toNat)

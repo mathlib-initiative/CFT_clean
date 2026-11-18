@@ -17,7 +17,6 @@ public import CFT.RepresentationTheory.Homological.TateCohomology.Nakayama.Duali
 
 public import CFT.RepresentationTheory.Homological.ContCohomology.Cup.Basic
 
-
 /-!
 # Duality — the `i ≤ -2` finite-layer cup cochain map into `Z²(C^V)`
 
@@ -69,11 +68,7 @@ open groupCohomology
 
 namespace TateCohomology
 
-/-- Module-local `Fintype` from `Finite` (replaces the blanket
-`attribute [local instance] Fintype.ofFinite`; `TechDebt.md` rule-1 recipe). -/
-noncomputable local instance instFintypeOfFiniteFiniteLayerCupNegMap (α : Type*)
-    [Finite α] : Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 variable {G : Type}
   [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
@@ -265,7 +260,6 @@ noncomputable def negSuccSrcClass (n : ℕ)
   exact (finiteLayerHomologyEquiv A C V (Int.negSucc n)).symm
     ((finiteLayerBoundaries A C V (Int.negSucc n)).mkQ x)
 
--- BUMP: A.1 (`respectTransparency.types`), per-declaration knob.
 omit [TotallyDisconnectedSpace G] [Module.Finite ℤ A] in
 open scoped Classical in
 set_option backward.isDefEq.respectTransparency.types false in
@@ -315,7 +309,6 @@ theorem negSuccSrcClass_eq_tateNegClass (n : ℕ) [NeZero n]
     change (finiteLayerSc A C V (Int.negSucc n)).iCycles.hom
         ((finiteLayerSc A C V (Int.negSucc n)).moduleCatCyclesIso.inv.hom x) = _
     rw [ShortComplex.moduleCatCyclesIso_inv_iCycles_apply]
-    rfl
   -- Bridge the RHS homology projection to the concrete `moduleCatHomologyIso` model.
   have hrhs : ((tateComplex (Rep.quotientToInvariants (homRep A C) (V : Subgroup G))).homologyπ
           (Int.negSucc n)).hom

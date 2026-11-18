@@ -58,15 +58,7 @@ open CategoryTheory CategoryTheory.Limits MonoidalCategory groupCohomology
 open TateCohomology TateCohomology ClassFieldTheory ContinuousCohomology
 
 namespace ClassFieldTheory
--- Route P (p15-finite-refactor-8-3): Fintype hypothesis binders generalized to
--- [Finite _]; enumerations needed by definition bodies / Mathlib APIs are supplied
--- locally via Fintype.ofFinite (proof-irrelevance defeq, Route-P idiom).
--- A named private local instance replaces port-source's file-level
--- `attribute [local instance] Fintype.ofFinite` (PORT_STANDARD rule 1).
-noncomputable local instance instFintypeOfFiniteDeflFwdMorNTNat
-    (α : Type*) [Finite α] :
-    Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 universe u
 
@@ -179,7 +171,7 @@ theorem nakayamaTateDualIso_deflMor_zmodQZ_content (π : Γ' →* Γ)
 
 -- `respectTransparency.types`: `nakayamaTateDualIso`'s `CharacterModule` carrier seam
 -- (`rw [AddMonoidHom.comp_apply]` finds no occurrence without it).
-set_option backward.isDefEq.respectTransparency.types false in
+attribute [local implicit_reducible] CharacterModule in
 /-- **`CharacterModule`-level deflation+forward-morphism naturality of
 `nakayamaTateDualIso`** (`i ≤ 0` combined change-of-group core, mathematical content
 stripped of Pontryagin bookkeeping).  The `CharacterModule`-form duality iso for

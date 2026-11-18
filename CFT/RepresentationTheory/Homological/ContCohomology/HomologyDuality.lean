@@ -279,7 +279,6 @@ theorem isInduced_standardComplex_X [Finite G] (m : ℕ) :
     IsInduced ((Rep.standardComplex ℤ G).X m) := by
   -- `free ℤ G α ≅ Ind_G(trivial (α →₀ ℤ))` via `leftRegular ⊗ trivial ≅ free`
   -- and the finite-`G` iso `Ind_G(B) ≅ B ⊗ ℤ[G]`.
-  -- BUMP (B.1): the `leftRegularTensorTrivialIsoFree` carrier is now `ℤ[Fin m → G]`.
   have efree : Rep.free ℤ G (Fin m → G) ≅
       ind (Rep.trivial ℤ G (MonoidAlgebra ℤ (Fin m → G))) :=
     (Rep.leftRegularTensorTrivialIsoFree ℤ G (Fin m → G)).symm ≪≫ (β_ _ _) ≪≫
@@ -354,8 +353,6 @@ theorem tensoredStandardComplex_d_comp_aug (A : Rep ℤ G) :
   rw [tensoredAug]
   change (tensorRight A).map ((Rep.standardComplex ℤ G).d 1 0)
       ≫ (tensorRight A).map (Rep.standardComplex.ε ℤ G) ≫ (λ_ A).hom = 0
-  -- BUMP (A.1): instantiate `map_comp` explicitly; `(standardComplex ℤ G).X 0` vs
-  -- `Rep.ofMulAction ℤ G (Fin 1 → G)` no longer unifies at `implicit` transparency.
   rw [← Category.assoc,
     ← Functor.map_comp (tensorRight A) ((Rep.standardComplex ℤ G).d 1 0)
       (Rep.standardComplex.ε ℤ G),
@@ -398,8 +395,6 @@ theorem dualAug_mono (A : Rep ℤ G) : Mono (dualAug A) := by
   have hε : Epi (Rep.standardComplex.ε ℤ G) := by
     rw [Rep.epi_iff_surjective]
     intro r
-    -- BUMP (B.1): the `Rep.ofMulAction` carrier is `ℤ[Fin 1 → G]`, so the preimage is a
-    -- `MonoidAlgebra.single`; `ε` now factors through `MonoidAlgebra.coeffLinearEquiv` (B.2).
     refine ⟨MonoidAlgebra.single (fun _ => (1 : G)) r, ?_⟩
     simp [Rep.standardComplex.ε]
   -- `- ⊗ A` is a left adjoint (braided monoidal closed), so it preserves epis;
@@ -462,8 +457,6 @@ theorem tensoredAugShortComplex_exact (A : Rep ℤ G) :
       (Rep.standardComplex.d_comp_ε ℤ G) with haugSC
   -- The augmentation of the standard resolution in degree `0` is exactly `ε`.
   have hπ : (Rep.standardResolution ℤ G).π.f 0 = Rep.standardComplex.ε ℤ G := by
-    -- BUMP (A.1): the simp lemma no longer fires through the `(standardComplex ℤ G).X 0` vs
-    -- `Rep.ofMulAction ℤ G (Fin 1 → G)` carrier; apply it explicitly instead.
     simp only [Rep.standardResolution, Rep.standardComplex.εToSingle₀]
     exact ChainComplex.toSingle₀Equiv_symm_apply_f_zero _ _
   -- `ℤ` is the cokernel of `P₁ → P₀` via the augmentation `ε` (the standard
@@ -489,8 +482,6 @@ theorem tensoredAugShortComplex_exact (A : Rep ℤ G) :
   -- The mapped short complex is `tensoredAugShortComplex A` up to the left unitor
   -- `𝟙_ ⊗ A ≅ A` on the target, since `tensoredAug = (ε ▷ A) ≫ (λ_ A).hom`.
   refine ShortComplex.exact_of_iso ?_ hmap
-  -- BUMP (A.1): the two `X₁`/`X₂` endpoints agree only at `default` transparency, so `simp`
-  -- cannot normalise `eqToIso rfl`; use `Iso.refl` and the unit laws as terms instead.
   exact ShortComplex.isoMk (Iso.refl _) (Iso.refl _) (λ_ A)
     ((Category.id_comp _).trans (Category.comp_id _).symm)
     (Category.id_comp _)

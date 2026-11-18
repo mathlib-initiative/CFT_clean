@@ -127,7 +127,6 @@ private lemma tateProfiniteδPosDisc_red
 -- (codomain over `(S.map (quotientToInvariantsFunctor V)).X₁`) with `tateProfiniteι S.X₁ _ _ V`
 -- (domain over `Rep.quotientToInvariants S.X₁ V`), which is type-correct only by unfolding
 -- Mathlib's `Rep.quotientToInvariantsFunctor`/`ShortComplex.map`. See dashboard/annotations.json.
-set_option backward.isDefEq.respectTransparency false in
 /-- **UD-free (level-compact) colimit-peel of the discrete positive-degree profinite
 connecting map.**  The layer-native form of the colimit peel `tateProfiniteι_comp_δPosDisc` (below):
 instead of deriving the `V`-invariants layer short-exact sequence from a *global*

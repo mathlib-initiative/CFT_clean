@@ -74,12 +74,7 @@ open CategoryTheory Representation ContinuousCohomology TateCohomology
 
 namespace ClassFieldTheory
 
-/-- `Fintype` from `Finite`, module-local: Mathlib's Tate API binds `[Fintype _]`, while this
-module binds `[Finite _]` (`port-source`'s signatures; replaces its file-level
-`attribute [local instance] Fintype.ofFinite`, PORT_STANDARD.md rule 1). -/
-noncomputable local instance instFintypeOfFiniteRestrictedDeflationNeg (α : Type*)
-    [Finite α] : Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 -- Route P (p15-finite-refactor-8-2): Fintype hypothesis binders generalized to
 -- [Finite _]; enumerations needed by definition bodies / Mathlib APIs are supplied
@@ -1038,8 +1033,6 @@ private lemma restrictedCoeffNormLE_step {V U : OpenNormalSubgroup G} (h : V ≤
         : (Rep.quotientToInvariants A U.toSubgroup).V)
       = layerNormTransition (A := A) h (y : (Rep.quotientToInvariants A V.toSubgroup).V) := by
   apply Subtype.ext
-  -- BUMP: A.1 — the argument lives in `↑(subrepUD h SU hU)` while the lemma expects
-  -- `↥(SUdown h SU)` (defeq only at `default`); instantiate the lemma as a term (translation 1).
   refine (congrArg Subtype.val (restrictedInfTransCoeffLinearEquiv_coe h SU
     ((restrictedCoeffNormLE h SV SU hV hU hcompat).hom (Coinvariants.mk _ y)))).trans ?_
   rw [← normEndo_quotOfQuot_coe h, ← restrictedCoeffNormLE_coe h SV SU hV hU hcompat y]
@@ -1217,8 +1210,6 @@ lemma embLE_f_negSucc (n : ℕ) :
     (ComplexShape.embeddingUpIntLE (-1)).f n = Int.negSucc n := by
   simp only [ComplexShape.embeddingUpIntLE_f]; omega
 
--- BUMP: A.1 — same `↥(S.g.hom).ker ≡ ↑S.moduleCatLeftHomologyData.K` statement-level seam as
--- `ShortComplex.moduleCatHomologyIso_hom_homologyMap_mkQ` above (translation 5).
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **Element-level bridge from a `homologyπ`-naturality identity to the `mkQ`
 form.**  If a homology map `φ : S.homology ⟶ S'.homology` sends the class of a
@@ -1265,7 +1256,7 @@ noncomputable def tateNegCyclesHom (n : ℕ) [NeZero n] :
 
 attribute [implicit_reducible] tateNegCyclesHom
 
-set_option backward.isDefEq.respectTransparency false in
+attribute [local implicit_reducible] HomologicalComplex.iCycles in
 /-- `tateNegCyclesHom` composed with the target cycles-inclusion is the term composite
 `i ≫ restrictionXIso.inv ≫ tateNegTermHom` on the concrete cycles model. -/
 lemma tateNegCyclesHom_iCycles (n : ℕ) [NeZero n] :
@@ -1280,7 +1271,6 @@ lemma tateNegCyclesHom_iCycles (n : ℕ) [NeZero n] :
   simp only [HomologicalComplex.iCycles, ShortComplex.moduleCatCyclesIso_inv_iCycles_assoc]
   rfl
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Cocycle preservation for `tateNegTermHom`.**  The degree-`n` term map
 `tateNegTermHom A n`, precomposed with the shape-crossing conversion
 `restrictionXIso.inv`, carries a Tate cocycle `z ∈ ker ((tateComplex A).sc
@@ -1438,7 +1428,6 @@ noncomputable def tateNegCyclesInv (n : ℕ) [NeZero n] :
 
 attribute [implicit_reducible] tateNegCyclesInv
 
-set_option backward.isDefEq.respectTransparency false in
 /-- `tateNegCyclesInv` composed with the target cycles-inclusion is the term composite
 `i ≫ tateNegTermInv ≫ restrictionXIso.hom` on the concrete cycles model. -/
 lemma tateNegCyclesInv_iCycles (n : ℕ) [NeZero n] :
@@ -1543,7 +1532,6 @@ lemma tateNegIsoHomology_inv_mkQ (n : ℕ) [NeZero n]
   -- Assemble via the mkQ bridge.
   exact moduleCatHomologyIso_hom_mkQ_of_π _ z w hmain
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Cocycle preservation for `restrictionXIso.hom ∘ tateNegTermInv`** (task -2-3-3).
 The inverse term map `tateNegTermInv A n` (= `restrictionLEIso.inv.f n`) followed
 by the shape-crossing degree conversion `restrictionXIso.hom` carries a chains-`n`

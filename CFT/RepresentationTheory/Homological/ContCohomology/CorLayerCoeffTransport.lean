@@ -91,6 +91,8 @@ variable {k G : Type u} [CommRing k] [Group G] [Finite G] [DecidableEq G]
   (A : Rep k G) (U : Subgroup G) [U.Normal] [Finite U] [DecidableEq (G ⧸ U)]
   (K : Subgroup G) [Finite K]
 
+omit [DecidableEq (G ⧸ U)] in
+open scoped Classical in
 omit [DecidableEq G] [Finite U] in
 /-- **Coinvariants-side identification of the transport-tail residual with the
 common `K`-level Shapiro normal form** (`transportTailNormalForm`).
@@ -237,7 +239,7 @@ private theorem transportTail_summand_out (x : A.V)
     rw [coeffNorm_hom_apply_mk, Representation.ofQuotient_coe_apply,
       Representation.subrepresentation_apply, LinearMap.coe_restrict_apply,
       coeffNorm_hom_apply_mk, MonoidHom.comp_apply, Subgroup.coe_subtype, map_mul,
-      Module.End.mul_apply]
+      mul_apply_eq_comp]
     exact (rho_comp_normEndo (Rep.res K.subtype A) (U.subgroupOf K) κ _).symm
   have hmk : (Quotient.mk (QuotientGroup.rightRel K)
       (Quotient.out (Quotient.mk (QuotientGroup.rightRel K) g)) : rightCosets K)
@@ -349,7 +351,7 @@ private theorem transportTail_block_eq
     · exact Finset.sum_congr (congrArg (@Finset.univ _) (Subsingleton.elim _ _)) fun _ _ => rfl
     · have h1 : normEndo A U (A.ρ kk (A.ρ uu (A.ρ g₀ x))) = A.ρ kk (normEndo A U (A.ρ g₀ x)) := by
         rw [← rho_comp_normEndo, normEndo_comp_rho A U ⟨uu, hu⟩]
-      rw [hw, map_mul, map_mul, Module.End.mul_apply, Module.End.mul_apply, h1, ← hm0]
+      rw [hw, map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp, h1, ← hm0]
       rfl
   have hmk : QuotientGroup.mk' U (Quotient.out (corLayerRightCosetEquiv K U c))
       = (corLayerSubgroup K U).subtype (corLayerEquiv K U (QuotientGroup.mk (⟨kk, hk⟩ : K)))
@@ -506,7 +508,7 @@ private theorem transportTail_coeff_eq
           (Representation.IndV.mk (corLayerEquiv K U).toMonoidHom
             (quotientToCoinvariants (Rep.res K.subtype A) (U.subgroupOf K)).ρ 1 v) = v := by
       intro v
-      rw [indEquivRes_hom_mk, map_one, inv_one, map_one, Module.End.one_apply]
+      rw [indEquivRes_hom_mk, map_one, inv_one, map_one, one_apply_eq_self]
     exact congrArg _ (congrArg (coeffNorm (Rep.res K.subtype A) (U.subgroupOf K)).hom (hi _))
   have ext' : ∀ f g : (Rep.quotientToCoinvariantsFunctor (k := k) U).obj A ⟶
       Rep.ind (corLayerSubgroup K U).subtype
@@ -550,6 +552,7 @@ private theorem exists_transportTail_incl :
           Rep.res (corLayerEquiv K U).symm.toMonoidHom
             (Rep.quotientToInvariants (Rep.res K.subtype A) (U.subgroupOf K))), fun _ => rfl⟩
 
+omit [DecidableEq (G ⧸ U)] in
 omit [DecidableEq G] [Finite G] [Finite ↥U] [Finite ↥K] in
 /-- **Shapiro slide of the inclusion `ι`**: pushing the trailing `L`-coefficient map `ι` back
 through Shapiro's iso turns the invariants-side chain into a single coefficient corestriction
@@ -569,7 +572,6 @@ private theorem transportTail_shapiro_slide
     (hΨ : Ψ ≫ Rep.indMap (corLayerSubgroup K U).subtype ι = Ψ') :
       (groupHomology.map (MonoidHom.id (G ⧸ U)) Ψ n
           ≫ (@groupHomology.indIso k (G ⧸ U) _ _ (corLayerSubgroup K U)
-              (fun a b => Classical.propDecidable (a = b))
               (Rep.res (corLayerSubgroup K U).subtype (Rep.quotientToInvariants A U)) n).hom)
           ≫ groupHomology.map (MonoidHom.id (corLayerSubgroup K U)) ι n
         = groupHomology.map (MonoidHom.id (G ⧸ U)) Ψ' n
@@ -578,9 +580,9 @@ private theorem transportTail_shapiro_slide
                 (Rep.quotientToInvariants (Rep.res K.subtype A) (U.subgroupOf K))) n).hom := by
   rw [Category.assoc, ← groupHomology.indIso_naturality, ← Category.assoc,
     ← groupHomology.map_id_comp, hΨ]
-  rw [show (fun a b => Classical.propDecidable (a = b) : DecidableEq (G ⧸ U)) = ‹_› from
-    Subsingleton.elim _ _]
 
+omit [DecidableEq (G ⧸ U)] in
+open scoped Classical in
 omit [DecidableEq G] in
 /-- **Invariants-side identification of the transport-tail residual with the
 common `K`-level Shapiro normal form** (`transportTailNormalForm`).
@@ -694,9 +696,11 @@ theorem corLayerCoeff_transport_tail_lhs_eq_normalForm (n : ℕ) [NeZero n] :
             (Rep.quotientToCoinvariants A U))).inv)
           ≫ Rep.indMap (corLayerSubgroup K U).subtype
             ((Rep.resFunctor (corLayerSubgroup K U).subtype).map (coeffNorm A U))) _ ?hc))
-  · exact (Category.assoc _ _ _).symm.trans (Category.assoc _ _ _).symm
+  · simp only [Category.assoc]
   case hc => exact transportTail_coeff_eq A U K ι hι
 
+omit [DecidableEq (G ⧸ U)] in
+open scoped Classical in
 omit [DecidableEq G] in
 /-- **Coefficient tail of `corLayerCoeff_homology_transport`, past the shared
 coinflation prefix `coinflationHomology A U n`.**

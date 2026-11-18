@@ -91,9 +91,9 @@ def sigmaMap (A : Rep k G) {U V : OpenSubgroup G} (σ : G)
       a.2 (⟨σ⁻¹ * (v : G) * σ, hu⟩ : U)
     have e : (v : G) * σ = σ * (σ⁻¹ * (v : G) * σ) := by group
     calc A.ρ (v : G) (A.ρ σ (a : A))
-        = A.ρ ((v : G) * σ) (a : A) := by rw [map_mul, Module.End.mul_apply]
+        = A.ρ ((v : G) * σ) (a : A) := by rw [map_mul, mul_apply_eq_comp]
       _ = A.ρ (σ * (σ⁻¹ * (v : G) * σ)) (a : A) := by rw [e]
-      _ = A.ρ σ (a : A) := by rw [map_mul, Module.End.mul_apply, hfix]⟩
+      _ = A.ρ σ (a : A) := by rw [map_mul, mul_apply_eq_comp, hfix]⟩
   map_add' a b := Subtype.ext (by
     change A.ρ σ ((a : A) + (b : A)) = A.ρ σ (a : A) + A.ρ σ (b : A)
     rw [map_add])

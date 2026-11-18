@@ -299,13 +299,13 @@ def stabSubgroup (A : Rep k G) (a : A) : Subgroup G where
     have hga : A.ρ g a = a := hg
     have hha : A.ρ h a = a := hh
     change A.ρ (g * h) a = a
-    rw [map_mul, Module.End.mul_apply, hha, hga]
+    rw [map_mul, mul_apply_eq_comp, hha, hga]
   inv_mem' := fun {g} hg => by
     have hga : A.ρ g a = a := hg
     change A.ρ g⁻¹ a = a
     have h : A.ρ g⁻¹ (A.ρ g a) = A.ρ g⁻¹ a := by rw [hga]
-    rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one,
-      Module.End.one_apply] at h
+    rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one,
+      one_apply_eq_self] at h
     exact h.symm
 
 omit [TopologicalSpace G] [IsTopologicalGroup G] in

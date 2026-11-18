@@ -224,8 +224,6 @@ theorem profiniteLayerCupPos_apply_eq_tateCup (A C : Rep ℤ G) (U : OpenNormalS
   -- and reconcile `functor.map`/`map (id)` on the coefficient leg.
   simp only [Int.toNat_one, Nat.reduceAdd, ← ModuleCat.comp_apply, Category.assoc,
     eqToHom_refl, Category.comp_id, Iso.inv_hom_id, ModuleCat.hom_id, LinearMap.id_apply]
-  -- BUMP: A.1 — `Iso.inv_hom_id` no longer cancels across the `groupCohomology C n` vs
-  -- `(functor k G n).obj C` seam inside `simp`; close at `default` (`functor_map` is `rfl`).
-  exact (ModuleCat.hom_inv_apply _ _).symm
+  rfl
 
 end TateCohomology

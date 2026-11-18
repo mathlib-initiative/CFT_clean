@@ -353,7 +353,7 @@ theorem Psi_d (A : Rep k G) (n : ℕ) :
   conv_rhs => rw [Fin.sum_univ_succ]
   congr 1
   · -- `i = 0` term: the two leading twists combine to `h 1`.
-    rw [← Module.End.mul_apply, ← map_mul]
+    rw [← mul_apply_eq_comp, ← map_mul]
     simp only [Fin.val_zero, pow_zero, one_smul, Fin.succAbove_zero, Fin.succ_zero_eq_one,
       Fin.castSucc_zero]
     rw [show h 0 * ((h 0)⁻¹ * h 1) = h 1 from by group]

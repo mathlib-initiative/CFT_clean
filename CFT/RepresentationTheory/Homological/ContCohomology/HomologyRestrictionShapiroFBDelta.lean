@@ -75,6 +75,7 @@ noncomputable def barCompChainMap (P : ProjectiveResolution (Rep.trivial k H k))
       (ProjectiveResolution.lift (𝟙 (Rep.trivial k H k)) P (barResolution k H))
     ≫ (groupHomology.inhomogeneousChainsIso C).inv
 
+omit [DecidableEq H] in
 /-- Chain-level naturality of `inhomogeneousChainsIso` in the coefficient (inv-form).
 This is the reusable core underlying `barCompChainMap_naturality`; it identifies the
 `coinvariantsTensor`-image of `f` on `barComplex` with `chainsMap (id) f` under the
@@ -115,6 +116,8 @@ theorem inhomogeneousChainsIso_inv_coeff_naturality {C D : Rep k H} (f : C ⟶ D
   rw [Iso.comp_inv_eq, Category.assoc, chainNat, ← Category.assoc, Iso.inv_hom_id,
     Category.id_comp]
 
+omit [DecidableEq H] in
+open scoped Classical in
 /-- `barCompChainMap P` is natural in the coefficient: the chain maps assemble into a
 morphism of short complexes `midShortComplex ⟶ S₀.map (chainsFunctor)`. -/
 theorem barCompChainMap_naturality (P : ProjectiveResolution (Rep.trivial k H k))
@@ -135,6 +138,7 @@ theorem barCompChainMap_naturality (P : ProjectiveResolution (Rep.trivial k H k)
   congr 1
   exact inhomogeneousChainsIso_inv_coeff_naturality f
 
+omit [DecidableEq H] in
 /-- `homologyMap (barCompChainMap P C) n = (groupHomologyIso C n P).inv`, i.e. the chain
 map `barCompChainMap` realises `FB` on homology. -/
 theorem barCompChainMap_homologyMap (P : ProjectiveResolution (Rep.trivial k H k))
@@ -199,6 +203,7 @@ noncomputable def fbShortComplexHom [DecidableEq S] (S₀ : ShortComplex (Rep k 
 -- Transparent wrapper (`ShortComplex.Hom` literal whose three legs are `barCompChainMap`).
 attribute [implicit_reducible] fbShortComplexHom
 
+open scoped Classical in
 open groupHomology in
 /-- **FB δ-square (resolution-independence δ-naturality of `groupHomologyIso`).**
 
@@ -209,7 +214,7 @@ group-homology connecting map:
   `δMid i j hij ≫ FB S₀.X₁ j = FB S₀.X₃ i ≫ groupHomology.δ hS₀ i j hij`.
 
 -- blueprint.tex foundations:shapiro (Prop 1.13) -/
-theorem groupHomologyIso_resBarResolution_naturality_δ [DecidableEq S]
+theorem groupHomologyIso_resBarResolution_naturality_δ
     {S₀ : ShortComplex (Rep k S)} (hS₀ : S₀.ShortExact) (i j : ℕ) (hij : j + 1 = i) :
     (midShortComplex_shortExact S₀ hS₀).δ i j hij
         ≫ (groupHomologyIso S₀.X₁ j (resBarResolution S)).inv

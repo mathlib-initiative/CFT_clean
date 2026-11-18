@@ -41,12 +41,7 @@ lemma moduleCatToCycles_apply_coe (S : ShortComplex (ModuleCat R)) (x : S.X₁) 
 /-- The map `ker S₁.g → ker S₂.g` induced by a morphism `φ : S₁ ⟶ S₂` of short complexes of
 modules (the restriction of `φ.τ₂`). -/
 def moduleCatCyclesMap : LinearMap.ker S₁.g.hom →ₗ[R] LinearMap.ker S₂.g.hom :=
-  φ.τ₂.hom.restrict fun x hx => by
-    rw [LinearMap.mem_ker] at hx ⊢
-    have h := congr($(φ.comm₂₃).hom x)
-    rw [ModuleCat.hom_comp, ModuleCat.hom_comp, LinearMap.comp_apply, LinearMap.comp_apply, hx,
-      map_zero] at h
-    exact h
+  φ.τ₂.hom.restrict fun x hx ↦ by simpa [LinearMap.mem_ker.1 hx] using congr($(φ.comm₂₃).hom x)
 
 @[simp]
 lemma moduleCatCyclesMap_apply_coe (x : LinearMap.ker S₁.g.hom) :
@@ -55,20 +50,18 @@ lemma moduleCatCyclesMap_apply_coe (x : LinearMap.ker S₁.g.hom) :
 
 lemma moduleCatCyclesMap_comp_moduleCatToCycles :
     moduleCatCyclesMap φ ∘ₗ S₁.moduleCatToCycles = S₂.moduleCatToCycles ∘ₗ φ.τ₁.hom := by
-  ext y
-  simp only [LinearMap.comp_apply, moduleCatCyclesMap_apply_coe, moduleCatToCycles_apply_coe]
-  have h := congr($(φ.comm₁₂).hom y)
-  rw [ModuleCat.hom_comp, ModuleCat.hom_comp, LinearMap.comp_apply, LinearMap.comp_apply] at h
-  exact h.symm
+  ext; simpa using congr($(φ.comm₁₂).hom _).symm
+
+lemma moduleCatCyclesMap_comp_moduleCatToCycles_apply (x : S₁.X₁) :
+    moduleCatCyclesMap φ (S₁.moduleCatToCycles x) = S₂.moduleCatToCycles (φ.τ₁.hom x) := by
+  rw [← LinearMap.comp_apply, moduleCatCyclesMap_comp_moduleCatToCycles, LinearMap.comp_apply]
 
 lemma moduleCatToCycles_range_le_comap :
     LinearMap.range S₁.moduleCatToCycles ≤
-      (LinearMap.range S₂.moduleCatToCycles).comap (moduleCatCyclesMap φ) := by
-  intro c hc
-  obtain ⟨y, rfl⟩ := LinearMap.mem_range.1 hc
-  rw [Submodule.mem_comap, ← LinearMap.comp_apply, moduleCatCyclesMap_comp_moduleCatToCycles,
-    LinearMap.comp_apply]
-  exact LinearMap.mem_range_self _ _
+      (LinearMap.range S₂.moduleCatToCycles).comap (moduleCatCyclesMap φ) := fun c hc ↦ by
+  rw [Submodule.mem_comap, ← (LinearMap.mem_range.1 hc).choose_spec,
+    moduleCatCyclesMap_comp_moduleCatToCycles_apply]
+  exact LinearMap.mem_range_self ..
 
 /-- The map `ker S₁.g ⧸ im S₁.f → ker S₂.g ⧸ im S₂.f` induced by a morphism `φ : S₁ ⟶ S₂` of
 short complexes of modules: `homologyMap φ` in the presentation `moduleCatHomologyIso`
@@ -86,27 +79,21 @@ lemma moduleCatHomologyMap_mk (x : LinearMap.ker S₁.g.hom) :
 
 /-- The left homology map data of `φ : S₁ ⟶ S₂` on the explicit module presentations
 `moduleCatLeftHomologyData`. -/
+@[implicit_reducible]
 def moduleCatLeftHomologyMapData :
     LeftHomologyMapData φ S₁.moduleCatLeftHomologyData S₂.moduleCatLeftHomologyData where
   φK := ModuleCat.ofHom (moduleCatCyclesMap φ)
   φH := ModuleCat.ofHom (moduleCatHomologyMap φ)
-  commi := rfl
   commf' := ModuleCat.hom_ext (moduleCatCyclesMap_comp_moduleCatToCycles φ)
-  commπ := rfl
 
 @[simp]
 lemma moduleCatLeftHomologyMapData_φH :
     (moduleCatLeftHomologyMapData φ).φH = ModuleCat.ofHom (moduleCatHomologyMap φ) :=
   rfl
 
--- The statement composes `moduleCatHomologyIso.hom` (target `moduleCatLeftHomologyData.H`) with a
--- morphism out of `ker ⧸ range`; matching them needs Mathlib's plain-`def`
--- `moduleCatLeftHomologyData` to unfold its `.H` carrier. Tagging it `[local implicit_reducible]`
--- (a Lean-stdlib transparency attribute) unfolds `.H` at *implicit* transparency, so the terminal
--- `rw` finds its pattern and closes -- replacing the global
--- `backward.isDefEq.respectTransparency` escape hatch with a targeted, local, upstream-accepted
--- seam (`cause: upstream`; load-bearing: without it the final `rw` leaves unsolved goals).
-attribute [local implicit_reducible] moduleCatLeftHomologyData in
+-- Matching `moduleCatHomologyIso.hom` (target `moduleCatLeftHomologyData.H`) against a morphism out
+-- of `ker ⧸ range` needs `moduleCatLeftHomologyData` to unfold its `.H` carrier at implicit
+-- transparency.
 /-- `homologyMap φ` in the explicit module presentation `moduleCatHomologyIso`. -/
 @[reassoc]
 lemma homologyMap_comp_moduleCatHomologyIso_hom :
@@ -115,14 +102,8 @@ lemma homologyMap_comp_moduleCatHomologyIso_hom :
   rw [← moduleCatLeftHomologyMapData_φH, moduleCatHomologyIso, moduleCatHomologyIso,
     LeftHomologyMapData.homologyMap_comm]
 
--- The statement feeds `Submodule.Quotient.mk z : ker ⧸ range` to `moduleCatHomologyIso.inv`
--- (domain `moduleCatLeftHomologyData.H`) and the proof feeds `z : ker S₁.g` to
--- `moduleCatCyclesIso.inv` (domain `moduleCatLeftHomologyData.K`): matching the carriers needs
--- Mathlib's plain-`def` `moduleCatLeftHomologyData` to unfold. The same `[local
--- implicit_reducible]` seam unfolds `.H`/`.K` at *implicit* transparency, so every `rw` below
--- finds its pattern without the global `respectTransparency.types` escape hatch (`cause:
--- upstream`; load-bearing: without the attribute every `rw` below fails to find its pattern).
-attribute [local implicit_reducible] moduleCatLeftHomologyData in
+-- The `rw`s below match carriers of domain `moduleCatLeftHomologyData.H` / `.K`, which need
+-- `moduleCatLeftHomologyData` to unfold at implicit transparency.
 /-- **The concrete `Z/B` description of `homologyMap`**, element-wise: transporting the class
 `mk z` of a cycle `z ∈ ker S₁.g` back to `S₁.homology` (`moduleCatHomologyIso.inv`), applying
 `homologyMap φ` and re-identifying with the explicit presentation of `S₂`
@@ -135,26 +116,14 @@ lemma moduleCatHomologyIso_hom_homologyMap_mkQ (z : LinearMap.ker S₁.g.hom)
   have hcyceq : (cyclesMap φ).hom (S₁.moduleCatCyclesIso.inv.hom z)
       = S₂.moduleCatCyclesIso.inv.hom (⟨φ.τ₂.hom z.val, hz⟩ : LinearMap.ker S₂.g.hom) := by
     apply (ModuleCat.mono_iff_injective S₂.iCycles).1 inferInstance
-    rw [← ModuleCat.comp_apply, cyclesMap_i, ModuleCat.comp_apply,
-      moduleCatCyclesIso_inv_iCycles_apply, moduleCatCyclesIso_inv_iCycles_apply]
-    rfl
-  have hBrel : S₁.moduleCatHomologyIso.inv.hom (Submodule.Quotient.mk z)
-      = S₁.homologyπ.hom (S₁.moduleCatCyclesIso.inv.hom z) := by
-    rw [← LinearMap.comp_apply, ← ModuleCat.hom_comp, moduleCatCyclesIso_inv_π, ModuleCat.hom_comp,
-      LinearMap.comp_apply]
-    rfl
-  have hnat : (homologyMap φ).hom (S₁.homologyπ.hom (S₁.moduleCatCyclesIso.inv.hom z))
-      = S₂.homologyπ.hom ((cyclesMap φ).hom (S₁.moduleCatCyclesIso.inv.hom z)) := by
-    rw [← LinearMap.comp_apply, ← ModuleCat.hom_comp, homologyπ_naturality, ModuleCat.hom_comp,
-      LinearMap.comp_apply]
-  have hDrel : S₂.homologyπ.hom
-        (S₂.moduleCatCyclesIso.inv.hom (⟨φ.τ₂.hom z.val, hz⟩ : LinearMap.ker S₂.g.hom))
-      = S₂.moduleCatHomologyIso.inv.hom
-          (Submodule.Quotient.mk (⟨φ.τ₂.hom z.val, hz⟩ : LinearMap.ker S₂.g.hom)) := by
-    rw [← LinearMap.comp_apply, ← ModuleCat.hom_comp, moduleCatCyclesIso_inv_π, ModuleCat.hom_comp,
-      LinearMap.comp_apply]
-    rfl
-  rw [hBrel, hnat, hcyceq, hDrel, ← ModuleCat.comp_apply, Iso.inv_hom_id, ModuleCat.id_apply]
+    rw [← LinearMap.comp_apply, ← ModuleCat.hom_comp, cyclesMap_i, ← LinearMap.comp_apply,
+      ← ModuleCat.hom_comp, ← Category.assoc, ← LinearMap.comp_apply, ← ModuleCat.hom_comp]
+    simp [Submodule.subtype_apply _]
+  rw [← Submodule.mkQ_apply, ← LinearMap.comp_apply, ← LinearMap.comp_apply,
+    ← LinearMap.comp_apply, ← moduleCatLeftHomologyData_π_hom, ← ModuleCat.hom_comp,
+    ← ModuleCat.hom_comp, ← ModuleCat.hom_comp, ← Category.assoc, ← moduleCatCyclesIso_inv_π,
+    Category.assoc]
+  simp [homologyπ_naturality_assoc, hcyceq, Submodule.mkQ_apply _]
 
 /-- `moduleCatHomologyIso_hom_homologyMap_mkQ` with the classes written through the projection
 `moduleCatLeftHomologyData.π` instead of `Submodule.Quotient.mk`. -/

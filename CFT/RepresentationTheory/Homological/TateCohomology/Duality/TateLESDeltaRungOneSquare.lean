@@ -121,7 +121,7 @@ open scoped TensorProduct in
 -- (monoidal `ihom`),
 -- so the `AddEquiv.apply_symm_apply` rewrite motive is only `default`-type-correct;
 -- needs the `.types` knob.
-set_option backward.isDefEq.respectTransparency.types false in
+attribute [local implicit_reducible] CategoryTheory.ihom in
 /-- **Seam δ-rung (connecting-map) square of the `i = 1` five-lemma ladder**
 (blueprint `dual:abstract`(ii) Step 3 / `prop:profinite-cup-compat`(v'-β),(v'-α);
 the connecting rung carrying the genuine analytic content, at the seam).
@@ -211,7 +211,7 @@ open scoped TensorProduct in
 -- (monoidal `ihom`),
 -- so the `AddEquiv.apply_symm_apply` rewrite motive is only `default`-type-correct;
 -- needs the `.types` knob.
-set_option backward.isDefEq.respectTransparency.types false in
+attribute [local implicit_reducible] CategoryTheory.ihom in
 /-- **UD-free (`_lc`) seam δ-rung connecting square of the `i = 1` five-lemma
 ladder** (blueprint `dual:abstract`(ii) Step 3 / `prop:profinite-cup-compat`(v'-β),
 (v'-α)).  UD-free variant of `thetaOneDeltaLadderRung`.

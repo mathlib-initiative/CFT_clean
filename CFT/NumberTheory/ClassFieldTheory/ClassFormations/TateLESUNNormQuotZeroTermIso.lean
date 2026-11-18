@@ -149,8 +149,6 @@ noncomputable def unNormQuotLimitCone : Cone (unNormQuotDiagram B) where
 noncomputable def unNormQuotLimitConeIsLimit : IsLimit (unNormQuotLimitCone B) where
   lift s := ModuleCat.ofHom
     { toFun := fun x => ⟨fun W => (s.π.app (OrderDual.ofDual W)).hom x, by
-        -- BUMP (A.1): `rw [mem_unNormQuotLimitSub]` no longer unifies the `∀ V, unNormTateZero B _`
-        -- carrier with `↑((unNormQuotDiagram B).obj _)` at `implicit` transparency.
         refine (mem_unNormQuotLimitSub B).mpr ?_
         intro i j hij
         have hw := congrArg (fun m => ModuleCat.Hom.hom m x)

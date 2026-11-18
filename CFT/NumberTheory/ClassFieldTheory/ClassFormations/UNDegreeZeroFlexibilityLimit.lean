@@ -119,8 +119,6 @@ theorem mem_flexTateZeroLimitSub {x} :
 /-- Evaluation-at-`U` `k`-linear map on `↥(flexTateZeroLimitSub F)`. -/
 noncomputable def flexTateZeroLimitSubEval (U : (OpenNormalSubgroup G)ᵒᵈ) :
     ↥(F.flexTateZeroLimitSub) →ₗ[k] F.layerTateZeroSub (OrderDual.ofDual U) :=
-  -- pin `φ`: unification through `OrderDual.ofDual U` does not find the `AddCommMonoid`
-  -- instance on the product at `.implicit` transparency (`tasks/sources/BUMP.md` §A.1)
   (LinearMap.proj
     (φ := fun U : (OpenNormalSubgroup G)ᵒᵈ => F.layerTateZeroSub (OrderDual.ofDual U)) U).comp
     (F.flexTateZeroLimitSub).subtype

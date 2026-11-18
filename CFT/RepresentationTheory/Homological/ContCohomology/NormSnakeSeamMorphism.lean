@@ -43,14 +43,7 @@ open TateCohomology
 
 variable {k G : Type u} [CommRing k] [Group G] [Finite G]
 
--- `Fintype` out of `[Finite]`: the source carried a file-level
--- `attribute [local instance] Fintype.ofFinite`, which the port standard (rule 1) forbids.
--- A named `local instance` is `instanceReducible`, so it unfolds at `.implicit` transparency and
--- the statements below stay defeq-interchangeable with the `Fintype.ofFinite _` spelling used by
--- the neighbouring modules (same idiom as `CFT/ProfiniteCohomology/TateNormSnakeMorphism.lean`).
-noncomputable local instance instFintypeOfFiniteNormSnakeSeam (α : Type*) [Finite α] :
-    Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 /-- The `cokernel.map` of the tying norm `N` induced by the norm naturality
 square `normCoinvariantsToInvariants_naturality φ` for a coefficient morphism
@@ -61,7 +54,7 @@ noncomputable abbrev cokMapN {A B : Rep k G} (φ : A ⟶ B) :
   cokernel.map (normCoinvariantsToInvariants.{u, u} A)
     (normCoinvariantsToInvariants.{u, u} B)
     ((Rep.coinvariantsFunctor k G).map φ) ((Rep.invariantsFunctor k G).map φ)
-    (normCoinvariantsToInvariants_naturality φ).symm
+    (normCoinvariantsToInvariants_naturality φ)
 
 /-- **General-`φ` naturality of `tateZeroCokernelIso`.** For `φ : A ⟶ B` in
 `Rep k G`, the degree-`0` Tate functor map `Ĥ⁰(G,A) ⟶ Ĥ⁰(G,B)`, transported

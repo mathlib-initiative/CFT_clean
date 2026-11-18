@@ -376,7 +376,6 @@ theorem tateProfiniteMap_comp (A B C : Rep k G) (f : A ⟶ B) (g : B ⟶ C) (i :
       apply NatTrans.ext; funext U
       simp only [finiteLayerSystemNatTrans_app, NatTrans.comp_app,
         fixedRepMap_comp, Functor.map_comp]
-      rfl
     rw [hnt, colimMap_comp']
     simp only [Category.assoc, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
 
@@ -423,7 +422,6 @@ theorem tateProfiniteMap_zero_all (A B : Rep k G) (i : ℤ) :
       apply NatTrans.ext; funext U
       rw [finiteLayerSystemNatTrans_app, fixedRepMap_zero, Functor.map_zero,
         Limits.zero_app]
-      rfl
     have hcol : colimMap (finiteLayerSystemNatTrans A B (0 : A ⟶ B) i.toNat) = 0 := by
       rw [hnt]
       apply colimit.hom_ext
@@ -432,7 +430,7 @@ theorem tateProfiniteMap_zero_all (A B : Rep k G) (i : ℤ) :
     rw [hcol]
     simp
 
--- BUMP (A.1, translation 5): the `eqToHom (tateProfinite_of_nonpos …)` seams between the `def`
+-- The `eqToHom (tateProfinite_of_nonpos …)` seams between the `def`
 -- `tateProfinite` and its `limit` unfolding block `simp only [eqToHom_trans_assoc, …]` at
 -- `implicit` transparency.
 omit [TotallyDisconnectedSpace G] in

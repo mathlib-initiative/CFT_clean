@@ -67,14 +67,7 @@ namespace ClassFieldTheory
 
 universe u
 
--- `Fintype` out of `[Finite]`: `port-source` carried a file-level
--- `attribute [local instance] Fintype.ofFinite`, which the port standard (rule 1) forbids;
--- Mathlib's root `tateCohomologyFunctor` (replacing the retired `TateCohomology` abbrev) takes
--- `[Fintype _]`.  A named `local instance` supplies the same `Fintype.ofFinite` datum (idiom of
--- `CFT/Cup/TateExplicit.lean`).
-noncomputable local instance instFintypeOfFiniteGImage (α : Type*) [Finite α] :
-    Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 /-! ## Functoriality of the explicit degree-`(-1)` Tate class -/
 

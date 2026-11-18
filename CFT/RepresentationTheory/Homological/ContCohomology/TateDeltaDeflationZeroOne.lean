@@ -57,14 +57,7 @@ open TateCohomology
 
 section TateDeltaDeflationZeroOne
 
--- `Fintype` out of `[Finite]`: the source carried a section-level
--- `attribute [local instance] Fintype.ofFinite`, which the port standard (rule 1) forbids.
--- A named `local instance` is `instanceReducible`, so it unfolds at `.implicit` transparency and
--- the statements below stay defeq-interchangeable with the `Fintype.ofFinite _` spelling used by
--- the neighbouring modules (same idiom as `TateDeltaDeflationNegOne.lean`).
-noncomputable local instance instFintypeOfFiniteTateDeltaDeflZeroOne (α : Type*)
-    [Finite α] : Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 variable {k : Type u} [CommRing k]
 variable {G : Type u} [Group G] [Finite G]
@@ -104,7 +97,6 @@ noncomputable def tateInflationTateOne (A : Rep k G) (P : Subgroup G) [P.Normal]
 -- `rw [reassoc_of% hseam']` must unify across the
 -- `Rep.quotientToInvariants T.X₃ P ≡ (T.map (quotientToInvariantsFunctor k P)).X₃` object seam
 -- (`tasks/sources/BUMP.md` §A.1, translation 5).
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Degree-`0/1` clause** of Tate-δ change-of-group: the "deflate–boundary
 –inflate" identity connecting the Tate connecting map `tateδ` over `G` and over
 `G ⧸ P` at degrees `0 → 1`.  The source change-of-group leg (degree `0`) is the

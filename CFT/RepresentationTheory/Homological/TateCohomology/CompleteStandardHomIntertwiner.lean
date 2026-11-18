@@ -43,8 +43,6 @@ bridge at homology degree `1` / `ℤ` degree `-2`:
   `resCompletionRcyInvG`/`homologyIsoOp` restriction seam into the single
   `crossResolutionBridge` transport (the ℤ analog of the ℕ seam bookkeeping in
   `homologyMap_ThetaStd_transport_naturality_residual`);
-* `groupHomologyIso_inv_decEq_irrel` — `DecidableEq`-instance irrelevance for
-  `(groupHomologyIso …).inv` (used by the ProfiniteCohomology consumer);
 * `completeStandardHomComplexIsoGroupHomology_intertwines_resCoindYoneda` — the
   **morphism-level Hom ↔ tensor-coinvariants duality intertwiner** (see below).
 
@@ -97,8 +95,7 @@ universe u
 variable {k G : Type u} [CommRing k] [Group G] [Finite G] [DecidableEq G]
 variable (A : Rep.{u} k G) (K : Subgroup G) [Finite ↥K] [DecidableEq ↥K]
 
-noncomputable local instance instFintypeGIntertwiner : Fintype G := Fintype.ofFinite G
-noncomputable local instance instFintypeKIntertwiner : Fintype ↥K := Fintype.ofFinite ↥K
+attribute [local instance] Fintype.ofFinite
 
 -- `groupHomology.indIso` (in the statements below) synthesises
 -- `DecidableRel (QuotientGroup.rightRel K)` / `DecidableEq` instances; use the
@@ -149,6 +146,7 @@ lemma coinvariantsTensorResProjectiveResolutionIso_inv_f (B : Rep k K) (n : ℕ)
   simp [groupHomology.coinvariantsTensorResProjectiveResolutionIso]
   rfl
 
+open scoped Classical in
 /-- Degreewise component read-off of the inhomogeneous-chains ↔ bar-resolution
 tensor-coinvariants comparison iso `groupHomology.inhomogeneousChainsIso`.  Mathlib builds it
 as `HomologicalComplex.Hom.isoOfComponents` from `(coinvariantsTensorFreeLEquiv B (Fin n → H)).
@@ -159,16 +157,17 @@ concretizes the two `inhomogeneousChainsIso` reindexing components of the degree
 generator-duality leaf (`p15-degree-one-anchor-1-4-1-4-1`) into the named free-basis equiv, the
 substrate the generator transcription runs `Coinvariants.induction_on`/free-generator `ext` on. -/
 -- blueprint.tex foundations:shapiro (Prop. 1.13) — inhomogeneous-chains free-basis component
-lemma inhomogeneousChainsIso_inv_f {H : Type u} [Group H] [DecidableEq H]
+lemma inhomogeneousChainsIso_inv_f {H : Type u} [Group H]
     (B : Rep k H) (n : ℕ) :
     (groupHomology.inhomogeneousChainsIso B).inv.f n
       = (Rep.coinvariantsTensorFreeLEquiv B (Fin n → H)).toModuleIso.hom :=
   rfl
 
+open scoped Classical in
 /-- `hom`-direction companion of `inhomogeneousChainsIso_inv_f`: the `.hom.f n` component is the
 inverse free-basis identification `((Fin n → H) →₀ A ≅ (A ⊗ P n)_G)`. -/
 -- blueprint.tex foundations:shapiro (Prop. 1.13) — inhomogeneous-chains free-basis component
-lemma inhomogeneousChainsIso_hom_f {H : Type u} [Group H] [DecidableEq H]
+lemma inhomogeneousChainsIso_hom_f {H : Type u} [Group H]
     (B : Rep k H) (n : ℕ) :
     (groupHomology.inhomogeneousChainsIso B).hom.f n
       = (Rep.coinvariantsTensorFreeLEquiv B (Fin n → H)).toModuleIso.inv :=
@@ -206,18 +205,6 @@ theorem resComp_comp_homologyIsoOp_eq_crossResolutionBridge :
   congr 1
   exact (homologyMap_completeStdComparisonOpMapRev_eq_homologyIsoOp_hom
     (Rep.res K.subtype A) (-2)).symm
-
-/-- **`DecidableEq`-instance irrelevance for `(groupHomologyIso …).inv`.**
-`DecidableEq Γ` is a `Subsingleton`, so the inverse of `groupHomologyIso` does not depend
-on the chosen instance.  Needed because `groupHomology.indIso` bakes in a
-`Subtype`-derived `DecidableEq ↥K` (from the ambient `[DecidableEq G]`), whereas the
-restricted-duality bloc lands the ambient section `[DecidableEq ↥K]`; this bridges the two
-so the shared `(groupHomologyIso C 1 pos).inv` factor cancels on both sides.
-(Foundations-local copy of the ProfiniteCohomology helper of the same name.) -/
-theorem groupHomologyIso_inv_decEq_irrel {Γ : Type u} [Group Γ] (i₁ i₂ : DecidableEq Γ)
-    (M : Rep.{u} k Γ) (n : ℕ) (P : ProjectiveResolution (Rep.trivial k Γ k)) :
-    (@groupHomologyIso k Γ _ _ i₁ M n P).inv = (@groupHomologyIso k Γ _ _ i₂ M n P).inv := by
-  rw [Subsingleton.elim i₁ i₂]
 
 /-
 NOTE (item-(ii) intertwiner revived; `p15-degree-one-anchor-1-4-1`).  The degree-1
@@ -577,7 +564,7 @@ theorem completeStandardHomComplexIsoGroupHomology_intertwines_resCoindYoneda_re
   -- instance (both `groupHomology.indIso`'s `Subtype`-derived instance and the ambient section
   -- one are normalised to it below via `groupHomologyIso_inv_decEq_irrel`), so the leaf rewrite
   -- and the trailing-`pos.inv` cancellation match syntactically without a `Subsingleton` wall.
-  have hcompare := @groupHomologyIso_comparison_eq_homologyMap k ↥K _ _ (Classical.decEq ↥K)
+  have hcompare := groupHomologyIso_comparison_eq_homologyMap
     (Rep.res K.subtype A)
     ((resFunctor K.subtype).mapProjectiveResolution (barResolution k G))
     (ContinuousCohomology.completeStandardRestrictedPosResolution (k := k) (G := G) K)
@@ -585,7 +572,7 @@ theorem completeStandardHomComplexIsoGroupHomology_intertwines_resCoindYoneda_re
       ((resFunctor K.subtype).mapProjectiveResolution (barResolution k G))
       (ContinuousCohomology.completeStandardRestrictedPosResolution (k := k) (G := G) K))
     hcomm 1
-  have hbarInv : (@groupHomologyIso k ↥K _ _ (Classical.decEq ↥K) (Rep.res K.subtype A) 1
+  have hbarInv : (@groupHomologyIso k ↥K _ _ (Rep.res K.subtype A) 1
         ((resFunctor K.subtype).mapProjectiveResolution (barResolution k G))).inv
       = HomologicalComplex.homologyMap
             ((((Rep.coinvariantsTensor k ↥K).obj (Rep.res K.subtype A)).mapHomologicalComplex
@@ -594,19 +581,10 @@ theorem completeStandardHomComplexIsoGroupHomology_intertwines_resCoindYoneda_re
                 ((resFunctor K.subtype).mapProjectiveResolution (barResolution k G))
                 (ContinuousCohomology.completeStandardRestrictedPosResolution
                   (k := k) (G := G) K))) 1
-          ≫ (@groupHomologyIso k ↥K _ _ (Classical.decEq ↥K) (Rep.res K.subtype A) 1
+          ≫ (@groupHomologyIso k ↥K _ _ (Rep.res K.subtype A) 1
               (ContinuousCohomology.completeStandardRestrictedPosResolution
                 (k := k) (G := G) K)).inv := by
     rw [← hcompare, Category.assoc, Iso.hom_inv_id, Category.comp_id]
-  -- Normalise both `(groupHomologyIso …).inv` `DecidableEq ↥K` instances (the `Subtype`-derived
-  -- one from `groupHomology.indIso` on the LHS, the ambient one from the restricted-duality
-  -- bloc on the RHS) to the canonical `Classical.decEq ↥K`.
-  rw [groupHomologyIso_inv_decEq_irrel (M := Rep.res K.subtype A) (n := 1)
-      (P := (resFunctor K.subtype).mapProjectiveResolution (barResolution k G))
-      (i₂ := Classical.decEq ↥K)]
-  rw [groupHomologyIso_inv_decEq_irrel (M := Rep.res K.subtype A) (n := 1)
-      (P := ContinuousCohomology.completeStandardRestrictedPosResolution (k := k) (G := G) K)
-      (i₂ := Classical.decEq ↥K)]
   -- Leaf-rewrite `barRes'.inv` into `homologyMap (coinvariantsTensor.map φ) ≫ pos.inv` on the
   -- (still right-associated) goal, then reassociate and cancel the shared trailing `pos.inv`.
   rw [hbarInv]
@@ -616,7 +594,7 @@ theorem completeStandardHomComplexIsoGroupHomology_intertwines_resCoindYoneda_re
   -- the `barComplex k G` / `(barResolution k G).complex` defeq seam that a `rw` motive would
   -- reject under `instances` transparency (the documented ℤ elaboration wall).
   refine (Iso.cancel_iso_inv_right_assoc _ _ _ _
-    (@groupHomologyIso k ↥K _ _ (Classical.decEq ↥K) (Rep.res K.subtype A) 1
+    (@groupHomologyIso k ↥K _ _ (Rep.res K.subtype A) 1
       (ContinuousCohomology.completeStandardRestrictedPosResolution (k := k) (G := G) K))).mpr ?_
   clear hbarInv hmor hseam2 hcsC hcompare
   -- Step 5 residual (machine-checked lossy reduction, session 14): factor `c` (change of
@@ -750,7 +728,7 @@ theorem completeStandardHomComplexIsoGroupHomology_intertwines_resCoindYoneda_re
       hcomm 1]
   simp only [← Category.assoc]
   refine (Iso.cancel_iso_hom_right _ _
-    (@groupHomologyIso k ↥K _ _ _ (Rep.res K.subtype A) 1
+    (@groupHomologyIso k ↥K _ _ (Rep.res K.subtype A) 1
       (ContinuousCohomology.completeStandardRestrictedPosResolution (k := k) (G := G) K))).mpr ?_
   -- Remaining obligation (over `barRes'`, at `groupHomology C 1`; NEXT WORKER, the genuine heart):
   --   csHomIsoNeg(Coind C).hom ≫ chainsDual(Coind C).inv 1
@@ -805,9 +783,8 @@ theorem completeStandardHomComplexIsoGroupHomology_intertwines_resCoindYoneda_re
   -- reconciles the `barComplex`/`barResolution.complex` presentation seam by `isDefEq` in a clean
   -- context (≤800000 hb, ~3s).  BLOCKER (this session): applying that lemma HERE via `rw`/`conv rw`
   -- (motive focused on the block) `whnf`-times-out at 800000 hb.  Diagnosis: the file's
-  -- local `Fintype.ofFinite` instances (`instFintypeGIntertwiner`/`instFintypeKIntertwiner`)
-  -- drive a divergent
-  -- reduction on the giant coinvariants object when `rw` reconciles the block's boundary defeq
+  -- local `Fintype.ofFinite` instance drives a divergent reduction on the giant coinvariants
+  -- object when `rw` reconciles the block's boundary defeq
   -- (`homology (inhomogeneousChains (ind C))` ↔ `groupHomology (ind C)` domain, and the internal
   -- `barComplex`/`barResolution.complex` seam) — ELABORATION.md anti-pattern C.  So the fold is
   -- correct and reusable but cannot be wired in under the ambient `Fintype.ofFinite` instance.

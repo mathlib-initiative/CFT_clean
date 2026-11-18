@@ -41,14 +41,8 @@ open CategoryTheory CategoryTheory.Limits
 
 namespace ClassFieldTheory
 
--- Enumerations obtained from `[Finite _]` via the proof-irrelevant `Fintype.ofFinite` local
--- instance. The source carried a file-level `attribute [local instance] Fintype.ofFinite`, which
--- the port standard (rule 1) forbids; a named `local instance` is `instanceReducible`, so the
--- statements below stay defeq-interchangeable with the `Fintype.ofFinite _` spelling
--- (TechDebt.md §21; idiom of `CFT/FiniteReciprocity/NakayamaMap.lean`).
-noncomputable local instance instFintypeOfFiniteNaturalityGroupIsoZMod (α : Type*) [Finite α] :
-    Fintype α :=
-  Fintype.ofFinite α
+-- Enumerations obtained from `[Finite _]` via the proof-irrelevant `Fintype.ofFinite` instance.
+attribute [local instance] Fintype.ofFinite
 
 variable {G₁ G₂ : Type} [Group G₁] [Group G₂] [Finite G₁] [Finite G₂]
   [DecidableEq G₁] [DecidableEq G₂]
@@ -130,8 +124,7 @@ theorem cokernelTateH0NormTrivialIsoZMod_naturality (e : G₁ ≃* G₂) :
     --   = ↑x' (subtype of the invariant).
     -- RHS: `φ (shortComplexH0 A₁).f (H0Iso A₁ (H0Iso A₁.inv x))` = ↑x (φ = id on ℤ).
     rw [(groupCohomology.H0Iso A₁).inv_hom_id_apply, hmapqx, ← hx'] at hnat
-    simp only [groupCohomology.shortComplexH0_f,
-      compatResSymmHom_hom_toLinearMap] at hnat
+    simp only [groupCohomology.shortComplexH0_f] at hnat
     exact hnat
   -- Assemble both sides.
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply]

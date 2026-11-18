@@ -298,8 +298,6 @@ theorem tateTransportTerm_continuous_hom (hlc : IsLevelCompact A) (i : ℤ) :
   exact @Continuous.congr _ _ (interTermTopology A V U hlc i) (wholeTermTopology hlc U i)
     _ _ hcont (fun x => rfl)
 
--- BUMP: A.1 — flexibility / restricted-deflation `eqToHom` seams need the pre-v4.35 defeq check;
--- Mathlib's knob.
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **Term-map continuity, inverse direction.** For every `i : ℤ`, the degree-`i`
 chain component of `f.symm.hom` is continuous from `wholeTermTopology hlc U i` to

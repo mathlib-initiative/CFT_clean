@@ -53,9 +53,7 @@ universe u
 -- (which replace the retired `TateCohomology` abbrevs) take `[Fintype _]`.  A named,
 -- module-specific `local instance` supplies the same `Fintype.ofFinite` datum
 -- (`TechDebt.md` Part III, "Replacing `attribute [local instance] Fintype.ofFinite`").
-noncomputable local instance instFintypeOfFiniteUNSurjColumnResidualLayerTateH0
-    (α : Type*) [Finite α] : Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 namespace groupCohomology
 

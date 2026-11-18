@@ -72,12 +72,9 @@ variable {k : Type u} [CommRing k] {H₁ H₂ : Type u}
   [Group H₁] [Group H₂] [Finite H₁] [Finite H₂]
 
 -- `Fintype` out of `[Finite]`: `port-source` obtained it from the qualified
--- `TateCohomology.tateCohomology(Functor)` abbrevs (whose file carried a file-level
--- `attribute [local instance] Fintype.ofFinite`); those are retired in favour of Mathlib's
--- root `tateCohomology(Functor)`, which take `[Fintype _]`.  A named `local instance` supplies the
--- same `Fintype.ofFinite` datum (idiom of `CFT/Foundations/TateGroupIso.lean`).
-noncomputable local instance instFintypeOfFiniteLocal_RepresentationTheory_Homological_GroupCohomology_Cup_TateGroupIso (α : Type*) [Finite α] : Fintype α :=
-  Fintype.ofFinite α
+-- `TateCohomology.tateCohomology(Functor)` abbrevs; those are retired in favour of Mathlib's
+-- root `tateCohomology(Functor)`, which take `[Fintype _]`.
+attribute [local instance] Fintype.ofFinite
 
 /-- **The group-relabeling of a coefficient pairing.**  For a group isomorphism
 `e : H₁ ≃* H₂` and a pairing `φ : A ⊗ B ⟶ C` of `H₂`-representations, the same

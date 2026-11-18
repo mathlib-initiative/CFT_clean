@@ -11,7 +11,6 @@ public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DeflationChainsT
 
 public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RestrictedDeflationNeg
 
-
 /-!
 # The Tate degree `q ≤ -2` cochain form of the honest surjection deflation
 
@@ -52,11 +51,7 @@ open CategoryTheory Representation ContinuousCohomology TateCohomology
 
 namespace ClassFieldTheory
 
-/-- Module-local `Fintype` from `Finite` (replaces port-source's file-level
-`attribute [local instance] Fintype.ofFinite`, PORT_STANDARD rule 1). -/
-noncomputable local instance instFintypeOfFiniteDSNC (α : Type*) [Finite α] :
-    Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 universe u
 

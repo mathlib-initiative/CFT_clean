@@ -217,9 +217,6 @@ theorem termTopology_continuous_deflNegTermMap (n : ℕ) :
       = fun x => ∑ g : Fin n → (G ⧸ (V : Subgroup G)),
           (eC ((deflNegTermMap A C hVU n).hom (Finsupp.single g (x g)))) t := by
     funext x
-    -- BUMP (A.1, translation 4): `rw [map_sum]` no longer matches — the sum is typed at the
-    -- `Finsupp` carrier while `(deflNegTermMap …).hom` lives on the `tateComplex` term, and
-    -- the two `AddCommMonoid` instances unify only at `default`; state both steps as terms.
     have h1 : (deflNegTermMap A C hVU n).hom x
         = (deflNegTermMap A C hVU n).hom (∑ g, Finsupp.single g (x g)) :=
       congrArg _ (Finsupp.univ_sum_single x).symm

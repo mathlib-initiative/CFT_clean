@@ -121,9 +121,9 @@ theorem corHomNormLin_intertwine (P : Rep k G)
     group
   rw [heq]
   -- Combine the `P.ρ` factors, apply `H`-linearity, then combine the `A.ρ` factors.
-  rw [← Module.End.mul_apply (P.ρ (rep q)) (P.ρ g), ← map_mul, hfactor, map_mul,
-    Module.End.mul_apply, hcomm, ← Module.End.mul_apply, ← map_mul, hgrp, map_mul,
-    Module.End.mul_apply]
+  rw [← mul_apply_eq_comp (P.ρ (rep q)) (P.ρ g), ← map_mul, hfactor, map_mul,
+    mul_apply_eq_comp, hcomm, ← mul_apply_eq_comp, ← map_mul, hgrp, map_mul,
+    mul_apply_eq_comp]
 
 -- blueprint.tex foundations:cor (remark: the transfer norm `N` on Hom-modules, ingredient (b))
 /-- **The transfer norm on Hom-modules.**  For a `G`-representation `P`, the
@@ -234,7 +234,7 @@ theorem corTransversalSectionLin_intertwine (a : A.V) (h : H) (v : (barZero (k :
     MonoidHom.comp_apply, Subgroup.coe_subtype, Representation.free_single_single]
   rw [corTransversalSectionLin_single, corTransversalSectionLin_single, map_smul]
   congr 1
-  rw [hcoset, ← Module.End.mul_apply, ← map_mul]
+  rw [hcoset, ← mul_apply_eq_comp, ← map_mul]
   congr 2
   group
 
@@ -414,12 +414,12 @@ theorem corHomNorm_section_indep (P : Rep k G)
     have hfactor : rep q = (h : G) * rep' q := by
       change rep q = rep q * (rep' q)⁻¹ * rep' q
       group
-    rw [hfactor, map_mul, Module.End.mul_apply]
+    rw [hfactor, map_mul, mul_apply_eq_comp]
   -- Group identity `(rep q)⁻¹ * h = (rep' q)⁻¹`.
   have hgrp : (rep q)⁻¹ * (h : G) = (rep' q)⁻¹ := by
     change (rep q)⁻¹ * (rep q * (rep' q)⁻¹) = (rep' q)⁻¹
     group
-  rw [hP, hcomm, ← Module.End.mul_apply, ← map_mul, hgrp]
+  rw [hP, hcomm, ← mul_apply_eq_comp, ← map_mul, hgrp]
 
 include hrep in
 -- blueprint.tex foundations:cor (remark: independence of the choice of coset representatives)

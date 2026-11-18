@@ -433,7 +433,6 @@ theorem append_succAbove_castAdd {α : Type*} {n q : ℕ}
     rw [TateCohomology.append_apply_of_lt (fun i => r (l.succAbove i)) g _ (by rw [hcast]; omega)]
     congr 1
     apply Fin.ext
-    -- BUMP (A.3-style): `simp only` now closes the goal outright.
     simp only [val_succAbove_eq', hcast, Fin.val_castAdd]
   · -- source-right block (`n ≤ j`)
     rw [TateCohomology.append_apply_of_ge r g _

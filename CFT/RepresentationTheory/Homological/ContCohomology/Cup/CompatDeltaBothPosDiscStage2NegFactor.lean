@@ -110,16 +110,7 @@ below to identify the `b_lift` lift of `iCycles (tateNegClassHomCochainCycle …
 
 section NegFactorAssembly
 
--- Route P (p15-finite-refactor-7): hypothesis binder [Fintype _] -> [Finite _];
--- enumerations required by definition bodies / Mathlib APIs are supplied
--- locally via Fintype.ofFinite (proof-irrelevance defeq, Route-P idiom).
--- `Fintype` out of `[Finite]`: `port-source` carried a file-level
--- `attribute [local instance] Fintype.ofFinite`, which the port standard (rule 1) forbids.
--- A named `local instance` supplies the same `Fintype.ofFinite` datum (idiom of
--- `CFT/ProfiniteCup/DeflationFiberSum.lean`).
-noncomputable local instance instFintypeOfFiniteCDBPS2NF (α : Type*) [Finite α] :
-    Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 variable {H : Type} [Group H] [Finite H] [DecidableEq H]
 
@@ -198,7 +189,7 @@ end NegFactorAssembly
 
 omit [TotallyDisconnectedSpace G] in
 open scoped Classical in
-set_option backward.isDefEq.respectTransparency.types false in
+attribute [local implicit_reducible] CategoryTheory.linearYoneda ChainComplex.linearYonedaObj in
 /-- **Finite-layer descent of the negative connecting factor (stage 2c crux).**
 The layer-`W` class of the negative connecting cochain `b_conn`
 (`deflLayerClass … b_conn hcb = homologyπ b_conn`) equals the finite-layer Tate

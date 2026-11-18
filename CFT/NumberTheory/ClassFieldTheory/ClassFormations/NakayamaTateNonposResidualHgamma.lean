@@ -68,14 +68,7 @@ open TateCohomology TateCohomology ClassFieldTheory ContinuousCohomology
 open ContinuousCohomology (IsFixedBy)
 
 namespace ClassFieldTheory
--- Route P (p15-finite-refactor-8-5): Fintype hypothesis binders generalized to [Finite _];
--- enumerations needed by definition bodies / Mathlib APIs supplied locally via Fintype.ofFinite
--- (proof-irrelevance defeq).
--- A named private local instance replaces port-source's file-level
--- `attribute [local instance] Fintype.ofFinite` (PORT_STANDARD rule 1).
-noncomputable local instance instFintypeOfFiniteNakayamaTateNonposResidualHgamma
-    (α : Type*) [Finite α] : Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 /-- **Generic `H2π`-fold for a transported cocycle.**  For an iso `φ : C₁ ≅ C₂` of
 `Γ`-representations and a `2`-cocycle `c` on `C₂`, pushing the transported cocycle

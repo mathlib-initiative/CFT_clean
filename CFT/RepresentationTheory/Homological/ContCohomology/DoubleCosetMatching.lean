@@ -9,7 +9,6 @@ public import CFT.RepresentationTheory.Homological.ContCohomology.DoubleCosetInd
 
 public import CFT.RepresentationTheory.Homological.ContCohomology.Deflation
 
-
 /-!
 # Per-double-coset mod-augmentation matching for the degree-`(-1)` deflation/restriction crux
 
@@ -54,19 +53,13 @@ the `hmem` sorry.
 
 @[expose] public section
 
-
 open CategoryTheory Rep Representation
 
 namespace ContinuousCohomology
 
 universe u
 
-/-- Enumerations of the finite coset types (and the fibers of `corLayerRefine`) are supplied by
-`Fintype.ofFinite` (the named replacement of a file-level
-`attribute [local instance] Fintype.ofFinite`). -/
-noncomputable local instance instFintypeOfFiniteDoubleCosetMatching (α : Type*)
-    [Finite α] : Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 variable {k G : Type u} [CommRing k] [Group G] [Finite G] (A : Rep k G)
   (K U : Subgroup G) [U.Normal] [Finite ↥K] [Finite ↥U]
@@ -149,12 +142,12 @@ theorem canonMid_eq_normEndo (c : rightCosets (corLayerSubgroup K U)) (x : A.V) 
     rw [normEndo_apply]
     refine Finset.sum_congr rfl fun τ _ => ?_
     rw [Rep.res_obj_ρ, MonoidHom.comp_apply, Subgroup.coe_subtype,
-      ← Module.End.mul_apply, ← map_mul, mul_assoc]
+      ← mul_apply_eq_comp, ← map_mul, mul_assoc]
   -- Expand the target norm as a sum over `U`.
   have hRHS : normEndo A U (A.ρ w x) = ∑ σ : ↥U, A.ρ ((σ : G) * w) x := by
     rw [normEndo_apply]
     refine Finset.sum_congr rfl fun σ _ => ?_
-    rw [← Module.End.mul_apply, ← map_mul]
+    rw [← mul_apply_eq_comp, ← map_mul]
   rw [hLHS, hRHS]
   -- Partition the sum over `U` along right cosets of `K.subgroupOf U = (U∩K)\U`.
   rw [← Fintype.sum_fiberwise
@@ -229,7 +222,7 @@ theorem lhs_sub_canonMid_mem_augIC (c : rightCosets (corLayerSubgroup K U)) (x :
   -- and pulling out `kk` via `G`-equivariance of `N_U`.
   have hWval : A.ρ w x = A.ρ kk (A.ρ uu v) := by
     rw [hw, map_mul, map_mul]
-    simp only [Module.End.mul_apply]
+    simp only [mul_apply_eq_comp]
     rfl
   have hpeel : normEndo A U (A.ρ w x) = A.ρ kk (normEndo A U v) := by
     rw [hWval, ← rho_comp_normEndo, normEndo_comp_rho A U ⟨uu, hu⟩ v]
@@ -294,7 +287,7 @@ theorem block_sub_canonMid_mem_augIC (c : rightCosets (corLayerSubgroup K U)) (x
   set κ : ↥K := (⟨kk, hkkmem⟩ : ↥K)⁻¹ with hκ
   have hκcoe : ((κ : ↥K) : G) = kk⁻¹ := by rw [hκ]; simp
   -- Rewrite both `A.ρ` arguments and pull `A.ρ kk⁻¹` through the `(U∩K)`-norm.
-  rw [hout, map_mul, Module.End.mul_apply]
+  rw [hout, map_mul, mul_apply_eq_comp]
   set y : A.V := A.ρ g x with hy
   have heq :
       normEndo (Rep.res K.subtype A) (U.subgroupOf K) (A.ρ (kk⁻¹) y)

@@ -13,7 +13,6 @@ public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.HomRep
 
 public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.ThirdIsoReconcile
 
-
 /-!
 # Change-of-group relabelling of the truncated Hom-complex
 
@@ -50,11 +49,7 @@ open CategoryTheory Rep Representation
 
 namespace ContinuousCohomology
 
-/-- `Fintype` from `Finite`, module-local: the statements of `negD` and `truncHomD` take
-`[Fintype _]`, while this module binds `[Finite _]` (`port-source`'s signatures). -/
-noncomputable local instance instFintypeOfFiniteTruncHomRelabel (α : Type*) [Finite α] :
-    Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 section Relabel
 
@@ -75,8 +70,6 @@ attribute [implicit_reducible] relabelFun
 degreewise relabelling of the negative standard complex along the group
 isomorphism `e`. -/
 -- blueprint.tex foundations:tate-def / profinite-cohom:deflation-chain (relabel of X_{-i})
--- BUMP (B.1): `k[Kⁱ]` is now a one-field structure over `Finsupp`; `Finsupp.lmapDomain k k f`
--- on the group layer becomes `MonoidAlgebra.mapDomainLinearMap k k f`.
 noncomputable def relabelLin (i : ℕ) :
     MonoidAlgebra k (Fin i → K) →ₗ[k] MonoidAlgebra k (Fin i → H) :=
   MonoidAlgebra.mapDomainLinearMap k k (relabelFun e i)
@@ -318,7 +311,6 @@ attribute [implicit_reducible] infTransShifted
 
 -- The `rfl` unfolds the `QuotientGroup.quotientQuotientEquivQuotient` layer of the carriers
 -- (measured: fails at the default `maxRecDepth`); this API lemma is the one place that pays it.
-set_option maxRecDepth 8000 in
 /-- Degreewise value of `infTransShifted`: the `truncHomTermLEquiv`-conjugate of the
 relabelling `relabelHomDeg`. -/
 theorem infTransShifted_f_apply (m : ℕ)
@@ -413,7 +405,7 @@ theorem infTransShifted_f_eq (m : ℕ) :
       = (if x = fun j => e.symm (z j) then a else 0) := by
     rw [hg'def, truncHomTermLEquiv_symm_apply,
       Representation.IntertwiningMap.coe_toLinearMap, diagonalHomEquiv_symm_apply, hw0]
-    simp only [map_one, Module.End.one_apply]
+    simp only [map_one, one_apply_eq_self]
     rw [hΔ, Finsupp.linearEquivFunOnFinite_apply, Finsupp.single_apply]
   rw [hinner]
   -- Distribute the coefficient iso over the `if`.

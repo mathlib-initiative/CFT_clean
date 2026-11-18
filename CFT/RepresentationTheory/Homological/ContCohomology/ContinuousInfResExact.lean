@@ -1682,14 +1682,9 @@ theorem continuousInfResShiftStep_comm_right_apex (m : ℕ) (hm : 1 ≤ m)
   simp only [forgetContinuousResToApex,
     forget_continuousRes_eq (H := (U : Subgroup G)), Category.assoc,
     Iso.inv_hom_id_assoc, Iso.hom_inv_id_assoc]
-  -- `rw [reassoc_of% hc]` rewrites the LHS `δ_G ≫ homologyMap` to `homologyMap ≫ δ_U`.  The two
-  -- sides then differ only by a residual `oU_S.hom ≫ oU_S.inv` on the RHS, sitting across the
-  -- `homology`-vs-`forgottenContCohomologyFunctor` Quiver instance diamond (`homology (fcc.obj X)
-  -- m`
-  -- vs `(forgottenContCohomologyFunctor m).obj X`).  `rw`/`simp` refuse the cancellation at
-  -- `instances` transparency, but `erw` matches it up to full defeq, resolving the diamond.
+  -- `rw [reassoc_of% hc]` rewrites the LHS `δ_G ≫ homologyMap` to `homologyMap ≫ δ_U`, then closes
+  -- the goal via its trailing auto-`rfl`.
   rw [reassoc_of% hc]
-  erw [Iso.hom_inv_id_assoc, Category.assoc]
 
 /-- **Right compatibility square** of the dimension-shift step: through the
 middle and right δ-isos, the corestricted continuous restriction of

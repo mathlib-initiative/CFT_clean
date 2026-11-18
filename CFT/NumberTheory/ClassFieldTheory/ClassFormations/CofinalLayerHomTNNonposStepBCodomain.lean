@@ -33,7 +33,7 @@ This module reconciles the two codomain paths that STEP B's final assembly
 
 ## Route
 
-Both paths land in `Additive (Abelianization (G ⧸ U))`.  The genuine content is
+Both paths land in `Additive (Group.Abelianization (G ⧸ U))`.  The genuine content is
 the **group-iso naturality of `tnTargetDual`** along the residual relabel
 `e = cofinalResidualQuotientEquiv U : Q ≃* G ⧸ U`
 (`ClassFieldTheory.tnTargetDual_naturality`), plus the two
@@ -224,7 +224,7 @@ open scoped Classical in
 /-- **STEP B (`-6`) codomain-path reconciliation.**  The f3 codomain bridge
 `cofinalCodomainBridgeResidual U hAU` reads any `w` (the codomain of f2 = domain of
 f3) the SAME way as the f2 bridged identity's RHS codomain path.  Both land in
-`Additive (Abelianization (G ⧸ U))`; the LHS is the single-quotient `G ⧸ U` path,
+`Additive (Group.Abelianization (G ⧸ U))`; the LHS is the single-quotient `G ⧸ U` path,
 the RHS is the double-quotient `Q = (G ⧸ U) ⧸ N` path via
 `cofinalResidualZrepCollapseIsoQ` + `charDual_Q` + `tnTargetDual (G := Q)` +
 `abMapModule (cofinalResidualQuotientEquiv U)`.

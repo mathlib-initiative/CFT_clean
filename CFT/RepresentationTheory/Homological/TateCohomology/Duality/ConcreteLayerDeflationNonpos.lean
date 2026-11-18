@@ -7,7 +7,6 @@ module
 
 public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.DeflationLayerPreservation
 
-
 /-!
 # Duality — the concrete layer deflation as the nonpositive Tate truncation
 
@@ -69,12 +68,7 @@ open CategoryTheory Rep Representation ContinuousCohomology TateCohomology
 
 namespace TateCohomology
 
-/-- Module-local `Fintype` from `Finite` (replaces the source's blanket
-`attribute [local instance] Fintype.ofFinite`, which PORT_STANDARD.md rule 1 forbids;
-same idiom as `CFT/Duality/DeflationLayerPreservation.lean`). -/
-noncomputable local instance instFintypeOfFiniteConcreteLayerDeflationNonpos (α : Type*)
-    [Finite α] : Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 universe u
 

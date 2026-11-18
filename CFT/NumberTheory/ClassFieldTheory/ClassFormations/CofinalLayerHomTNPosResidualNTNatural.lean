@@ -87,7 +87,6 @@ variable {G : Type}
 
 variable (A : Rep ℤ G) [Module.Finite ℤ A] [Module.Free ℤ A] {C : Rep ℤ G}
 
-set_option maxHeartbeats 400000 in
 -- The fully explicit dependent terms (double-fixed residual coefficient modules, the reduced
 -- quotient `q̄`, the two coefficient-reconciliation isos) make the final
 -- `nakayamaTatePontryaginEquiv`/`PontryaginDual.map` unifications heavy. Measured on this text

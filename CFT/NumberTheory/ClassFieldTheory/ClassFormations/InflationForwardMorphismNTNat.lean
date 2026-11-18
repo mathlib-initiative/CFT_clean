@@ -60,14 +60,7 @@ open TateCohomology TateCohomology ClassFieldTheory ContinuousCohomology
 
 namespace ClassFieldTheory
 
--- Finite refactor (FACT-1): route every `Fintype` requirement through the single
--- canonical `Fintype.ofFinite` term so raw Tate references stay defeq to the
--- migrated upstream `[Finite G]` objects.
--- A named private local instance replaces port-source's file-level
--- `attribute [local instance] Fintype.ofFinite` (PORT_STANDARD rule 1).
-noncomputable local instance instFintypeOfFiniteInflFwdMorNTNat (α : Type*) [Finite α] :
-    Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 universe u
 
@@ -257,7 +250,7 @@ theorem nakayamaTateDualIso_infMor_zmodQZ_content (π : Γ' →* Γ)
 
 -- `respectTransparency.types`: `nakayamaTateDualIso`'s `CharacterModule` carrier seam
 -- (`rw [AddMonoidHom.comp_apply]` finds no occurrence without it).
-set_option backward.isDefEq.respectTransparency.types false in
+attribute [local implicit_reducible] CharacterModule in
 /-- **`CharacterModule`-level inflation+forward-morphism naturality of
 `nakayamaTateDualIso`** (route-2 core, mathematical content stripped of Pontryagin
 bookkeeping).  The `CharacterModule`-form duality iso for `(D, cD)` precomposed with

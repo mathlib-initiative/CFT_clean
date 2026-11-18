@@ -169,8 +169,8 @@ theorem coindResShapiroCochain_summand_congr (A : Rep k G) (H : Subgroup G) (n :
     have hc := Rep.hom_comm_apply f t (Finsupp.single σ (MonoidAlgebra.single c (1 : k)))
     rw [resBarResolution_X_ρ_single_single, Rep.coe_res_obj_ρ', Subgroup.coe_subtype] at hc
     exact hc
-  rw [← htc, hcomm, mul_inv_rev, map_mul, Module.End.mul_apply,
-    ← Module.End.mul_apply, ← map_mul]
+  rw [← htc, hcomm, mul_inv_rev, map_mul, mul_apply_eq_comp,
+    ← mul_apply_eq_comp, ← map_mul]
   simp
 
 attribute [local instance] Fintype.ofFinite in

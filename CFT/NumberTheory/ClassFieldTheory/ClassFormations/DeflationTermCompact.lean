@@ -239,7 +239,6 @@ noncomputable def interLevelCompact (hlc : IsLevelCompact A) :
 
 variable (U : OpenNormalSubgroup G)
 
-
 omit [CompactSpace G] in
 /-- The layer topologies of `interLevelCompact` are the transported topologies
 `interTopology` (the unfolding point of `interLevelCompact`'s `topology` field). -/
@@ -502,11 +501,7 @@ continuous (indeed a homeomorphism onto its image). -/
 variable {H : Type u} [Group H] [TopologicalSpace H] [IsTopologicalGroup H]
   [CompactSpace H] [Finite H]
 
-/-- `Fintype H` from `[Finite H]`, local to this section: `normSubmodule` binds `[Fintype _]`.
-Replaces `port-source`'s file-level `attribute [local instance] Fintype.ofFinite`
-(PORT_STANDARD.md rule 1). -/
-noncomputable local instance instFintypeOfFiniteCoeffIncl : Fintype H :=
-  Fintype.ofFinite H
+attribute [local instance] Fintype.ofFinite
 
 omit [Finite H] [CompactSpace H] in
 /-- **Continuity of the coefficient identity `invariantsInclToFixed`** for the
@@ -564,7 +559,7 @@ theorem continuous_invariantsInclToFixed {B : Rep k H} (hlcB : IsLevelCompact B)
       -- Both sides reduce to `x` on underlying vectors, up to `B.ρ 1 = id`.
       rw [Function.comp_apply, sigmaMap_apply, Function.comp_apply, layerEquiv_apply_coe]
       change (B.ρ (1 : H)) (x : B) = (x : B)
-      rw [map_one, Module.End.one_apply])
+      rw [map_one, one_apply_eq_self])
 
 /-- **Continuity of the degree-`0` deflation coefficient descent `Submodule.mapQ`**
 (`cf:universal-norms-lc`, degree-`0` column; profinite-cohom:deflation (ii)).
@@ -751,7 +746,7 @@ theorem continuous_wholeLayerZeroLift (hlc : IsLevelCompact A) :
   rw [Function.comp_apply, hincl_def, sigmaMap_apply, Function.comp_apply,
     layerEquiv_apply_coe, Function.comp_apply, invariantsEquivTop, LinearEquiv.coe_ofEq_apply,
     wholeLayerZeroLift_coe]
-  rw [map_one, Module.End.one_apply]
+  rw [map_one, one_apply_eq_self]
   -- `cochainsIso₀ = funUnique`, so its value at `z.val` is `z.val default`.
   simp only [groupCohomology.cochainsIso₀, LinearEquiv.toModuleIso_hom,
     ModuleCat.hom_ofHom, LinearEquiv.coe_coe, LinearEquiv.funUnique_apply, Function.eval]
@@ -1123,7 +1118,6 @@ theorem interLayerTopology_continuous_deflationTateZero (hlc : IsLevelCompact A)
   rw [deflationTateZero_eq]
   rfl
 
-
 section SigmaMapOneEmbedding
 
 variable {A : Rep k G}
@@ -1142,7 +1136,7 @@ theorem IsLevelCompact.isEmbedding_sigmaMap_one (hlc : IsLevelCompact A)
   have : CompactSpace (invSub A P) := hlc.compactSpace P
   have : T2Space (invSub A V) := hlc.t2Space V
   have hinj : Function.Injective (sigmaMap A (1 : G) hVP) := fun x y hxy => Subtype.ext <| by
-    simpa only [sigmaMap_apply, map_one, Module.End.one_apply] using congrArg Subtype.val hxy
+    simpa only [sigmaMap_apply, map_one, one_apply_eq_self] using congrArg Subtype.val hxy
   exact ((hlc.continuous_sigmaMap P V (1 : G) hVP).isClosedEmbedding hinj).isEmbedding
 
 end SigmaMapOneEmbedding

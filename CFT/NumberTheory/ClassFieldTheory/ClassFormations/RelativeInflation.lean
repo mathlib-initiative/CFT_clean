@@ -79,17 +79,7 @@ variable {Γ : Type} [Group Γ]
   (N : Subgroup Γ) [N.Normal]
   (M : Rep ℤ Γ)
 
--- Route P (p15-finite-refactor-8-1): Fintype hypothesis binders are generalized to
--- [Finite _]; the enumerations that Mathlib's Tate API binds (`[Fintype G]`) are supplied
--- locally from `Fintype.ofFinite` (proof-irrelevance defeq, Route-P idiom).  Declared as
--- narrow named instances rather than a file-level `attribute [local instance]`
--- (PORT_STANDARD.md rule 1); the instance *term* is the same `Fintype.ofFinite _` that
--- `CFT/Foundations/Tate.lean` pins into the statements consumed below.
-noncomputable local instance instFintypeGammaRelInfl [Finite Γ] : Fintype Γ :=
-  Fintype.ofFinite _
-
-noncomputable local instance instFintypeQuotRelInfl [Finite (Γ ⧸ N)] : Fintype (Γ ⧸ N) :=
-  Fintype.ofFinite _
+attribute [local instance] Fintype.ofFinite
 
 
 /-- The `N`-invariants `M^N` of `M`, carrying its induced `Γ/N`-action. Alias

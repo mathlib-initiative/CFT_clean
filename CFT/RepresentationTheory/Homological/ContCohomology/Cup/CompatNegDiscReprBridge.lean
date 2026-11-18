@@ -76,15 +76,7 @@ open TateCohomology groupCohomology ContinuousCohomology
 
 namespace ContinuousCohomology
 
--- Route P (p15-finite-refactor-7): hypothesis binder [Fintype _] -> [Finite _];
--- enumerations required by definition bodies / Mathlib APIs are supplied
--- locally via Fintype.ofFinite (proof-irrelevance defeq, Route-P idiom).
--- `port-source` pinned `attribute [local instance] Fintype.ofFinite` file-wide; the port standard
--- (rule 1) forbids file-level `attribute [local instance]`, so a named local instance supplies the
--- same `Fintype.ofFinite` datum (idiom of `CFT/ProfiniteCup/DeflationFiberSum.lean`).
-noncomputable local instance instFintypeOfFiniteCNDRB (α : Type*) [Finite α] :
-    Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 -- Profinite ambient group (universe 0, matching the profinite `variable {G : Type}`
 -- GOTCHA of the B-repr development).  No `IsDiscrete` on the coefficients is

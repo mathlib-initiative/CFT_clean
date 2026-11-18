@@ -134,8 +134,7 @@ theorem cyclesTopology_continuous_deflZeroCyclesMap :
   have hcomp := hinv.comp (hvalU.comp (hdefl.comp hφV))
   refine hcomp.congr (fun x => ?_)
   -- Value identity: `cochainsIso₀_U.inv (deflZeroInvMap (φ_V x)).val = (deflZeroCyclesMap x).val`.
-  -- [BUMP A.1] `rw [Function.comp_apply]` no longer matches the `∘`-chain whose factors live at
-  -- different carrier presentations; `comp_apply` is `rfl`, so compose as a term.
+  -- `comp_apply` is `rfl`, so compose as a term.
   exact (congrArg (groupCohomology.cochainsIso₀ cU).inv.hom
       (deflZeroCyclesMap_val_cochainsIso A C hVU x).symm).trans
     (ModuleCat.inv_hom_apply (groupCohomology.cochainsIso₀ cU)

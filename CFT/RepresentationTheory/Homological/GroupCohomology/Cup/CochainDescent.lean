@@ -189,9 +189,8 @@ noncomputable def invariantsToHomCochainH0 (A : Rep k G) :
     (Rep.invariantsFunctor k G).obj A ⟶ (homCochainComplex A).homology 0 :=
   invariantsToHomCochainCyclesH0 A ≫ (homCochainComplex A).homologyπ 0
 
--- BUMP: A.1 — `↑((homCochainComplex A).X p)` vs `X.X p ⟶ A` (`linearYonedaObj` carrier)
--- is `default`-only defeq; per-declaration option (file-wide breaks 4 green declarations).
-set_option backward.isDefEq.respectTransparency.types false in
+attribute [local implicit_reducible]
+  CategoryTheory.linearYoneda ChainComplex.linearYonedaObj in
 /-- **Cocycle-representative characterization (cycles level).** The cocycle
 representing `invariantsToHomCochainH0 A a` is `invariantCochainZero A a`:
 following `invariantsToHomCochainCyclesH0` by the inclusion of cycles recovers the
@@ -213,7 +212,14 @@ lemma invariantsToHomCochainH0_eq_homologyπ (A : Rep k G) :
       = invariantsToHomCochainCyclesH0 A ≫ (homCochainComplex A).homologyπ 0 :=
   rfl
 
-set_option backward.isDefEq.respectTransparency.types false in
+-- Measured-minimal `implicit_reducible` set: these 9 decls sit on the `default`-only
+-- defeq seam this proof reconciles (the `Rep.standardComplex`/`ConnectData` augmentation
+-- unfolding the degree-0 comparison `rw`s key against). Removing any one fails the
+-- `rw` at `invariantCochainZero_apply`; the former 24-decl list was over-broad.
+attribute [local implicit_reducible]
+  MulAction.toEndHom MulEquiv.toMonoidHom Representation.ofMulAction
+  classifyingSpaceUniversalCover Rep.standardComplex MonoidAlgebra.mapDomainLinearMap
+  Action.ofMulAction Representation.linearize TypeCat.endEquiv in
 /-- **Degree-`0` cocycle↔augmentation-cochain identity for the Tate comparison.**
 The chain-level comparison `tateComplexIsoLinearYoneda A` sends, in degree `0`, a
 degree-`0` cocycle of the inhomogeneous cochains (i.e. an invariant `a ∈ Aᴳ`, read
@@ -282,7 +288,9 @@ lemma iCycles_comp_tateComplexIsoLinearYoneda_hom_f_zero (A : Rep k G) :
   -- `invariantTrivialHom A a` is `x ↦ x • a.1`, so its value at `1` is `a.1`.
   rw [invariantTrivialHom_hom_apply, one_smul]
 
-set_option backward.isDefEq.respectTransparency false in
+attribute [local implicit_reducible]
+  ChainComplex.linearYonedaObj tateComplexFunctor tateCohomologyFunctor
+  groupCohomology.cochainsFunctor CategoryTheory.linearYoneda in
 /-- **Degree-`0` comparison bridge = norm-quotient / invariants identification**
 (`cup:tate` (ii)).  In degree `0` the comparison bridge
 `tateCohomologyIsoLinearYonedaHomology A 0` (`Ĥ⁰(G,A) ≅ H⁰(homCochainComplex A)`)
@@ -977,7 +985,8 @@ theorem tateCohomologyIsoLinearYonedaHomology_naturality {A A' : Rep k G} (fA : 
   simp only [HomologicalComplex.homologyMap_comp] at h'
   rw [h']
 
-set_option backward.isDefEq.respectTransparency.types false in
+attribute [local implicit_reducible]
+  CategoryTheory.linearYoneda ChainComplex.linearYonedaObj in
 /-- **Naturality of the descended cochain cup** (`cup:tate` (i), helper).  For a
 commuting square of pairings `(fA ⊗ fB) ≫ φ' = φ ≫ fC`, the descent
 `linearYonedaCupHomology D` is natural in all three coefficient modules against

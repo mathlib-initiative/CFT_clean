@@ -13,7 +13,6 @@ public import CFT.RepresentationTheory.Homological.ContCohomology.Cup.TateNegOne
 
 public import CFT.RepresentationTheory.Homological.ContCohomology.Cup.DeflationTateNegOne
 
-
 /-!
 # `tateSurjDeflation` cochain form at Tate degree `q = -1`
 
@@ -52,11 +51,7 @@ open TateCohomology ContinuousCohomology
 
 namespace ClassFieldTheory
 
-/-- Module-local `Fintype` from `Finite` (replaces port-source's file-level
-`attribute [local instance] Fintype.ofFinite`, PORT_STANDARD rule 1). -/
-noncomputable local instance instFintypeOfFiniteDCPNO (α : Type*) [Finite α] :
-    Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 universe u
 
@@ -283,7 +278,7 @@ theorem normEndo_ker_normCoinvariants_eq_zero (π : Γ' →* Γ)
     (fun u _ => ?_)
   -- Summand match: both reduce to `A.ρ (π g₀) α` (since `π u = 1`).
   change A.ρ (π g₀) (A.ρ (π (u : Γ')) α) = A.ρ (π (g₀ * (u : Γ'))) α
-  rw [map_mul, map_mul, Module.End.mul_apply]
+  rw [map_mul, map_mul, mul_apply_eq_comp]
 
 end
 
@@ -314,7 +309,7 @@ theorem sum_comp_eq_sum_ker {M : Type*} [AddCommMonoid M] (π : Γ' →* Γ)
 
 section
 
-set_option backward.isDefEq.respectTransparency.types false in
+attribute [local implicit_reducible] Representation.tprod in
 open groupCohomology in
 -- blueprint.tex eq:finrec-infl-cup — residual q = -1 deflation–cup cochain identity
 omit [DecidableEq Γ'] [DecidableEq Γ] in
@@ -365,7 +360,7 @@ theorem deflCupProj_negOne_cochain (π : Γ' →* Γ) (hπ : Function.Surjective
         rw [normEndo_apply, map_sum, TensorProduct.sum_tmul, map_sum]
         refine Finset.sum_congr rfl (fun u _ => ?_)
         have hu : (Rep.res π A).ρ (u : Γ') α = α := by
-          rw [Rep.coe_res_obj_ρ', MonoidHom.mem_ker.1 u.2, map_one, Module.End.one_apply]
+          rw [Rep.coe_res_obj_ρ', MonoidHom.mem_ker.1 u.2, map_one, one_apply_eq_self]
         rw [hu]
 
 end

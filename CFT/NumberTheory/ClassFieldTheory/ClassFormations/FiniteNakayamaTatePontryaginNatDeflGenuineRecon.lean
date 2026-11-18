@@ -61,14 +61,7 @@ open CategoryTheory Rep ContinuousCohomology
 
 namespace ClassFieldTheory
 
--- Route P (p15-finite-refactor-8-2): Fintype hypothesis binders generalized to
--- [Finite _]; enumerations needed by definition bodies / Mathlib APIs are supplied
--- locally via Fintype.ofFinite (proof-irrelevance defeq, Route-P idiom).
--- A named private local instance replaces port-source's file-level
--- `attribute [local instance] Fintype.ofFinite` (PORT_STANDARD rule 1).
-noncomputable local instance instFintypeOfFiniteFNTPGenRecon (α : Type*) [Finite α] :
-    Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 open Representation (invariants)
 
@@ -100,7 +93,7 @@ theorem genuineFixedComp_mem (π : H' →* H) (A : Rep k H) (D : Rep k H')
         ((Rep.res π A).ρ ((s : H'))⁻¹ x))
       = ((invariants (D.ρ.comp π.ker.subtype)).subtype ∘ₗ g) x
   rw [hres]
-  simp only [Module.End.one_apply, LinearMap.comp_apply, Submodule.subtype_apply]
+  simp only [one_apply_eq_self, LinearMap.comp_apply, Submodule.subtype_apply]
   simpa using (Representation.mem_invariants _ _).mp (g x).2 s
 
 /-- The forward `k`-linear map from `ihom(res e A, D^{ker π})` (viewed as the plain

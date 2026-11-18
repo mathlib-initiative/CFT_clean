@@ -417,9 +417,7 @@ noncomputable def fixedPointsToTotal :
     have hhor : R.fixedPointsToRow i ≫ (R.comparisonBicomplex.d 0 1).f i = 0 := by
       apply ModuleCat.hom_ext
       refine LinearMap.ext fun w => ?_
-      simp only [comparisonBicomplex, Functor.mapBifunctorHomologicalComplex_obj_obj_d_f,
-        Functor.flip_map_app, linearYoneda_obj_map, HomologicalComplex.op_d,
-        ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_ofHom,
+      simp only [comparisonBicomplex, ModuleCat.hom_comp, LinearMap.comp_apply,
         ModuleCat.hom_zero, LinearMap.zero_apply]
       change (Rep.barComplex k G).d 1 0 ≫ (barAug ≫ R.invariantToTrivialHom i w) = 0
       rw [← Category.assoc, key, Limits.zero_comp]
@@ -428,10 +426,8 @@ noncomputable def fixedPointsToTotal :
         = R.fixedPoints.d i j ≫ R.fixedPointsToRow j := by
       apply ModuleCat.hom_ext
       refine LinearMap.ext fun w => ?_
-      simp only [comparisonBicomplex, Functor.mapBifunctorHomologicalComplex_obj_obj_X_d,
-        Functor.flip_obj_map, linearYoneda_map_app, fixedPoints,
-        Functor.mapHomologicalComplex_obj_d, ModuleCat.hom_comp, LinearMap.comp_apply,
-        ModuleCat.hom_ofHom]
+      simp only [comparisonBicomplex, fixedPoints, Functor.mapHomologicalComplex_obj_d,
+        ModuleCat.hom_comp, LinearMap.comp_apply]
       change (barAug ≫ R.invariantToTrivialHom i w) ≫ R.Y.d i j
         = barAug ≫ R.invariantToTrivialHom j ((Rep.invariantsFunctor k G).map (R.Y.d i j) w)
       rw [Category.assoc, hcore w]
@@ -565,7 +561,7 @@ lemma fixedPointsToRow_comp_inhomIso (q : ℕ) :
   rw [invariantToTrivialHom_hom_apply, one_smul]
   rfl
 
-set_option backward.isDefEq.respectTransparency false in
+attribute [local implicit_reducible] ChainComplex.linearYonedaObj in
 -- blueprint.tex foundations:acyclic-resolution: degree-0 homology of the column augmentation
 theorem fixedPointsAugCol_quasiIsoAt_zero (q : ℕ) :
     QuasiIsoAt (R.fixedPointsAugCol q) 0 := by
@@ -1283,7 +1279,7 @@ noncomputable def fixedPointsHomologyCokerIsoAux (i j l : ℕ) (hij : i + 1 = j)
   refine R.fixedPoints.homologyIsoSc' i j l hprev hnext ≪≫
     (R.fixedPoints.sc' i j l).homologyIsoCokernelLift ≪≫ ?_
   exact (cokernelIsoOfEq hmap).symm ≪≫
-    cokernelCompIsIso (F.map cores) (PreservesKernel.iso F (R.Y.d j l)).hom
+    cokernelCompIsIso (PreservesKernel.iso F (R.Y.d j l)).hom (F.map cores)
 
 /-- **Interior cokernel identification.** For every `n`, the degree-`n + 2`
 homology of `(Y•)ᴳ` is the cokernel of the invariants image of the interior seam
@@ -1525,7 +1521,7 @@ noncomputable def h1CokerIso {X : ShortComplex (Rep k G)} (hX : X.ShortExact)
       (groupCohomology.H0Iso X.X₂) (groupCohomology.H0Iso X.X₃)
       (groupCohomology.map_id_comp_H0Iso_hom X.g)
 
-set_option backward.isDefEq.respectTransparency false in
+attribute [local implicit_reducible] groupCohomology.cochainsFunctor in
 lemma les_delta_comp_h1CokerIso_hom {X : ShortComplex (Rep k G)} (hX : X.ShortExact)
     (h1 : IsZero (groupCohomology X.X₂ 1)) :
     groupCohomology.δ hX 0 1 rfl ≫ (h1CokerIso hX h1).hom
@@ -5293,10 +5289,10 @@ noncomputable def cokernelIsoOfImageSubobjectEq
       inv_hom_id := by rw [Subobject.ofLE_comp_ofLE, Subobject.ofLE_refl] }
   haveI : IsIso arrowIso.hom := arrowIso.isIso_hom
   exact cokernelIsoOfEq (imageSubobject_arrow_comp f).symm ≪≫
-    cokernelEpiComp (factorThruImageSubobject f) (imageSubobject f).arrow ≪≫
+    cokernelEpiComp (imageSubobject f).arrow (factorThruImageSubobject f) ≪≫
     cokernelIsoOfEq (Subobject.ofLE_arrow h.le).symm ≪≫
-    cokernelEpiComp arrowIso.hom (imageSubobject g).arrow ≪≫
-    (cokernelEpiComp (factorThruImageSubobject g) (imageSubobject g).arrow).symm ≪≫
+    cokernelEpiComp (imageSubobject g).arrow arrowIso.hom ≪≫
+    (cokernelEpiComp (imageSubobject g).arrow (factorThruImageSubobject g)).symm ≪≫
     cokernelIsoOfEq (imageSubobject_arrow_comp g)
 
 /-- **Image-equality crux of the norm gluing** (general index form). Working in the
@@ -5437,8 +5433,8 @@ noncomputable def fixedPointsHomologyIsoNorm (n : ℤ) :
   -- `H0Iso.hom` is stripped by `cokernelCompIsIso`, the index `n-1+1 = n` is fixed by
   -- `eqToIso`, and `tateCohomologyIsoNormQuotient` closes to `Ĥ⁰(Kⁿ)`.
   cokernelIsoOfImageSubobjectEq _ _ (R.imageSubobject_map_seamCorestriction_eq_norm n) ≪≫
-    cokernelCompIsIso (tateH0Norm (R.kernelObj (n - 1 + 1)))
-        (groupCohomology.H0Iso (R.kernelObj (n - 1 + 1))).hom ≪≫
+    cokernelCompIsIso (groupCohomology.H0Iso (R.kernelObj (n - 1 + 1))).hom
+        (tateH0Norm (R.kernelObj (n - 1 + 1))) ≪≫
     eqToIso (congrArg (fun i => cokernel (tateH0Norm (R.kernelObj i)))
       (show n - 1 + 1 = n by ring)) ≪≫
     (tateCohomologyIsoNormQuotient (R.kernelObj n)).symm
@@ -5468,11 +5464,11 @@ dimension-shift isomorphism `R.shiftIso` upward: for `i : ℕ` and `d : ℤ`,
 noncomputable def chainUp (R : CompleteAcyclicResolution A) :
     (i : ℕ) → (d : ℤ) →
       tateCohomology (R.kernelObj (i : ℤ)) d ≅ tateCohomology (R.kernelObj 0) (d + (i : ℤ))
-  | 0, d => eqToIso (by first | rfl | (congr 1; first | rfl | (first | omega)))
+  | 0, d => eqToIso (by first | (congr 1; first | (first | omega)))
   | (i + 1), d =>
       eqToIso (by first | rfl) ≪≫
         R.shiftIso (i : ℤ) d ≪≫ chainUp R i (d + 1) ≪≫
-        eqToIso (by first | rfl | (congr 1; first | rfl | (first | omega)))
+        eqToIso (by first | (congr 1; first | (first | omega)))
 
 attribute [local instance] Fintype.ofFinite in
 /-- **Nonpositive dimension-shift chain.** Iterating the single-step Tate
@@ -5482,16 +5478,15 @@ dimension-shift isomorphism `R.shiftIso` downward: for `i : ℕ` and `d : ℤ`,
 noncomputable def chainDown (R : CompleteAcyclicResolution A) :
     (i : ℕ) → (d : ℤ) →
       tateCohomology (R.kernelObj (-(i : ℤ))) d ≅ tateCohomology (R.kernelObj 0) (d - (i : ℤ))
-  | 0, d => eqToIso (by first | rfl | (congr 1; first | rfl | (first | omega)))
+  | 0, d => eqToIso (by first | (congr 1; first | (first | omega)))
   | (i + 1), d =>
-      eqToIso (by first | rfl | (congr 1; first | rfl | (first | omega))) ≪≫
+      eqToIso (by first | (congr 1; first | (first | omega))) ≪≫
         (R.shiftIso (-((i : ℤ) + 1)) (d - 1)).symm ≪≫
         eqToIso (by
           first
-          | rfl
-          | (congr 1; first | rfl | (first | omega) | (congr 2; first | rfl | (first | omega)))) ≪≫
+          | (congr 1; first | (first | omega) | (congr 2; first | (first | omega)))) ≪≫
         chainDown R i (d - 1) ≪≫
-        eqToIso (by first | rfl | (congr 1; first | rfl | (first | omega)))
+        eqToIso (by first | (congr 1; first | (first | omega)))
 
 attribute [local instance] Fintype.ofFinite in
 /-- **Two-sided dimension-shift chain (base point `K^0`).** For every integer
@@ -5507,8 +5502,7 @@ noncomputable def kernelZeroChainIso (n : ℤ) :
         chainUp R i 0 ≪≫
         eqToIso (by
           first
-          | rfl
-          | (congr 1; first | rfl | (first | omega | (simp only [Int.ofNat_eq_natCast]; omega))))
+          | (congr 1; first | (first | omega | (simp only [Int.ofNat_eq_natCast]; omega))))
   | negSucc i =>
       exact eqToIso (by first | rfl) ≪≫
         chainDown R (i + 1) 0 ≪≫

@@ -11,7 +11,6 @@ public import CFT.RepresentationTheory.Homological.ContCohomology.DiscreteContin
 
 public import CFT.RepresentationTheory.Homological.TateCohomology.Annihilation
 
-
 /-!
 # Part 7: profinite annihilation/torsion and prime-to-order vanishing
 
@@ -95,11 +94,7 @@ theorem isTorsion_groupCohomology_of_profinite (hA : IsDiscrete A) {n : ℕ} (hn
 
 section CardBijective
 
-/-- The enumeration `Fintype.card H` of the card-bijective vanishing below is taken through
-`Fintype.ofFinite`, the instance `TateCohomology.card_smul_tateCohomology` bakes in. -/
-noncomputable local instance instFintypeOfFinitePrimeToOrderVanishing (α : Type*)
-    [Finite α] : Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 omit [TopologicalSpace k] [DiscreteTopology k] in
 /-- **Card-bijective vanishing of Tate cohomology** (finite group). If

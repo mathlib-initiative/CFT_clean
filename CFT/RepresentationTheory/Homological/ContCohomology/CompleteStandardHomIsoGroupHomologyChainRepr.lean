@@ -65,17 +65,8 @@ universe u
 variable {k : Type u} [CommRing k]
 variable {Γ : Type u} [Group Γ] [Finite Γ] [DecidableEq Γ]
 
--- `Fintype Γ` out of `[Finite Γ]`: the source carried a file-level
--- `attribute [local instance] Fintype.ofFinite`, which the port standard (rule 1) forbids.
--- A named `local instance` is `instanceReducible`, so the statement below stays
--- defeq-interchangeable with the `Fintype.ofFinite _` spelling of
--- `TateCohomology.CompleteStandardHomologyIsoGroupHomology` (TechDebt.md Part I §21).
-noncomputable local instance instFintypeOfFiniteCompleteStandardHomIsoGroupHomologyChainRepr :
-    Fintype Γ :=
-  Fintype.ofFinite Γ
+attribute [local instance] Fintype.ofFinite
 
--- BUMP: A.1 — `homologyFunctor.obj` vs `.homology`, `tateCohomology M (-2)` vs
--- `(tateComplex M).homology (-2)` seams
 set_option backward.isDefEq.respectTransparency false in
 /-- **`homologyπ`-compatible presentation of `completeStandardHomComplexIsoGroupHomology`
 at degree `-2`.**

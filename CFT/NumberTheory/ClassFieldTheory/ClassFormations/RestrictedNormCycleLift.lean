@@ -11,7 +11,6 @@ public import CFT.RepresentationTheory.Homological.GroupCohomology.Triviality.Ba
 
 public import CFT.RepresentationTheory.Homological.TateCohomology.TateGroupIso
 
-
 /-!
 # Norm-cycle right-exactness of the `V`-layer SES (the `factor''` residual)
 
@@ -51,12 +50,7 @@ open CategoryTheory CategoryTheory.Limits Representation ContinuousCohomology
 
 namespace ClassFieldTheory
 
-/-- `Fintype` from `Finite`, module-local: Mathlib's Tate API binds `[Fintype _]`, while this
-module binds `[Finite _]` (`port-source`'s signatures; replaces its file-level
-`attribute [local instance] Fintype.ofFinite`, PORT_STANDARD.md rule 1). -/
-noncomputable local instance instFintypeOfFiniteRestrictedNormCycleLift (α : Type*)
-    [Finite α] : Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 universe u
 

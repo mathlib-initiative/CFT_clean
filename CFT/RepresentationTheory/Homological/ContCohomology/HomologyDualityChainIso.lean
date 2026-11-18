@@ -65,15 +65,7 @@ universe u
 
 variable {k G : Type u} [CommRing k] [Group G] [Finite G] (A : Rep k G)
 
--- `Fintype` out of `[Finite]`: the source carried a file-level
--- `attribute [local instance] Fintype.ofFinite`, which the port standard (rule 1) forbids.
--- A named `local instance` is `instanceReducible`, so it unfolds at `.implicit` transparency and
--- the statements below stay defeq-interchangeable with the `Fintype.ofFinite _` spelling used by
--- the neighbouring modules. `private`: `HomologyRestrictionShapiroDesc` declares the same
--- name in the same namespace, and the two meet in
--- `HomologyRestrictionShapiroCoeffAlignmentDegOneNaturalityPush`.
-noncomputable local instance instFintypeOfFiniteLocal_RepresentationTheory_Homological_ContCohomology_HomologyDualityChainIso (α : Type*) [Finite α] : Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 /-- The **degree-`(·+1)`-shifted truncation** of the inhomogeneous chain complex
 `groupHomology.inhomogeneousChains A`: an ℕ-indexed chain complex with term

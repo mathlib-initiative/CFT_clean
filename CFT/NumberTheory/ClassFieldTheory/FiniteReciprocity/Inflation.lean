@@ -48,14 +48,7 @@ open CategoryTheory CategoryTheory.Limits
 
 namespace ClassFieldTheory
 
--- Enumerations obtained from `[Finite _]` via the proof-irrelevant `Fintype.ofFinite` local
--- instance. The source carried a file-level `attribute [local instance] Fintype.ofFinite`, which
--- the port standard (rule 1) forbids; a named `local instance` is `instanceReducible`, so the
--- statements below stay defeq-interchangeable with the `Fintype.ofFinite _` spelling
--- (TechDebt.md §21; idiom of `CFT/FiniteReciprocity/NakayamaMap.lean`).
-noncomputable local instance instFintypeOfFiniteInflation (α : Type*) [Finite α] :
-    Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 variable {G : Type} [Group G] [Finite G] [DecidableEq G]
 variable (B : Rep ℤ G) (H : Subgroup G) [H.Normal]
@@ -64,16 +57,16 @@ variable [Finite (G ⧸ H)] [DecidableEq (G ⧸ H)]
 /-! ## The abelianization projection `pr` (`prop:finrec-inflation`, left vertical) -/
 
 /-- **The abelianization projection** `pr : Γᵃᵇ → (Γ/Δ)ᵃᵇ` induced by the
-quotient homomorphism `Γ ↠ Γ/Δ = G ⧸ H`, via `Abelianization.map`.  Packaged as a
-`ModuleCat ℤ` morphism between `Additive (Abelianization G)` and
-`Additive (Abelianization (G ⧸ H))` so that it matches the domain of the Nakayama
+quotient homomorphism `Γ ↠ Γ/Δ = G ⧸ H`, via `Group.Abelianization.map`.  Packaged as a
+`ModuleCat ℤ` morphism between `Additive (Group.Abelianization G)` and
+`Additive (Group.Abelianization (G ⧸ H))` so that it matches the domain of the Nakayama
 map `rho`. -/
 -- blueprint.tex prop:finrec-inflation (left vertical map `pr : Γᵃᵇ → (Γ/Δ)ᵃᵇ`)
 @[implicit_reducible]
 noncomputable def pr :
-    ModuleCat.of ℤ (Additive (Abelianization G)) ⟶
-      ModuleCat.of ℤ (Additive (Abelianization (G ⧸ H))) :=
-  ModuleCat.ofHom (Abelianization.map (QuotientGroup.mk' H)).toAdditive.toIntLinearMap
+    ModuleCat.of ℤ (Additive (Group.Abelianization G)) ⟶
+      ModuleCat.of ℤ (Additive (Group.Abelianization (G ⧸ H))) :=
+  ModuleCat.ofHom (Group.Abelianization.map (QuotientGroup.mk' H)).toAdditive.toIntLinearMap
 
 /-! ## The invariants identification `(B^Δ)^{Γ/Δ} = B^Γ`
 (`rem:finrec-inflation-lean`) -/
@@ -165,7 +158,6 @@ theorem invariantsQuotientIso_hom_comp_f :
   apply ModuleCat.hom_ext; apply LinearMap.ext; intro y; rfl
 
 -- blueprint.tex rem:finrec-inflation-lean (degree-0 inflation iso)
-set_option backward.isDefEq.respectTransparency false in
 /-- **The degree-`0` inflation map is an isomorphism** (`rem:finrec-inflation-lean`):
 `inf B H 0 : H⁰(Γ/Δ, B^Δ) → H⁰(Γ, B)` is an iso, being — under the
 `groupCohomology.H0Iso` identifications — the invariants identification
@@ -274,7 +266,7 @@ theorem normSubmodule_infl_le :
     change B.ρ (u : G) (∑ s : H, B.ρ (s : G) x) = ∑ s : H, B.ρ (s : G) x
     rw [map_sum]
     exact Fintype.sum_bijective (fun s : H => u * s) (Equiv.mulLeft u).bijective _ _
-      (fun s => by rw [Subgroup.coe_mul, ← Module.End.mul_apply, ← map_mul])
+      (fun s => by rw [Subgroup.coe_mul, ← mul_apply_eq_comp, ← map_mul])
   set z : K.V := ⟨∑ s : H, B.ρ (s : G) x, hzmem⟩ with hz
   refine ⟨(groupHomology.H0Iso K).inv.hom (((Rep.coinvariantsMk ℤ (G ⧸ H)).app K).hom z), ?_⟩
   -- Core vector factorisation `∑_{q∈G/H} ρ̄(q)(N_Δ x) = ∑_{g∈G} ρ g x`.
@@ -299,7 +291,7 @@ theorem normSubmodule_infl_le :
         refine ⟨⟨g₀⁻¹ * h, ?_⟩, ?_⟩
         · exact QuotientGroup.eq.1 hh.symm
         · exact Subtype.ext (by simp)
-    · simp only [← Module.End.mul_apply, ← map_mul]
+    · simp only [← mul_apply_eq_comp, ← map_mul]
   -- `P = Q` at the level of invariants of `K`.
   have hPQ : (normCoinvariantsToInvariants K).hom (((Rep.coinvariantsMk ℤ (G ⧸ H)).app K).hom z)
       = (invariantsQuotientIso B H).inv.hom
@@ -1067,7 +1059,7 @@ value `charEval χ σ ∈ ZMod #Γ`, pushed into `ℚ/ℤ` by the standard embed
 -- blueprint.tex prop:finrec-inflation (charEval value = underlying ℚ/ℤ value)
 lemma zmodToQModZ_charEval {G' : Type} [Group G'] [Finite G'] [DecidableEq G']
     (hn : Nat.card G' ≠ 0) (χ : groupCohomology (QZMod (G := G')) 1)
-    (σ : Additive (Abelianization G')) :
+    (σ : Additive (Group.Abelianization G')) :
     zmodToQModZ hn (charEval (G := G') χ σ)
       = spanToZmultiples ((hOneQModZIsoHom G').hom.hom χ σ) := by
   -- **Helper.**  On `ZMod #G'`, the standard embedding `zmodToQModZ` factors as
@@ -1153,9 +1145,10 @@ the underlying trivial-module character `H1IsoOfIsTrivial`. -/
 -- blueprint.tex prop:finrec-inflation (hOneQModZIsoHom on generators)
 lemma hOneQModZIsoHom_apply_of {G' : Type} [Group G'] [Finite G']
     (w : groupCohomology (QZMod (G := G')) 1) (x : G') :
-    (hOneQModZIsoHom G').hom.hom w (Additive.ofMul (Abelianization.of x))
+    (hOneQModZIsoHom G').hom.hom w (Additive.ofMul (Group.Abelianization.of x))
       = (groupCohomology.H1IsoOfIsTrivial (QZMod (G := G'))).hom w (Additive.ofMul x) := by
-  have h := TateCohomology.hOneQModZIsoHom_apply (G := G') w (Additive.ofMul (Abelianization.of x))
+  have h := TateCohomology.hOneQModZIsoHom_apply (G := G') w
+    (Additive.ofMul (Group.Abelianization.of x))
   rw [TateCohomology.homAbelianizationAddEquiv_apply_of] at h
   exact h
 
@@ -1170,7 +1163,7 @@ squares of `hOneQModZIsoHom` in `TateCohomology.Transfer`
 (`cor_hOne_eq_precomp_ver`) but for inflation along `Γ ↠ Γ/Δ`. -/
 -- blueprint.tex prop:finrec-inflation (inf on H¹(-,ℚ/ℤ) = precompose with pr)
 lemma hOneQModZIsoHom_qzModInf1 (χ : groupCohomology (QZMod (G := G ⧸ H)) 1)
-    (σ : Additive (Abelianization G)) :
+    (σ : Additive (Group.Abelianization G)) :
     (hOneQModZIsoHom (G ⧸ H)).hom.hom χ ((pr H).hom σ)
       = (hOneQModZIsoHom G).hom.hom (qzModInf1 H χ) σ := by
   -- Both sides are `ℤ`-linear characters of `Γᵃᵇ` (the RHS as a function of `σ`,
@@ -1188,13 +1181,12 @@ lemma hOneQModZIsoHom_qzModInf1 (χ : groupCohomology (QZMod (G := G ⧸ H)) 1)
   -- LHS: `pr (of x) = of (mk' H x)`, then unfold the `Γ/Δ`-side presentation.
   rw [AddMonoidHom.comp_apply]
   change (hOneQModZIsoHom (G ⧸ H)).hom.hom (groupCohomology.H1π _ f)
-      ((pr H).hom (Additive.ofMul (Abelianization.of x)))
+      ((pr H).hom (Additive.ofMul (Group.Abelianization.of x)))
       = (hOneQModZIsoHom G).hom.hom (qzModInf1 H (groupCohomology.H1π _ f))
-          (Additive.ofMul (Abelianization.of x))
-  have hpr : (pr H).hom (Additive.ofMul (Abelianization.of x))
-      = Additive.ofMul (Abelianization.of (QuotientGroup.mk' H x)) := by
-    change Additive.ofMul (Abelianization.map (QuotientGroup.mk' H) (Abelianization.of x)) = _
-    rw [Abelianization.map_of]
+          (Additive.ofMul (Group.Abelianization.of x))
+  have hpr : (pr H).hom (Additive.ofMul (Group.Abelianization.of x))
+      = Additive.ofMul (Group.Abelianization.of (QuotientGroup.mk' H x)) :=
+    congrArg Additive.ofMul (Group.Abelianization.map_of (QuotientGroup.mk' H) x)
   rw [hpr, hOneQModZIsoHom_apply_of, hOneQModZIsoHom_apply_of]
   -- Both reduce to a cocycle value; the bridge lemma matches them.
   rw [groupCohomology.H1IsoOfIsTrivial_H1π_apply_apply, H1IsoOfIsTrivial_qzModInf1]
@@ -1217,7 +1209,7 @@ in `TateCohomology.Transfer`), and `zmodToQModZ ∘ zmodQZTorsionEquiv.symm`
 recovers the underlying `ℚ/ℤ` value. -/
 -- blueprint.tex prop:finrec-inflation (χ̄(σ̄) = (inf χ̄)(σ))
 theorem charEval_inf (χ : groupCohomology (QZMod (G := G ⧸ H)) 1)
-    (σ : Additive (Abelianization G)) :
+    (σ : Additive (Group.Abelianization G)) :
     zmodToQModZ
         (show Nat.card (G ⧸ H) ≠ 0 from
           Nat.card_ne_zero.mpr ⟨⟨1⟩, Finite.of_fintype _⟩)
@@ -1404,7 +1396,7 @@ theorem infl_pairing_identity
     (hγ' : IsFundamentalClass (B.quotientToInvariants H)
       (tateClassOfCocycle (B.quotientToInvariants H) c'))
     (hgamma : InflGammaRel B H c c')
-    (σ : Additive (Abelianization G))
+    (σ : Additive (Group.Abelianization G))
     (chiBar : groupCohomology (QZMod (G := G ⧸ H)) 1) :
     zmodToQModZ
         (show Nat.card (G ⧸ H) ≠ 0 from

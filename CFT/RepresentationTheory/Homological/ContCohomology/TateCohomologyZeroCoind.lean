@@ -57,15 +57,7 @@ namespace ContinuousCohomology
 universe u
 
 
-/-- `Fintype` from `Finite` for the finite groups of this file.  The statements below are
-those of Mathlib's Tate API, which binds `[Fintype _]`, while this file binds `[Finite _]`;
-this file-local instance pins `Fintype.ofFinite` as the adapter.  It replaces the blanket
-`attribute [local instance] Fintype.ofFinite` this module carried upstream (PORT_STANDARD
-rule 1), and follows the pattern of `CFT/Foundations/CompleteResolutionRestrictedLift.lean`
-and `CFT/Foundations/FiniteRepZeroModelTate.lean`. -/
-noncomputable local instance instFintypeOfFiniteGroupTateZeroCoind
-    {X : Type u} [Group X] [Finite X] : Fintype X :=
-  Fintype.ofFinite X
+attribute [local instance] Fintype.ofFinite
 
 /-!
 ## Degree-0 module presentation of the standard Hom bridge
@@ -268,8 +260,6 @@ theorem tateCohomologyZeroIso_inv_comp_homologyMap_coind :
       = (tateCohomologyZeroIsoCompleteStandardHom
           (Rep.coind H.subtype B : Rep.{u, u, u} k G)).hom ≫ (resCoindHomologyZeroIso B).hom :=
     rfl
-  -- BUMP (A.1): the `≪≫` crosses the `(down ℤ).symm`/`up ℤ` seam, so `rw [Functor.mapIso_trans]`
-  -- no longer fires; the split is `Functor.map_comp` as a term.
   have hsplit : ((HomologicalComplex.homologyFunctor (ModuleCat k) (ComplexShape.up ℤ) 0).mapIso
         (tateComplexCoindHomIso B)).hom
       = ((HomologicalComplex.homologyFunctor (ModuleCat k) (ComplexShape.up ℤ) 0).mapIso
@@ -427,8 +417,6 @@ section ScZeroTauTwo
 
 variable {H' : Type u} [Group H'] [Finite H'] [DecidableEq H'] (C : Rep k H')
 
--- BUMP (A.1): the `(down ℤ).symm`/`up ℤ` seam of `resCoindHomIso`/`bt` and the `isoMk` τ₂
--- projection unify only at `default`; Mathlib's knob for statement-level seams.
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **Middle component of the degree-`0` Hom short-complex iso is the evaluation iso.**
 The `τ₂` (middle) component of `completeStandardHomScZeroIso C` is the degree-`0`
@@ -458,7 +446,7 @@ theorem completeStandardHomScZeroIso_hom_τ₂ :
     rw [standardHomEvalZeroIso_hom_apply, TateCohomology.diagonalHomEquiv_apply]
     have hval := TateCohomology.inhomogeneousCochainsStandardHomIso_hom_f_zero_single C φ
       (Fin.partialProd (default : Fin 0 → H')) 1
-    rw [Fin.partialProd_zero, map_one, Module.End.one_apply, one_smul] at hval
+    rw [Fin.partialProd_zero, map_one, one_apply_eq_self, one_smul] at hval
     -- `(cochainsIso₀ C).hom φ = φ default`.
     exact hval
   -- Cancel `inv.f 0 ≫ hom.f 0 = 𝟙` via the degree-0 evaluation of the iso.
@@ -509,7 +497,8 @@ omit [Finite ↥H] in
 -- has shape `(ComplexShape.down ℤ).symm`, in the category of `ComplexShape.up ℤ` complexes; the
 -- two shapes agree only at `default` (`ComplexShape.symm`/`down`/`up`).  The proof itself needs
 -- no `CFT.*` definition to unfold (annotation `…::standardHomEval_transported_zero_eq_…`).
-set_option backward.isDefEq.respectTransparency.types false in
+attribute [local implicit_reducible]
+  classifyingSpaceUniversalCover Rep.standardComplex Action.ofMulAction in
 /-- **Evaluation-at-`1` identity for the transported comparison lift (degree-`0`).**
 The transported comparison lift `Ξ = (resCoindHomIso B).hom ≫ barCmpTransported`,
 read through the degree-`0` evaluation isos `standardHomEvalZeroIso`, is the
@@ -567,7 +556,6 @@ theorem standardHomEval_transported_zero_eq_shEval1Underlying :
     ((standardHomEvalZeroIso_hom_apply_single _ φ).symm.trans
       (Iso.inv_hom_id_apply (standardHomEvalZeroIso _) b))
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Degree-0 short-complex crux (`τ₂` form).**  The transported comparison lift
 `Ξ = (resCoindHomIso B).hom ≫ barCmpTransported`, induced on the degree-`0` norm
 short complexes through the two evaluation isos `completeStandardHomScZeroIso`,
@@ -620,7 +608,6 @@ theorem tateCohomologyZeroIsoCompleteStandardHom_inv_eq
 -- `Category.assoc` rewrite of `KEY'` and the `homologyMap_comp` rewrite of `hLHS`).  It is
 -- elaboration-only: seamcheck finds no seam in the finished proof term (entry
 -- `…::barCmpLift_transported_zero_eq_shEval1` in dashboard/annotations.json, with the error).
-set_option backward.isDefEq.respectTransparency false in
 /-- **Invariants-level identification of the barCmpLift-transported degree-0 map.**
 The explicit identity-covering comparison lift `barCmpLift H`, transported by
 `Hom_H(-, B)` to the restricted/standard Hom-complexes and read off at degree `0`
@@ -950,7 +937,7 @@ attribute [implicit_reducible] restrictedTateZeroπ
 -- this proof need Mathlib's `tateCohomology`/`tateCohomologyFunctor` (Mathlib/RepresentationTheory/
 -- Homological/TateCohomology/Basic.lean) to unfold to `HomologicalComplex.homology`; see
 -- dashboard/annotations.json.
-set_option backward.isDefEq.respectTransparency false in
+attribute [local implicit_reducible] tateCohomologyFunctor tateComplexFunctor in
 /-- **Degree-`0` bridge compatibility.**  The honest invariants presentation
 `restrictedTateZeroπ A H` of the restricted Tate complex, followed by the
 resolution-independence / Tate–Shapiro bridge iso
@@ -1044,7 +1031,7 @@ goal to the invariants identity `coeffInvariantsMap_coindResTrace_eq`. -/
 -- suffix, and the source name is `_root_.TateCohomology.…`), so the declared seam would be
 -- invisible on the exported theorem below; the exported theorem is then a term alias, which
 -- needs no defeq step of its own.
-set_option backward.isDefEq.respectTransparency false in
+attribute [local implicit_reducible] tateCohomologyFunctor tateComplexFunctor in
 /-- Degree-`0` invariants form of `tateCor` — the proof of
 `TateCohomology.tateZeroπ_comp_tateCor_zero` below. -/
 -- blueprint.tex foundations:tate-cor-res (Prop. 1.20) — degree-0 invariants form of tateCor

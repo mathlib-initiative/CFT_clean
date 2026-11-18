@@ -93,14 +93,7 @@ namespace ContinuousCohomology
 
 universe u
 
--- Route P (p15-finite-refactor-6-4): hypothesis binders [Fintype _] -> [Finite _];
--- enumerations are supplied locally via Fintype.ofFinite (the proof-internal
--- letI Fintype.ofFinite instances remain compatible).  The source's file-level
--- `attribute [local instance] Fintype.ofFinite` is forbidden by the port standard (rule 1);
--- this named `local instance` replaces it.
-noncomputable local instance instFintypeOfFiniteHomologyMackeyGeneralEquality (α : Type*)
-    [Finite α] : Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 variable {k G : Type u} [CommRing k] [Group G] [Finite G]
   (A : Rep k G) (U : Subgroup G) [U.Normal] [Finite U] (K : Subgroup G) [Finite K]

@@ -86,7 +86,6 @@ noncomputable def contractingHom {A : C}
     (eK : HomotopyEquiv K ((CochainComplex.single₀ C).obj A)) :
     contractingHom eL eK (Int.negSucc 0) (Int.ofNat 0) = eK.hom.f 0 ≫ eL.inv.f 0 := rfl
 
-attribute [local implicit_reducible] HomologicalComplex.single in
 /-- If both halves of a `ChainComplex.ConnectData L K` are homotopy equivalent to
 the same object `A` concentrated in the seam degree `0`, glued so that the seam
 differential factors as the composite of the two degree-0 legs
@@ -112,7 +111,7 @@ theorem contractible_of_homotopyEquiv
   · obtain i | (_ | _ | i) := i <;> obtain j | (_ | _ | j) := j
     · simp only [chainComplex_X, contractingHom_ofNat eL eK, neg_eq_zero]
       exact eL.homotopyHomInvId.zero _ _ (by simp at hij ⊢; lia)
-    all_goals try simp only [contractingHom, ComplexShape.down_Rel, neg_eq_zero] at hij ⊢
+    all_goals simp only [contractingHom, ComplexShape.down_Rel, neg_eq_zero] at hij ⊢
     · simp [eq_comm] at hij; simp [hij]
     all_goals exact eK.homotopyHomInvId.zero _ _ (by grind [ComplexShape.up_Rel])
   · simp only [chainComplex_X, HomologicalComplex.id_f, HomologicalComplex.zero_f, add_zero]

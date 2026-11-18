@@ -77,11 +77,7 @@ namespace ClassFieldTheory
 
 universe u
 
-/-- `Fintype` from `Finite`, local to this module: the presentation isos and finite sums
-need an enumeration of the finite (quotient) groups the statements carry as `[Finite _]`. -/
-noncomputable local instance instFintypeOfFiniteGeneralDegreePresentation (α : Type*) [Finite α] :
-    Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 section GeneralDegreePresentation
 
@@ -205,8 +201,7 @@ theorem tateNegLayerPresentation_inclusion_conj (F : FlexibleFamily A)
         ≫ (tateNegLayerPresentation (A := A) U i n hmn).hom
       = (tateNegIsoHomology (F.residualRep U) i n hmn).hom
         ≫ groupHomology.map (MonoidHom.id (G ⧸ U.toSubgroup)) (F.inclusion U) n := by
-  simpa [tateNegLayerPresentation_hom] using
-    tateNegIsoHomology_hom_naturality (F.inclusion U) i n hmn
+  simp [tateNegLayerPresentation_hom]
 
 end Layer
 

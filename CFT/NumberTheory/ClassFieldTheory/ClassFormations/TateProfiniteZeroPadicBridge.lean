@@ -1378,8 +1378,9 @@ theorem padicZeroTensorBridge_naturality [Module.Finite ℤ A] [Module.Finite �
     -- default transparency (Mathlib's own `ExtendScalars.map'_comp` uses `erw` here too).
     -- A term chain (`(congrArg _ (map_add _ x z)).trans …`) only relocates that
     -- unification: it fails under `with_implicit exact` (review of worktree_000426).
-    erw [map_add (tateProfiniteMapPZero A B f p).hom, map_add (padicZeroTensorBridge B p),
-      map_add (padicZeroTensorBridge A p) x z]
+    erw [map_add (tateProfiniteMapPZero A B f p).hom]
+    rw [map_add (padicZeroTensorBridge B p)]
+    erw [map_add (padicZeroTensorBridge A p) x z]
     rw [hx, hz]
     -- The remaining goal `rTensor (bA x) + rTensor (bA z) = rTensor (bA x + bA z)` is the
     -- additivity of `rTensor` as a *term* (a `rw`/`erw` cannot match the `+` across the

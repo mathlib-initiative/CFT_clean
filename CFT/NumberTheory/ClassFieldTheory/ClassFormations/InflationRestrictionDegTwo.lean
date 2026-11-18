@@ -97,9 +97,7 @@ theorem mono_inflation_two
       IsZero (groupCohomology (Rep.res N.subtype A) i)) :
     Mono (ClassFieldTheory.RelativeInflation.inflation N A 2) := by
   -- Transporting `Mono` along the `rfl` lemma `infResComplexHigher_f'` identifies the short
-  -- complex's `X₁` with `groupCohomology (fixedRep N A) 2`.  That identification used to be a
-  -- declared seam; `TateCohomology.infResComplexHigher` is now `@[implicit_reducible]` at its
-  -- `def` (a `ShortComplex.mk` of two known maps), so the step is seam-free.
+  -- complex's `X₁` with `groupCohomology (fixedRep N A) 2`.
   have hmono := infResComplexHigher_mono A N 2 (by norm_num) hvanish
   rwa [infResComplexHigher_f'] at hmono
 
@@ -252,8 +250,6 @@ theorem range_tateInflation_two_eq_ker_res
     have step : τ.hom (ClassFieldTheory.RelativeInflation.tateInflationHom N A 2
         (τq.inv x₁)) = τ.hom y := by
       rw [hInflPt (τq.inv x₁)]
-      -- BUMP (A.1): `rw [ModuleCat.hom_inv_apply]` cannot abstract `x₁` across the
-      -- `(infResComplexHigher …).X₁ ≡ groupCohomology (fixedRep N A) 2` seam; apply it as a term.
       exact (congrArg (fun z => (inf A N 2) z) (ModuleCat.hom_inv_apply τq x₁)).trans hx₁
     calc ClassFieldTheory.RelativeInflation.tateInflationHom N A 2 (τq.inv x₁)
         = τ.inv (τ.hom (ClassFieldTheory.RelativeInflation.tateInflationHom N A 2

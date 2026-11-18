@@ -32,10 +32,7 @@ universe u
 
 variable {k G : Type u} [CommRing k] [Group G] [Finite G]
 
--- PORT (port-cup-l17-1, PORT_STANDARD.md rule 1): the source's file-level
--- `attribute [local instance] Fintype.ofFinite` is replaced by a named `local instance` (the
--- sibling idiom of `CFT/Cup/TateAssocShiftUpA.lean`).
-noncomputable local instance fintypeOfFiniteTateAssocShiftUpB : Fintype G := Fintype.ofFinite G
+attribute [local instance] Fintype.ofFinite
 
 section ShiftMidUpRHSHelper
 -- The raw `tateδ`'s domain/codomain are `(shiftUpShortComplex ·).X₃`/`.X₁`, defeq to
@@ -317,8 +314,10 @@ noncomputable def tateCup_assoc_shift_left_up_core_rhs_lhs (p q r : ℤ) (A B C 
                 (𝟙 ((A ⊗ B) ⊗ C : Rep k G))) ≫
           TateCohomology.δ
               (TateCohomology.shiftUpShortComplex_shortExact ((A ⊗ B) ⊗ C : Rep k G)) (p + q + r) ≫
-            eqToHom (show tateCohomology (TateCohomology.shiftUpShortComplex ((A ⊗ B) ⊗ C)).X₁ (p + q + r + 1)
-                  = tateCohomology (TateCohomology.shiftUpShortComplex ((A ⊗ B) ⊗ C)).X₁ ((p + 1) + q + r) by
+            eqToHom (show tateCohomology
+                  (TateCohomology.shiftUpShortComplex ((A ⊗ B) ⊗ C)).X₁ (p + q + r + 1)
+                = tateCohomology
+                  (TateCohomology.shiftUpShortComplex ((A ⊗ B) ⊗ C)).X₁ ((p + 1) + q + r) by
                 rw [show (p + q + r + 1 : ℤ) = (p + 1) + q + r by ring])))
 
 open TateCohomology CategoryTheory.MonoidalCategory in
@@ -463,8 +462,10 @@ theorem tateCup_assoc_shift_left_up_core_lhs (p q r : ℤ) (A B C : Rep k G) :
               shiftUpPairingLeft (A ⊗ B) C ((A ⊗ B) ⊗ C) (𝟙 ((A ⊗ B) ⊗ C))) ≫
           TateCohomology.δ
               (TateCohomology.shiftUpShortComplex_shortExact ((A ⊗ B) ⊗ C)) (p + q + r) ≫
-            eqToHom (show tateCohomology (TateCohomology.shiftUpShortComplex ((A ⊗ B) ⊗ C)).X₁ (p + q + r + 1)
-                  = tateCohomology (TateCohomology.shiftUpShortComplex ((A ⊗ B) ⊗ C)).X₁ ((p + 1) + q + r) by
+            eqToHom (show tateCohomology
+                  (TateCohomology.shiftUpShortComplex ((A ⊗ B) ⊗ C)).X₁ (p + q + r + 1)
+                = tateCohomology
+                  (TateCohomology.shiftUpShortComplex ((A ⊗ B) ⊗ C)).X₁ ((p + 1) + q + r) by
                 rw [show (p + q + r + 1 : ℤ) = (p + 1) + q + r by ring]))) := by
   -- Both sides carry the identical leading `eqToHom` bridge `X₃ = shiftUp A` (the
   -- `rfl`-cast identity); keeping it on the RHS as well makes the equation type
@@ -589,8 +590,10 @@ theorem tateCup_shift_mid_up_core_lhs (p q r : ℤ) (A B C : Rep k G) :
               shiftUpPairingLeft (A ⊗ B) C ((A ⊗ B) ⊗ C) (𝟙 ((A ⊗ B) ⊗ C))) ≫
           TateCohomology.δ
               (TateCohomology.shiftUpShortComplex_shortExact ((A ⊗ B) ⊗ C)) (p + q + r) ≫
-            eqToHom (show tateCohomology (TateCohomology.shiftUpShortComplex ((A ⊗ B) ⊗ C)).X₁ (p + q + r + 1)
-                  = tateCohomology (TateCohomology.shiftUpShortComplex ((A ⊗ B) ⊗ C)).X₁ (p + (q + 1) + r) by
+            eqToHom (show tateCohomology
+                  (TateCohomology.shiftUpShortComplex ((A ⊗ B) ⊗ C)).X₁ (p + q + r + 1)
+                = tateCohomology
+                  (TateCohomology.shiftUpShortComplex ((A ⊗ B) ⊗ C)).X₁ (p + (q + 1) + r) by
                 rw [show (p + q + r + 1 : ℤ) = p + (q + 1) + r by ring])) := by
   have hcup := tateCup_isTateCup (k := k) (G := G)
   -- Inner cup functorial bridge: `shiftUpPairingRight` cup = `𝟙`-cup ≫ map(pairing).

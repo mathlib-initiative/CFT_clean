@@ -325,6 +325,7 @@ noncomputable def coinflationIndBaseChangeNormalFormChainMap :
     ≫ (groupHomology.coinvariantsTensorResProjectiveResolutionIso (corLayerSubgroup K U)
         (corLayerCoinvCoeff A U K) (barResolution k (G ⧸ U))).inv
 
+omit [DecidableEq G] [DecidableEq (G ⧸ U)] in
 -- blueprint.tex profinite-cohom:functor-limit (c)
 -- (G-side coinflation(ind)+base-change+Shapiro `groupHomologyIso` mediation onto the
 --  corLayer coinvariantsTensor normal form)
@@ -426,6 +427,7 @@ theorem coinflationIndBaseChange_normalForm_mediation :
     HomologicalComplex.homologyMap_comp, crux, hom_eq]
   simp only [Category.assoc]
 
+omit [DecidableEq G] [DecidableEq (G ⧸ U)] in
 -- blueprint.tex profinite-cohom:functor-limit (c)
 -- (chain-level ambient-change square equating the G-side mediating chain map `Phi_G`
 --  with the K-side `Phi_K` across the Shapiro comparison iso)
@@ -494,6 +496,8 @@ theorem coinflationRelabelNormalFormChainMap_eq_comp :
   rw [coinflationRelabelNormalFormChainMap, coinflationIndBaseChangeNormalFormChainMap, key]
   simp only [Category.assoc]
 
+omit [DecidableEq G] [DecidableEq (G ⧸ U)] in
+open scoped Classical in
 set_option backward.isDefEq.respectTransparency false in
 /-- **Collapse of the K-side mediating chain map `Φ_K` to the cross-group res-based
 normal-form chain map `D`.**
@@ -611,6 +615,8 @@ theorem coinflationRelabelNormalFormChainMap_homologyMap_eq :
     (coinflationRelabelMap U K) (coinflationRelabelMap_subtype_compat U K)
     (coinflationRelabelCoeff A U K) n
 
+omit [DecidableEq G] [DecidableEq (G ⧸ U)] in
+open scoped Classical in
 -- blueprint.tex profinite-cohom:functor-limit (c)
 -- (K-side coinflation+relabel `groupHomologyIso` mediation onto coinvariantsTensor normal forms)
 /-- **`groupHomologyIso` mediation of the collapsed K-side change-of-group map onto
@@ -661,6 +667,8 @@ theorem coinflationRelabel_normalForm_mediation :
     ((Rep.resFunctor.{u} (corLayerSubgroup K U).subtype).mapProjectiveResolution
       (barResolution k (G ⧸ U)))
 
+omit [DecidableEq G] [DecidableEq (G ⧸ U)] in
+open scoped Classical in
 -- blueprint.tex profinite-cohom:functor-limit (c)
 -- (Shapiro `indIso` vs coinflation, cross-quotient `G` vs `G/U`)
 -- The large `Ind`/coinvariants coefficient objects make the statement's (co)domain
@@ -756,6 +764,8 @@ theorem indIso_coinflation_corLayer_compat :
     coinflationIndBaseChange_normalForm_mediation A U K n,
     Iso.hom_inv_id_assoc]
 
+omit [DecidableEq G] [DecidableEq (G ⧸ U)] in
+open scoped Classical in
 -- The sealed statement below re-elaborates its (co)domain over the sealed core
 -- `corLayerIndCoeff A K`; the proof is a single `exact` over the already-proven raw
 -- `indIso_coinflation_corLayer_compat`, so the ~424k proof cost is NOT re-run here — the
@@ -792,6 +802,8 @@ theorem indIso_coinflation_corLayer_compat_sealed :
             (corLayerCoinvCompatIso A U K) n).hom :=
   indIso_coinflation_corLayer_compat A U K n
 
+omit [DecidableEq G] [DecidableEq (G ⧸ U)] in
+open scoped Classical in
 -- The proof is `rw [groupHomology.functor_map]; exact …_sealed`, so the raw ~424k proof is not
 -- re-run.  Its former `maxHeartbeats 600000` (statement elaboration, 444668 measured) is gone
 -- since the `Rep.{u}` pin of `corLayerIndCoeff` (CoinvariantsIndCorLayer.lean): the cost was a
@@ -844,6 +856,7 @@ noncomputable def indIsoShapiroSealed :
       ≅ groupHomology (corLayerCoinvCoeff A U K) n :=
   groupHomology.indIso (corLayerSubgroup K U) (corLayerCoinvCoeff A U K) n
 
+omit [DecidableEq (G ⧸ U)] in
 omit [DecidableEq G] in
 /-- The sealed-carrier Shapiro iso equals the raw one by `rfl`. -/
 theorem indIsoShapiroSealed_eq :
@@ -866,11 +879,14 @@ noncomputable def indIsoKSealed :
       ≅ groupHomology (Rep.res K.subtype A) n :=
   groupHomology.indIso K (Rep.res K.subtype A) n
 
+omit [DecidableEq G] in
 /-- The sealed-carrier K-level indIso equals the raw one by `rfl`. -/
 theorem indIsoKSealed_eq :
     indIsoKSealed A K n = groupHomology.indIso K (Rep.res K.subtype A) n :=
   rfl
 
+omit [DecidableEq G] [DecidableEq (G ⧸ U)] in
+open scoped Classical in
 -- Restating the functor-form compat with the Shapiro-sealed carriers still elaborates
 -- the `coinflationHomology(core) ≫ (functor).map(Jsealed) ≫ indIsoShapiroSealed` chain;
 -- every seam is syntactically sealed, so the induced body is never whnf-expanded and the
@@ -900,6 +916,8 @@ theorem indIso_coinflation_corLayer_compat_functorForm_sealed2 :
             (corLayerCoinvCompatIso A U K) n).hom :=
   indIso_coinflation_corLayer_compat_functorForm_sealed A U K n
 
+omit [DecidableEq G] [DecidableEq (G ⧸ U)] in
+open scoped Classical in
 -- Discharging to `..._sealed2` reconciles the RHS's leading `(indIsoKSealed A K n).hom`
 -- (domain named `corLayerIndCoeff A K`) with the raw `(indIso K …).hom` (domain the raw
 -- `Rep.ind …`) by one delta-unfold of the still-reducible `corLayerIndCoeff`; that whnf
@@ -930,6 +948,7 @@ theorem indIso_coinflation_corLayer_compat_functorForm_sealed3 :
             (corLayerCoinvCompatIso A U K) n).hom :=
   indIso_coinflation_corLayer_compat_functorForm_sealed2 A U K n
 
+omit [DecidableEq (G ⧸ U)] in
 -- Forming the LEFT-grouped LHS `(coinf ≫ (functor).map(Jsealed)) ≫ indIsoShapiroSealed`
 -- is the only expensive step: it elaborates the `(functor).obj(corLayerShapiroCoeff) =?=
 -- groupHomology(corLayerShapiroCoeff) n` seam.  Sealing BOTH cores `local irreducible`
@@ -962,6 +981,8 @@ theorem coinflation_functorMap_indIsoShapiro_assoc :
           ≫ (indIsoShapiroSealed A U K n).hom :=
   Category.assoc _ _ _
 
+omit [DecidableEq G] [DecidableEq (G ⧸ U)] in
+open scoped Classical in
 -- Forming the left-grouped LHS on the sealed carriers (see the comment block above
 -- `coinflation_functorMap_indIsoShapiro_assoc`) elaborates every `≫` seam once; with both
 -- cores sealed this fits the default heartbeat budget.

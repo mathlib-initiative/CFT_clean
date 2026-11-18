@@ -257,7 +257,7 @@ noncomputable def homogeneousInvariantsInhomogeneousEquiv (B : Rep k H) (n : ℕ
       rw [harg]
       simp only
       have hmul : a * (a⁻¹ * x 0) = x 0 := by group
-      rw [← Module.End.mul_apply, ← map_mul, hmul]⟩
+      rw [← mul_apply_eq_comp, ← map_mul, hmul]⟩
   left_inv f := by
     refine Subtype.ext (funext fun g => ?_)
     change B.ρ (g 0) ((f : (Fin (n + 1) → H) → B)

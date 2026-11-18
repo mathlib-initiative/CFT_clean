@@ -65,14 +65,7 @@ Carries `[Module.Finite ℤ A]`, `[Module.Free ℤ A]`.  No new axioms.
 open CategoryTheory CategoryTheory.Limits Rep Opposite ContinuousCohomology
 
 namespace ClassFieldTheory
--- Route P (p15-finite-refactor-8-4): Fintype hypothesis binders generalized to
--- [Finite _]; enumerations needed by definition bodies / Mathlib APIs are supplied
--- locally via Fintype.ofFinite (proof-irrelevance defeq, Route-P idiom).
-/-- Mathlib's `tateCohomology` needs `Fintype`; the binders here are `[Finite _]`. Replaces
-port-source's file-level `attribute [local instance] Fintype.ofFinite` (rule 1). -/
-noncomputable local instance instFintypeOfFiniteCofinalLayerHomTNPosResidualASideMatch
-    (α : Type*) [Finite α] : Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 /-- **Invariants of a finitely generated `ℤ`-module are finitely generated.**
 `M^N = Rep.quotientToInvariants M N` is a submodule of the (Noetherian, when f.g. over `ℤ`)
@@ -90,7 +83,7 @@ lemma module_finite_fixedRep {Γ : Type} [Group Γ] (M : Rep ℤ Γ) [Module.Fin
   convert (@Module.Finite.iff_fg ℤ ↑M _ _ M.hV2
     (@Representation.invariants ℤ _ ↑M _ _ _ M.hV2
       (M.ρ.comp (N : Subgroup Γ).subtype))).mpr hFG using 2
-  try (first | rfl | exact Subsingleton.elim _ _)
+  exact Subsingleton.elim _ _
 
 /-- **Invariants of a finite free `ℤ`-module are free.**  `M^N` is a finitely generated
 (`module_finite_fixedRep`) torsion-free (a submodule of the torsion-free `M`, scalar action
@@ -103,7 +96,7 @@ lemma module_free_fixedRep {Γ : Type} [Group Γ] (M : Rep ℤ Γ) [Module.Finit
     Module.Free ℤ (Rep.quotientToInvariants M N) := by
   have := module_finite_fixedRep M N
   -- `isTorsionFree_int_iff_isAddTorsionFree` and `HasUniqueDiv → IsTorsionFree ℤ` are over
-  -- `AddCommGroup.toIntModule`; the hypotheses are over `M.hV2` (the default since Mathlib #44219).
+  -- `AddCommGroup.toIntModule`; the hypotheses are over `M.hV2` (the default).
   have hATF : HasUniqueDiv ↑M :=
     Module.isTorsionFree_int_iff_hasUniqueDiv.mp
       (by convert (inferInstance : Module.IsTorsionFree ℤ M) using 2; exact Subsingleton.elim _ _)
@@ -652,7 +645,6 @@ theorem cofinalHomSidePosLayerResidualASidePrimalMatchPRE (i : ℤ)
 
 omit [TotallyDisconnectedSpace G] in
 omit [Module.Finite ℤ ↑A] [Module.Free ℤ ↑A] in
--- BUMP: A.1 (`respectTransparency.types`): `homReducedQuot`/`tateProfiniteDiagram` carrier seams.
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **POST clause** of the STEP-B pure compatible-pair composition identity in
 `cofinalHomSidePosLayerResidualASidePrimalMatch` (child
@@ -738,7 +730,6 @@ theorem cofinalHomSidePosLayerResidualASidePrimalMatchPOST (i : ℤ)
     rfl
 
 omit [TotallyDisconnectedSpace G] in
--- BUMP: A.1 (`respectTransparency.types`): `homReducedQuot`/`tateProfiniteDiagram` carrier seams.
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **Primal deflation-matching core** of the residual A-side match (child
 `class-formations-8-1-1-1-2-1-3-1-2-1-1-1-3-3-2-1`).  Stripped of all Pontryagin /

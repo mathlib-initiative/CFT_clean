@@ -9,7 +9,6 @@ public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RestrictedNormSn
 
 public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RestrictedNormSnake'
 
-
 /-!
 # Restricted norm-snake DEFLATION rows, per-position ambient reps (`CompatibleRestrictedSES'`)
 
@@ -65,12 +64,7 @@ open ContinuousCohomology TateCohomology
 
 namespace ClassFieldTheory
 
-/-- `Fintype` from `Finite`, as `port-source`'s file-level `attribute [local instance]
-Fintype.ofFinite` did (the port standard forbids file-level attributes): the finite-group norms
-in the statements below need it. Same idiom as `RestrictedNormSnakeDeflation.lean`. -/
-noncomputable local instance instFintypeOfFiniteRestrictedNormSnakeDeflation' (α : Type*)
-    [Finite α] : Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 section RestrictedDeflRows'
 
@@ -486,7 +480,7 @@ noncomputable def restrictedNormSnakeQ_e_cok'
       (invDeflHom D.shortExactV (quotOfQuot V.toSubgroup U.toSubgroup)
         hSEQ)
       (coinvDeflHom_comp_normVert D.shortExactV (quotOfQuot V.toSubgroup U.toSubgroup)
-        hSEQ).symm).symm
+        hSEQ)).symm
 
 end RestrictedNormSnakeCokerLeg'
 
@@ -566,7 +560,7 @@ noncomputable def restrictedNormCokerBridge'
           ((G ⧸ V.toSubgroup) ⧸ quotOfQuot V.toSubgroup U.toSubgroup)).map
         (restrictedInvCoeffNormLE h D.SV₁ D.SU₁ D.hV₁ D.hU₁ D.hcompat₁))
       (normCoinvariantsToInvariants_naturality
-        (restrictedInvCoeffNormLE h D.SV₁ D.SU₁ D.hV₁ D.hU₁ D.hcompat₁)).symm
+        (restrictedInvCoeffNormLE h D.SV₁ D.SU₁ D.hV₁ D.hU₁ D.hcompat₁))
     ≫ (restrictedNormCokerConjIso h D.SU₁ D.hU₁).hom
 
 /-- **The functor-image-domain BRIDGE cokernel morphism** (primed analogue of
@@ -614,7 +608,7 @@ noncomputable def restrictedNormCokerBridge_a'
             = (Rep.subrepresentation (Rep.quotientToInvariants A₁ V.toSubgroup)
                 D.SV₁ D.hV₁).quotientToInvariants
                 (quotOfQuot V.toSubgroup U.toSubgroup))
-          ≫ restrictedInvCoeffNormLE h D.SV₁ D.SU₁ D.hV₁ D.hU₁ D.hcompat₁)).symm
+          ≫ restrictedInvCoeffNormLE h D.SV₁ D.SU₁ D.hV₁ D.hU₁ D.hcompat₁))
     ≫ (restrictedNormCokerConjIso h D.SU₁ D.hU₁).hom
 
 /-- **The BRIDGE kernel morphism** `kernel N_{(subrep_V₃)^Q} ⟶ kernel N_{subrep_U₃}`
@@ -738,7 +732,7 @@ noncomputable def restrictedNormCokerLegTransport' (D : CompatibleRestrictedSES'
         (quotOfQuot V.toSubgroup U.toSubgroup)))
       (normCoinvariantsToInvariants_comp_invariantsInclToFixed
         (Rep.subrepresentation (Rep.quotientToInvariants A₁ V.toSubgroup) D.SV₁ D.hV₁)
-        (quotOfQuot V.toSubgroup U.toSubgroup))
+        (quotOfQuot V.toSubgroup U.toSubgroup)).symm
     ≫ restrictedNormCokerBridge' D
 
 /-- **The functor-image-form transported cokernel leg** (task …-3-3-1-2-3).
@@ -774,7 +768,7 @@ noncomputable def restrictedNormCokerLegTransport_a' (D : CompatibleRestrictedSE
         (quotOfQuot V.toSubgroup U.toSubgroup)))
       (normCoinvariantsToInvariants_comp_invariantsInclToFixed (Rep.subrepresentation
           (Rep.quotientToInvariants A₁ V.toSubgroup) D.SV₁ D.hV₁)
-        (quotOfQuot V.toSubgroup U.toSubgroup))
+        (quotOfQuot V.toSubgroup U.toSubgroup)).symm
     ≫ restrictedNormCokerBridge_a' D
 
 /-- The functor-image-form leg `restrictedNormCokerLegTransport_a'` is the SAME
@@ -873,7 +867,6 @@ theorem restrictedNormSnakeCokerLeg_subrepU' (D : CompatibleRestrictedSES' (A₁
           hSEQ,
       Category.assoc, ← restrictedNormCokerLegTransport_a_eq']
   rfl
-
 
 end RestrictedNormCokerLegTransport'
 
@@ -980,7 +973,6 @@ noncomputable def restrictedNormKerLegTransport' (D : CompatibleRestrictedSES' (
 -- `…-Qfactor-refute-1-classeq-Qbug-2-1-hyp-1-2`).  The faithful degree-0 boundary
 -- `δ` is the snake `tateδZeroSnake`; the i≤-1 legs are kept (deflation (iii)).
 
-
 end RestrictedNormKerLegTransport'
 
 /-! ### Transported δ-naturality in the `subrep_U`/`G-U` picture (Q-leg-transport form)
@@ -1056,7 +1048,6 @@ theorem restrictedNormSnakeδ_naturality_QLegTransport'
   -- cancel the `(L₀X₃Q).hom ≫ (L₀X₃Q).inv` inserted between the kernel leg and the
   -- `Q`-invariants connecting map.
   simp only [Iso.hom_inv_id_assoc]
-
 
 end RestrictedNormSnakeδSubrepU'
 

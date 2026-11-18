@@ -122,7 +122,6 @@ theorem restrictedOpHomDualityDegNegTwo_hom_comp_posInv_eq_homologyMap_reindex :
   rw [← homologyIsoOp_restricted_std_hom_seam_eq_posResolution,
     homologyMap_completeStdComparisonOpMapRev_eq_homologyIsoOp_hom,
     tateCohomologyIsoGroupHomology_eq]
-  rfl
 
 set_option linter.unusedDecidableInType false in
 /-- **`homologyMap` + reindex presentation of `restrictedOpHomDualityDegNegTwo.hom`

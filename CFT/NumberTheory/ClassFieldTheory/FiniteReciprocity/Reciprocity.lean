@@ -59,7 +59,7 @@ Nakayama map `ρ_G = rhoNormQuot` of `thm:finrec-nakayama-map`. -/
 -- blueprint.tex def:finrec-finiteRec (reciprocity isomorphism `ρ⁻¹`)
 @[implicit_reducible] noncomputable def reciprocityIso (hC : IsClassModule C)
     (hγ : IsFundamentalClass C (tateClassOfCocycle C c)) :
-    cokernel (tateH0Norm C) ≅ ModuleCat.of ℤ (Additive (Abelianization G)) :=
+    cokernel (tateH0Norm C) ≅ ModuleCat.of ℤ (Additive (Group.Abelianization G)) :=
   (rhoNormQuot C c hC hγ).symm
 
 /-- The canonical projection `π : Cᴳ ↠ Cᴳ/N_G C`, i.e. the cokernel projection
@@ -73,14 +73,14 @@ noncomputable def recProjection : groupCohomology.H0 C ⟶ cokernel (tateH0Norm 
 -- blueprint.tex def:finrec-finiteRec (`rec_G = ρ⁻¹ ∘ π`)
 @[implicit_reducible] noncomputable def finiteRec (hC : IsClassModule C)
     (hγ : IsFundamentalClass C (tateClassOfCocycle C c)) :
-    groupCohomology.H0 C ⟶ ModuleCat.of ℤ (Additive (Abelianization G)) :=
+    groupCohomology.H0 C ⟶ ModuleCat.of ℤ (Additive (Group.Abelianization G)) :=
   recProjection C ≫ (reciprocityIso C c hC hγ).hom
 
 /-- **The norm residue symbol** `(α, G) := rec_G(α)` for `α ∈ Cᴳ`. -/
 -- blueprint.tex def:finrec-finiteRec (norm residue symbol `(α, G)`)
 @[implicit_reducible] noncomputable def normResidueSymbol (hC : IsClassModule C)
     (hγ : IsFundamentalClass C (tateClassOfCocycle C c))
-    (α : groupCohomology.H0 C) : Additive (Abelianization G) :=
+    (α : groupCohomology.H0 C) : Additive (Group.Abelianization G) :=
   (finiteRec C c hC hγ).hom α
 
 /-! ## Surjectivity and kernel (`prop:finrec-finiteRec-surj-ker`) -/

@@ -96,8 +96,6 @@ noncomputable def layerTateZeroLimitCone : Cone (layerTateZeroDiagram A) where
 noncomputable def layerTateZeroLimitConeIsLimit : IsLimit (layerTateZeroLimitCone A) where
   lift s := ModuleCat.ofHom
     { toFun := fun x => ⟨fun W => (s.π.app (OrderDual.ofDual W)).hom x, by
-        -- BUMP: A.1 — `rw [mem_tateZeroLimitSub]` fails on the element typed at the
-        -- `(layerTateZeroDiagram A).obj _` carrier; apply the (rfl) iff as a term (translation 1).
         refine (mem_tateZeroLimitSub (A := A)).mpr ?_
         intro i j hij
         have hw := congrArg (fun m => ModuleCat.Hom.hom m x)

@@ -76,7 +76,7 @@ noncomputable def indEquivResFwd :
         LinearEquiv.coe_coe, MonoidAlgebra.coeffLinearEquiv_apply, MonoidAlgebra.coeff_single,
         smul_eq_mul, Finsupp.linearCombination_single, one_smul]
       -- goal: `A.ρ (e.symm (e g * h))⁻¹ (A.ρ g a) = A.ρ (e.symm h)⁻¹ a`
-      rw [map_mul, MulEquiv.symm_apply_apply, ← Module.End.mul_apply, ← map_mul]
+      rw [map_mul, MulEquiv.symm_apply_apply, ← mul_apply_eq_comp, ← map_mul]
       congr 2
       rw [mul_inv_rev, mul_assoc, inv_mul_cancel, mul_one])
 
@@ -143,7 +143,7 @@ noncomputable def indEquivResLinearEquiv :
     intro a
     change indEquivResFwd e A (Representation.IndV.mk e.toMonoidHom A.ρ 1 a) = a
     rw [indEquivResFwd_mk]
-    simp only [map_one, inv_one, Module.End.one_apply]
+    simp only [map_one, inv_one, one_apply_eq_self]
 
 @[simp]
 theorem indEquivResLinearEquiv_apply (x : Representation.IndV e.toMonoidHom A.ρ) :
@@ -164,7 +164,7 @@ noncomputable def indEquivRes :
     -- LHS: fwd (ind h₁ ⟦single h ⊗ a⟧) = fwd ⟦single (h h₁⁻¹) ⊗ a⟧
     rw [ind_mk_tmul, indEquivResFwd_mk_tmul, indEquivResFwd_mk_tmul]
     -- goal: A.ρ (e.symm (h h₁⁻¹))⁻¹ a = (res e.symm A).ρ h₁ (A.ρ (e.symm h)⁻¹ a)
-    rw [Rep.coe_res_obj_ρ', MulEquiv.coe_toMonoidHom, ← Module.End.mul_apply, ← map_mul]
+    rw [Rep.coe_res_obj_ρ', MulEquiv.coe_toMonoidHom, ← mul_apply_eq_comp, ← map_mul]
     congr 2
     simp only [map_mul, map_inv, mul_inv_rev, inv_inv]
 

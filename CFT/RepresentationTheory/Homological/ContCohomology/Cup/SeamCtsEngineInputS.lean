@@ -66,13 +66,7 @@ namespace ContinuousCohomology
 
 universe u
 
--- The source carried a file-level `attribute [local instance] Fintype.ofFinite` (Route-P idiom),
--- which the port standard (rule 1) forbids. The `tateCohomology` fields of `EngineInputSide` and
--- the layer statements need a `Fintype` out of `[Finite]`: the same `Fintype.ofFinite` datum,
--- supplied by one named, module-specific local instance (TechDebt.md Part I, rule-1 recipe).
-noncomputable local instance instFintypeOfFiniteSCEIS (α : Type*) [Finite α] :
-    Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 section GeneralHelpers
 

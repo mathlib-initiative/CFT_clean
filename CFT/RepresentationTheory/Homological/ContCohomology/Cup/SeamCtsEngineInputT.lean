@@ -89,9 +89,7 @@ variable {H : Type} [Group H] [Finite H]
 
 -- `Fintype` out of `[Finite]`, the same `Fintype.ofFinite` datum `deflLayerClass` is stated with
 -- (`CompatDeltaBothPosDiscStage2Pass.lean`); scoped to this section.
-noncomputable local instance instFintypeOfFiniteSCEIT (α : Type*) [Finite α] :
-    Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 /-- `iCycles` undoes `cyclesMk` on the `homCochainComplex`, element-wise. -/
 private lemma homCochainComplex_iCycles_cyclesMk (A : Rep ℤ H) (i j : ℤ)

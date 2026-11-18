@@ -77,12 +77,7 @@ open groupCohomology
 
 namespace TateCohomology
 
--- Enumerations from `[Finite _]` (the source carried a file-level `attribute [local instance]
--- Fintype.ofFinite`, forbidden by rule 1; a named local instance is `instanceReducible`, so
--- statements stay defeq-interchangeable with the `Fintype.ofFinite _` spelling; TechDebt.md §21).
-noncomputable local instance instFintypeOfFiniteFiniteLayerCupNegOne (α : Type*)
-    [Finite α] : Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 variable {G : Type}
   [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
@@ -391,8 +386,8 @@ theorem finiteLayerCupCoeffEval_continuous
   have hιinj : Function.Injective (sigmaMap C (1 : G) hincl) := by
     intro x y h
     have hxy := congrArg (Subtype.val) h
-    rw [sigmaMap_apply, sigmaMap_apply, map_one, Module.End.one_apply,
-      Module.End.one_apply] at hxy
+    rw [sigmaMap_apply, sigmaMap_apply, map_one, one_apply_eq_self,
+      one_apply_eq_self] at hxy
     exact Subtype.ext hxy
   have hemb : Topology.IsClosedEmbedding (sigmaMap C (1 : G) hincl) :=
     hιcont.isClosedEmbedding hιinj
@@ -405,7 +400,7 @@ theorem finiteLayerCupCoeffEval_continuous
       = fun m => ∑ i, n i • homRepEv A C hA V.toOpenSubgroup m i := by
     funext m
     apply Subtype.ext
-    rw [Function.comp_apply, sigmaMap_apply, map_one, Module.End.one_apply]
+    rw [Function.comp_apply, sigmaMap_apply, map_one, one_apply_eq_self]
     -- LHS underlying value of `φ(m ⊗ c)` in `C` is `m (c) = homRepApply m c`;
     -- expand `c = ∑ nᵢ aᵢ` and use `homRepLM`-linearity of `m` in the `A`-argument.
     -- pass to the `A.hV2`/`C.hV2`-pinned additive hom to avoid the ℤ-module diamond;
@@ -531,8 +526,6 @@ noncomputable def negOneSrcClass (z : finiteLayerCycles A C V (-1)) :
   letI : Module ℤ ↑(finiteLayerCycles A C V (-1)) := (finiteLayerCycles A C V (-1)).module
   exact (finiteLayerHomologyEquiv A C V (-1)).symm ((finiteLayerBoundaries A C V (-1)).mkQ z)
 
--- BUMP: `↥(finiteLayerCycles A C V (-1))` vs `↑(… .sc (-1)).moduleCatLeftHomologyData.K` is
--- `default`-defeq only (A.1); `moduleCatCyclesIso_inv_*_apply` rewrites need the `.types` knob.
 set_option backward.isDefEq.respectTransparency.types false in
 omit [TotallyDisconnectedSpace G] [Module.Finite ℤ A] in
 /-- **Source-class identification (i = -1).**  The concrete source Tate class

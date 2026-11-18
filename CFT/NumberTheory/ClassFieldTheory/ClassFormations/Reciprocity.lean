@@ -117,7 +117,7 @@ domain bridge `cohH0FixedIsoInvariants` and cocycle `fundamentalCocycleLayer`
 from `class-formations-4-1-1`; the universal norms `universalNorms` from
 `UniversalNorms.lean`.  No cross-part object is re-proxied here.  The reciprocity
 map is treated additively (`Additive (·)ᵃᵇ`), matching the finite-layer map whose
-codomain is `Additive (Abelianization (G/U))`; multiplicatively it is
+codomain is `Additive (Group.Abelianization (G/U))`; multiplicatively it is
 `Additive.toMul ∘ rec : C^G → Gᵃᵇ`.
 -/
 
@@ -164,12 +164,12 @@ For an open normal `U ◁ G`, this is `ClassFieldTheory.finiteRec` applied to th
 layer class module `C^U = Rep.quotientToInvariants A U` with its fundamental cocycle
 `fundamentalCocycleLayer fm U`, read on the blueprint domain `C^G` via the domain
 identification `cohH0FixedIsoInvariants` (`H⁰(C^U) ≅ C^G`).  Written additively,
-matching the finite-layer codomain `Additive (Abelianization (G/U))`. -/
+matching the finite-layer codomain `Additive (Group.Abelianization (G/U))`. -/
 -- blueprint.tex cf:rec (finite-layer reciprocity map `rec_{G/U}`)
 noncomputable def recLayerHom {A : Rep ℤ G} (fm : FormationModule A)
     (U : OpenNormalSubgroup G) :
     classInv A →+
-      Additive (Abelianization (G ⧸ U.toSubgroup)) := by
+      Additive (Group.Abelianization (G ⧸ U.toSubgroup)) := by
   haveI : Fintype (G ⧸ U.toSubgroup) := Fintype.ofFinite _
   letI : DecidableEq (G ⧸ U.toSubgroup) := Classical.decEq _
   exact ((ClassFieldTheory.finiteRec (Rep.quotientToInvariants A U.toSubgroup)
@@ -253,9 +253,9 @@ theorem recLayer_compatible {A : Rep ℤ G} (fm : FormationModule A)
     ((ClassFieldTheory.invariantsQuotientId (Rep.quotientToInvariants A U.toSubgroup)
         (reciprocityDelta U K)).inv.hom
       ((cohH0FixedIsoInvariants A U.toSubgroup).inv.hom x))
-  -- `pr Δ` on the `Additive` codomain is `Abelianization.map (mk' Δ)` (definitional),
-  -- so `Abelianization.map (mk' Δ) (toMul (recLayerHom fm U x)) = toMul (recBΔ.hom w)`.
-  have hpr : Abelianization.map (QuotientGroup.mk' (reciprocityDelta U K))
+  -- `pr Δ` on the `Additive` codomain is `Group.Abelianization.map (mk' Δ)` (definitional),
+  -- so `Group.Abelianization.map (mk' Δ) (toMul (recLayerHom fm U x)) = toMul (recBΔ.hom w)`.
+  have hpr : Group.Abelianization.map (QuotientGroup.mk' (reciprocityDelta U K))
         (Additive.toMul (recLayerHom fm U x))
       = Additive.toMul
           ((ClassFieldTheory.finiteRec
@@ -278,7 +278,7 @@ theorem recLayer_compatible {A : Rep ℤ G} (fm : FormationModule A)
   refine Eq.trans (abelianizationMap_reciprocityQuotientEquiv_pr_apply U K π
     (Additive.toMul (recLayerHom fm U x))).symm ?_
   refine Eq.trans
-    (congrArg (Abelianization.map (reciprocityQuotientEquiv U K π).toMonoidHom) hpr) ?_
+    (congrArg (Group.Abelianization.map (reciprocityQuotientEquiv U K π).toMonoidHom) hpr) ?_
   refine Eq.trans hnat ?_
   exact congrArg (fun z => Additive.toMul
     ((ClassFieldTheory.finiteRec (Rep.quotientToInvariants A K.toSubgroup)
@@ -894,7 +894,7 @@ theorem finite_tateProfiniteOne (A : Rep ℤ G) [Module.Finite ℤ A] [Module.Fr
     convert (@Module.Finite.iff_fg ℤ ↑A _ _ A.hV2
       (@Representation.invariants ℤ _ ↑A _ _ _ A.hV2
         (A.ρ.comp (U₀ : Subgroup G).subtype))).mpr hFG using 2
-    first | rfl | exact Subsingleton.elim _ _
+    first | exact Subsingleton.elim _ _
   -- The finite layer `H¹(G ⧸ U₀, A^{U₀})` is finite: it is the ordinary group
   -- cohomology of the *finite* group `G ⧸ U₀` with f.g. coefficients, obtained
   -- from Tate cohomology `Ĥ¹` (finite by `finite_tateCohomology`) across the

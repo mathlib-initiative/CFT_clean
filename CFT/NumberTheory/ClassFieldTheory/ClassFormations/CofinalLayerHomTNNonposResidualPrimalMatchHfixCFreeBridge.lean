@@ -7,7 +7,6 @@ module
 
 public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNNonposResidualPrimalMatchHfixCFreeDefs
 
-
 /-!
 # `Rep.quotientToInvariants`↔`res` descent bridge iso + reconciliation for the honest deflation core
 (`class-formations-8-1-1-1-2-1-3-1-2-2-1-1-3-3-1-1-3-B-1`)
@@ -140,11 +139,7 @@ end GenericReflBridge
 
 section CPRefl
 
-/-- Canonical `Fintype` enumeration of a `Finite` group, for the Tate complexes of
-`tateCP_inv_comp_refl_hom` (whose statement binds `[Finite H₁] [Finite H₂]`). -/
-noncomputable local instance instFintypeOfFiniteHfixCFreeBridge (α : Type*) [Finite α] :
-    Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **`CP(e,φ).inv ≫ CP(e,refl).hom = map φ.inv`.**  For a fixed group iso `e` and

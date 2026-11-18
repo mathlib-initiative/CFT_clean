@@ -388,7 +388,7 @@ private theorem fixedRep_apply_eq_one_of_fixedBy {k H : Type u} [CommRing k] [Gr
   change A.ρ u (x : A.V) = (x : A.V)
   exact hfix (x : A.V) u hu
 
-set_option backward.isDefEq.respectTransparency.types false in
+attribute [local implicit_reducible] Rep.ihom in
 /-- **Internal-hom triviality from factor triviality (generic `k`).**  If `g` acts as the
 identity on both `X` and `Y`, then it acts as the identity on the internal hom
 `ihom X Y = Homₖ(X, Y)`, because the covariant (`Y`) and contravariant (`X⁻¹`) conjugation

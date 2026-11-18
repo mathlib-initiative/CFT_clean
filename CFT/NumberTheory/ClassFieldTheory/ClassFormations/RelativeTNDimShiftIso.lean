@@ -7,8 +7,6 @@ module
 
 public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RelativeTNDimShift
 
-
-
 /-!
 # Iso-carrying Tate long-exact-sequence connecting map (Tate-acyclic middle)
 
@@ -57,12 +55,7 @@ open CategoryTheory CategoryTheory.Limits
 
 namespace ClassFieldTheory
 
-/-- `Fintype` from `Finite`, module-local: Mathlib's Tate API binds `[Fintype _]`, while this
-module binds `[Finite _]` (`port-source`'s signatures; replaces its file-level
-`attribute [local instance] Fintype.ofFinite`, PORT_STANDARD.md rule 1). -/
-noncomputable local instance instFintypeOfFiniteRelativeTNDimShiftIso (α : Type*)
-    [Finite α] : Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 /-- **Iso-carrying Tate connecting map for a Tate-acyclic middle term.**  For a
 finite group `Q` and a short exact sequence `S : 0 → X₁ → X₂ → X₃ → 0` of

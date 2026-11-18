@@ -153,15 +153,6 @@ machine-checked modulo this lemma. -/
 -- `↥H`-side self-duality cancellation syntactic (see the log).  Nothing further to extract: this
 -- lemma *is* the extraction of the parent read-off's only reusable step, and the strategy is not
 -- circular (it consumes `fNegNegOne_comp_gen` and `dualHomChainsXEquiv_symm_apply` only).
--- NO SEAM MARKER NEEDED (PORT_STANDARD rule 2): the identification above used to need
--- `TateCohomology.completeStandardComplex` unfolded; that definition is now
--- `@[implicit_reducible]` on `port/cft`
--- (dashboard/definitions/TateCohomology.completeStandardComplex.json, task port-cup-l01-1-1),
--- so the proof typechecks at `.implicit` transparency and the declared seam is gone.
--- The last residual (`Rep.ofMulActionDualIso` unfolded to match two `Fintype G` instances inside
--- the shared `res(dualXIso_G.hom)` factor; task port-slab-02-fix-5) is removed by normalising the
--- ambient `Fintype G` to `Fintype.ofFinite` (the instance `fNegNegOne_comp_gen` is stated with)
--- next to the `↥H` normalisation; the former `maxRecDepth 4000` was not load-bearing.
 lemma fNegNegOne_comp_dualHomChains_symm (B : Rep k ↥H) (b : B.V) :
     TateCohomology.fNegNegOne H
         ≫ (TateCohomology.dualHomChainsXEquiv B 0).symm (Finsupp.single default b)
@@ -284,8 +275,6 @@ lemma readOffChainMap_negOne_eval (B : Rep k ↥H) :
         = (Rep.diagonalHomEquiv k G 0 cB).symm gcB := by
       apply Rep.hom_ext
       apply Representation.IntertwiningMap.ext
-      -- BUMP (B.1): the `Rep.ofMulAction` carrier is now `k[Fin 1 → G]`:
-      -- `Finsupp.lhom_ext'`/`Finsupp.single` → `MonoidAlgebra.lhom_ext'`/`MonoidAlgebra.single`.
       refine MonoidAlgebra.lhom_ext' fun (x : Fin 1 → G) => LinearMap.ext_ring ?_
       apply Subtype.ext
       funext g

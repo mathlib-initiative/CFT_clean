@@ -97,7 +97,7 @@ noncomputable def unSnakeTargetATransition (A : Rep k G) {V U : OpenNormalSubgro
     (by
       rw [Category.comp_id, ← ModuleCat.ofHom_comp]
       refine congrArg ModuleCat.ofHom (LinearMap.ext fun x => ?_)
-      exact (unLayerNorm_unLayerTransition A h x).symm)
+      exact unLayerNorm_unLayerTransition A h x)
 
 omit [TotallyDisconnectedSpace G] in
 /-- **A-side target level-transition is identity at `le_refl`.** After unfolding
@@ -168,8 +168,6 @@ theorem unSnakeTargetATransition_cokernelπ (A : Rep k G) {V U : OpenNormalSubgr
     simp only [unSnakeTargetA, unSnakeTargetATransition, cokernel.map, Category.id_comp]
     exact cokernel.π_desc _ _ _
   have hcomp := congrArg (fun m => m.hom x) hc
-  -- BUMP (A.1): `rw [ModuleCat.hom_comp, LinearMap.comp_apply] at hcomp` no longer finds
-  -- `Hom.hom (?f ≫ ?g)` at `implicit` transparency; the two sides are `default`-defeq.
   exact hcomp
 
 /-- **The A-side-ascribed `i`-induced snake-target cokernel-row map.**  It is
@@ -241,14 +239,17 @@ theorem snakeTargetInducedMapA_naturality (A' A A'' : Rep k G) (i : A' ⟶ A) (j
       = snakeTargetInducedMapA A' A A'' i j hij hexact hmono V hsurjV
         ≫ unSnakeTargetATransition A h := by
   refine ModuleCat.hom_ext (LinearMap.ext fun z => ?_)
-  obtain ⟨c, rfl⟩ := (ModuleCat.epi_iff_surjective (cokernel.π (ModuleCat.ofHom
-    (unResidualNorm A' A A'' i j hij hexact hmono V)))).1 inferInstance z
+  obtain ⟨c, rfl⟩ := (ModuleCat.epi_iff_surjective (cokernel.π
+    (ModuleCat.ofHom (unResidualNorm A' A A'' i j hij hexact hmono V) :
+      ModuleCat.of k ↥(unResidualA' A A'' j V) ⟶ ModuleCat.of k ↥(A'.ρ.invariants)))).1
+    inferInstance z
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply]
   -- LHS: transport `[c']_V` along the residual transition to `[c']_U`, then apply the
   -- `i`-induced map on the `U`-layer class.
   have hLHS_trans := unSnakeTargetTransition_cokernelπ A' A A'' i j hij hexact hmono h c
   have hqc_U : (cokernel.π (ModuleCat.ofHom
-        (unResidualNorm A' A A'' i j hij hexact hmono U))).hom c
+        (unResidualNorm A' A A'' i j hij hexact hmono U) :
+          ModuleCat.of k ↥(unResidualA' A A'' j U) ⟶ ModuleCat.of k ↥(A'.ρ.invariants))).hom c
       = (unSnakeTargetLayerQuotMap A' A A'' i j hij hexact hmono hA' U).hom
           (Submodule.Quotient.mk c) :=
     (unSnakeTargetLayerQuotMap_mk A' A A'' i j hij hexact hmono hA' U c).symm
@@ -256,7 +257,8 @@ theorem snakeTargetInducedMapA_naturality (A' A A'' : Rep k G) (i : A' ⟶ A) (j
   -- RHS: apply the `i`-induced map on the `V`-layer class, then transport along the
   -- A-side layer transition to the `U`-layer.
   have hqc_V : (cokernel.π (ModuleCat.ofHom
-        (unResidualNorm A' A A'' i j hij hexact hmono V))).hom c
+        (unResidualNorm A' A A'' i j hij hexact hmono V) :
+          ModuleCat.of k ↥(unResidualA' A A'' j V) ⟶ ModuleCat.of k ↥(A'.ρ.invariants))).hom c
       = (unSnakeTargetLayerQuotMap A' A A'' i j hij hexact hmono hA' V).hom
           (Submodule.Quotient.mk c) :=
     (unSnakeTargetLayerQuotMap_mk A' A A'' i j hij hexact hmono hA' V c).symm

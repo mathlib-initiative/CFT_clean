@@ -58,13 +58,7 @@ open TateCohomology ClassFieldTheory ContinuousCohomology
 
 namespace ClassFieldTheory
 
--- `Fintype` out of `[Finite]` (`tateCohomology`): `port-source` carried a file-level
--- `attribute [local instance] Fintype.ofFinite`, which the port standard (rule 1) forbids. A
--- named `local instance` is `instanceReducible`, so the statements stay defeq-interchangeable
--- with the `Fintype.ofFinite _` spelling of the neighbouring modules.
-noncomputable local instance instFintypeOfFiniteFiniteNakayamaTateReciprocity
-    (α : Type*) [Finite α] : Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 -- Route P (p15-finite-refactor-8-1): Fintype hypothesis binders generalized to
 -- [Finite _]; enumerations needed by definition bodies / Mathlib APIs are supplied
@@ -154,7 +148,7 @@ theorem nakayamaTatePontryaginEquiv_zrep_zero_eq_reciprocityIso
           ((tateZeroNormIso C').toLinearEquiv (Multiplicative.toAdd x)) :=
     (congrArg
       (fun i : tateCohomology ((Rep.ihom (Zrep (G := Γ))).obj C') 0 ≅
-          ModuleCat.of ℤ (Additive (Abelianization Γ)) =>
+          ModuleCat.of ℤ (Additive (Group.Abelianization Γ)) =>
         i.toLinearEquiv (Multiplicative.toAdd x)) hiso).symm
   -- Assemble: expand the `trans`es, cancel `charDual`, reduce the `Multiplicative`
   -- bookkeeping, and finish with `key`.

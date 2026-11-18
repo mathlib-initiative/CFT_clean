@@ -56,6 +56,7 @@ variable {k G : Type u} [CommRing k] [Group G] [Finite G]
   (U : Subgroup G) [U.Normal] [Finite U]
   (K : Subgroup G) [Finite K]
 
+open scoped Classical in
 set_option maxHeartbeats 300000 in
 -- maxHeartbeats bump (perf annotation in dashboard/annotations.json): the cost is the
 -- *statement*, not the proof.  Trace profile (heartbeats, units of 1000): header 220.9,
@@ -84,7 +85,7 @@ analogue `TateCohomology.tateCohomologyCoindIso_naturality_δ`,
 LES instance (ELABORATION.md technique 12).
 -- blueprint.tex foundations:shapiro (Prop 1.13) (group-homology indIso δ-naturality) -/
 theorem groupHomology_indIso_δ_naturality {G' : Type u} [Group G'] [Finite G']
-    [DecidableEq G'] (K' : Subgroup G') [Finite K']
+    (K' : Subgroup G') [Finite K']
     {S : ShortComplex (Rep k G')}
     (hSind : (S.map (Rep.resFunctor K'.subtype ⋙ Rep.indFunctor k K'.subtype)).ShortExact)
     (hResS : (S.map (Rep.resFunctor K'.subtype)).ShortExact)
@@ -101,16 +102,6 @@ theorem groupHomology_indIso_δ_naturality {G' : Type u} [Group G'] [Finite G']
   -- Rep.indFunctor k K'.subtype)` by `ShortComplex.map` of a composite functor being the
   -- iterated map (defeq), so `hSind` is exactly the induced-sequence short-exactness
   -- witness `hInd` that `indIso_naturality_δ` consumes.
-  --
-  -- The only friction is the `DecidableEq G'` instance: this theorem carries an *explicit*
-  -- `[DecidableEq G']` binder (to align `indIso`/`δ` with the LES instance), whereas
-  -- `indIso_naturality_δ` is stated under `open Classical` and so its `indIso` uses
-  -- `Classical.propDecidable`.  `DecidableEq G'` is a `Subsingleton`, so the two instances
-  -- are equal; we rewrite the ambient binder to the classical one before applying the lemma,
-  -- making both `indIso` occurrences use the same instance and avoiding the whnf-loop
-  -- reconciliation across the enormous induced-resolution objects (ELABORATION.md tech. 12).
-  have hdec : ‹DecidableEq G'› = Classical.decEq G' := Subsingleton.elim _ _
-  rw [hdec]
   exact groupHomology.indIso_naturality_δ K' hResS hSind i j hij
 
 /-- **Change-of-group (`id`) naturality of the induction-unit coefficient**

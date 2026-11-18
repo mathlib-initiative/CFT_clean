@@ -71,15 +71,7 @@ open CategoryTheory CategoryTheory.Limits
 
 namespace ContinuousCohomology
 
--- `Fintype` out of `[Finite]`: `port-source` carried a file-level
--- `attribute [local instance] Fintype.ofFinite`, which the port standard (rule 1) forbids.
--- A named `local instance` supplies the same `Fintype.ofFinite` datum (idiom of
--- `CFT/ProfiniteCup/CompatDeflLayerBothProfinite.lean`).
-noncomputable local instance instFintypeOfFiniteCDLBPNegOne (α : Type*) [Finite α] :
-    Fintype α :=
-  Fintype.ofFinite α
-
--- Finite refactor (p15-finite-refactor-1-1-1, FACT-1): uniform Fintype.ofFinite
+attribute [local instance] Fintype.ofFinite
 
 open TateCohomology ContinuousCohomology groupCohomology
 
@@ -100,7 +92,7 @@ noncomputable def nkNegOneValueFun (A : Rep k H) (a : A) :
     change A.ρ ((g • τ) 0) a = A.ρ g (A.ρ (τ 0) a)
     have h0 : (g • τ) 0 = g * τ 0 := by
       simp only [Pi.smul_apply, smul_eq_mul]
-    rw [h0, map_mul, Module.End.mul_apply]⟩
+    rw [h0, map_mul, mul_apply_eq_comp]⟩
 
 omit [Finite H] [DecidableEq H] in
 /-- Values of `nkNegOneValueFun`: `τ ↦ A.ρ (τ 0) a` (the API consumers rewrite with instead
@@ -298,7 +290,6 @@ open groupCohomology TateCohomology ContinuousCohomology
 variable {G : Type} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
   [CompactSpace G] [TotallyDisconnectedSpace G]
 
-set_option backward.isDefEq.respectTransparency.types false in
 omit [TotallyDisconnectedSpace G] in
 /-- **Profinite-ambient reconciliation of the degree-`-1` norm-kernel level-`W`
 two-sided chain δ-Leibniz heart** (the `N = 0` analog of

@@ -126,8 +126,6 @@ theorem unSurjColumnδFlex'_comp_inclusion_eq_tateδ' (A' A A'' : Rep k G) (i : 
         ≫ (tateCohomologyFunctor (n + 1)).map
             ((unSurjColumnResidualLayerRepIso A' A A'' i j hij hexact hmono V).inv ≫
               (flexibleFamilyResidual A' A A'' i j hij hexact hmono).inclusion V) := by
-  -- BUMP: A.1 — `rw [← Functor.map_comp]` no longer matches across the
-  -- `residualRep V ≡ unResidualRepFaithful` middle-object seam; apply it as a term (translation 4).
   rw [unSurjColumnδFlex'_comp_inclusion_eq_tateδ]
   exact (Category.assoc _ _ _).trans
     (congrArg (fun m => TateCohomology.δ (unSurjColumn_shortExact A A'' j V hV) n ≫ m)

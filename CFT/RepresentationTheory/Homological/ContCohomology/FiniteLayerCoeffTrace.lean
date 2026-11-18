@@ -13,7 +13,6 @@ public import CFT.RepresentationTheory.Homological.ContCohomology.FiniteLayerRes
 
 public import CFT.RepresentationTheory.Homological.TateCohomology.ChangeCompat
 
-
 /-!
 # Coefficient corestriction (trace) for a finite layer `A^{H∩V} → A^V`
 
@@ -52,11 +51,7 @@ namespace ContinuousCohomology
 -- Route P (p15-finite-refactor-6-3): hypothesis binders [Fintype _] -> [Finite _];
 -- enumerations are supplied locally via Fintype.ofFinite (Route-P idiom).
 
-/-- Enumerations of the finite quotients are supplied by `Fintype.ofFinite` (the named
-replacement of a file-level `attribute [local instance] Fintype.ofFinite`). -/
-noncomputable local instance instFintypeOfFiniteFiniteLayerCoeffTrace (α : Type*)
-    [Finite α] : Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 universe u
 
@@ -215,11 +210,11 @@ theorem corNormRaw_res_conj_comm
   have hLterm : ((Rep.res V.subtype A).ρ (corRep (interInV H V) q)⁻¹) (A.ρ h (a : A))
       = A.ρ (cq⁻¹ * h) (a : A) := by
     change A.ρ (cq⁻¹) (A.ρ h (a : A)) = _
-    rw [← Module.End.mul_apply, ← map_mul]
+    rw [← mul_apply_eq_comp, ← map_mul]
   have hRterm : A.ρ h (((Rep.res V.subtype A).ρ (corRep (interInV H V) (e q))⁻¹) (a : A))
       = A.ρ (h * ceq⁻¹) (a : A) := by
     change A.ρ h (A.ρ (ceq⁻¹) (a : A)) = _
-    rw [← Module.End.mul_apply, ← map_mul]
+    rw [← mul_apply_eq_comp, ← map_mul]
   rw [hLterm, hRterm]
   -- The coset correction `ceq * (h⁻¹ * cq * h)⁻¹` lies in `H∩V`.
   have heq2 : e q = Quotient.mk _ (fV (corRep (interInV H V) q)) := by
@@ -242,7 +237,7 @@ theorem corNormRaw_res_conj_comm
   -- Absorb the correction using invariance of `a`.
   have hg0 : A.ρ (ceq * (h⁻¹ * cq * h)⁻¹) (a : A) = (a : A) := hinv _ hcorr hcorrV
   have hgroup : cq⁻¹ * h = (h * ceq⁻¹) * (ceq * (h⁻¹ * cq * h)⁻¹) := by group
-  rw [hgroup, map_mul, Module.End.mul_apply, hg0]
+  rw [hgroup, map_mul, mul_apply_eq_comp, hg0]
 
 /-- **The equivariant coefficient corestriction (trace)** as a morphism of
 representations, upgrading `coeffTr` from a `k`-linear map to a `Rep`-morphism.
@@ -410,4 +405,3 @@ end Assembly
 end CoeffTrace
 
 end ContinuousCohomology
-

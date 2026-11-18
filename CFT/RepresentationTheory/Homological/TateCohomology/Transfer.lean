@@ -74,25 +74,26 @@ variable (H : Subgroup G)
 
 /-- **The transfer (Verlagerung) `Ver : Gᵃᵇ →* Hᵃᵇ`** (blueprint
 `foundations:transfer`).  This is Mathlib's `MonoidHom.transfer` for the
-canonical map `H → Hᵃᵇ`, factored through `Gᵃᵇ` via `Abelianization.lift`
+canonical map `H → Hᵃᵇ`, factored through `Gᵃᵇ` via `Group.Abelianization.lift`
 (legitimate since `Hᵃᵇ` is commutative and `Ver` kills `[G, G]`).  Concretely
 `Ver (σ[G,G]) = ∏_{c ∈ H\G} c̄ σ (c̄σ)⁻¹ · [H, H]`, matching the blueprint
 formula (Mathlib's `transfer` builds this product over a fixed transversal). -/
 -- blueprint.tex foundations:transfer (Prop.)
 noncomputable def Ver [H.FiniteIndex] [Finite (G ⧸ H)] :
-    Abelianization G →* Abelianization H :=
-  Abelianization.lift (MonoidHom.transfer (Abelianization.of : H →* Abelianization H))
+    Group.Abelianization G →* Group.Abelianization H :=
+  Group.Abelianization.lift
+    (MonoidHom.transfer (Group.Abelianization.of : H →* Group.Abelianization H))
 
 /-- `Ver` as a `ℤ`-linear map `Additive Gᵃᵇ →ₗ[ℤ] Additive Hᵃᵇ`, the form in
 which it is compared against the corestriction dual. -/
 -- blueprint.tex foundations:transfer (Prop.)
 noncomputable def verLinear [H.FiniteIndex] [Finite (G ⧸ H)] :
-    Additive (Abelianization G) →ₗ[ℤ] Additive (Abelianization H) :=
+    Additive (Group.Abelianization G) →ₗ[ℤ] Additive (Group.Abelianization H) :=
   (MonoidHom.toAdditive (Ver G H)).toIntLinearMap
 
 omit [Finite G] in
 /-- `verLinear` on a generator: `Ver` read through the `Additive` tag. -/
-theorem verLinear_ofMul [H.FiniteIndex] [Finite (G ⧸ H)] (a : Abelianization G) :
+theorem verLinear_ofMul [H.FiniteIndex] [Finite (G ⧸ H)] (a : Group.Abelianization G) :
     verLinear G H (Additive.ofMul a) = Additive.ofMul (Ver G H a) := rfl
 
 attribute [local instance] Fintype.ofFinite in
@@ -132,8 +133,8 @@ identifying `→ₗ[ℤ]` with `→+`.  This is the `toChar` step of
 declaration for the transfer computation. -/
 -- blueprint.tex foundations:H-2-ab (Prop. 1.20), ℚ/ℤ character bookkeeping
 noncomputable def homToChar :
-    (Additive (Abelianization G) →ₗ[ℤ] (ℚ ⧸ Submodule.span ℤ {(1 : ℚ)})) ≃ₗ[ℤ]
-      CharacterModule (Additive (Abelianization G)) :=
+    (Additive (Group.Abelianization G) →ₗ[ℤ] (ℚ ⧸ Submodule.span ℤ {(1 : ℚ)})) ≃ₗ[ℤ]
+      CharacterModule (Additive (Group.Abelianization G)) :=
   (LinearEquiv.congrRight qModAddCircleEquiv).trans (addMonoidHomLequivInt ℤ).symm
 
 attribute [local instance] Fintype.ofFinite in
@@ -227,7 +228,7 @@ Stating each of these faithfully requires resolving the `Module ℤ`
 instance diamond on `CharacterModule X` (`AddCommGroup.toIntModule` vs
 `CharacterModule.instModule`, `Subsingleton`-equal but not defeq — the same
 diamond `hTwoZDualIsoAbelianization` bridges with `eqToIso`/`Subsingleton.elim`),
-and supplying `Finite (Additive (Abelianization _))` for reflexivity.  These are
+and supplying `Finite (Additive (Group.Abelianization _))` for reflexivity.  These are
 filed as `foundations-9-4-1-2/3/4`; the assembly into `cor_dual_eq_transfer`
 below is `foundations-9-4-1-5`.  The helper defs `corDualHOne` and `homToChar`
 above are the shared vocabulary those tasks build on.
@@ -330,11 +331,11 @@ Mathlib's `MonoidHom.transfer` (built over a left transversal) uses the
 right↔left coset bijection `quotientRightRelEquivQuotientLeftRel` (`q ↦ q⁻¹`). -/
 -- blueprint.tex foundations:transfer (Prop., main clause)
 theorem corCosetSum_eq_comp_ver {M : Type*} [CommGroup M] (H : Subgroup G)
-    [H.FiniteIndex] [Finite (G ⧸ H)] (φ : Abelianization H →* M) (x : G) :
+    [H.FiniteIndex] [Finite (G ⧸ H)] (φ : Group.Abelianization H →* M) (x : G) :
     (∏ c : Quotient (QuotientGroup.rightRel H),
-        φ (Abelianization.of ⟨corRep H c * x *
+        φ (Group.Abelianization.of ⟨corRep H c * x *
             (corRep H (Quotient.mk _ (corRep H c * x)))⁻¹, corRep_mul_mem H c x⟩))
-      = φ (Ver G H (Abelianization.of x)) := by
+      = φ (Ver G H (Group.Abelianization.of x)) := by
   classical
   -- Route P (p15-finite-refactor-1): pin every `Fintype (G ⧸ H)` search in the
   -- proof body to the ambient `Fintype.ofFinite (G ⧸ H)` (matching the instance
@@ -357,7 +358,7 @@ theorem corCosetSum_eq_comp_ver {M : Type*} [CommGroup M] (H : Subgroup G)
   set T : (H).LeftTransversal := ⟨Set.range (fun q => (corRep H (e.symm q))⁻¹),
     Subgroup.isComplement_range_left hf⟩ with hT
   have hTval : T.2 = Subgroup.isComplement_range_left hf := rfl
-  rw [Ver, Abelianization.lift_apply_of, MonoidHom.transfer_def Abelianization.of T]
+  rw [Ver, Group.Abelianization.lift_apply_of, MonoidHom.transfer_def Group.Abelianization.of T]
   unfold Subgroup.leftTransversals.diff
   simp only []
   rw [map_prod]
@@ -376,21 +377,21 @@ theorem corCosetSum_eq_comp_ver {M : Type*} [CommGroup M] (H : Subgroup G)
     rw [Subgroup.smul_apply_eq_smul_apply_inv_smul, hTval,
       Subgroup.IsComplement.leftQuotientEquiv_apply hf (x⁻¹ • e c), smul_eq_mul]
     exact congrArg (fun z => x * (corRep H z)⁻¹) hkey
-  refine congrArg φ (congrArg Abelianization.of (Subtype.ext ?_))
+  refine congrArg φ (congrArg Group.Abelianization.of (Subtype.ext ?_))
   simp only [hα, hβ]
   group
 
 omit [Finite G] in
-/-- Extensionality for additive homs out of `Additive (Abelianization G)`: two
+/-- Extensionality for additive homs out of `Additive (Group.Abelianization G)`: two
 such homs agree once they agree on the generators `Additive.ofMul (of x)`
-(`Abelianization.hom_ext` transported across the multiplicative type tag). -/
+(`Group.Abelianization.hom_ext` transported across the multiplicative type tag). -/
 theorem additive_abelianization_hom_ext {M : Type*} [AddCommGroup M]
-    (φ ψ : Additive (Abelianization G) →+ M)
-    (h : ∀ x : G, φ (Additive.ofMul (Abelianization.of x))
-          = ψ (Additive.ofMul (Abelianization.of x))) :
+    (φ ψ : Additive (Group.Abelianization G) →+ M)
+    (h : ∀ x : G, φ (Additive.ofMul (Group.Abelianization.of x))
+          = ψ (Additive.ofMul (Group.Abelianization.of x))) :
     φ = ψ := by
   have hm : φ.toMultiplicativeRight = ψ.toMultiplicativeRight := by
-    apply Abelianization.hom_ext
+    apply Group.Abelianization.hom_ext
     refine MonoidHom.ext fun x => ?_
     simp only [MonoidHom.comp_apply]
     rw [AddMonoidHom.toMultiplicativeRight_apply_apply,
@@ -400,18 +401,18 @@ theorem additive_abelianization_hom_ext {M : Type*} [AddCommGroup M]
 
 omit [Finite G] in
 /-- The inverse of `homAbelianizationAddEquiv` is precomposition with
-`Abelianization.of` (definitional). -/
+`Group.Abelianization.of` (definitional). -/
 private theorem homAbelianizationAddEquiv_symm_apply {M : Type} [AddCommGroup M]
-    (ψ : Additive (Abelianization G) →+ M) :
+    (ψ : Additive (Group.Abelianization G) →+ M) :
     (homAbelianizationAddEquiv G M).symm ψ
-      = ψ.comp (Abelianization.of (G := G)).toAdditive := rfl
+      = ψ.comp (Group.Abelianization.of (G := G)).toAdditive := rfl
 
 omit [Finite G] in
-/-- `homAbelianizationAddEquiv` cancels precomposition with `Abelianization.of`:
+/-- `homAbelianizationAddEquiv` cancels precomposition with `Group.Abelianization.of`:
 the lifted character restricted along `of` is the original character. -/
 private theorem homAbelianizationAddEquiv_comp_of {M : Type} [AddCommGroup M]
     (φ : Additive G →+ M) :
-    (homAbelianizationAddEquiv G M φ).comp (Abelianization.of (G := G)).toAdditive = φ := by
+    (homAbelianizationAddEquiv G M φ).comp (Group.Abelianization.of (G := G)).toAdditive = φ := by
   have h := (homAbelianizationAddEquiv G M).symm_apply_apply φ
   rwa [homAbelianizationAddEquiv_symm_apply] at h
 
@@ -419,7 +420,7 @@ omit [Finite G] in
 /-- Pointwise form of `homAbelianizationAddEquiv_comp_of` on a generator. -/
 theorem homAbelianizationAddEquiv_apply_of {M : Type} [AddCommGroup M]
     (φ : Additive G →+ M) (x : G) :
-    homAbelianizationAddEquiv G M φ (Additive.ofMul (Abelianization.of x))
+    homAbelianizationAddEquiv G M φ (Additive.ofMul (Group.Abelianization.of x))
       = φ (Additive.ofMul x) := by
   have h := DFunLike.congr_fun (homAbelianizationAddEquiv_comp_of G φ) (Additive.ofMul x)
   simpa using h
@@ -429,7 +430,7 @@ omit [Finite G] in
 to the abelianization character. -/
 theorem hOneQModZIsoHom_apply
     (w : groupCohomology (QZMod (G := G)) 1)
-    (a : Additive (Abelianization G)) :
+    (a : Additive (Group.Abelianization G)) :
     (hOneQModZIsoHom G).toLinearEquiv.toLinearMap w a
       = homAbelianizationAddEquiv G (ℚ ⧸ Submodule.span ℤ {(1 : ℚ)})
           ((groupCohomology.H1IsoOfIsTrivial (QZMod (G := G))).hom w) a := rfl
@@ -468,10 +469,10 @@ theorem cor_hOne_eq_precomp_ver (H : Subgroup G) [H.FiniteIndex] [Finite H]
     (additive_abelianization_hom_ext G _ _ fun x => ?_)
   change (hOneQModZIsoHom G).toLinearEquiv.toLinearMap
         ((cor (QZMod (G := G)) H 1).hom (H1π (Rep.res H.subtype (QZMod (G := G))) f))
-        (Additive.ofMul (Abelianization.of x))
+        (Additive.ofMul (Group.Abelianization.of x))
       = ((hOneQModZIsoHom H).toLinearEquiv.toLinearMap
             (H1π (Rep.res H.subtype (QZMod (G := G))) f)) (verLinear G H
-            (Additive.ofMul (Abelianization.of x)))
+            (Additive.ofMul (Group.Abelianization.of x)))
   -- LHS: unfold the presentation and apply the degree-1 bridge lemma.
   rw [hOneQModZIsoHom_apply, homAbelianizationAddEquiv_apply_of,
     cor_apply_H1IsoOfIsTrivial]
@@ -488,19 +489,19 @@ theorem cor_hOne_eq_precomp_ver (H : Subgroup G) [H.FiniteIndex] [Finite H]
   rw [toAdd_prod] at h1
   -- Fold `toAdd ∘ ψ = homAb χ ∘ ofMul` on the `Ver (of x)` value, then use `h1`.
   rw [show homAbelianizationAddEquiv H (ℚ ⧸ Submodule.span ℤ {(1 : ℚ)}) χ
-        (Additive.ofMul (Ver G H (Abelianization.of x)))
+        (Additive.ofMul (Ver G H (Group.Abelianization.of x)))
       = Multiplicative.toAdd
           ((homAbelianizationAddEquiv H (ℚ ⧸ Submodule.span ℤ {(1 : ℚ)}) χ).toMultiplicativeRight
-            (Ver G H (Abelianization.of x))) from rfl, ← h1]
+            (Ver G H (Group.Abelianization.of x))) from rfl, ← h1]
   -- Match the two coset sums term by term.
   refine Finset.sum_congr rfl fun c _ => ?_
   rw [show Multiplicative.toAdd
         ((homAbelianizationAddEquiv H (ℚ ⧸ Submodule.span ℤ {(1 : ℚ)}) χ).toMultiplicativeRight
-          (Abelianization.of
+          (Group.Abelianization.of
             ⟨corRep H c * x * (corRep H (Quotient.mk _ (corRep H c * x)))⁻¹,
               corRep_mul_mem H c x⟩))
       = homAbelianizationAddEquiv H (ℚ ⧸ Submodule.span ℤ {(1 : ℚ)}) χ
-          (Additive.ofMul (Abelianization.of
+          (Additive.ofMul (Group.Abelianization.of
             ⟨corRep H c * x * (corRep H (Quotient.mk _ (corRep H c * x)))⁻¹,
               corRep_mul_mem H c x⟩)) from rfl,
     homAbelianizationAddEquiv_apply_of, hχ]
@@ -510,21 +511,21 @@ theorem cor_hOne_eq_precomp_ver (H : Subgroup G) [H.FiniteIndex] [Finite H]
       corRep_mul_mem H c x⟩)).symm
 
 instance instFiniteAbelianization {K : Type*} [Group K] [Finite K] :
-    Finite (Abelianization K) := Quotient.finite _
+    Finite (Group.Abelianization K) := Quotient.finite _
 
 omit [Finite G] in
 /-- Pointwise description of `homToChar`: it transports a `ℤ`-linear map
 `φ : Gᵃᵇ →ₗ ℚ/ℤ` to the character `a ↦ qModAddCircleEquiv (φ a)`. -/
 private theorem homToChar_apply
-    (φ : Additive (Abelianization G) →ₗ[ℤ] (ℚ ⧸ Submodule.span ℤ {(1 : ℚ)}))
-    (a : Additive (Abelianization G)) :
+    (φ : Additive (Group.Abelianization G) →ₗ[ℤ] (ℚ ⧸ Submodule.span ℤ {(1 : ℚ)}))
+    (a : Additive (Group.Abelianization G)) :
     homToChar G φ a = qModAddCircleEquiv (φ a) := rfl
 
 omit [Finite G] in
 /-- Pointwise description of `homToChar`'s inverse. -/
 private theorem homToChar_symm_apply
-    (χ : CharacterModule (Additive (Abelianization G)))
-    (a : Additive (Abelianization G)) :
+    (χ : CharacterModule (Additive (Group.Abelianization G)))
+    (a : Additive (Group.Abelianization G)) :
     (homToChar G).symm χ a = qModAddCircleEquiv.symm (χ a) := rfl
 
 /-- Pontryagin reflexivity `A ≃ₗ A**` as a plain `ℤ`-linear map whose codomain
@@ -609,13 +610,13 @@ theorem dual_precomp_ver_eq_ver (H : Subgroup G) [H.FiniteIndex] [Finite H]
         CharacterModule.dual
             (LinearMap.lcomp ℤ (ℚ ⧸ Submodule.span ℤ {(1 : ℚ)}) (verLinear G H)) ∘ₗ
           CharacterModule.dual (homToChar G).toLinearMap
-      = reflAb (Additive (Abelianization H)) ∘ₗ
-          verLinear G H ∘ₗ reflAbInv (Additive (Abelianization G)) := by
+      = reflAb (Additive (Group.Abelianization H)) ∘ₗ
+          verLinear G H ∘ₗ reflAbInv (Additive (Group.Abelianization G)) := by
   rw [← CharacterModule.dual_comp, ← CharacterModule.dual_comp, homToChar_lcomp_ver]
   -- goal: `dual (dual Ver) = reflAb H ∘ₗ Ver ∘ₗ reflAbInv G` (reflexivity naturality)
   apply LinearMap.ext
   intro ξ
-  obtain ⟨b, rfl⟩ := (reflAb_bijective (Additive (Abelianization G))).surjective ξ
+  obtain ⟨b, rfl⟩ := (reflAb_bijective (Additive (Group.Abelianization G))).surjective ξ
   apply CharacterModule.ext
   intro χ
   dsimp only [LinearMap.comp_apply, CharacterModule.dual_apply, AddMonoidHom.comp_apply,
@@ -647,11 +648,12 @@ omit [Finite G] in
 /-- `(hTwoZDualIsoAbelianization G).symm` evaluated: Pontryagin reflexivity followed by
 the character dual of the presentation `H²(G, ℤ) ≃ (Gᵃᵇ →ₗ ℚ/ℤ) ≃ CharacterModule Gᵃᵇ`.
 Shared by `cor_dual_eq_transfer` and `res_dual_eq_pi`. -/
-theorem hTwoZDualIsoAbelianization_symm_apply_eq [Finite G] (x : Additive (Abelianization G)) :
+theorem hTwoZDualIsoAbelianization_symm_apply_eq [Finite G]
+    (x : Additive (Group.Abelianization G)) :
     (hTwoZDualIsoAbelianization G).toLinearEquiv.symm x
       = CharacterModule.dual
           ((hTwoZIsoHOneQModZ G ≪≫ hOneQModZIsoHom G).toLinearEquiv.trans (homToChar G)).toLinearMap
-          (characterModuleReflexive (Additive (Abelianization G)) x) := by
+          (characterModuleReflexive (Additive (Group.Abelianization G)) x) := by
   rw [CategoryTheory.Iso.toLinearEquiv_symm, CategoryTheory.Iso.toLinearEquiv_apply,
     hTwoZDualIsoAbelianization]
   simp only [CategoryTheory.Iso.trans_symm, CategoryTheory.Iso.trans_hom,
@@ -668,7 +670,7 @@ presentation followed by inverse Pontryagin reflexivity.  Shared by
 theorem hTwoZDualIsoAbelianization_apply_eq [Finite G]
     (y : CharacterModule (groupCohomology (Rep.trivial ℤ G ℤ) 2)) :
     (hTwoZDualIsoAbelianization G).toLinearEquiv y
-      = (characterModuleReflexive (Additive (Abelianization G))).symm
+      = (characterModuleReflexive (Additive (Group.Abelianization G))).symm
           (CharacterModule.dual
             ((hTwoZIsoHOneQModZ G ≪≫ hOneQModZIsoHom G).toLinearEquiv.trans
                 (homToChar G)).symm.toLinearMap y) := by
@@ -703,10 +705,10 @@ theorem cor_dual_eq_transfer (H : Subgroup G) [H.FiniteIndex] [Finite H]
   -- Assembly of helpers (a) `cor_dual_delta_descent`, (b) `cor_hOne_eq_precomp_ver`,
   -- (c) `dual_precomp_ver_eq_ver` against the factorization of
   -- `hTwoZDualIsoAbelianization`.
-  have : Finite (Abelianization G) := Quotient.finite _
-  have : Finite (Abelianization ↑H) := Quotient.finite _
-  have : Finite (Additive (Abelianization G)) := ‹Finite (Abelianization G)›
-  have : Finite (Additive (Abelianization ↑H)) := ‹Finite (Abelianization ↑H)›
+  have : Finite (Group.Abelianization G) := Quotient.finite _
+  have : Finite (Group.Abelianization ↑H) := Quotient.finite _
+  have : Finite (Additive (Group.Abelianization G)) := ‹Finite (Group.Abelianization G)›
+  have : Finite (Additive (Group.Abelianization ↑H)) := ‹Finite (Group.Abelianization ↑H)›
   -- Helper (b) rearranged: degree-1 corestriction on `ℚ/ℤ` is `O_G⁻¹ ∘ (·∘Ver) ∘ O_H`.
   have hb : (cor (QZMod (G := G)) H 1).hom
       = (hOneQModZIsoHom G).toLinearEquiv.symm.toLinearMap ∘ₗ
@@ -750,11 +752,11 @@ theorem cor_dual_eq_transfer (H : Subgroup G) [H.FiniteIndex] [Finite H]
     rw [LinearEquiv.apply_symm_apply, htriso, LinearEquiv.apply_symm_apply,
       LinearEquiv.apply_symm_apply]
   rw [CharacterModule.dual_apply, CharacterModule.dual_apply]; erw [CharacterModule.dual_apply]
-  erw [AddMonoidHom.comp_apply, AddMonoidHom.comp_apply, AddMonoidHom.comp_apply]
+  rw [AddMonoidHom.comp_apply, AddMonoidHom.comp_apply, AddMonoidHom.comp_apply]
   simp only [LinearMap.toAddMonoidHom_coe, LinearMap.comp_apply, LinearEquiv.coe_coe,
     LinearEquiv.trans_apply, LinearEquiv.symm_trans_apply, htriso, htriso_symm,
     characterModuleReflexive_apply, LinearEquiv.apply_symm_apply]
-  erw [characterModuleReflexive_apply, homToChar_apply, LinearMap.lcomp_apply,
+  rw [characterModuleReflexive_apply, homToChar_apply, LinearMap.lcomp_apply,
     homToChar_symm_apply, LinearEquiv.apply_symm_apply]
 
 /-! ## Restriction side (`finrec-4-5-2-1`)
@@ -762,29 +764,29 @@ theorem cor_dual_eq_transfer (H : Subgroup G) [H.FiniteIndex] [Finite H]
 The mirror of `cor_dual_eq_transfer` for restriction: the Pontryagin dual of
 degree-2 restriction `res : H²(G, ℤ) → H²(H, ℤ)`, transported through
 `hTwoZDualIsoAbelianization`, is the inclusion-induced map `π : Hᵃᵇ → Gᵃᵇ`
-(`Abelianization.map H.subtype`).  This is the restriction analog needed by
+(`Group.Abelianization.map H.subtype`).  This is the restriction analog needed by
 `CFT/FiniteReciprocity/` (`verticalPi`).
 
 The route mirrors the corestriction computation above, with three changes:
 (a) δ-descent uses `res_comm_δ` in place of `cor_δ`; (b) on `H¹(·, ℚ/ℤ)`
 restriction of characters is plain precomposition with the inclusion `H ↪ G`
 (no coset-sum bookkeeping); (c) dualizing precomposition-with-`π` gives
-`Abelianization.map H.subtype`. -/
+`Group.Abelianization.map H.subtype`. -/
 
 /-- **`π : Hᵃᵇ → Gᵃᵇ` induced by the inclusion `H ↪ G`** as a `ℤ`-linear map on
-the `Additive`-abelianizations, i.e. `Abelianization.map H.subtype`.  This is
+the `Additive`-abelianizations, i.e. `Group.Abelianization.map H.subtype`.  This is
 exactly `verticalPi H` of `CFT/FiniteReciprocity/Naturality.lean`; it is the
 restriction-side analog of `verLinear` (the transfer). -/
 -- blueprint.tex foundations:H-2-ab, prop:finrec-naturality (π induced by H ↪ G)
 noncomputable def piLinear (H : Subgroup G) :
-    Additive (Abelianization ↥H) →ₗ[ℤ] Additive (Abelianization G) :=
-  (MonoidHom.toAdditive (Abelianization.map H.subtype)).toIntLinearMap
+    Additive (Group.Abelianization ↥H) →ₗ[ℤ] Additive (Group.Abelianization G) :=
+  (MonoidHom.toAdditive (Group.Abelianization.map H.subtype)).toIntLinearMap
 
 omit [Finite G] in
-/-- `piLinear` on a generator: `Abelianization.map H.subtype` read through the
+/-- `piLinear` on a generator: `Group.Abelianization.map H.subtype` read through the
 `Additive` tag. -/
-theorem piLinear_ofMul (H : Subgroup G) (a : Abelianization ↥H) :
-    piLinear G H (Additive.ofMul a) = Additive.ofMul (Abelianization.map H.subtype a) := rfl
+theorem piLinear_ofMul (H : Subgroup G) (a : Group.Abelianization ↥H) :
+    piLinear G H (Additive.ofMul a) = Additive.ofMul (Group.Abelianization.map H.subtype a) := rfl
 
 /-- The **Pontryagin dual of restriction** in degree `2`,
 `res^∨ : (H²(H, ℤ))^∨ → (H²(G, ℤ))^∨`, where `res : H²(G, ℤ) → H²(H, ℤ)` is
@@ -900,15 +902,15 @@ theorem res_hOne_eq_precomp_incl (H : Subgroup G) [Finite H] [Finite (G ⧸ H)] 
     (additive_abelianization_hom_ext H _ _ fun s => ?_)
   change (hOneQModZIsoHom H).toLinearEquiv.toLinearMap
         ((res (QZMod (G := G)) H 1).hom (H1π (QZMod (G := G)) f))
-        (Additive.ofMul (Abelianization.of s))
+        (Additive.ofMul (Group.Abelianization.of s))
       = (LinearMap.lcomp ℤ (ℚ ⧸ Submodule.span ℤ {(1 : ℚ)}) (piLinear G H)
             ((hOneQModZIsoHom G).toLinearEquiv.toLinearMap (H1π (QZMod (G := G)) f)))
-            (Additive.ofMul (Abelianization.of s))
+            (Additive.ofMul (Group.Abelianization.of s))
   -- LHS: unfold the H-side presentation and apply the degree-1 bridge lemma.
   rw [hOneQModZIsoHom_apply, homAbelianizationAddEquiv_apply_of,
     res_apply_H1IsoOfIsTrivial]
   -- RHS: `piLinear (of s) = of (H.subtype s)`, then unfold the G-side presentation.
-  rw [LinearMap.lcomp_apply, piLinear_ofMul, Abelianization.map_of, hOneQModZIsoHom_apply,
+  rw [LinearMap.lcomp_apply, piLinear_ofMul, Group.Abelianization.map_of, hOneQModZIsoHom_apply,
     homAbelianizationAddEquiv_apply_of, H1IsoOfIsTrivial_H1π_apply_apply]
   rfl
 
@@ -940,12 +942,12 @@ theorem dual_precomp_incl_eq_pi (H : Subgroup G) [Finite H] [Finite (G ⧸ H)] :
         CharacterModule.dual
             (LinearMap.lcomp ℤ (ℚ ⧸ Submodule.span ℤ {(1 : ℚ)}) (piLinear G H)) ∘ₗ
           CharacterModule.dual (homToChar H).toLinearMap
-      = reflAb (Additive (Abelianization G)) ∘ₗ
-          piLinear G H ∘ₗ reflAbInv (Additive (Abelianization ↥H)) := by
+      = reflAb (Additive (Group.Abelianization G)) ∘ₗ
+          piLinear G H ∘ₗ reflAbInv (Additive (Group.Abelianization ↥H)) := by
   rw [← CharacterModule.dual_comp, ← CharacterModule.dual_comp, homToChar_lcomp_pi]
   apply LinearMap.ext
   intro ξ
-  obtain ⟨b, rfl⟩ := (reflAb_bijective (Additive (Abelianization ↥H))).surjective ξ
+  obtain ⟨b, rfl⟩ := (reflAb_bijective (Additive (Group.Abelianization ↥H))).surjective ξ
   apply CharacterModule.ext
   intro χ
   dsimp only [LinearMap.comp_apply, CharacterModule.dual_apply, AddMonoidHom.comp_apply,
@@ -981,10 +983,10 @@ theorem res_dual_eq_pi (H : Subgroup G) [H.FiniteIndex] [Finite H]
   -- `hTwoZDualIsoAbelianization`, exactly mirroring `cor_dual_eq_transfer` with
   -- the source/target transports swapped (H→source via `.symm`, G→target) and
   -- `Ver`→`π`.
-  have : Finite (Abelianization G) := Quotient.finite _
-  have : Finite (Abelianization ↑H) := Quotient.finite _
-  have : Finite (Additive (Abelianization G)) := ‹Finite (Abelianization G)›
-  have : Finite (Additive (Abelianization ↑H)) := ‹Finite (Abelianization ↑H)›
+  have : Finite (Group.Abelianization G) := Quotient.finite _
+  have : Finite (Group.Abelianization ↑H) := Quotient.finite _
+  have : Finite (Additive (Group.Abelianization G)) := ‹Finite (Group.Abelianization G)›
+  have : Finite (Additive (Group.Abelianization ↑H)) := ‹Finite (Group.Abelianization ↑H)›
   -- Helper (b) rearranged: degree-1 restriction on `ℚ/ℤ` is `O_H⁻¹ ∘ (·∘π) ∘ O_G`.
   have hb : (res (QZMod (G := G)) H 1).hom
       = (hOneQModZIsoHom H).toLinearEquiv.symm.toLinearMap ∘ₗ
@@ -1053,11 +1055,11 @@ theorem res_dual_eq_pi (H : Subgroup G) [H.FiniteIndex] [Finite H]
     apply (A ≪≫ B).toLinearEquiv.injective
     rw [LinearEquiv.apply_symm_apply, htriso, LinearEquiv.apply_symm_apply,
       LinearEquiv.apply_symm_apply]
-  erw [CharacterModule.dual_apply, CharacterModule.dual_apply, CharacterModule.dual_apply]
-  erw [AddMonoidHom.comp_apply, AddMonoidHom.comp_apply, AddMonoidHom.comp_apply]
+  rw [CharacterModule.dual_apply, CharacterModule.dual_apply]; erw [CharacterModule.dual_apply]
+  rw [AddMonoidHom.comp_apply, AddMonoidHom.comp_apply, AddMonoidHom.comp_apply]
   simp only [LinearMap.toAddMonoidHom_coe, LinearEquiv.coe_coe,
     LinearEquiv.symm_trans_apply, htriso_symm, characterModuleReflexive_apply]
-  erw [characterModuleReflexive_apply, LinearEquiv.trans_apply, homToChar_apply]
+  rw [characterModuleReflexive_apply, LinearEquiv.trans_apply, homToChar_apply]
   -- Restate the tainted (defeq) composite with a fresh, `groupCohomology`-typed
   -- copy so the `∘ₗ`/`apply_symm_apply` simp lemmas can fire.
   change qModAddCircleEquiv
@@ -1085,8 +1087,8 @@ variable (H : Subgroup G) [H.Normal] [Finite (G ⧸ H)]
 (conjugation by an element of `H` is inner, hence trivial on the abelianization),
 so it descends to an action of `G/H` used to form the norm. -/
 -- blueprint.tex foundations:transfer (normal case), foundations:cor-res
-noncomputable def abConj (σ : G) : Abelianization H →* Abelianization H :=
-  Abelianization.map (MulAut.conjNormal σ : H ≃* H).toMonoidHom
+noncomputable def abConj (σ : G) : Group.Abelianization H →* Group.Abelianization H :=
+  Group.Abelianization.map (MulAut.conjNormal σ : H ≃* H).toMonoidHom
 
 attribute [local instance] Fintype.ofFinite in
 /-- **The norm `N_{G/H}` on `Hᵃᵇ`** (blueprint `foundations:transfer`, normal
@@ -1095,27 +1097,27 @@ case): the finite product over `G/H` of the conjugation automorphisms `σ_*`
 abelianization-level shadow of `quotNorm` (`foundations:cor-res`,
 `foundations-9-3`); it is dual to `res ∘ cor = N_{G/H}`. -/
 -- blueprint.tex foundations:transfer (normal case), foundations:cor-res (Cor. 1.21)
-noncomputable def abNorm : Abelianization H →* Abelianization H :=
+noncomputable def abNorm : Group.Abelianization H →* Group.Abelianization H :=
   ∏ q : G ⧸ H, abConj G H q.out
 
 omit [Finite G] [H.Normal] [Finite (G ⧸ H)] in
 /-- Conjugation is trivial on the abelianization: `of (a * b * a⁻¹) = of b`. -/
 private theorem of_conj_eq (a b : H) :
-    Abelianization.of (a * b * a⁻¹) = Abelianization.of b := by
-  rw [map_mul, map_mul, map_inv, mul_comm (Abelianization.of a), mul_assoc,
+    Group.Abelianization.of (a * b * a⁻¹) = Group.Abelianization.of b := by
+  rw [map_mul, map_mul, map_inv, mul_comm (Group.Abelianization.of a), mul_assoc,
     mul_inv_cancel, mul_one]
 
 omit [Finite G] [Finite (G ⧸ H)] in
 /-- `abConj σ` on a generator: `abConj σ (of x) = of (σ x σ⁻¹)`. -/
 private theorem abConj_of (σ : G) (x : H) :
-    abConj G H σ (Abelianization.of x) = Abelianization.of (MulAut.conjNormal σ x) :=
+    abConj G H σ (Group.Abelianization.of x) = Group.Abelianization.of (MulAut.conjNormal σ x) :=
   rfl
 
 omit [Finite G] [Finite (G ⧸ H)] in
 /-- `abConj σ` on generators depends only on the coset `σ H` (conjugation by an
 element of `H` is inner, hence trivial on `Hᵃᵇ`). -/
 private theorem abConj_of_coset {σ σ' : G} (hσ : (σ : G ⧸ H) = σ') (x : H) :
-    abConj G H σ (Abelianization.of x) = abConj G H σ' (Abelianization.of x) := by
+    abConj G H σ (Group.Abelianization.of x) = abConj G H σ' (Group.Abelianization.of x) := by
   have hmem : σ⁻¹ * σ' ∈ H := QuotientGroup.eq.mp hσ
   have hσ' : σ' = σ * ((⟨σ⁻¹ * σ', hmem⟩ : H) : G) := by
     group
@@ -1137,7 +1139,7 @@ private theorem smul_quotient_of_mem (h₀ : H) (q : G ⧸ H) : (↑h₀ : G) �
 omit [Finite G] in
 attribute [local instance] Fintype.ofFinite in
 /-- **`foundations:transfer` (normal case).**  For `H ◁ G` the composite
-`Hᵃᵇ → Gᵃᵇ → Hᵃᵇ` — inclusion `Abelianization.map H.subtype` followed by the
+`Hᵃᵇ → Gᵃᵇ → Hᵃᵇ` — inclusion `Group.Abelianization.map H.subtype` followed by the
 transfer `Ver` — is the norm `N_{G/H}` (`abNorm`).  This is dual to
 `res ∘ cor = N_{G/H}` (`res_comp_cor`, `foundations:cor-res`).
 
@@ -1149,14 +1151,13 @@ by `q ↦ q⁻¹` (coset inversion) and using that `abConj` depends only on the 
 identifies the product with `∏_q abConj q.out (of h) = abNorm (of h)`. -/
 -- blueprint.tex foundations:transfer (normal case)
 theorem transfer_comp_inclusion_eq_norm [H.FiniteIndex] :
-    (Ver G H).comp (Abelianization.map H.subtype) = abNorm G H := by
-  apply Abelianization.hom_ext
+    (Ver G H).comp (Group.Abelianization.map H.subtype) = abNorm G H := by
+  apply Group.Abelianization.hom_ext
   ext h
-  change Ver G H (Abelianization.map H.subtype (Abelianization.of h))
-      = abNorm G H (Abelianization.of h)
+  simp only [MonoidHom.comp_apply]
   set T : (H : Subgroup G).LeftTransversal := default with hT
-  rw [Abelianization.map_of, Subgroup.subtype_apply, Ver, Abelianization.lift_apply_of,
-      MonoidHom.transfer_def Abelianization.of T,
+  rw [Group.Abelianization.map_of, Subgroup.subtype_apply, Ver, Group.Abelianization.lift_apply_of,
+      MonoidHom.transfer_def Group.Abelianization.of T,
       abNorm, MonoidHom.finsetProd_apply]
   unfold Subgroup.leftTransversals.diff
   simp only []
@@ -1168,7 +1169,7 @@ theorem transfer_comp_inclusion_eq_norm [H.FiniteIndex] :
     rw [Subgroup.smul_apply_eq_smul_apply_inv_smul, ← Subgroup.coe_inv,
         smul_quotient_of_mem, smul_eq_mul]
   -- Rewrite each transfer factor as `abConj c_q⁻¹ (of h)`.
-  trans (∏ q : G ⧸ H, abConj G H ((T.2.leftQuotientEquiv q : G)⁻¹) (Abelianization.of h))
+  trans (∏ q : G ⧸ H, abConj G H ((T.2.leftQuotientEquiv q : G)⁻¹) (Group.Abelianization.of h))
   · refine Finset.prod_congr (by ext a; simp) fun q _ => ?_
     rw [abConj_of]
     congr 1
@@ -1177,7 +1178,7 @@ theorem transfer_comp_inclusion_eq_norm [H.FiniteIndex] :
     group
   -- Reindex by coset inversion and match with the norm.
   rw [← Equiv.prod_comp (Equiv.inv (G ⧸ H))
-        (fun q => abConj G H q.out (Abelianization.of h))]
+        (fun q => abConj G H q.out (Group.Abelianization.of h))]
   refine Finset.prod_congr rfl fun q _ => ?_
   simp only [Equiv.inv_apply]
   refine abConj_of_coset G H ?_ h

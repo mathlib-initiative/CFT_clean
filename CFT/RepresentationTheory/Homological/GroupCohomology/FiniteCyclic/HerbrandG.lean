@@ -9,7 +9,6 @@ public import CFT.RepresentationTheory.Homological.GroupCohomology.FiniteCyclic.
 
 public import CFT.RepresentationTheory.Homological.GroupCohomology.FiniteCyclic.Periodicity
 
-
 /-!
 # Cyclic: the Herbrand quotient `h(G, A)` and its multiplicativity
 
@@ -48,12 +47,7 @@ namespace groupCohomology
 
 open TateCohomology
 
-/-- `Fintype` from `Finite`, module-local: Mathlib's Tate API and the finite sums `∑ g : G` bind
-`[Fintype G]` while this module works with `[Finite G]` (replaces a file-level
-`attribute [local instance]`). -/
-noncomputable local instance instFintypeOfFiniteCyclicHerbrandG (α : Type*) [Finite α] :
-    Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 variable {G : Type} [CommGroup G] [Finite G]
 
@@ -203,8 +197,9 @@ theorem natCard_tateCohomology_zero_eq (A : Rep ℤ G) (σ : G)
   -- The local cokernel identification `coker (tateH0Norm A) ≅ coker N_G`.
   have cokTate : CategoryTheory.Limits.cokernel (TateCohomology.tateH0Norm A) ≅
       CategoryTheory.Limits.cokernel (TateCohomology.normCoinvariantsToInvariants A) :=
-    CategoryTheory.Limits.cokernelEpiComp (groupHomology.H0Iso A).hom
-        (TateCohomology.normCoinvariantsToInvariants A ≫ (groupCohomology.H0Iso A).inv) ≪≫
+    CategoryTheory.Limits.cokernelEpiComp
+        (TateCohomology.normCoinvariantsToInvariants A ≫ (groupCohomology.H0Iso A).inv)
+        (groupHomology.H0Iso A).hom ≪≫
       CategoryTheory.Limits.cokernel.mapIso _
         (TateCohomology.normCoinvariantsToInvariants A) (Iso.refl _)
         (groupCohomology.H0Iso A)

@@ -9,7 +9,6 @@ public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerF2Co
 
 public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NakayamaTateNonposResidualNTRecon
 
-
 /-!
 # A-argument (coefficient-module) transport of the finite Nakayama–Tate duality
 
@@ -55,15 +54,7 @@ open TateCohomology TateCohomology ClassFieldTheory ContinuousCohomology
 
 namespace ClassFieldTheory
 
-
--- Finite refactor (FACT-1): route every `Fintype` requirement through the single
--- canonical `Fintype.ofFinite` term so raw Tate references stay defeq to the
--- migrated upstream (`TateCohomology.Tate` etc.) `[Finite G]` objects.
-/-- Mathlib's `tateCohomology` needs `Fintype`; the binders here are `[Finite _]`. Replaces
-port-source's file-level `attribute [local instance] Fintype.ofFinite` (rule 1). -/
-noncomputable local instance instFintypeOfFiniteResidualNTAsideTransport
-    (α : Type*) [Finite α] : Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 /-! ## Deliverable 1: the residual `Zrep` collapse over `Q = (G/U)/N` -/
 

@@ -57,13 +57,7 @@ namespace ContinuousCohomology
 
 universe u
 
--- `Fintype` out of `[Finite]`: `port-source` carried a file-level
--- `attribute [local instance] Fintype.ofFinite`, which the port standard (rule 1) forbids.
--- A named `local instance` supplies the same `Fintype.ofFinite` datum (idiom of
--- `CFT/Cup/TateExplicit.lean`).
-noncomputable local instance instFintypeOfFiniteDTNB (α : Type*) [Finite α] :
-    Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 variable {k G : Type u} [CommRing k] [Group G] [Finite G] (A : Rep k G)
 
@@ -145,9 +139,10 @@ in the two presentations (the coinvariants-tensor duality chain of `reduce`
 versus the `diagonalHomEquiv` of `truncHomTermLEquiv`). -/
 -- blueprint.tex profinite-cohom:deflation-chain
 -- (value-function identity: reduce = truncHomTermLEquiv on homNorm z)
-theorem reduce_xOfZ (m : ℕ) [DecidableEq G] (z : (negTerm k G (m + 1 + 2)).V →ₗ[k] A.V) :
+theorem reduce_xOfZ (m : ℕ) (z : (negTerm k G (m + 1 + 2)).V →ₗ[k] A.V) :
     TateCohomology.reduce A (m + 2) (xOfZ A (m + 2) z)
       = truncHomTermLEquiv A (m + 1) (homNorm (negTerm k G (m + 1 + 2)) A z) := by
+  classical
   set f : negTerm k G (m + 1 + 2) ⟶ A := homNorm (negTerm k G (m + 1 + 2)) A z with hf
   rw [reduce_apply_single_sum, truncHomTermLEquiv_apply]
   refine Finsupp.ext fun y => ?_
@@ -227,7 +222,6 @@ private lemma homologyπ_truncHomHomologyToHomology (m : ℕ) :
   -- `erw`: same as above for `π_homologyIsoSc'_inv` (`rw` finds no occurrence).
   erw [HomologicalComplex.π_homologyIsoSc'_inv]
   simp only [Category.assoc]
-  rfl
 
 /-- **Homology-class transport** (`profinite-cup-1-1-1-4-1`), `n = m + 2`.
 The homology-duality iso `truncHomHomologyToHomology A m`
@@ -288,11 +282,10 @@ theorem homNormTruncClass_groupHomology (m : ℕ) [DecidableEq G]
       -- `cyclesIsoSc'_inv_iCycles` leaves `(M.sc' _ _ _).iCycles` composed into the target
       -- `M.X (m+2)` rather than `(M.sc' _ _ _).X₂`, a mismatch only unfolding Mathlib's
       -- `HomologicalComplex.sc'` (`shortComplexFunctor'`) resolves.
-      slice_lhs 3 4 => erw [ShortComplex.cyclesMap_i]
-      slice_lhs 2 3 => erw [HomologicalComplex.cyclesIsoSc'_hom_iCycles]
+      slice_lhs 3 4 => rw [ShortComplex.cyclesMap_i]
+      slice_lhs 2 3 => rw [HomologicalComplex.cyclesIsoSc'_hom_iCycles]
       slice_lhs 1 2 => rw [HomologicalComplex.cyclesMap_i]
-      -- Mathlib v4.35.0 made `HomologicalComplex.sc'` (`shortComplexFunctor'`) reducible, so
-      -- `ShortComplex.cyclesMap_i` now leaves the short-complex iso's middle component
+      -- `ShortComplex.cyclesMap_i` leaves the short-complex iso's middle component
       -- `(shiftedSc'Iso A m).hom.τ₂` trailing.  It is `eqToHom` between the definitionally-equal
       -- objects `(shiftedInhomogeneousChains A).X (m+1)` and `(inhomogeneousChains A).X (m+2)`
       -- (`shiftedInhomogeneousChains_X`), hence the identity; absorb it.
@@ -327,7 +320,7 @@ theorem homNormTruncClass_groupHomology (m : ℕ) [DecidableEq G]
   -- `ModuleCat.hom_comp` needs Mathlib's plain `def groupHomology` unfolded. Restating
   -- `hEq1` with `groupHomology.π` only moves that unfolding into its `exact` (fails
   -- `with_implicit`).
-  erw [ModuleCat.hom_comp, LinearMap.comp_apply, hEq2]
+  erw [ModuleCat.hom_comp]; rw [LinearMap.comp_apply, hEq2]
 
 /-- **The bridge lemma** (`profinite-cup-1-1-1-4-1`), `n = m + 2 ≥ 2`.  The
 `tateNegClass` of the norm-representative value function `x_z` equals the class
@@ -383,11 +376,12 @@ two independently-defined duality reductions (diagonal-free duality vs.
 dual-standard-complex self-duality coinvariants) on the same representative. -/
 -- blueprint.tex profinite-cohom:deflation-chain (n=1 boundary: truncHom duality reduction
 -- = Foundations reduce on the norm representative)
-theorem homNormOneChain_eq_reduce [DecidableEq G] (z : (negTerm k G 2).V →ₗ[k] A.V) :
+theorem homNormOneChain_eq_reduce (z : (negTerm k G 2).V →ₗ[k] A.V) :
     truncHomTermLEquiv A 0 (homNorm (negTerm k G 2) A z)
       = TateCohomology.reduce A 1 (xOfZ A 1 z) := by
   -- Mirror of `reduce_xOfZ` at the concrete boundary degree `n = 1`
   -- (`reduce A 1`, `truncHomTermLEquiv A 0`, `xOfZ A 1`).
+  classical
   symm
   set f : negTerm k G 2 ⟶ A := homNorm (negTerm k G 2) A z with hf
   rw [reduce_apply_single_sum, truncHomTermLEquiv_apply]

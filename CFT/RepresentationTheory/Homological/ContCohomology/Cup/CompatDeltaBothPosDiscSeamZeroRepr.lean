@@ -72,16 +72,7 @@ private lemma forget₂Ab_apply' {M N : ModuleCat ℤ} (f : M ⟶ N) (x : M) :
 
 section DegNormalForm
 
--- Route P (p15-finite-refactor-7): hypothesis binder [Fintype _] -> [Finite _];
--- enumerations required by definition bodies / Mathlib APIs are supplied
--- locally via Fintype.ofFinite (proof-irrelevance defeq, Route-P idiom).
--- `Fintype` out of `[Finite]`: `port-source` carried a section-level
--- `attribute [local instance] Fintype.ofFinite`, which the port standard (rule 1) forbids.
--- A named `local instance` supplies the same `Fintype.ofFinite` datum (idiom of
--- `CFT/ProfiniteCup/DeflationFiberSum.lean`).
-noncomputable local instance instFintypeOfFiniteCDBPSZR (α : Type*) [Finite α] :
-    Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 variable {H : Type} [Group H] [Finite H] [DecidableEq H]
 
@@ -114,7 +105,7 @@ theorem deflLayerClass_eq_tateδ_of_deg {SA : ShortComplex (Rep ℤ H)} (hSA : S
 
 omit [DecidableEq H] in
 -- `linearYonedaObj` carrier seam: the cochains are morphisms `X_n ⟶ A` fed to `cyclesMk` and
--- `homCochainComplexMap` on `(homCochainComplex A).X n` (BUMP.md A.1 translation 5).
+-- `homCochainComplexMap` on `(homCochainComplex A).X n`.
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **Degree-`0` snake data computes `tateδ`.**  For a short exact sequence `SA` of
 `H`-modules, a degree-`0` cocycle `b'' : X_0 ⟶ SA.X₃`, a lift `b_lift` of `b''` along `SA.g`

@@ -625,7 +625,7 @@ noncomputable def conjWholeCoeff (A : Rep k G) (σ : G) :
   Rep.ofHom <| LinearMap.intertwiningMap_of_isIntertwiningMap _ _ (A.ρ σ) <| by
     intro g v
     change A.ρ σ (A.ρ ((MulAut.conj σ⁻¹ : G →* G) g) v) = A.ρ g (A.ρ σ v)
-    rw [← Module.End.mul_apply, ← Module.End.mul_apply, ← map_mul, ← map_mul]
+    rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul]
     congr 2
     change σ * (σ⁻¹ * g * σ⁻¹⁻¹) = g * σ
     group
@@ -1539,7 +1539,7 @@ theorem conj_cor (A : Rep k G) (H : Subgroup G) (σ : G) [Fintype (G ⧸ H)]
         show (conjCoeff A H σ).hom (y (corArgs H m (ψ q) τ))
             = A.ρ σ (y (corArgs H m (ψ q) τ)) from by
           simp only [conjCoeff, LinearMap.intertwiningMap_of_isIntertwiningMap]; rfl,
-        ← Module.End.mul_apply, ← map_mul,
+        ← mul_apply_eq_comp, ← map_mul,
         show (rep q)⁻¹ * σ = (corRep H (ψ q))⁻¹ from by
           change (σ * corRep H (ψ q))⁻¹ * σ = (corRep H (ψ q))⁻¹; group]
     rw [Finset.sum_congr rfl fun q _ => step q]

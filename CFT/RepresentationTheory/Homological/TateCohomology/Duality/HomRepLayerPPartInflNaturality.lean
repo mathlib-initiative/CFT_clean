@@ -75,7 +75,6 @@ section OrdinaryNaturality
 
 variable {G : Type} [Group G] {M N : Rep ℤ G} (φ : M ⟶ N)
 
--- BUMP: A.1 (`respectTransparency.types`), per-declaration knob.
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **Coefficient-naturality of the finite-layer inflation** (ordinary group
 cohomology).  For a `G`-morphism `φ : M ⟶ N` and open normal `V ≤ U`, the

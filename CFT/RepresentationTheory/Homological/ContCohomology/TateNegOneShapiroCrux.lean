@@ -46,6 +46,10 @@ variable {k G : Type u} [CommRing k] [Group G] [Fintype G] [DecidableEq G]
 -- occurrences of `dualStandardComplex_xIso k ↥H 0` (one from the caller, one inside
 -- `gNegOne`) *syntactically identical*, so `Iso.inv_hom_id`-style cancellation fires
 -- without forcing `isDefEq`/`whnf` to unfold `transferOfMulAction`.
+-- NB: kept as a named `Fintype ↥H` wrapper rather than the blanket
+-- `attribute [local instance] Fintype.ofFinite` (idx-68 form): the blanket form re-routes the
+-- section's `[Fintype G]` → `Finite G` → `Finite ↥H` through a proof position, which regresses the
+-- `unusedSectionVars` linter on `homologyIsoOp_negOne_hom_eq_standardToRestrictedLift` below.
 noncomputable local instance instFintypeSubgroupCrux : Fintype ↥H := Fintype.ofFinite _
 
 /-- The transported comparison map at degree `(-1)`, the composite through the two

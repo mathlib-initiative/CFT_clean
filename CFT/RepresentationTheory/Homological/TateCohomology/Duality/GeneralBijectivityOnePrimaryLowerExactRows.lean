@@ -256,11 +256,7 @@ theorem compLeftQModZd_exact_mixed {X Y Z : Type}
     change χalg (φ₂ y) = ψ y
     exact DFunLike.congr_fun hχ y
 
--- `rw [← Category.assoc]` must match across the `tateProfiniteπ` codomain
--- `(tateCohomologyFunctor 0).obj (quotientToInvariants …)` vs the layer short complex's
--- `(S.map (quotientToInvariantsFunctor _)).X₃` (Mathlib's `ShortComplex.map`); BUMP.md A.1/5.
 omit [TotallyDisconnectedSpace G] in
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Fixed-layer composite-zero at the seam node** (`profinite-cohom:tate-les`, `i = 0`):
 the degree-`0` functoriality map `g_*` followed by the layer projection `π_{U₀}` and the
 finite Tate connecting map of the fixed-point sequence at `U₀` vanishes.  Naturality

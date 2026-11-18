@@ -102,16 +102,7 @@ theorem negAlpha_eq_tateNegOneClass_negOne (T : ShortComplex (Rep ℤ G))
 
 section NegFactorAssembly
 
--- Route P (p15-finite-refactor-7): hypothesis binder [Fintype _] -> [Finite _];
--- enumerations required by definition bodies / Mathlib APIs are supplied
--- locally via Fintype.ofFinite (proof-irrelevance defeq, Route-P idiom).
--- `Fintype` out of `[Finite]`: `port-source` carried a section-level
--- `attribute [local instance] Fintype.ofFinite`, which the port standard (rule 1) forbids.
--- A named `local instance` supplies the same `Fintype.ofFinite` datum (idiom of
--- `CFT/ProfiniteCup/DeflationFiberSum.lean`).
-noncomputable local instance instFintypeOfFiniteCDBPS2NFNO (α : Type*) [Finite α] :
-    Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 variable {H : Type} [Group H] [Finite H] [DecidableEq H]
 
@@ -133,7 +124,7 @@ private lemma homCochainComplex_d_hom₄ (A : Rep ℤ H) (i j : ℤ)
 end NegFactorAssembly
 
 open scoped Classical in
-set_option backward.isDefEq.respectTransparency.types false in
+attribute [local implicit_reducible] CategoryTheory.linearYoneda ChainComplex.linearYonedaObj in
 /-- **Finite-layer descent of the negative connecting factor (stage 2c crux,
 `N = 0` / norm-kernel).**  The layer-`W` class of the degree-`0` connecting cochain
 `b_conn` (`deflLayerClass … 0 b_conn hcb = homologyπ b_conn`) equals the

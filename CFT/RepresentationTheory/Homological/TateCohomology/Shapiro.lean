@@ -78,13 +78,8 @@ the `res`/`cor` correspondences are an added construction over it.
 
 @[expose] public section
 
--- `Fintype` out of `[Finite]`: the source carried a file-level
--- `attribute [local instance] Fintype.ofFinite`, which the port standard (rule 1) forbids.
--- A named `local instance` is `instanceReducible`, so it unfolds at `.implicit` transparency and
--- the statements below stay defeq-interchangeable with the `Fintype.ofFinite _` spelling used by
--- the neighbouring modules (the idiom of `CFT/ProfiniteCohomology/TateShapiroNegDeltaRHS.lean`).
-noncomputable local instance instFintypeOfFiniteLocal_RepresentationTheory_Homological_TateCohomology_Shapiro (α : Type*) [Finite α] : Fintype α :=
-  Fintype.ofFinite α
+-- `Fintype` out of `[Finite]`.
+attribute [local instance] Fintype.ofFinite
 
 open CategoryTheory Rep
 
@@ -247,7 +242,7 @@ section δSquares
 -- (`resLinYonedaFunctor` and `shResLinYonedaFunctor` are now globally `implicit_reducible`
 -- at their definitions in `CFT/Foundations/ShapiroGlue.lean`, so only the three Mathlib
 -- definitions are opened here.)
-attribute [local implicit_reducible] groupCohomology groupCohomology.cochainsFunctor
+attribute [local implicit_reducible] groupCohomology.cochainsFunctor
   Rep.barResolution
 
 /-- **δ-compatibility of `groupCohomologyIso` for the restricted bar resolution.**
@@ -650,7 +645,7 @@ noncomputable def shCounit :
         rw [mul_inv_rev]
         have harg : ((t : G)⁻¹ * g⁻¹ * σ) = (H.subtype t⁻¹ : G) * (g⁻¹ * σ) := by
           simp [mul_assoc]
-        rw [harg, hx, Rep.coe_res_obj_ρ', ← Module.End.mul_apply, ← map_mul]
+        rw [harg, hx, Rep.coe_res_obj_ρ', ← mul_apply_eq_comp, ← map_mul]
         congr 2
         simp [mul_assoc]
       -- Rewrite both sides as coset sums of `F` and apply the invariance lemma.
@@ -665,7 +660,7 @@ noncomputable def shCounit :
           = ∑ q : G ⧸ H, F (σ * (q.out : G)) := by
         refine Finset.sum_congr rfl (fun q _ => ?_)
         simp only [hFdef]
-        rw [← Module.End.mul_apply, ← map_mul]
+        rw [← mul_apply_eq_comp, ← map_mul]
         congr 2
         simp [mul_assoc]
       rw [lhs, rhs]
@@ -820,7 +815,6 @@ theorem shCounit_δ {X : ShortComplex (Rep.{u} k G)} (hX : X.ShortExact)
 -- `homologyMap (shPhi …)` on `(inhomogeneousCochains …).homology n`: Mathlib's plain
 -- `def groupCohomology` is opened here (as in the `δSquares` section) instead of switching off
 -- `backward.isDefEq.respectTransparency`.
-attribute [local implicit_reducible] groupCohomology in
 /-- **δ-commutation of Shapiro's isomorphism `sh`** (blueprint `foundations:shapiro`,
 Prop. 1.13). For a short exact sequence of `H`-modules `Y` and its
 `coindFunctor`-image short exact sequence `hcoind`, the Shapiro isomorphisms
@@ -887,12 +881,9 @@ section CorCorrespondence
 -- carry non-defeq (data) Fintype terms (so `Finset.sum_congr rfl` fails). A priority-10000
 -- section-scoped `ofFinite` makes every coset Fintype synthesize the single canonical term.
 section
--- Section-scoped, priority-10000 `Fintype` out of `[Finite]` (see the comment above): a named
--- `local instance` rather than `attribute [local instance 10000] Fintype.ofFinite`, which the
--- port standard (rule 1) forbids.
-noncomputable local instance (priority := 10000) instFintypeOfFiniteHiPrio
-    (α : Type*) [Finite α] : Fintype α :=
-  Fintype.ofFinite α
+-- Section-scoped, priority-10000 `Fintype` out of `[Finite]` (see the comment above): the high
+-- priority makes every coset `Fintype` synthesize the single canonical `ofFinite` term.
+attribute [local instance 10000] Fintype.ofFinite
 
 /-- **Chain-level corestriction equals the counit** (`foundations:tate-cor-res`,
 Prop. 1.20; `foundations:shapiro`, Prop. 1.13). The coset-sum trace map
@@ -946,7 +937,7 @@ theorem coindResTrace_eq_shCounit (B : Rep k G) (H : Subgroup G) [Finite G]
       have hmem2 := (Representation.mem_coindV H.subtype σ w.1).1 w.2 (m⁻¹) ((q.out : G)⁻¹)
       rw [hfac]
       simpa [hσ, Rep.coe_res_obj_ρ'] using hmem2
-    rw [hw, hinv, ← Module.End.mul_apply, ← map_mul]
+    rw [hw, hinv, ← mul_apply_eq_comp, ← map_mul]
     congr 2
     rw [Subgroup.coe_inv]
     group
@@ -1424,7 +1415,7 @@ theorem sh_zero_cochain :
 -- `Rep.barResolution` are opened here instead of switching off
 -- `backward.isDefEq.respectTransparency`.
 open groupCohomology in
-attribute [local implicit_reducible] Rep.barResolution groupCohomology in
+attribute [local implicit_reducible] Rep.barResolution in
 /-- **Degree-0 Shapiro isomorphism is evaluation at `1`.** Transported through the
 identifications `groupCohomology.H0Iso` of `H⁰(G, Ind^H_G A)` with `(Ind^H_G A)ᴳ`
 and of `H⁰(H, A)` with `Aᴴ`, the Shapiro isomorphism `sh H A 0` coincides with the
@@ -1516,7 +1507,6 @@ section DegreeZeroCounit
 
 -- `groupCohomology.functor k G 0` is opened so that the closing
 -- `rw [groupCohomology.functor_map, e3]` sees the `map` of the functor (Mathlib definition).
-attribute [local implicit_reducible] groupCohomology.functor in
 /-- **Corestriction correspondence, degree 0** (blueprint `foundations:shapiro`,
 Prop. 1.13). The `n = 0` instance of `cor_comp_sh_eq`: the ordinary Shapiro
 isomorphism `sh H (Res B) 0` followed by degree-0 corestriction `cor B H 0`
@@ -1596,7 +1586,7 @@ theorem cor_comp_sh_eq_zero (B : Rep k G) (H : Subgroup G) [Finite (G ⧸ H)] :
     -- Factor the corestriction representative through `q.out` and cancel `H`.
     have hfac : (corRep H (e q))⁻¹
         = (q.out : G) * ((q.out : G)⁻¹ * (corRep H (e q))⁻¹) := by group
-    rw [hfac, map_mul, Module.End.mul_apply]
+    rw [hfac, map_mul, mul_apply_eq_comp]
     congr 1
     have hha := ha x ⟨(q.out : G)⁻¹ * (corRep H (e q))⁻¹, hmem⟩
     rwa [Rep.coe_res_obj_ρ'] at hha

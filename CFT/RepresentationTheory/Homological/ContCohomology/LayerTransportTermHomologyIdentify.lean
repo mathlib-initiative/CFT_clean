@@ -306,7 +306,6 @@ theorem layerTransportMap_eq_conj_homologyMap_core (hHc : IsClosed (H : Set G))
       layerTransport_core_cochain_identity A H n U]
     rfl
   rw [hLHS, Functor.map_comp, Functor.map_comp]
-  rfl
 
 /-- **Per-`U` (term-wise) form of the homology-system identity** (`triviality:sylow`
 (2), `prop:colim-finite`).  For each open normal `U`, `layerTransportMap A H U n`

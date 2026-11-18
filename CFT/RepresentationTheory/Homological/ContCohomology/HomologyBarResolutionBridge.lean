@@ -56,7 +56,8 @@ universe u
 
 variable {k G : Type u} [CommRing k] [Group G] [DecidableEq G] (A : Rep k G)
 
-set_option backward.isDefEq.respectTransparency false in
+omit [DecidableEq G] in
+attribute [local implicit_reducible] Rep.barResolution in
 /-- **Bar-resolution normal form for `groupHomologyIso` (all degrees).**
 
 When the projective resolution is the bar resolution `barResolution k G`, the
@@ -77,7 +78,9 @@ theorem groupHomologyIso_barResolution_hom (n : ℕ) :
     Iso.inv_hom_id, Category.comp_id, isoOfQuasiIsoAt_hom]
   rfl
 
-set_option backward.isDefEq.respectTransparency false in
+omit [DecidableEq G] in
+open scoped Classical in
+attribute [local implicit_reducible] Rep.barResolution in
 /-- The `.inv` companion of `groupHomologyIso_barResolution_hom`: for the bar
 resolution, `(groupHomologyIso A n (barResolution k G)).inv` is the homology map
 of `(inhomogeneousChainsIso A).inv`. -/
@@ -149,6 +152,7 @@ noncomputable def aug₀_bar :
 instance : IsIso (aug₀_bar A) := by
   rw [aug₀_bar]; infer_instance
 
+omit [DecidableEq G] in
 /-- **Generator pin for `barOpcyclesIso₀`.**  Composed with the projection to
 opcycles, the genuine augmentation `barOpcyclesIso₀ A` is the degree-`0`
 component of `(inhomogeneousChainsIso A).inv` followed by `chainsIso₀` and the
@@ -174,6 +178,7 @@ theorem homologyMap_comp_isoHomologyι₀_hom
   rw [← cancel_epi K.isoHomologyι₀.inv, ChainComplex.isoHomologyι₀_inv_naturality_assoc,
     Iso.inv_hom_id, Category.comp_id, ← Category.assoc, Iso.inv_hom_id, Category.id_comp]
 
+omit [DecidableEq G] in
 /-- **Item (A): the degree-`0` bar-side bridge to `H0Iso`.**
 
 The coinvariants presentation `(H0Iso A).hom` equals the bar-side homology
@@ -192,7 +197,9 @@ theorem H0Iso_hom_eq :
     HomologicalComplex.opcyclesMap_id, Category.id_comp]
   rfl
 
-set_option backward.isDefEq.respectTransparency false in
+omit [DecidableEq G] in
+open scoped Classical in
+attribute [local implicit_reducible] Rep.barResolution in
 /-- **Item (A), `groupHomologyIso` form.**  Using the landed bar normal form,
 the degree-`0` coinvariants presentation is the composite of the general
 bar-resolution homology presentation `groupHomologyIso A 0 (barResolution k G)`
@@ -280,7 +287,8 @@ theorem pOpcycles_comp_aug₀' :
   exact ProjectiveResolution.pOpcycles_comp_fromLeftDerivedZero'_assoc P
     ((coinvariantsTensor k G).obj A) (coinvTensorTrivialIso A).hom
 
-set_option backward.isDefEq.respectTransparency false in
+omit [DecidableEq G] in
+attribute [local implicit_reducible] Rep.Tor in
 /-- **Resolution-independence of the degree-`0` derived-functor comparison.**
 
 Composing the general homology presentation `(groupHomologyIso A 0 P).hom` with
@@ -300,6 +308,8 @@ theorem groupHomologyIso_hom_comp_aug₀ :
     ProjectiveResolution.fromLeftDerivedZero_eq P ((coinvariantsTensor k G).obj A),
     Category.assoc]
 
+omit [DecidableEq G] in
+open scoped Classical in
 /-- **Resolution-independence, symmetric form.** For any two projective
 resolutions `P`, `Q` of `trivial k G k`, the degree-`0` augmentation composites
 agree. -/
@@ -393,6 +403,8 @@ theorem aug₀_bar_hval (idx : Fin 0 → G) :
   rw [MonoidAlgebra.coeffLinearEquiv_apply, MonoidAlgebra.coeff_single,
     Finsupp.linearCombination_single, smul_eq_mul, mul_one]
 
+omit [DecidableEq G] in
+open scoped Classical in
 set_option backward.isDefEq.respectTransparency false in
 /-- **Bar-case coincidence of the two genuine augmentations.**  For
 `P = barResolution k G` the resolution-generic augmentation `aug₀` agrees with
@@ -491,6 +503,8 @@ theorem aug₀_barResolution_eq_aug₀_bar :
   rw [aug₀, aug₀_bar, key]
   rfl
 
+omit [DecidableEq G] in
+open scoped Classical in
 /-- **Item (B): the degree-`0` bridge to `H0Iso` for an arbitrary resolution.**
 
 For any `P : ProjectiveResolution (Rep.trivial k G k)`, the coinvariants

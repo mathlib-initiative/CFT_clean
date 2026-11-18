@@ -1832,7 +1832,7 @@ The post-bump cleanup took **791 → 2** warnings. Recipes that generalize:
 | `omit` cascade | `omit … in` on every theorem at once; drop what the build rejects (`port-classformations-l17-1`) |
 | changing a section binder (`[Fintype G]` → `[Finite G]`) | first grep the file for `omit`/`include` lines naming it; they become "did not match any variables" errors |
 | Prop-valued `def` | `theorem`, and drop any `@[reducible]` (meaningless under proof irrelevance); a `noncomputable def … : ….ShortExact` trips `defLemma` — in a reshaped module sigdiff then prints it RESHAPED: tell the reviewer (`port-profinitecohomology-l36-1`) |
-| `unusedFintypeInType` | weaken to `Finite`, in Edison's pattern: drop `[Fintype H]` from the section `variable` line and re-add it per declaration only where the *statement* needs it. Where only the proof does, state `[Finite H]` and use `have := Fintype.ofFinite H` inside. Retire blanket `attribute [local instance] Fintype.ofFinite`. Try plain removal first. The theorems get stronger, and stale `haveI : Finite Y := …` lines go |
+| `unusedFintypeInType` | weaken to `Finite`, in Edison's pattern: drop `[Fintype H]` from the section `variable` line and re-add it per declaration only where the *statement* needs it. Where only the proof does, state `[Finite H]` and use `have := Fintype.ofFinite H` inside. Retire blanket `attribute [local instance] Fintype.ofFinite` **(PORT TRACK ONLY — the reshape/upstream-prep branch `debt/g20-build-certifiable` REVERSES this: it prefers the blanket attribute form, which the reviewer requested and which is upstream-idiomatic; the port gate's rule-1 ban is not run there. See §3430 and §C26)**. Try plain removal first. The theorems get stronger, and stale `haveI : Finite Y := …` lines go |
 | `unusedDecidableInType` | means the type does not depend on *which* instance, not that none is needed. If removal errors inside the statement, the remaining option is `open Classical in`, which is another warning. Treat "unfixable" as tentative: Edison later cleared both. Where a port-source statement binds `[DecidableEq _]` explicitly (sigdiff forbids dropping it), `set_option linter.unusedDecidableInType false in` works only as the *outermost* wrapper, above any `maxHeartbeats … in`; an `omit … in` above `set_option maxHeartbeats` raises "Unscoped option", so put `omit` directly above the docstring (`port-profinitecohomology-l10-1`) |
 | `auxLemma` (`foo._proof_N` referenced) | prove the obligation inline, typically `(by simp)` for `ComplexShape` prev/next facts. `_proof_N` numbering follows elaboration order, so an unrelated edit renumbers it, and the reference breaks or binds to another proof |
 | `openClassical` | `open Classical in` scoped to the definitions that need it, the `classical` tactic in proofs, explicit decidability assumptions in statements |
@@ -3427,7 +3427,12 @@ textual substitution**, then compares signatures.
   module's binders with a local `section`/`variable` block rather than inlining `{U} [U.Normal]` or renaming `K`→`H`,
   or the copy fails as "signature removed" (`port-slab-09-followup-1`). Keep a `_root_.Ns.` name token too
   (`port-debt-foundations-shapiro-1-1`; the namespace-prefix case was taught to `declares_public` in `69ca7c865`).
-- **Replacing `attribute [local instance] Fintype.ofFinite` (rule 1).** Prefer a `[Fintype G]`
+- **Replacing `attribute [local instance] Fintype.ofFinite` (rule 1) — PORT TRACK ONLY.**
+  *(On the reshape/upstream-prep branch `debt/g20-build-certifiable` the policy is REVERSED: prefer the
+  blanket `attribute [local instance] Fintype.ofFinite` — the port gate's rule-1 ban is not run there,
+  and the attribute form is upstream-idiomatic and reviewer-requested; see §C26. The named-instance idiom
+  below remains the rule for the live port track, which still runs `scripts/port_gate_check.py`.)*
+  Prefer a `[Fintype G]`
   `variable` binder when statements mention the instance; else one named
   `private noncomputable local instance instFintypeOfFinite<Module> (α) [Finite α] : Fintype α :=
   Fintype.ofFinite α` (`instanceReducible`, so statements stay defeq-interchangeable). The name
@@ -5397,6 +5402,123 @@ sits in a dependent position.
   discharges then conflicted on adjacent deletions in `scripts/sorry-baseline.json` (→ §D).
 - **Where the lessons went.** Part II §22 (routes, traps), §20 (seam-free auxiliaries); Part IV
   M45–M48 (the four results are Mathlib material). Sources: the `Lessons:` blocks of `tasks/sorry-*.yaml`.
+
+### C25. Warning cleanup on `g21-consolidate` (reshape-qtif worktree): the vestigial-`DecidableEq` sweep — 33 → 8, 25 genuinely fixed, 0 suppressed (2026-11-17)
+
+- **Scope.** Edison's "fix all warnings" on the `g21-reshape-qtif-wt` worktree (branch `g21-consolidate`). Only a **full-olean-delete census rebuild** is authoritative (`find .lake/build -path '*/CFT/*' \( -name '*.olean' -o -name '*.trace' -o -name '*.ilean' \) -delete` + `lake build`): warnings re-emit only on recompilation, so an incremental build silently hides unchanged modules' warnings. Baseline census: **33** warnings.
+- **Result.** **25 genuinely fixed, 8 documented load-bearing residuals, 0 suppressions, 0 new warnings introduced** (no trading one warning for another). Full-olean-delete census rebuild (the honesty test): EXIT=0, 10674 jobs, exactly **8** warnings, 0 errors — reconfirmed by a second rebuild after the docstring corrections. Per-category delta:
+  - `unusedDecidableInType` (UDIT): **20 → 1** (19 fixed; 1 load-bearing residual, `GroupHomologyIsoComparison:64`).
+  - `unusedSectionVars` (SV): **6 → 0** (all genuinely removed via `omit … in` / binder drop).
+  - `concreteInstances` (`[NeZero (expr).toNat]`, in-type): **4 → 4** (all load-bearing; the degree cast is part of the statement).
+  - `linter.style.setOption` (`maxHeartbeats` markers): **3 → 3** (tracked load-bearing budget overrides).
+- **Dominant class — `unusedDecidableInType` (UDIT) from vestigial `DecidableEq` threading.** Mathlib v4.36 DROPPED `DecidableEq` from the `groupHomologyIso`/`indIso` API, so the repo's explicit `[DecidableEq _]` provenance-threading params are now dead (unused in the lemma *type*). Removed the vestigial binders across the Shapiro/coinflation machinery:
+  - `HomologyCoindIsoCoinf.lean:70` `indIso_coinflation_corLayer_compat_invForm` — dropped `[DecidableEq (Q ⧸ N)]`; the ambient `open scoped Classical in` fills it.
+  - `HomologyRestrictionShapiroDesc.lean` — `indChangeOfGroup_chainNaturality_gen` (`:900`, dropped `[DecidableEq G₂]`, `G₁` section var kept), `groupHomologyIso_changeOfGroup_naturality` (`:1340`, dropped `[DecidableEq G₂]`), `barMapψ_chainNaturality` (`:1735`, dropped `[DecidableEq S₂]`, `S₁` section var kept + proof `classical`).
+  - `HomologyMackeyCoinvariantsBridge.lean:181` — dropped the `@`-explicit `(Classical.decEq (G ⧸ U))` positional arg at a call site (the upstream instance-implicit removal changed the lemma's `@`-arity).
+  - **Honesty check (test, don't trust prose).** 4 docstrings asserted these binders were load-bearing ("opaque `DecidableEq` binders rather than `open Classical` so the elaborator does not unfold `propDecidable`…"). The build DISPROVED every claim — removal clean, no new warning, no new `maxHeartbeats`. The now-false docstrings were corrected to record the binder as vestigial/removed/build-certified (`CoindIsoCoinf:66-69`, `ShapiroDesc:894-897`/`1728-1732`/`2068-2070`/`2113`).
+- **The 8 residuals (NOT suppressed — build is the arbiter):**
+  - **1 UDIT, GENUINELY load-bearing:** `GroupHomologyIsoComparison.lean:64` `groupHomologyIso_comparison_eq_homologyMap [DecidableEq G]`. Entangled with `set_option backward.isDefEq.respectTransparency false`, no `classical` in scope, 10 downstream consumers, and TWO `@`-explicit callers that deliberately pin the instance (`CompleteStandardHomIntertwiner:568` `@… (Classical.decEq ↥K)` with a "Subsingleton-wall" comment; `…DegOneNaturalityPush:340` `@… instK`). Removal breaks the syntactic leaf-rewrite / cancellation match. Kept as the single deliberate UDIT debt; a real fix needs a `groupHomologyIso_inv_decEq_irrel`-style normalization + 2-caller rework (→ §M upstream suggestion, beyond a warning sweep).
+  - **3 `linter.style.setOption` — tracked `maxHeartbeats` markers (load-bearing budget overrides):** `TateCorGroupIso:752`, `HomologyIndIsoCoinf:683`, `HomologyRestrictionDelta:60`.
+  - **4 `linter.concreteInstances` — `[NeZero (expr).toNat]` binders, in-type (the degree cast is part of the statement, not a free-variable instance):** `DiagonalCornerBridge:162`, `Compat:3009`, `CompatLayerDeltaBothSeamPosCts:118`, `DeflationCupProjectionGenuineDecoupledBase:168`.
+- **Classification: CFT-LOCAL cleanup, NOT a Mathlib-upstream suggestion.** v4.36 ALREADY dropped `DecidableEq` from `groupHomologyIso`/`indIso` upstream, so the remaining `[DecidableEq _]` params are dead *CFT-side* provenance — cleared by local binder removal (this §C25), not by any Mathlib change. It does NOT belong in `dashboard/upstream-suggestions.md` (respectTransparency-scoped, filing-gated on an in-tree Mathlib beneficiary this item lacks; maintained on PR #58, not `g21-consolidate`). The sibling catalogue of ~99 such UDIT sites lives in the reshape-proof `§G39` note, held for an Edison batch call. The one plausible *upstream* angle is `GroupHomologyIsoComparison:64`: the `DecidableEq` drop does not auto-clear it (its 2 `@`-pinned callers hold the instance), and a `groupHomologyIso` `decEq`-irrelevance normalization upstream would — but that still needs a Mathlib beneficiary before it could be filed.
+- **Status.** Committed as `2aff0724f` and pushed as PR #58 head (`debt/g20-build-certifiable`, DRAFT, HELD for v4.36.0). Edison's 32-comment review round on `2aff0724f` is logged in §C26. Dashboard `index.html`/`SUMMARY.md` regen deferred to merge (they already carry an in-flight §G21 state).
+
+### C26. PR #58 review round on `2aff0724f` — all 32 reviewer comments fixed + generalized, build-certified, replied (2026-11-17)
+
+- **Trigger.** After §C25 landed as `2aff0724f` (PR #58 head), Edison posted **32 inline review comments**. The brief: don't just patch the flagged line — *generalize each pattern across every changed file* ("remove al comments like that"), fix genuinely (no suppression, no statement change, no new warning), and reply to each.
+- **Method.** A 27-agent workflow, one disjoint file-owner per batch (no write races); each agent applied its pattern(s), generalized to all matching sites in its files, build-certified every edit with a race-free per-file `lean` check, and reverted-on-failure. 27/27 agents, 0 errors. Gated by an aggregate honesty scan of the diff + an **authoritative full `lake build`** (10674 jobs, RC=0).
+- **Certification.** 48 files changed, net **−271 lines** (81+/352−). Full build green: **0 errors, 0 `sorryAx`, exactly the 8 §C25 residuals** — warning-NEUTRAL. Two residuals line-shifted by the deletions, confirming consistency: `Compat` 3009→2990 (−19), `TateCorGroupIso` 752→743 (−9). A warning can only arise in a recompiled module; all edited files + downstream recompiled and emitted only the known 8, so the round introduced **zero new warnings**. Diff honesty-scanned: **0** `set_option linter`/`@[nolint]`/`sorry`/`admit`/`native_decide` added, **0** `theorem`/`def`/`lemma` statement/signature lines changed, **0** new `set_option`.
+- **Pattern outcomes (reviewer's taxonomy; each generalized, not just the flagged site):**
+  - **A — named `Fintype.ofFinite` instances → `attribute [local instance] Fintype.ofFinite`** (12 flagged, generalized tree-wide): 35 named per-module instances collapsed to the blanket attribute form the reviewer asked for. **Mid-file placement preserved** where instances were deliberately out-of-scope (`HomologyCoindIsoCoinf` attribute at L87, after `indIso_coinflation_corLayer_compat_invForm`@L72 — NOT hoisted). This REVERSES port-track rule 1 (see the annotated Part II / §3430 entries): the port gate is not run on this branch and the attribute form is upstream-idiomatic.
+  - **B — mechanical "BUMP (v4.36)…redundant" narration → deleted** (generalized): ~13 pure-narration lines removed; every mathematically-substantive comment kept or reworded (Deflation `moduleCatCyclesIso` keying note kept; the Tate one removed *with* its now-gone workaround).
+  - **C — `open scoped Classical in` on statement → `classical` in proof** (DeflationTateNegBridge ×2): statements didn't need it.
+  - **D — `change`/`show` API-mismatch bridges → real lemma** (Inflation, Transfer, FiniteLayerCompact): e.g. Inflation `change …; rw [Group.Abelianization.map_of]` → `congrArg Additive.ofMul (Group.Abelianization.map_of …)`.
+  - **E — `have`-defeq (2):** Tate REPLACED by direct `rw [ShortComplex.moduleCatCyclesIso_inv_iCycles_apply]` (not defeq abuse); Deflation KEPT + explained (mixed `ConcreteCategory.hom`/`ModuleCat.Hom.hom` goal — direct `rw` can't key) → upstream suggestion.
+  - **F — over-broad `attribute [local implicit_reducible] … in` lists → measured-minimal** (TateResCorBridge ×2, TateCorGroupIso ×2, InflationRestriction, CochainDescent): per-decl build-trial minimization, e.g. a 24-decl list → 9 (each kept decl's removal fails the `rw` at `invariantCochainZero_apply`); `…barResolution HomologicalComplex.homologyMapIso in` → `…barResolution in`; `tateCohomologyFunctor tateComplexFunctor in` → `tateComplexFunctor in`. Seal-line / `respectTransparency` counts unchanged (minimized *within* existing seals).
+  - **G — `infer_instance`/`classical`** (PNilpotent, CompleteStandardHomIntertwiner): simplified where synthesis suffices; where an instance is pinned, explained.
+  - **H — local `HasFiniteBiproducts`** (ContinuousCohomologyBiproductZero, CofinalH1ZeroDualHomFormation): CofinalH1 vestigial instance DELETED (builds without it); ContinuousCohomologyBiproductZero 2 named carriers → 1 `attribute [local instance] HasFiniteBiproducts.of_hasFiniteProducts` (Mathlib's own idiom), build-proved non-synthesizable → upstream suggestion.
+  - **I — respectTransparency seam at `implicit_reducible`?** (FiniteLayerCupCochainZeroHomology): tested — the finer lever can't reach this DEFAULT-FAIL seam; KEPT `respectTransparency false` + explained (honest counted debt).
+  - **Z — ℤ-module diamond** (FiniteLayerCompact): genuine non-defeq `Module ℤ` diamond (`Submodule.module` vs `AddCommGroup.toIntModule`); explicit `letI` KEPT + explained → upstream suggestion.
+- **Kept-as-load-bearing (honest, not dodged):** the Z-diamond pin, the DEFAULT-FAIL respectTransparency seam, the Deflation `have`. Each carries a reviewer reply stating precisely what breaks without it.
+- **3 new Mathlib-upstream suggestions → `dashboard/upstream-suggestions.md` §5:** (1) low-priority `HasFiniteBiproducts` instance for `Abelian` categories; (2) make `Submodule.module` / `AddCommGroup.toIntModule` defeq (or a canonical reducible path) to kill the ℤ-diamond; (3) a ModuleCat-normalised `@[simp]` form of `moduleCatCyclesIso_inv_iCycles_apply` for mixed-spelling goals. (The sweep's 4th suggestion — `GroupHomologyIsoComparison:64` vestigial `DecidableEq` — is the §C25 UDIT residual, already gated OUT of `upstream-suggestions.md`: CFT-local, no in-tree beneficiary.)
+- **Replies.** All 32 comments answered on GitHub, one threaded reply each.
+- **Status.** Committed on `g21-consolidate`, pushed to `origin/debt/g20-build-certifiable` (PR #58, DRAFT, still HELD for v4.36.0). Debt counts unchanged (warning-neutral; Pattern F minimized decls *within* seals), so dashboard regen stays deferred to merge.
+
+### C27. PR #58 follow-up review round — 8 more reviewer comments (idx 64–71), 2026-11-17/18
+
+- **Trigger.** After the §C26 round, Edison posted **8 further inline comments** (idx 64–71) on PR #58. Same brief: fix genuinely, **generalize each pattern tree-wide**, reply to each. No suppression, no statement/signature change, no new warning — build is the arbiter.
+- **Per-comment outcome (7 fixed, 1 deferred):**
+  - **idx 64** `FiniteLayerCompact.lean:697` — ℤ-module instance **diamond** on `↥(Representation.invariants (coeffMFiniteLayer A C _).ρ)`. Genuine local **consolidation** (not a dodge): new section-scoped `instModuleInvariantsCoeffMFiniteLayer` (`:637`) pins `Submodule.module _` once per layer, retiring **6 proof-body `letI`** (file `letI` 35→29). Root cause diagnosed: upstream `Rep ℤ G` bundles its own `hV2 : Module k V` field (Mathlib **PR #44219**, priority 1100), only *propositionally* (not *definitionally*) equal to `AddCommGroup.toIntModule` at `k=ℤ` → **2 concrete upstream asks** filed in `upstream-suggestions.md` §5.2 ((a) make `hV2`'s `zsmul` defeq-inherit `AddCommGroup V`; (b) priority-1100 `Module k ↥(invariants ρ)` instance in `Invariants.lean`). Residual `letI` are genuine (statement-signature pins can't be changed; `finiteLayerCycles.module` is a distinct carrier). **DONE** (committed `81c3741`).
+  - **idx 65** `Nakayama/Duality.lean:1433` — re-audit all `local implicit_reducible` seals for **minimal carriers**. **DONE** (resolved 2026-11-18 in a dedicated per-seal build-bisection run *after* idx-68, as planned): **82/255 carriers retired across 11 files; 7 whole seals deleted, 19 trimmed; seals 99→92.** Full per-seal breakdown + certification in **§C28** below.
+  - **idx 66** `CompleteStandardHomIntertwiner.lean:591` — DecidableEq-drop narration comment, "delete all of them". **DONE** (generalized; verified no DecidableEq-drop narration remains).
+  - **idx 67** `PNilpotent.lean:191` — `have hFG := inferInstance`, remove if auto-inferable. **DONE** (removed; synthesis suffices).
+  - **idx 68** `Tate.lean:91` — named `Fintype.ofFinite` instance, "why not `attribute [local instance] …`?" generalized **tree-wide**. The headline of this round: **216 named local Fintype wrappers → `attribute [local instance] Fintype.ofFinite`** (net; 217 converted by the two batch commits, then **1 reverted** — see below) across **191 files**, in two deterministic batches — **batch A** (182 generic `instFintypeOfFinite<X> (α) [Finite α] : Fintype α`, commit `42b68f0`) + **batch B** (35 concrete-type `instFintype<X> : Fintype <T>` siblings, commit `60703391d`). Obsolete Route-P / PORT_STANDARD.md rule-1 narration deleted with each; consecutive/blank-separated duplicate registrations collapsed. **FiniteRepZeroModelTate.lean** handled manually (two interleaved `attribute … in` blocks → section-level blanket, genuine decl-scoped `… in` preserved). One diagnostic comment naming a now-removed instance reworded (`CompleteStandardHomIntertwiner`). **Two named wrappers remain.** (1) `instFintypeQuotQuotOfQuot` (ChangeCompat.lean) — a genuine `by`-tactic construction, not a thin `Fintype.ofFinite` alias. (2) `instFintypeSubgroupCrux` (`TateNegOneShapiroCrux.lean:53`) — **reverted post-batch**: the blanket `attribute` form re-routes the section's `[Fintype G]` through a proof position and trips the `unusedSectionVars` linter on `homologyIsoOp_negOne_hom_eq_standardToRestrictedLift` (empirically: single-file `-Dlinter.mathlibStandardSet=true` FAILS under the blanket, PASSES with the named wrapper), so keeping the named `Fintype ↥H` wrapper keeps that hypothesis used-in-type and warning-clean — a genuine fix must not introduce a new warning; documented inline. Net **+204 / −1232 = −1028 lines** (the 1-site revert restores ≈ 6). This REVERSES port-track rule 1 (reviewer-requested, upstream-idiomatic; see §3430). **DONE**.
+  - **idx 69** `Tate.lean:885` — Mathlib v4.36/#45589 narration, "delete all". **DONE** (verified gone).
+  - **idx 70** `Cup/TateExplicit.lean:1332` — v4.36 narration, "delete". **DONE** (verified gone).
+  - **idx 71** `TateSeamH1System.lean:878` — BUMP narration, "delete comment". **DONE** (verified gone).
+- **Certification (2026-11-18, authoritative full-census rebuild).** Deleted every `CFT/*` `.olean`/`.trace`/`.ilean` then `lake build` (so no unchanged module silently hides a warning): **10674 / 10674 jobs, exit 0, 0 errors, 0 `sorryAx`/`admit`/`sorry`.** Warning census = **7 distinct warnings, ALL pre-existing documented §C25 residuals, ZERO new** from this round's edits (the 216-wrapper conversion + 55 orphaned-docstring deletions + idx 64/66/67/69/70/71 edits add no warning; each of the 5 directly-touched files was first re-checked clean in isolation via `lake env lean -Dlinter.mathlibStandardSet=true`, RC=0). The 7:
+  - **1 UDIT** `GroupHomologyIsoComparison.lean:64` (vestigial `DecidableEq` in a frozen signature — intrinsic, rule 5).
+  - **2 `linter.style.setOption` "Unscoped maxHeartbeats"** `HomologyIndIsoCoinf.lean:683` (budget measured 333641 hb — fails @300k, passes @350k) and `HomologyRestrictionDelta.lean:60` (statement-size cost, frozen text). The *budgets* are measured-load-bearing (documented residual debt); the *warning* is a scoping-structure matter (see note).
+  - **4 NeZero concreteInstances** `DeflationCupProjectionGenuineDecoupledBase.lean:163`, `CompatLayerDeltaBothSeamPosCts.lean:118`, `Compat.lean:2990`, `DiagonalCornerBridge.lean:162` (`[NeZero …toNat]` has no free vars — intrinsic to the explicit-degree instances).
+  - **Baseline 8 → 7:** the §C25-documented `TateCorGroupIso.lean` maxHeartbeats residual is now **clean** — a post-§C25 commit (`29c68c4f5` / bump `b2884cc5a`) restructured the `… in`-attribute chain below the `set_option maxHeartbeats 400000 in` (`tateCohomologyFunctor in` → `attribute [local instance 10000] Fintype.ofFinite in`) while **retaining the 400000 budget** (git-diff verified: the `set_option maxHeartbeats … in` line is unchanged; census confirms no warning). The budget marker stays as counted debt. This shows the `setOption`-maxHeartbeats warning is *sometimes* clearable by `in`-chain restructuring; the 2 remaining cases each wrap a nested `set_option … in` and are tracked as a scoping-restructure candidate (budgets stay regardless — a follow-up, not this round's regression).
+  - Diff honesty pre-scan (post-edit, re-verified): **0** `set_option linter`/`@[nolint]`/`sorry`/`admit`/`native_decide` added, **0** statement/signature lines changed, **0** new `set_option` beyond the ones removed; no `@`-usage of any removed instance (grep-verified); local instances don't propagate to importers, so only the edited modules + their recompiles were at risk, and the census proves none regressed.
+- **Debt delta.** 216 named instances retired (net; 1 of 217 reverted to avoid a `unusedSectionVars` regression); net ≈ −1022 lines. Dashboard `index.html`/`SUMMARY.md` regen stays deferred to merge (carries in-flight §G21 state).
+- **Status.** Batch A `42b68f0`, batch B `60703391d`, warning-fix + revert + certification commit on `g21-consolidate`; build **certified green** (see Certification above). Pushing to `origin/debt/g20-build-certifiable` + posting the 8 replies. idx-65 minimal-carrier re-audit now **DONE** (§C28); the 2 "Unscoped maxHeartbeats" scoping candidate is the next L0 action.
+
+### C28. idx-65 resolution — `local implicit_reducible` minimal-carrier audit, 2026-11-18
+
+- **Trigger.** PR #58 reviewer comment idx-65 (`Nakayama/Duality.lean:1433`): the `attribute [local implicit_reducible] … in` seals carry more unfolding targets than they need — audit every seal for its *minimal* load-bearing carrier set and drop the rest. Deferred from the §C27 round (file-overlap with the idx-68 Fintype sweep) and run after it, exactly as the idx-65 reply promised.
+- **Why these are honest, build-certifiable reductions.** A `local implicit_reducible` carrier only widens the reducibility horizon of *elaboration search* in the seal's own file; it never enters a proof term and never propagates to importers (decl-scoped `… in` and file-wide alike). So a single-file `lake env lean` recompile of the seal's own module is a **complete and sound oracle** for whether a carrier is load-bearing — removing a redundant one cannot hide debt (matches [freewin], [implicit-reducible-honest-seam]).
+- **Method (per seal, RC oracle, 90 s/trial = load-bearing).** (1) *whole-dead test* — remove the entire `attribute … in`; RC=0 ⇒ the seal is dead, delete it. (2) else *remove-one-rebuild* over each carrier — RC≠0 ⇒ load-bearing, RC=0 ⇒ removable. (3) *joint-confirm* — keep only the load-bearing set and rebuild; RC=0 confirms the removable set is jointly (not just individually) redundant, else fall back to keeping all (mutual-redundancy). **0 seals hit the mutual-redundancy fallback.** Inventory discovery was Unicode-safe (whitespace-split carrier tokenizer; an earlier ASCII-class tokenizer truncated `LinearMap.mk₂'ₛₗ`→`LinearMap.mk` and `…ShortExact.δ`→`…ShortExact.`, which would have validated *different* decls — caught and purged before applying; all 99 seals round-trip against source, 0 trailing-dot carriers).
+- **Inventory.** 99 `attribute [local implicit_reducible] … in` seals / 255 carriers (94 decl-scoped, 5 file-wide).
+
+Inventory: **99 `attribute [local implicit_reducible] … in` seals / 255 carriers** (method: whole-seal dead-test → per-carrier remove-one-rebuild → joint-confirm; `lake env lean` single-file recompile is a complete oracle — `implicit_reducible` is file-local). **0 mutual-redundancy** (every removable set joint-confirmed).
+
+**Result: 7 seals fully dead (deleted), 19 trimmed, 73 fully load-bearing (kept). 82/255 carriers removed. Seals 99→92, carriers 255→173.**
+
+
+**A. Dead seals — whole `attribute … in` line deleted (13 carriers):**
+
+| seal | carriers removed |
+|---|---|
+| `NumberTheory/ClassFieldTheory/ClassFormations/RestrictedDeflationNeg.lean:1274` | `HomologicalComplex.iCycles`, `Submodule.subtype` |
+| `NumberTheory/ClassFieldTheory/ClassFormations/RestrictedDeflationNeg.lean:1432` | `HomologicalComplex.iCycles` |
+| `NumberTheory/ClassFieldTheory/ClassFormations/RestrictedDeflationNeg.lean:1537` | `HomologicalComplex.iCycles`, `Submodule.subtype` |
+| `RepresentationTheory/Homological/TateCohomology/ShapiroGlue.lean:363` | `isoOfQuasiIsoAt`, `HomotopyEquiv.ofIso` |
+| `RepresentationTheory/Homological/TateCohomology/Tate.lean:837` | `CategoryTheory.ShortComplex.homologyIsoKernelDesc`, `CategoryTheory.ShortComplex.rightHomologyIsoKernelDesc` |
+| `RepresentationTheory/Homological/TateCohomology/Tate.lean:924` | `tateComplexFunctor`, `tateCohomologyFunctor` |
+| `RepresentationTheory/Homological/TateCohomology/TotalComplexQuasiIso.lean:936` | `HomologicalComplex.stupidTruncXIso`, `HomologicalComplex.restrictionXIso` |
+
+**B. Trimmed seals — kept minimal load-bearing, dropped redundant (69 carriers):**
+
+| seal | kept (load-bearing) | dropped (redundant) |
+|---|---|---|
+| `NumberTheory/ClassFieldTheory/ClassFormations/DeflationCupProjectionNegOne.lean:312` | `Representation.tprod` | `LinearMap.ofClass` |
+| `NumberTheory/ClassFieldTheory/ClassFormations/DeflationCupProjectionNegSucc.lean:446` | `Representation.tprod` | `LinearMap.ofClass` |
+| `RepresentationTheory/Homological/ContCohomology/HomologyBarResolutionBridge.lean:60` | `Rep.barResolution` | `HomotopyEquiv.ofIso`, `groupHomologyIso`, `groupHomologyIsoTor` |
+| `RepresentationTheory/Homological/ContCohomology/HomologyBarResolutionBridge.lean:292` | `Rep.Tor` | `groupHomologyIso` |
+| `RepresentationTheory/Homological/ContCohomology/HomologyRestrictionShapiroDesc.lean:914` | `Rep.barResolution` | `LinearMap.mk₂`, `CategoryTheory.Functor.mapProjectiveResolution`, `LinearMap.mk₂'ₛₗ`, `Finsupp.singleAddHom`, `HomologicalComplex.comp`, `LinearMap.mk₂'`, `TensorProduct.mk`, `Finsupp.lsingle` |
+| `RepresentationTheory/Homological/ContCohomology/HomologyRestrictionShapiroDesc.lean:968` | `Rep.barResolution` | `LinearMap.mk₂`, `CategoryTheory.Functor.mapProjectiveResolution`, `LinearMap.mk₂'ₛₗ`, `Finsupp.singleAddHom`, `HomologicalComplex.comp`, `LinearMap.mk₂'`, `TensorProduct.mk`, `Finsupp.lsingle` |
+| `RepresentationTheory/Homological/ContCohomology/HomologyRestrictionShapiroDesc.lean:1216` | `Rep.barResolution` | `groupHomologyIso`, `CategoryTheory.ConcreteCategory.hom`, `HomotopyEquiv.ofIso`, `Rep.Tor`, `groupHomologyIsoTor` |
+| `RepresentationTheory/Homological/ContCohomology/HomologyRestrictionShapiroDesc.lean:2191` | `MulAction.toEndHom`, `MulEquiv.toMonoidHom`, `Representation.ofMulAction`, `MonoidAlgebra.mapDomainLinearMap`, `Action.ofMulAction`, `Representation.linearize`, `TypeCat.endEquiv` | `Representation.Equiv.symm`, `Representation.IntertwiningMap.comp`, `Representation.Equiv.mk`, `Representation.linearizeOfMulActionIso`, `LinearEquiv.refl`, `Representation.linearizeTrivialIso`, `Equiv.refl` |
+| `RepresentationTheory/Homological/ContCohomology/HomologyRestrictionShapiroDesc.lean:2225` | `MulAction.toEndHom`, `MulEquiv.toMonoidHom`, `Representation.ofMulAction`, `MonoidAlgebra.mapDomainLinearMap`, `Action.ofMulAction`, `Representation.linearize`, `TypeCat.endEquiv` | `Representation.Equiv.symm`, `Representation.Equiv.mk`, `Representation.linearizeOfMulActionIso`, `LinearEquiv.refl`, `Equiv.refl` |
+| `RepresentationTheory/Homological/ContCohomology/HomologyRestrictionShapiroDesc.lean:2254` | `MulAction.toEndHom`, `MulEquiv.toMonoidHom`, `Representation.ofMulAction`, `classifyingSpaceUniversalCover`, `Rep.standardComplex`, `MonoidAlgebra.mapDomainLinearMap`, `Action.ofMulAction`, `Representation.linearize`, `TypeCat.endEquiv` | `Rep.barResolution`, `Representation.IntertwiningMap.comp`, `Rep.standardComplex.εToSingle₀`, `Rep.standardComplex.ε`, `Rep.barComplex.isoStandardComplex`, `MonoidAlgebra.single` |
+| `RepresentationTheory/Homological/ContCohomology/HomologyRestrictionShapiroDesc.lean:2323` | `CategoryTheory.Functor.mapProjectiveResolution`, `Rep.barResolution` | `Representation.trivial`, `Representation.IntertwiningMap.comp`, `HomologicalComplex.comp`, `Function.Injective` |
+| `RepresentationTheory/Homological/ContCohomology/TateCohomologyZeroCoind.lean:500` | `classifyingSpaceUniversalCover`, `Rep.standardComplex`, `Action.ofMulAction` | `LinearEquiv.toModuleIso`, `CategoryTheory.NatIso.mapHomologicalComplex`, `CategoryTheory.NatTrans.mapHomologicalComplex`, `CategoryTheory.Linear.leftComp`, `HomologicalComplex.comp`, `CategoryTheory.linearYoneda` |
+| `RepresentationTheory/Homological/TateCohomology/AcyclicResolution.lean:564` | `ChainComplex.linearYonedaObj` | `Rep.barResolution` |
+| `RepresentationTheory/Homological/TateCohomology/AcyclicResolution.lean:1524` | `groupCohomology.cochainsFunctor` | `CategoryTheory.ShortComplex.ShortExact.δ` |
+| `RepresentationTheory/Homological/TateCohomology/Nakayama/Duality.lean:309` | `Rep.ihom` | `Equiv.inv`, `Function.Involutive.toPerm`, `Representation.norm`, `Representation.linHom` |
+| `RepresentationTheory/Homological/TateCohomology/Nakayama/Duality.lean:479` | `LinearMap.range`, `Set.range`, `Submodule.copy` | `Rep.ihom`, `Submodule.subtype` |
+| `RepresentationTheory/Homological/TateCohomology/Nakayama/Duality.lean:578` | `tateComplexFunctor`, `tateCohomologyFunctor` | `Rep.coinvariantsMk` |
+| `RepresentationTheory/Homological/TateCohomology/Nakayama/Duality.lean:1433` | `Rep.ihom`, `CategoryTheory.ihom` | `Representation.IntertwiningMap.comp`, `Rep.mkIso`, `LinearMap.compLeft`, `LinearMap.intertwiningMap_of_isIntertwiningMap` |
+| `RepresentationTheory/Homological/TateCohomology/ShapiroGlue.lean:569` | `CategoryTheory.Functor.mapProjectiveResolution`, `Rep.barResolution` | `LinearMap.ofClass` |
+
+**C. Fully load-bearing — untouched: 73 seals** (every carrier's removal breaks its file's elaboration; genuine counted debt).
+
+- **One induced warning, genuinely fixed.** Trimming the `:2323` seal in `HomologyRestrictionShapiroDesc.lean` (dropped the `HomologicalComplex.comp` carrier, among others) changed how `simp only` keys inside `stepCLhsComm`, leaving `ChainComplex.single₀_map_f_zero` an unused simp argument (`linter.unusedSimpArgs`). The bisection's `lake env lean` (no style-linter flag) is elaboration-green but blind to this linter; the authoritative full census caught it. Fixed genuinely by dropping the now-dead simp argument (itself a micro-reduction — **not** a suppression); re-verified clean in isolation (`-Dlinter.mathlibStandardSet=true`, RC=0, 0 warnings).
+- **Certification (authoritative full-census rebuild).** Deleted every `CFT/*` `.olean`/`.trace`/`.ilean` then `lake build`: **10674 / 10674 jobs, exit 0, 0 errors, 0 `sorryAx`/`admit`/`sorry`.** Warning census = **exactly the 7 documented §C25/§C27 residuals, ZERO new** (`HomologyRestrictionShapiroDesc` absent after the simp-arg fix). Each of the 11 edited files was also re-checked clean in isolation (`lake env lean -Dlinter.mathlibStandardSet=true`, RC=0, 0 warnings). Diff honesty: **0** `set_option linter`/`@[nolint]`/`sorry`/`admit`/`native_decide` added; **0** statement/signature lines changed (proofs/attributes only); net source ≈ **−33 lines** from the seal trims (−1 more from the simp-arg fix).
+- **Debt delta.** `implicit_reducible` seals **99→92** (−7 whole seals), carrier-instances **255→173** (−82). This is the L0-catalogue carrier metric; the dashboard's auto-scanned `set_option` tiles (`respectTransparency`, etc.) are **unaffected** (the scanner does not count `attribute [local implicit_reducible]`), so `index.html`/`SUMMARY.md` regen stays deferred to merge (carries in-flight §G21 state); `g20-l0-catalogue.md` gets the carrier-metric note.
+- **Status.** Applied on `g21-consolidate`; build **certified green** (see Certification). Committing + pushing to `origin/debt/g20-build-certifiable` (PR #58, DRAFT, HELD). The 2 "Unscoped maxHeartbeats" scoping candidates (`HomologyIndIsoCoinf:683`, `HomologyRestrictionDelta:60`) remain the next L0 action.
 
 ## D. Infrastructure
 
@@ -7820,6 +7942,1300 @@ entries to the live path; a tree-wide `remap_annotations.py`-style pass would cl
   work where the gating carrier is reached at implicit transparency; the remaining 17 STUCK have no value-level lever
   (object/type-level, §G15/§G16) and 16 are correctly out of the removable count. See [[implicit-reducible-honest-seam]],
   [[l0-actual-removal-landscape]], [[verify-debt-reduction-before-claiming]].
+
+---
+
+### G20. Build-certifiable debt reduction — cycles 1–7: **62 `erw→rw` demotions (13 files) + 4 `set_option` removals + 1 `respectTransparency` seal (Cycle 6: `hApp_nsmul`, FIRST genuine RT reduction, via a local `implicit_reducible` seal on upstream `Rep.ihom`) + Cycle 7 debt-neutral golf of the §G3 `ShortComplex/ModuleCat` ForMathlib file (Edison's refinement)** (cycles 1–5 self-certified by committed-bytes recompile + baseline warning diff; Cycle 6 by V0/V1/V2 compile + `seamcheck --assume`; Cycle 7 by standalone Mathlib-only recompile, green + zero warnings), `erw` 235→173 / set_options 739→735 / `respectTransparency` 544→543 / strict total 974→907 (Cycle 7 count-neutral) (branch `debt/g20-build-certifiable`, off `main` @ `fe0e77a1b`, **unmerged PR #58 — held until BOTH repos bump to Lean v4.36.0**, 2026-10-30 to 2026-11-02)
+
+- **Why this track — the pivot off deletion.** §G14–§G19 proved the 528 removable `respectTransparency`
+  flags are exhausted *for deletion*: their green builds hide intrinsic `.implicit` seams, so removing a
+  flag = hiding (see [[l0-actual-removal-landscape]]). Edison's §G19 decision: stop the deletion approach,
+  do **not** swarm the 528, and redirect idle capacity to **build-certifiable** debt — `erw→rw` demotion
+  and non-`respectTransparency` `set_option` removal — where a green build genuinely *is* the honesty proof.
+  `rw` is strictly stronger defeq than `erw`, so a proof that re-closes under `rw` had no `erw`-only
+  unification to hide; there is no stored-term seam to leak (unlike a `respectTransparency` deletion).
+- **Method (`sweep_erw.py`, self-certifying).** For every `erw` call the sweep greedily tries each lemma as
+  `rw`, recompiles the **whole file** via `lake env lean` (LAKE_OPTS mirror of the lakefile `leanOptions`)
+  against warm oleans, and accepts a demotion only if the file compiles AND the warning multiset is
+  byte-identical to baseline. Non-proof decls (term-affecting) are gated `needs-downstream-check` and
+  skipped (no `--include-defs`). A per-file "combined" recompile confirms all accepted demotions coexist.
+- **Result — `ContCohomology/Cup` (22 calls, 29 rewrites tested): 5 demotable → `rw`, 24 genuinely need `erw`.**
+  - `Cup/Basic.lean` `tateH0ToTateZero_comp_tateCohomologyZeroIso_hom` — `reassoc_of% hP` (1/1, whole call).
+  - `Cup/DeflationTateNegBridge.lean` `homNormTruncClass_groupHomology` — `ShortComplex.cyclesMap_i` and
+    `HomologicalComplex.cyclesIsoSc'_hom_iCycles` (2 whole calls), plus a partial demotion of a 3-lemma
+    `erw` (2 of 3 → `rw`, keeping the genuine `ModuleCat.hom_comp` that still needs `erw`).
+  - Non-demotable: `TatePosLayerCoproj` 0/2, `Compat` 0/19 — the `Compat` block is the §G19 intrinsic-seam
+    cluster (`ResCupCompat` neighbourhood); its `erw` is load-bearing, not demotable, and correctly kept.
+- **Honesty verification (green build IS the proof here, but checked on the committed bytes).** All 5 edits
+  are in `theorem` bodies — proof-irrelevant, no signature or stored-term change. Both edited files were
+  recompiled from the **committed** worktree bytes against the warm `main` oleans: green, zero errors, no
+  new warnings. Dashboard regenerated by `generate.py` (scan-only): `erw` 235→230, 55→54 files; strict
+  total 974→969. `respectTransparency` untouched at 544. No hand-edited counts.
+- **Cycle 2 — full-tree sweep (37 files, 101 calls, 155 rewrites tested): 57 further demotions across 11 files.**
+  After cycle 1 the whole `ContCohomology` layer was swept to exhaustion (5 wins; the other 13 files 0/29 —
+  all genuinely need `erw`). Cycle 2 ran the remaining tree; the yield concentrates in `TateCohomology`:
+  `Tate` 19/22, `Transfer` 16/22, `InflationRestriction` 6/7, `TateResCorBridge` 4/8, `TateConnectingReprNeg`
+  3/7, `TateGroupIso` 3/4, `ShapiroGlueHomology` 2/2, `ShapiroResidual` 1/1, and singles in
+  `TateProfiniteZeroPadicBridge` / `DiagonalHomEquivComp` / `ResBarComparisonTranspose`. Everything else 0/n
+  (incl. `ShapiroGlue` 0/6, `CoindHomTensorIndDuality` 0/6, `TateComparison` 0/6, all `ClassFormations`
+  Cofinal/Deflation files — genuinely load-bearing, correctly kept).
+- **Cycle 2 honesty verification.** All 57 are in `lemma`/`theorem` bodies (`needs_downstream_check=false`
+  for every one; `combined_ok=True` per file; zero comment-in-span). Each of the 11 edited files was then
+  recompiled from its **committed** worktree bytes against the warm `main` oleans — **11/11 green, zero
+  errors**. Dashboard regenerated: `erw` 230→173 (54→52 files), strict total 969→912; `respectTransparency`
+  still 544. No `--include-defs`, so no stored-term/downstream risk. Cumulative over cycles 1–2: `erw`
+  235→173 (**−62**), strict 974→912.
+- **Cycle 3 — resource-limit `set_option` removal (`sweep_set_options.py`, 51 flags / 38 files swept): 2 removable, 49 load-bearing.**
+  New lever: the 739 scoped `set_option`s split into 544 `respectTransparency`-family (OUT OF SCOPE — the
+  `.implicit` hiding trap, §G14–§G19) and 195 non-`respectTransparency`. This cycle targets the
+  **resource-limit** subset — `maxHeartbeats` 34 + `maxRecDepth` 15 + `synthInstance.maxHeartbeats` 2 = 51 —
+  which is *deterministically* build-certifiable: `lake env lean` enforces the heartbeat/recursion budget
+  exactly as `lake build`, so removal either compiles under the default budget (genuinely unneeded) or hits a
+  deterministic timeout (rejected). No stored-term seam, no linter-config dependency. The sweep ran from
+  `/tmp/reshape-proof` against warm oleans with a **pre-filtered inventory** (non-RT only — so `apply()`,
+  which has no RT exclusion of its own, is structurally unable to accept a `respectTransparency` flag).
+  - **2 removable** (both verified GREEN from committed worktree bytes vs warm `main` oleans, 0 errors / 0 warnings):
+    `CofinalLayerHomTNPosResidualNTNatural.lean` `cofinalHomSidePosLayerResidualNTEquiv_naturality`
+    (`maxHeartbeats 400000` — proof fits in the default 200000) and `TruncHomRelabel.lean`
+    `infTransShifted_f_apply` (`maxRecDepth 8000` — default 512 suffices).
+  - **49 load-bearing**, all rejected on a deterministic timeout/error (the bump is genuinely needed) —
+    correctly kept, the honest outcome (most resource bumps exist because the proof needs them).
+  - Dashboard regenerated: set_options 739→737, `maxHeartbeats` 34→33, `maxRecDepth` 15→14, strict total
+    912→910 (316→314 modules). `respectTransparency` untouched at 544.
+- **Linter-disables are build-certifiable too (confirmed).** The other 143 non-RT flags are
+  mathlib linter-disables (`linter.unusedDecidableInType` 72, `linter.unusedVariables` 42,
+  `linter.unusedSectionVars` 13, `linter.defProp` 11, `linter.unusedFintypeInType` 3, `linter.unusedSimpArgs` 2).
+  These are certifiable by the sweep's no-NEW-warning gate **because its LAKE_OPTS mirror the lakefile
+  `[leanOptions]` and `-Dweak.linter.mathlibStandardSet=true` activates these linters** — empirically
+  confirmed 2026-10-30 (both `unusedVariables` and `unusedDecidableInType` fired under LAKE_OPTS, the latter
+  on a real flag: *"does not use the following hypothesis in its type: [DecidableEq G]"*). So a removal that
+  surfaces no new warning was suppressing nothing (dead), and a load-bearing one is rejected. (`autoImplicit`,
+  1 flag, is excluded — removing `autoImplicit false` re-enables a *more permissive* mode, wrong-direction.)
+- **Cycle 4 — linter-disable `set_option` removal (143 flags / 63 files swept): 2 removable, 141 load-bearing.**
+  Same pre-filtered-inventory discipline as cycle 3 (dedicated `SWEEP_DIR`, run from `/tmp/reshape-proof`
+  against warm oleans, apply from the worktree on sha-match). The 141 load-bearing rejections are the gate
+  working as designed — removing the flag surfaces the linter warning it was suppressing, so it is a genuine
+  (if upstream-inherited) disable and correctly kept.
+  - **2 removable** (both `linter.unusedDecidableInType`, verified by **baseline warning diff** — compile
+    `git show HEAD:path` with the flag present vs. the edited bytes with it removed; honest iff NO NEW warning):
+    `FiniteNakayamaTatePontryaginNatDeflGenuineNat.lean` (0 warnings either way — truly dead) and
+    `CompleteResolutionTateBridgeGroupIsoRelabel.lean` `completeStandardHomComplex_d_apply` (the flag at line
+    142 is **mis-scoped** relative to the generated `_apply` lemma — the `unusedDecidableInType` warning
+    *already* fires in baseline at L151 with the flag present, so the flag suppresses nothing and removal
+    introduces no new warning; a per-file "any warning present = FAIL" check false-alarmed here, the
+    baseline-diff oracle cleared it).
+  - **Verification lesson.** For linter-flag removal the honest oracle is the **baseline diff**, not per-file
+    warning presence: a pre-existing (flag-present) warning that a mis-scoped `in` never covered must not count
+    against the removal. Recorded in [[g20-build-certifiable-track]].
+  - Dashboard regenerated: set_options 737→735, strict total 910→908 (314 modules). `respectTransparency`
+    untouched at 544.
+- **RT sealing probe (post-cycle-4, 2026-10-30): the respectTransparency sealing avenue has no yield —
+  strict build-certifiable track is COMPLETE.** With `erw` + non-RT `set_option` drained, the only
+  remaining strict debt is the 544 `respectTransparency` flags. §G19 scoped these *out for deletion*
+  (intrinsic `.implicit` seams); the one untried honest avenue was §G18-style build-arbiter **sealed
+  retirement** (`local implicit_reducible … in`, which landed 13 ConnectData flags in PR #57). A bounded
+  probe (`scan_flag_seams.py`, build-deadtest + `.implicit` oracle) over **7 small modules**
+  (`ShapiroIndIsoFold`, `TateDeltaNegOneSeam`, `CorestrictionTransferShapiro`, `DiagonalDifferentialPos`,
+  `CompleteStandardHomologyIsoGroupHomologyNaturality`, `GroupHomologyIsoComparison`, `HomologyGroupIsoBase`)
+  measured **0 DEAD / 0 sealable**: every classifiable flag is **LOAD-BEARING** (the proof fails to build
+  flag-free — it cannot even be sealed, unlike §G19's ResCupCompat which built flag-free but hid a seam),
+  and 3 are entangled harness blind spots (`Fintype (G ⧸ H)`/`Fintype Γ` instance synthesis) which skew
+  load-bearing. This broadens §G19's judgment: the **CFT-local** `respectTransparency` family is
+  intrinsically load-bearing; the ConnectData pocket (§G18, upstream-mirrored carriers) was the exception.
+  **Conclusion:** do not re-pilot RT sealing; the 544 are counted intrinsic debt kept in source for
+  upstream-polish. The strict build-certifiable deletion track ends here at **974→908**.
+- **Disposition — unmerged, substrate frozen.** Cycles 1–4 of a continuing track. The branch is cut off `main`
+  @ `fe0e77a1b` in an isolated worktree and stays an **unmerged PR (#58)** precisely so the local-cft swarm's
+  dependency substrate (`main`) stays frozen — a commit to `main` would force the swarm a ~5000-job `cft`
+  rebuild. Levers status: `erw` drained (0/n residual); resource-limit `set_option` drained (2/51); linter-disable
+  `set_option` drained (2/143). The non-RT `set_option` family is now essentially exhausted (4/194 removable —
+  the rest genuinely load-bearing); `respectTransparency` (544) stays out of scope (deletion = hiding). The merge
+  decision is deferred until the swarm clears NSW node-4. See [[idle-slots-debt-reduction]],
+  [[debt-sidebranch-track]], [[verify-debt-reduction-before-claiming]], [[g20-build-certifiable-track]].
+- **Cycle 5 (2026-10-31) ATTEMPTED then REVERTED — a terminal `rfl` is hiding, not removal (Edison's call).**
+  A reshape of `ShapiroGlue.map_eq_groupCohomologyIso` dropped its `respectTransparency` flag and closed the
+  proof with an explicit terminal `rfl`, on the theory that a default-transparency `rfl` is "strictly stronger"
+  than the flag's sub-reducible relaxation (claimed 544→543). **This is debt-hiding, not reduction:** the stored
+  term is unchanged and still not defeq-clean at the *reducible* transparency downstream `rw`/`simp` use; the
+  terminal `rfl` merely relocates the same permissive defeq check onto a default-transparency tactic, so the
+  literal flag string vanishes from the count while the underlying debt remains. Same failure mode as the earlier
+  `rw→exact` hide ([[verify-debt-reduction-before-claiming]]). **Reverted (this commit reverts `615e1086d`);
+  count restored 543→544 / strict 907→908**; the flag-present ShapiroGlue recompiled green vs warm oleans.
+  **Binding rule for genuine `respectTransparency` removal:** reshape the *construction / stored term* so the
+  defeq holds flag-free under an *ordinary* tactic (plain `rw`/`simp`/`rfl` with no `set_option` and no
+  transparency crutch) — e.g. mark a carrier `@[reducible]` where sound, or restructure a def so its normal form
+  matches the target — and certify by a flag-free build where the ordinary tactic closes it. A tactic swap that
+  only moves the permissive check to a more-unfolding tactic is NOT removal and must not be counted.
+- **Cycle 6 (2026-11-02) — FIRST GENUINE `respectTransparency` REDUCTION; reopens the RT track for the
+  upstream-carrier class.** `hApp_nsmul` (`…/TateCohomology/Duality/HomRepPrimeToPTorsion.lean`) carried a
+  `respectTransparency.types false` flag because its `.implicit` seam `↑(homRep X Y) ≠ hLM X Y` needs the single
+  **upstream** carrier `Rep.ihom` unfolded. A **local seal** `attribute [local implicit_reducible] Rep.ihom in`
+  above the theorem retires the flag — the §G18 build-arbiter route, now applied to a non-ConnectData seam.
+  Build-certified on the frozen-safe `/tmp/g20scratch` symlink-mirror (warm oleans, v4.35.0): **V0** flag-present
+  GREEN; **V1** flag-removed + seal GREEN (4 s); **V2** flag-removed + NO seal **RED** (`n • f : ↑(homRep X Y)`
+  not defeq `hLM X Y` at `.implicit`) — so the seal is **load-bearing** and the terminal `rfl` is NOT a
+  default-transparency escape (the cycle-5 hiding mode would leave V2 green). `seamcheck.py --assume Rep.ihom`:
+  `fail_declared 1→0`, `hApp_nsmul` cleared, **no new FAIL rows** (no relocation). The applied worktree file
+  recompiles GREEN. Dashboard regenerated mechanically (source-scan): `respectTransparency` **544→543**, strict
+  total **908→907** (240 RT modules). **HONEST** per [[implicit-reducible-honest-seam]] (the build is the arbiter
+  for a sealed retirement) + [[verify-debt-reduction-before-claiming]] (seamcheck-corroborated, not just green).
+- **Reconciling with the post-cycle-4 "RT sealing has no yield" conclusion above — the reversal is SCOPED, not
+  total.** That probe tested 7 **CFT-local** small modules whose flags fail to build flag-free *at all* (not even
+  sealable). `hApp_nsmul` differs on the axis that matters: its carrier `Rep.ihom` is an **upstream Mathlib** def,
+  so it sits in the same class as the §G18 ConnectData pocket (upstream-mirrored carriers) — the stated exception —
+  not the CFT-local intrinsic family. "The CFT-local `respectTransparency` family is intrinsically load-bearing"
+  **stands**; what reopens is the **upstream-carrier-dependent declared-seam class**: declared RT seams whose
+  minimised `needs` is a single (or few) upstream carrier that `implicit_reducible` can seal. The earlier "strict
+  build-certifiable track ends at 974→908 / do not re-pilot RT sealing" verdict is **superseded for this class**
+  (Edison GO, 2026-11-02). `seamcheck --assume Rep.ihom` shows `Rep.ihom` is the sole blocker for 6 decls in this
+  one module (1 declared + 5 latent) — the class is non-empty; a build-certified **sweep** of the Rep.ihom-dependent
+  declared seams across CFT is authorized and in progress (size being measured, per [[measure-dont-guess-estimates]]).
+  See [[l0-actual-removal-landscape]] (its "genuine reduction = 0" is now corrected), [[g20-build-certifiable-track]].
+- **Cycle 7 (2026-11-02) — debt-NEUTRAL concision golf of the §G3 `ShortComplex/ModuleCat` ForMathlib staged file
+  (Edison's refinement; not a debt-reduction cycle — the file was already flag-free).** The §G3 file
+  (`CFT/Algebra/Homology/ShortComplex/ModuleCat.lean`, staged for a Mathlib PR) is tightened: `moduleCatCyclesMap`,
+  `moduleCatCyclesMap_comp_moduleCatToCycles` and `moduleCatToCycles_range_le_comap` collapse to term-mode /
+  one-line `simpa`/`ext` proofs; a new helper `moduleCatCyclesMap_comp_moduleCatToCycles_apply` is extracted;
+  `moduleCatLeftHomologyMapData` gains `@[implicit_reducible]` and drops its now-redundant `commi := rfl` /
+  `commπ := rfl` fields (autoParam-discharged to the same proofs); the `…_mkQ` element-wise proof compresses
+  four `have` ladders into one simp-driven `rw` + `simp` (net −20 lines, 19 ins / 39 del). **Invariants preserved:**
+  the file stays **flag-free** (no `respectTransparency`); both `attribute [local implicit_reducible]
+  moduleCatLeftHomologyData in` seals (the §G3 honest-seam idiom) are retained; the π restatement
+  `moduleCatHomologyIso_hom_homologyMap_π` is **KEPT** (Edison reversed an in-flight deletion — its 4 consumer sites
+  in `FlexibilityLayerCompact` / `ConcreteLayerTransition` / `PresentationBridgeNegOne` are untouched). Public
+  interface preserved + extended (decl name-set diff: **0 dropped, 1 added**), so no importer can break.
+  **Certified** by standalone recompile against the frozen-safe `/tmp/g20scratch` warm oleans (the file imports only
+  `Mathlib.Algebra.Homology.ShortComplex.ModuleCat`): `lake env lean` **rc=0, zero warnings** — the two style-linter
+  nits in the raw golf (`:133` longLine, a mkQ `rw` continuation-whitespace nit) were fixed by reflowing the `rw`
+  block + trailing-whitespace strip. **No count move:** `respectTransparency` 543 / strict total 907 unchanged.
+  Pushed to PR #58 (push ≠ merge; the merge-hold to Lean v4.36.0 on both repos stands). See
+  [[decl-scoped-instance-conversion]], [[implicit-reducible-honest-seam]].
+
+---
+
+### Consolidation (2026-11-04) — §G20 (PR #58) + §G21 catalogue (PR #59) + §G21 `quotientToInvariantsFunctor` seals (PR #60) merged onto one branch
+
+Per Edison's 2026-11-04 instruction ("merge #60 with #58, close #59 since #60 depends on it"),
+PR #60 (`debt/g21-qtif-seal`) and the §G21 catalogue commit (`debt/g20-l0-catalogue` = PR #59) were
+merged onto `debt/g20-build-certifiable` (PR #58). #59 and #60 are now **closed**; their content rides
+on #58, which **stays HELD unmerged to `main`** until the Lean v4.36.0 bump on both CFT_clean and
+local-cft (the §G20 hold is unchanged — this merge does not touch `main`). **Each entry below records
+the delta its own branch measured independently off `main` @ `fe0e77a1b`**, so the §G20 and §G21
+headers are per-branch records, not sequential state. On the consolidated branch the combined
+mechanical recount (`generate.py`, source scan only, no build) is **`respectTransparency` 544→528**
+(16 upstream-mirrored / **512 removable**) and **strict total 974→892** — the authoritative current
+state is `dashboard/SUMMARY.md`. (Arithmetic: §G20's single `Rep.ihom` seal 544→543, then §G21's 15
+`Rep.quotientToInvariantsFunctor` seals 543→528; §G20's 62 `erw→rw` + 4 `set_option` reductions take
+strict 974→907, then the 15 seals −15 → 892.) ([[verify-debt-reduction-before-claiming]])
+
+---
+
+### G21. L0 lever-candidate catalogue — first per-carrier reshape: `Rep.quotientToInvariantsFunctor` sole-blocker family — **15 honest seals**, `respectTransparency` 544→529, strict total 974→959 (branch `debt/g21-qtif-seal`, stacked on `debt/g20-l0-catalogue` = PR #59, **HELD for v4.36.0**, 2026-11-04)
+
+- **The catalogue (PR #59, the map).** `dashboard/g20-l0-catalogue.md` (the §G21 deliverable) screens all **245**
+  RT-flagged modules at `.implicit` (`seamcheck.py --repo /tmp/g20scratch`, min-mode): **407 flag-guarded,
+  load-bearing, default-ok `respectTransparency` lever candidates** (428 declared&default-ok seam rows; 407 carry a
+  removable flag), **clustered on a small recurring carrier set** — overturning the prior "nearly dry" verdict. (The
+  earlier §G19 scout-pilot found the *deletion* approach over-counts — scout-DEAD rows are default-build-green, not
+  `.implicit`-dead — and was abandoned; the §G20 build-certifiable track established the V2-first gate on an isolated
+  worktree; both are folded into the §G21 catalogue.) The single highest-leverage carrier is
+  `Rep.quotientToInvariantsFunctor` — **15 sole-blocker rows / 58 total** — which the OLD screening wrongly wrote off
+  as an un-taggable *structure projection*. This PR is the first per-carrier reduction derived from that map.
+
+- **Build-certification (the V2-FIRST gate).** Each of the 15 sole-blocker sites passed, on the frozen-safe
+  `/tmp/g20scratch` symlink-mirror (warm oleans, operator-run, never on the frozen `/tmp/reshape-proof` substrate),
+  reverting between tests: **V0** (flag present) → green baseline; **V2** (flag removed, NO seal) → **RED** = genuinely
+  load-bearing (a green here would be a DEAD easy-removal, out of scope); **V1** (flag removed + `attribute [local
+  implicit_reducible] Rep.quotientToInvariantsFunctor in` above the decl) → **GREEN** = honest seal; harness positive
+  control (`theorem _ : False := by trivial` → RED) proves the toolchain re-elaborates (not a cache hit); and
+  `seamcheck --assume Rep.quotientToInvariantsFunctor` clears the site with **no relocation** (no new FAIL rows). What
+  this certifies: the `implicit_reducible` lever reaches upstream **named defs** broadly — `Rep.quotientToInvariantsFunctor`
+  is a plain functor `def`, not a structure projection, so Lean accepts the attribute and the seal holds. This reverses
+  the prior "ours-thin-wrapper-only / `quotientToInvariantsFunctor` blocked" thesis ([[implicit-reducible-lever-reach]]).
+
+- **The 15 sites (12 modules; decl line, seal is the `… in` attribute guarding it).**
+
+  | module | decl | line |
+  |---|---|---:|
+  | `ClassFormations/IhomDimShiftDeflationDelta` | `genuineDeflationTransport_tateδ_naturality` | 227 |
+  | `ClassFormations/TateProfiniteSeamZeroDeltaLayerIndep` | `tateProfiniteTransition_comp_δPSeamFixedLayer` | 103 |
+  | `ContCohomology/ContinuousInfResDimShiftSES` | `layerInfResSESaX1CohMap_refl` | 1832 |
+  | `ContCohomology/ContinuousInfResDimShiftSES` | `layerInfResSESaX1CohMap_comp` | 1842 |
+  | `ContCohomology/Cup/CompatDeflLayerBothProfinite` | `deflLayer_chainLeibniz_both_profinite` | 496 |
+  | `ContCohomology/Cup/CompatDeflLayerBothProfiniteNegOne` | `deflLayer_chainLeibniz_both_profinite_negOne` | 335 |
+  | `ContCohomology/Cup/TatePosDeltaReconcile` | `tateProfiniteι_comp_δPosDisc_layer` (lemma) | 155 |
+  | `ContCohomology/TateConnecting` | `tateProfiniteNormGen_delta_layer_res_naturality` | 1331 |
+  | `ContCohomology/TateConnecting` | `tateProfinitePadicLES_comp_zero₃_seamZero` | 1811 |
+  | `ContCohomology/TateLES` | `tateProfinitePadicLES_comp_zero₃` | 959 |
+  | `ContCohomology/TateSeamH1System` | `tateδ_tateInflationMapH1_range_eq_layerδ` | 492 |
+  | `ContCohomology/TateSeamH1System` | `seamConnectingNatTrans_app_range_eq_layerδ` | 511 |
+  | `TateCohomology/Duality/GeneralBijectivityOnePrimaryLowerExactRows` | `tateProfiniteMap_g_comp_π_comp_layerδ` | 270 |
+  | `TateCohomology/InflationRestriction` | `transgressionHigher_succ` | 2324 |
+  | `ContCohomology/TateDeltaDeflationZeroOne` | `tateδ_comp_deflationTateZero_inflation` (crux) | 119 |
+
+- **Honesty gate + ledger.** All 15 are **Prop-valued** `theorem`/`lemma`s. A decl-scoped `[local implicit_reducible]
+  <def> in <decl>` seal grants implicit transparency on one upstream def for one decl — strictly weaker than the global
+  `respectTransparency false` flag — and affects **only that decl's proof elaboration**; by proof-irrelevance the
+  exported statement is unchanged, so there is **no downstream blast radius** beyond the 12 edited modules. Each module
+  builds green with its seal(s); the 3 multi-site modules (`ContinuousInfResDimShiftSES`, `TateConnecting`,
+  `TateSeamH1System`) build green with both seals combined. For a sealed retirement the **build is the arbiter, not
+  seamcheck** ([[implicit-reducible-honest-seam]]). Mechanical gate: `generate.py` (which counts `respectTransparency`
+  by scanning source) recomputes the dashboard **544→529** (−15 exactly), removable **528→513**, strict total
+  **974→959** — the honest count ([[verify-debt-reduction-before-claiming]]). Flags are *sealed*, never deleted or
+  `rfl`-cast; deletion of a CFT-local flag remains hiding and out of scope.
+
+- **Disposition.** First of the per-carrier reshape PRs the §G21 catalogue recommends, ranked by leverage (next:
+  `CharacterModule`, `CategoryTheory.ihom`). **HELD** unmerged until the Lean v4.36.0 bump on both CFT_clean and
+  local-cft, stacked on `debt/g20-l0-catalogue` (#59). See [[implicit-reducible-lever-reach]],
+  [[implicit-reducible-honest-seam]], [[l0-actual-removal-landscape]], [[verify-debt-reduction-before-claiming]].
+
+### G22. L0 per-carrier reshape #2: `CharacterModule` sole-blocker family — **5 honest seals**, `respectTransparency` 528→523, strict total 892→887 (on `debt/g20-build-certifiable` = PR #58, **HELD for v4.36.0**, 2026-11-04)
+
+- **The carrier (catalogue §5).** `CharacterModule` (Mathlib's Pontryagin-dual functor `A ↦ (A →+ ℚ/ℤ)` — a
+  plain `def`, not a structure projection) is the second-ranked per-carrier lever: **5 sole-blocker rows / 11
+  total**. All 5 sole sites are `nakayamaTateDualIso_*_naturality` naturality lemmas in
+  `CFT/NumberTheory/ClassFieldTheory/ClassFormations/`, each guarded by a `respectTransparency.types false in` flag.
+
+- **The 5 sites (decl line in the merged tree; the seal is the `… in` attribute replacing the flag that guarded it).**
+
+  | module | decl | line |
+  |---|---|---:|
+  | `ClassFormations/DeflationForwardMorphismNTNat` | `nakayamaTateDualIso_deflMor_naturality` | 193 |
+  | `ClassFormations/FiniteNakayamaTatePontryaginNatDefl` | `nakayamaTateDualIso_deflation_naturality` | 325 |
+  | `ClassFormations/FiniteNakayamaTatePontryaginNatDeflGenuineNat` | `nakayamaTateDualIso_deflationGenuine_naturality` | 340 |
+  | `ClassFormations/FiniteNakayamaTatePontryaginNatInfl` | `nakayamaTateDualIso_inflation_naturality` | 168 |
+  | `ClassFormations/InflationForwardMorphismNTNat` | `nakayamaTateDualIso_infMor_naturality` | 270 |
+
+- **Build-certification (V2-FIRST gate, operator-run on `/tmp/g20scratch`, frozen substrate never mutated).** For
+  every site: **V0** (flag present) green; **V2** (flag removed, no seal) → **RED** (load-bearing, not a DEAD
+  easy-removal); **V1** (`attribute [local implicit_reducible] CharacterModule in` above the decl) → **GREEN**
+  (3864–3877 jobs). Positive control: `theorem _ : False := by trivial` injected into site 1 → **RED** (`Tactic
+  assumption failed, ⊢ False`), proving the toolchain genuinely re-elaborates (GREEN is not a cache hit). The exact
+  committed worktree bytes were then re-built green against warm oleans (3864–3877 jobs each; site 3 differs from the
+  frozen base by the §G20 Cycle-4 dead-flag deletion, so its bytes were certified directly). V0 restored green after
+  each.
+
+- **Seamcheck corroboration (`--repo /tmp/g20scratch`, min-mode).** Baseline (no `--assume`): all 5 FAIL at
+  `.implicit` with **`needs = ['CharacterModule']` exactly**, `declared = True`, `needs_ours = []` — CharacterModule
+  is the sole upstream carrier, no CFT-local lever involved; `top_unfolded_consts` ranks `CharacterModule` #1.
+  What-if `--assume CharacterModule`: all 5 **PASS** with **no relocation** (`fail_declared` 4→0; the residual
+  `fail_hidden` rows are pre-existing intrinsic seams in sibling decls — `LinearMap.toAddMonoidHom`,
+  `AddMonoidHom.toMultiplicative` — untouched by this seal).
+
+- **Honesty + ledger.** All 5 are **Prop-valued**; a decl-scoped `[local implicit_reducible] CharacterModule in`
+  seal is strictly weaker than the global flag and affects only that decl's proof elaboration → **no downstream blast
+  radius** beyond the 5 edited modules (proof-irrelevance). Flags are *sealed*, never deleted or `rfl`-cast. Mechanical
+  gate: `generate.py` source-scan recomputes the dashboard **`respectTransparency` 528→523** (−5 exactly), removable
+  **512→507**, upstream-mirrored held 16, **strict total 892→887** ([[verify-debt-reduction-before-claiming]]). For a
+  sealed retirement the **build is the arbiter** ([[implicit-reducible-honest-seam]]).
+
+- **Disposition.** Second per-carrier reshape, committed directly onto `debt/g20-build-certifiable` (PR #58) on top
+  of the 2026-11-04 consolidation. Cumulative genuine L0 reduction now **21** (1 `Rep.ihom` §G20 Cycle 6 + 15 qtif
+  §G21 + 5 CharacterModule §G22). The other 6 `CharacterModule` rows (in≤3 / multi-carrier, not sole-blocker) remain
+  counted debt. **HELD** unmerged to `main` until the Lean v4.36.0 bump on both repos. Next catalogue target
+  landed as §G23 below. See [[implicit-reducible-lever-reach]],
+  [[implicit-reducible-honest-seam]], [[l0-actual-removal-landscape]].
+
+### G23. L0 per-carrier reshape #3: `CategoryTheory.ihom` — **3 honest seals (of 5 catalogue "sole" rows; 2 were DEAD)**, `respectTransparency` 523→520, strict total 887→884 (on `debt/g20-build-certifiable` = PR #58, **HELD for v4.36.0**, 2026-11-04)
+
+- **The carrier (catalogue §5, rank-3).** `CategoryTheory.ihom` (Mathlib's internal-hom functor `def`, not a
+  structure projection) — catalogue listed **5 sole-blocker / 41 total**. All 5 "sole" rows are in the
+  `TateCohomology.Duality` / `TateCohomology.Nakayama.Duality` cluster.
+
+- **V2-FIRST gate found 2 of the 5 are DEAD, not lever-wins — a materially important re-measurement.** Full
+  per-site certification on `/tmp/g20scratch` (operator-run, frozen substrate never mutated):
+
+  | module | decl | line | V2 (no seal) | V1 (seal) | verdict |
+  |---|---|---:|---|---|---|
+  | `Duality/TateLESDeltaRungOneSquare` | `thetaOneDeltaLadderRung_lc` | 244 | **RED** | GREEN 4606j | **LEVER-WIN → sealed** |
+  | `Duality/TateLESDeltaRungOneSquare` | `thetaOneDeltaLadderRung` | 149 | **RED** | GREEN 4606j | **LEVER-WIN → sealed** |
+  | `Nakayama/Duality` | `evalPairing_map` | 135 | **RED** | GREEN 3009j | **LEVER-WIN → sealed** |
+  | `Duality/FiniteLayerCupTNAgreementPos` | `profiniteLayerCup_evalPairing_swapped_eq_nakayamaPairing` | 196 | **GREEN** | — | **DEAD (easy-removal) → skipped, out of scope** |
+  | `Nakayama/Duality` | `tateCup_delta_both_eval_step_shiftUp` (private) | 3458 | **GREEN** | — | **DEAD (easy-removal) → skipped, out of scope** |
+
+  The 2 DEAD rows build green with the flag simply removed (no seal needed): their `respectTransparency` flag is
+  **not load-bearing**. Per the binding rule "leave the easy removals", they are **neither sealed nor deleted** — the
+  flag stays in source as counted debt, surfaced here as a DEAD-easy-removal candidate. This reconfirms
+  [[freewin-build-is-arbiter]]: a `seamcheck .implicit` FAIL (the catalogue's "sole-blocker" signal) is **necessary
+  but not sufficient** for load-bearingness; the **V2 build is the arbiter**. The catalogue's per-carrier "sole"
+  counts are upper bounds on lever-wins until V2-certified.
+
+- **Corroboration (the 3 LEVER-WINs).** `seamcheck` baseline: all 3 FAIL at `.implicit` with
+  `needs=['CategoryTheory.ihom']` exactly, `declared=True`, `needs_ours=[]`. `--assume CategoryTheory.ihom`:
+  `fail_declared 12→7`, none of the 3 reappear → all PASS, **no relocation**. Positive control for the toolchain's
+  re-elaboration was established the same session (§G22) and each site's V2-RED independently demonstrates it.
+
+- **Honesty + ledger.** All 3 are **Prop-valued**; decl-scoped `[local implicit_reducible] CategoryTheory.ihom in`
+  seals → no downstream blast radius beyond the 2 edited modules (proof-irrelevance). Committed worktree bytes
+  re-built green against warm oleans (TateLESDeltaRungOneSquare 4606j with both seals; Nakayama/Duality 3009j).
+  Mechanical gate (`generate.py` source scan): `respectTransparency` **523→520** (−3 exactly), removable 507→504,
+  upstream-mirrored held 16, **strict total 887→884**. Build is the arbiter ([[implicit-reducible-honest-seam]]).
+
+- **Disposition.** Third per-carrier reshape, committed directly onto `debt/g20-build-certifiable` (PR #58).
+  Cumulative genuine L0 reduction now **24** (1 `Rep.ihom` + 15 qtif + 5 CharacterModule + 3 ihom). **HELD**
+  unmerged to `main` until v4.36.0 on both repos. See [[implicit-reducible-lever-reach]],
+  [[implicit-reducible-honest-seam]], [[freewin-build-is-arbiter]], [[l0-actual-removal-landscape]].
+
+### G24. L0 per-carrier reshape #4: `groupCohomology.shortComplexH0` — **2 honest seals (both catalogue "sole" rows LEVER-WIN, no DEAD)**, `respectTransparency` 520→518, strict total 884→882 (on `debt/g20-build-certifiable` = PR #58, **HELD for v4.36.0**, 2026-11-04)
+
+- **The carrier (catalogue §5, rank-6).** `groupCohomology.shortComplexH0` (Mathlib's degree-`0` short-complex
+  `def`, not a structure projection) — catalogue listed **2 sole-blocker / 16 total**. Both sole rows certified
+  LEVER-WIN; unlike §G23, neither was DEAD.
+
+- **V2-FIRST gate (operator-run on `/tmp/g20scratch`, frozen substrate never mutated).**
+
+  | module | decl | line | V2 (no seal) | V1 (seal) | verdict |
+  |---|---|---:|---|---|---|
+  | `FiniteReciprocity/Inflation` | `inf_zero_eq` | 173 | **RED** | GREEN 3620j | **LEVER-WIN → sealed** |
+  | `ContCohomology/ContinuousInfResDimShiftSES` | `H0Iso_inv_comp_map` | 1457 | **RED** | GREEN 2628j | **LEVER-WIN → sealed** |
+
+  Both V2 (flag removed, no seal) go **RED** → load-bearing (not DEAD easy-removals). V1
+  (`attribute [local implicit_reducible] groupCohomology.shortComplexH0 in` above the decl) → **GREEN**. Positive
+  control for the toolchain's re-elaboration was established §G22; each V2-RED independently demonstrates it.
+  **Committed worktree bytes certified:** site 1's bytes are byte-identical to the frozen V1 (no divergence); site 2
+  diverges from frozen only at L1828/L1838 (two §G20 `quotientToInvariantsFunctor` seals, downstream-independent of
+  the L1452 seal), so its exact committed bytes — all three seals composed — were re-built **GREEN (2628 jobs)**
+  against warm oleans, V0 restored.
+
+- **Seamcheck corroboration (`--repo /tmp/g20scratch`).** Baseline (no `--assume`): both decls FAIL at `.implicit`
+  with **`needs=['groupCohomology.shortComplexH0']` exactly**, `declared=True`, `needs_ours=[]` — sole upstream
+  carrier, no CFT-local lever. What-if `--assume groupCohomology.shortComplexH0`: **`fail_declared` 7→5**, both
+  decls PASS, **no relocation** (the residual declared fail `layerInfResSESbGApp_naturality_H0` is a pre-existing
+  ~85-carrier intrinsic seam present identically in both runs — assuming one of its 85 carriers does not clear it).
+
+- **Honesty + ledger.** Both are **Prop-valued**; decl-scoped `[local implicit_reducible]
+  groupCohomology.shortComplexH0 in` seals → **no downstream blast radius** beyond the 2 edited modules
+  (proof-irrelevance). Flags are *sealed*, never deleted or `rfl`-cast. Mechanical gate (`generate.py` source scan):
+  `respectTransparency` **520→518** (−2 exactly), removable **504→502**, upstream-mirrored held 16, **strict total
+  884→882** ([[verify-debt-reduction-before-claiming]]). Build is the arbiter ([[implicit-reducible-honest-seam]]).
+
+- **Disposition.** Fourth per-carrier reshape, committed directly onto `debt/g20-build-certifiable` (PR #58).
+  Cumulative genuine L0 reduction now **26** (1 `Rep.ihom` + 15 qtif + 5 CharacterModule + 3 ihom +
+  2 shortComplexH0). The other 14 `groupCohomology.shortComplexH0` rows (multi-carrier, not sole-blocker) remain
+  counted debt. **HELD** unmerged to `main` until v4.36.0 on both repos. Next catalogue targets: `FiniteGrp.of`
+  (2 sole) and `groupCohomology` (2 sole / 8 in≤3) — each re-certified before sealing. See
+  [[implicit-reducible-lever-reach]], [[implicit-reducible-honest-seam]], [[freewin-build-is-arbiter]],
+  [[l0-actual-removal-landscape]].
+
+### G25. L0 per-carrier reshape #5: `FiniteGrp.of` — **2 honest seals (both catalogue "sole" rows LEVER-WIN, no DEAD)**, `respectTransparency` 518→516, strict total 882→880 (on `debt/g20-build-certifiable` = PR #58, **HELD for v4.36.0**, 2026-11-04)
+
+- **The carrier (catalogue §5).** `FiniteGrp.of` (Mathlib's bundled-object constructor for the category of
+  finite groups — a plain `def`, not a structure projection) — catalogue listed **2 sole-blocker / 2 declared /
+  8 total**. Both sole rows certified LEVER-WIN; neither was DEAD. Confirms the [[implicit-reducible-lever-reach]]
+  plain-`def` reach once more, this time on a bundled-category constructor.
+
+- **V2-FIRST gate (operator-run on `/tmp/g20scratch`, frozen substrate never mutated).** Both sites are the A-side
+  layer-dual *functor-form* naturality lemmas in the cofinal / per-`U` positive-layer Nakayama–Tate cluster; both
+  guarding flags are the **`.types`** variant; both files **byte-identical to the frozen substrate** (so the
+  frozen cert == worktree cert).
+
+  | module | decl | line | flag@ | V2 (no seal) | V1 (seal) | verdict |
+  |---|---|---:|---:|---|---|---|
+  | `ClassFormations/CofinalLayerHomTNPos` | `cofinalHomSidePosLayerASideEquiv_naturality_aSide` | 491 | 485 | **RED** | GREEN 3894j | **LEVER-WIN → sealed** |
+  | `ClassFormations/LayerHomTNPosPerU` | `homSidePosLayerASideEquiv_naturality_aSide` | 469 | 462 | **RED** | GREEN 3887j | **LEVER-WIN → sealed** |
+
+  Both V2 (flag removed, no seal) go **RED** → load-bearing (not DEAD easy-removals). V1
+  (`attribute [local implicit_reducible] FiniteGrp.of in` above the decl) → **GREEN**. Positive control for the
+  toolchain's re-elaboration was established §G22; each V2-RED independently demonstrates it. **Committed worktree
+  bytes certified:** `CofinalLayerHomTNPos` `public import`s `LayerHomTNPosPerU`, so the exact committed bytes —
+  **both seals composed** — were re-built by compiling the downstream module **GREEN (3894 jobs)** against warm
+  oleans, V0 symlinks + oleans restored after.
+
+- **Seamcheck corroboration (`--repo /tmp/g20scratch`, `--cache none`).** Baseline (no `--assume`): each decl FAILs
+  at `.implicit` with **`needs=['FiniteGrp.of']` exactly**, `declared=True`, `default-ok` — sole upstream carrier,
+  no CFT-local lever. What-if `--assume FiniteGrp.of`: each decl PASSes, `fail_declared` for its module **1→0**,
+  **no relocation**. *(Note: the first combined two-module run under `--jobs 2` gave `CofinalLayerHomTNPos`
+  `checked=0` — a dependency-ordering artifact, the downstream module's import olean not ready when its concurrent
+  check fired; re-running that module **alone under `--jobs 1`** measured it correctly: declared-fail
+  `needs=['FiniteGrp.of']` → cleared, no relocation. Not a refutation — a non-measurement. Run import-dependent
+  module pairs serially for clean seamcheck corroboration.)*
+
+- **Honesty + ledger.** Both are **Prop-valued**; decl-scoped `[local implicit_reducible] FiniteGrp.of in` seals →
+  **no downstream blast radius** beyond the 2 edited modules (proof-irrelevance). Flags are *sealed*, never deleted
+  or `rfl`-cast. Mechanical gate (`generate.py` source scan): `respectTransparency` **518→516** (−2 exactly, set_options
+  709→707), removable **502→500**, upstream-mirrored held 16, **strict total 882→880**
+  ([[verify-debt-reduction-before-claiming]]). Build is the arbiter ([[implicit-reducible-honest-seam]]).
+
+- **Disposition.** Fifth per-carrier reshape, committed directly onto `debt/g20-build-certifiable` (PR #58).
+  Cumulative genuine L0 reduction now **28** (1 `Rep.ihom` + 15 qtif + 5 CharacterModule + 3 ihom +
+  2 shortComplexH0 + 2 FiniteGrp.of). The other 6 `FiniteGrp.of` rows (2 hidden `declared=False` + multi-carrier,
+  not sole-blocker) remain counted debt. **HELD** unmerged to `main` until v4.36.0 on both repos. Next catalogue
+  target: `groupCohomology` (2 sole: `ShapiroGlue::map_eq_groupCohomologyIso`,
+  `ShapiroGlue::groupCohomologyIso_inv_naturality_general`; + 6 in≤3 bundle rows that may need multi-carrier seals)
+  — each re-certified before sealing. See [[implicit-reducible-lever-reach]], [[implicit-reducible-honest-seam]],
+  [[freewin-build-is-arbiter]], [[l0-actual-removal-landscape]].
+
+### G26. L0 per-carrier reshape #6: `groupCohomology` (single-carrier sole rows) — **2 honest seals (both catalogue "sole" rows LEVER-WIN, no DEAD)**, `respectTransparency` 516→514, strict total 880→878 (on `debt/g20-build-certifiable` = PR #58, **HELD for v4.36.0**, 2026-11-04)
+
+- **The carrier (catalogue §5).** `groupCohomology` (Mathlib's group-cohomology `def`, not a structure projection) —
+  catalogue listed **2 sole / 8 in≤3 / 61 total**. This cycle seals the **2 single-carrier sole rows** only; both
+  LEVER-WIN, neither DEAD. (Distinct from `groupCohomology.functor`, which is NOT-CLEAN-SEAL / over-solves,
+  upstream-suggestions §3 — not touched here.)
+
+- **V2-FIRST gate (operator-run on `/tmp/g20scratch`, frozen substrate never mutated).** Both sites are in the
+  `ShapiroGlue` module; both guarding flags are the **non-`.types`** variant; file byte-identical to frozen.
+
+  | module · decl | decl@ | flag@ | V2 (no seal) | V1 (seal) | verdict |
+  |---|---:|---:|---|---|---|
+  | `ShapiroGlue` · `map_eq_groupCohomologyIso` | 452 | 444 | **RED** | GREEN 2490j | **LEVER-WIN → sealed** |
+  | `ShapiroGlue` · `groupCohomologyIso_inv_naturality_general` | 432 | 424 | **RED** | GREEN 2490j | **LEVER-WIN → sealed** |
+
+  Both V2 (flag removed, no seal) go **RED** → load-bearing. V1 (`attribute [local implicit_reducible]
+  groupCohomology in` above the decl) → **GREEN**. Positive control established §G22. **Committed worktree bytes
+  certified:** both seals are in the same module, so the exact committed bytes (**both seals composed**) were
+  re-built **GREEN (2490 jobs)**, V0 restored.
+
+- **Seamcheck corroboration (`--repo /tmp/g20scratch`, `--cache none`, `--jobs 1`).** Baseline: both decls FAIL at
+  `.implicit` with **`needs=['groupCohomology']` exactly**, `declared=True`, `default-ok` — sole upstream carrier.
+  What-if `--assume groupCohomology`: both PASS, **`fail_declared` 7→5**, **no relocation**. The 5 residual declared
+  fails in `ShapiroGlue` (`barChangeOfGroupComp_comm`, `groupCohomologyIso_barResolution_hom`,
+  `groupCohomologyIsoExt_inv_naturality'`, `barResolution_homologyπ_comp_groupCohomologyIso_inv_H0Iso`,
+  `barResolution_augmentation_single`) are **multi-carrier** rows (need `Rep.barResolution` / `HomotopyEquiv.ofIso` /
+  `isoOfQuasiIsoAt` / … in addition), identical in both runs — counted debt for a later multi-carrier sub-cycle.
+
+- **Honesty + ledger.** Both are **Prop-valued**; decl-scoped `[local implicit_reducible] groupCohomology in` seals →
+  **no downstream blast radius** beyond the edited module (proof-irrelevance). Flags are *sealed*, never deleted or
+  `rfl`-cast. Mechanical gate (`generate.py` source scan): `respectTransparency` **516→514** (−2 exactly, set_options
+  707→705), removable **500→498**, upstream-mirrored held 16, **strict total 880→878**
+  ([[verify-debt-reduction-before-claiming]]). Build is the arbiter ([[implicit-reducible-honest-seam]]).
+
+- **Disposition.** Sixth per-carrier reshape, committed directly onto `debt/g20-build-certifiable` (PR #58).
+  Cumulative genuine L0 reduction now **30** (1 `Rep.ihom` + 15 qtif + 5 CharacterModule + 3 ihom +
+  2 shortComplexH0 + 2 FiniteGrp.of + 2 groupCohomology). The 6 multi-carrier `groupCohomology` in≤3 bundle rows
+  (`ShapiroGlue`/`ShapiroResidual`/`ShapiroUnitBridge`/`TateResCorBridge`) remain counted debt — two of them touch
+  `groupCohomology.functor` (NOT-CLEAN-SEAL) / `tateComplexFunctor` (bundled projection), so they need per-row carrier
+  selection, not a blanket seal. **HELD** unmerged to `main` until v4.36.0 on both repos. Next: the multi-carrier
+  `[groupCohomology, Rep.barResolution]` sub-cycle (both carriers are landed single-carrier LEVER-WINs), each
+  re-certified before sealing. See [[implicit-reducible-lever-reach]], [[implicit-reducible-honest-seam]],
+  [[freewin-build-is-arbiter]], [[l0-actual-removal-landscape]].
+
+---
+
+### G27. L0 per-carrier reshape #7 (FIRST multi-carrier): `[groupCohomology, Rep.barResolution]` — **2 honest seals (both 2-carrier in≤3 rows LEVER-WIN, no DEAD)**, `respectTransparency` 514→512, strict total 878→876 (on `debt/g20-build-certifiable` = PR #58, **HELD for v4.36.0**, 2026-11-04)
+
+- **The carriers (catalogue §5).** First **multi-carrier** reshape: a 2-carrier seal `attribute [local
+  implicit_reducible] groupCohomology Rep.barResolution in`. Both carriers are already-landed single-carrier
+  LEVER-WINs (`groupCohomology` §G26; `Rep.barResolution` §G20/§4). This cycle seals the 2 rows whose `.implicit`
+  seam needs **exactly** `{groupCohomology, Rep.barResolution}` (2-element needs set ⇒ both carriers genuinely
+  required, seamcheck `--upstream` min default). Both LEVER-WIN, neither DEAD.
+
+- **V2-FIRST gate (operator-run on `/tmp/g20scratch`, frozen substrate never mutated).** Sites in two
+  import-independent modules (`ShapiroGlue` imports neither `ShapiroResidual` nor vice versa); both guarding flags
+  the non-`.types` variant.
+
+  | module · decl | decl@ | flag@ | V2 (no seal) | V1 (2-carrier seal) | verdict |
+  |---|---:|---:|---|---|---|
+  | `ShapiroGlue` · `barResolution_homologyπ_comp_groupCohomologyIso_inv_H0Iso` | 929 | 910 | **RED** | GREEN 2490j | **LEVER-WIN → sealed** |
+  | `ShapiroResidual` · `homologyMap_Theta_comp_barComparison_residual` | 71 | 51 | **RED** | GREEN 2569j | **LEVER-WIN → sealed** |
+
+  Both V2 (flag removed, no seal) go **RED** → load-bearing. V1 (2-carrier seal) → **GREEN**. **Committed worktree
+  bytes certified:** `ShapiroGlue`'s committed bytes compose **3 seals** (the 2 §G26 `groupCohomology` seals @424 /
+  @444 + this §G27 2-carrier seal @910) → **GREEN (2490 jobs)**; `ShapiroResidual`'s committed bytes compose the
+  §G27 2-carrier seal @51 **+ the prior `erw`→`rw` divergence @242** → **GREEN (2569 jobs)**, V0 restored on both.
+
+- **Seamcheck corroboration (`--repo /tmp/g20scratch`, `--cache none`, `--jobs 1` serial — modules are
+  import-independent but run serially per the §G25 dependency-ordering rule).** Baseline: both decls FAIL at
+  `.implicit` with **`needs={groupCohomology, Rep.barResolution}` exactly** (2-element), `declared=True`,
+  `default-ok`. What-if `--assume groupCohomology,Rep.barResolution`: both §G27 targets **CLEAR**, `fail_declared`
+  **9→5**, **no relocation** (`[]`). (The other 2 cleared rows — `groupCohomologyIso_inv_naturality_general`,
+  `map_eq_groupCohomologyIso` — are the §G26 single-carrier seals, cleared because the assumed set contains
+  `groupCohomology`; the frozen substrate is pre-#58 so they still read as declared-fail there.) The residual
+  declared-fails (`barChangeOfGroupComp_comm`, `groupCohomologyIso_barResolution_hom`,
+  `groupCohomologyIsoExt_inv_naturality'`, `barResolution_augmentation_single`, `tateSh_hom_comp_iso`) are **larger
+  multi-carrier / bundled-functor** rows (need `HomotopyEquiv.ofIso` / `isoOfQuasiIsoAt` / `tateComplexFunctor` /
+  `HomologicalComplex.single` / … in addition), identical in both runs — counted debt.
+
+- **Honesty + ledger.** Both are **Prop-valued**; decl-scoped 2-carrier seals → **no downstream blast radius**
+  beyond the edited modules (proof-irrelevance). Flags are *sealed*, never deleted or `rfl`-cast. Mechanical gate
+  (`generate.py` source scan): `respectTransparency` **514→512** (−2 exactly, set_options 705→703), removable
+  **498→496**, upstream-mirrored held 16, **strict total 878→876** ([[verify-debt-reduction-before-claiming]]).
+  Build is the arbiter ([[implicit-reducible-honest-seam]]).
+
+- **Disposition.** Seventh per-carrier reshape — **first multi-carrier** — committed directly onto
+  `debt/g20-build-certifiable` (PR #58). Cumulative genuine L0 reduction now **32** (1 `Rep.ihom` + 15 qtif +
+  5 CharacterModule + 3 ihom + 2 shortComplexH0 + 2 FiniteGrp.of + 2 groupCohomology +
+  2 `[groupCohomology, Rep.barResolution]`). The remaining 4 multi-carrier `groupCohomology` in≤3 bundle rows
+  (`ShapiroGlue`::`groupCohomologyIsoExt_inv_naturality'`; `ShapiroUnitBridge`::`functor_map_unit_comp_coindIso`;
+  `TateResCorBridge`::{`coindIso_zero_eq_homologyMap_coindBarShapiroCochainMap`,
+  `tateCohomologyCoindIso_zero_opcyclesSeam`}) remain counted debt — two touch `groupCohomology.functor`
+  (NOT-CLEAN-SEAL) / `tateComplexFunctor` (bundled projection), needing per-row carrier selection not a blanket
+  seal. **HELD** unmerged to `main` until v4.36.0 on both repos. See [[implicit-reducible-lever-reach]],
+  [[implicit-reducible-honest-seam]], [[freewin-build-is-arbiter]], [[l0-actual-removal-landscape]].
+
+---
+
+### G28. L0 per-carrier reshape #8 (multi-carrier, 3-carrier rows): `[groupCohomology, isoOfQuasiIsoAt, HomotopyEquiv.ofIso]` + `[groupCohomology, Rep.barResolution, HomologicalComplex.homologyMapIso]` — **2 honest seals (both 3-carrier in≤3 rows LEVER-WIN, no DEAD)**, `respectTransparency` 512→510, strict total 876→874 (on `debt/g20-build-certifiable` = PR #58, **HELD for v4.36.0**, 2026-11-04)
+
+- **The carriers (catalogue §5).** Two of the 4 remaining multi-carrier `groupCohomology` in≤3 bundle rows. Each
+  row's extra carriers beyond `groupCohomology` are **plain upstream `def`s** — this cycle **build-certifies three
+  new sealable carriers**: `isoOfQuasiIsoAt`, `HomotopyEquiv.ofIso` (`HomotopyEquiv.ofIso`), and
+  `HomologicalComplex.homologyMapIso`. The 2 *other* remaining rows — `ShapiroUnitBridge`@143 (extra carrier
+  `groupCohomology.functor`, NOT-CLEAN-SEAL) and `TateResCorBridge`@658 (extra carrier `tateComplexFunctor`,
+  bundled projection) — stay counted debt (per-row carrier selection, not a blanket seal).
+
+- **V2-FIRST gate (operator-run on `/tmp/g20scratch`, frozen substrate never mutated).** Sites in two
+  import-independent modules; both guarding flags the non-`.types` variant.
+
+  | module · decl | decl@ | flag@ | carriers | V2 | V1 | verdict |
+  |---|---:|---:|---|---|---|---|
+  | `ShapiroGlue` · `groupCohomologyIsoExt_inv_naturality'` | 374 | 366 | `groupCohomology isoOfQuasiIsoAt HomotopyEquiv.ofIso` | **RED** | GREEN 2490j | **LEVER-WIN** |
+  | `TateResCorBridge` · `coindIso_zero_eq_homologyMap_coindBarShapiroCochainMap` | 129 | 109 | `groupCohomology Rep.barResolution HomologicalComplex.homologyMapIso` | **RED** | GREEN 2573j | **LEVER-WIN** |
+
+  Both V2 (flag removed, no seal) go **RED** → load-bearing. V1 (3-carrier seal) → **GREEN**. **Committed worktree
+  bytes certified:** `ShapiroGlue`'s committed bytes compose **4 seals** (§G28 @366 + 2 §G26 `groupCohomology`
+  @424/@444 + §G27 2-carrier @910) → **GREEN (2490 jobs)**; `TateResCorBridge`'s committed bytes compose the §G28
+  3-carrier seal @109 **+ a prior `erw`→`rw` split @236-238** → **GREEN (2573 jobs)**, V0 restored on both.
+
+- **Seamcheck corroboration (`--repo /tmp/g20scratch`, `--cache none`, `--jobs 1`, per-module serial).** Glue
+  target `groupCohomologyIsoExt_inv_naturality'` baseline-FAILs with **`needs={groupCohomology, isoOfQuasiIsoAt,
+  HomotopyEquiv.ofIso}` exactly** (3-element), `declared=True`, `default-ok`; `--assume` of those 3 **CLEARS** it,
+  `fail_declared` **7→4**, **no relocation**. TateResCorBridge target `coindIso_zero_eq_homologyMap_coindBarShapiroCochainMap`
+  baseline-FAILs with **`needs={groupCohomology, Rep.barResolution, HomologicalComplex.homologyMapIso}` exactly**;
+  `--assume` of those 3 **CLEARS** it, **no relocation**. 3-element needs sets ⇒ all three carriers genuinely
+  required per row (seamcheck min default).
+
+- **Honesty + ledger.** Both are **Prop-valued**; decl-scoped 3-carrier seals → **no downstream blast radius**
+  beyond the edited modules (proof-irrelevance). Flags are *sealed*, never deleted or `rfl`-cast. Mechanical gate
+  (`generate.py` source scan): `respectTransparency` **512→510** (−2 exactly, set_options 703→701), removable
+  **496→494**, upstream-mirrored held 16, **strict total 876→874** ([[verify-debt-reduction-before-claiming]]).
+  Build is the arbiter ([[implicit-reducible-honest-seam]]).
+
+- **Disposition.** Eighth per-carrier reshape, committed directly onto `debt/g20-build-certifiable` (PR #58).
+  Cumulative genuine L0 reduction now **34** (1 `Rep.ihom` + 15 qtif + 5 CharacterModule + 3 ihom +
+  2 shortComplexH0 + 2 FiniteGrp.of + 2 groupCohomology + 2 `[groupCohomology, Rep.barResolution]` +
+  2 `[groupCohomology, {isoOfQuasiIsoAt, HomotopyEquiv.ofIso} / {Rep.barResolution, HomologicalComplex.homologyMapIso}]`).
+  The `groupCohomology` multi-carrier in≤3 family is now **4-of-6 sealed** (§G27 ×2 + §G28 ×2); the last 2 rows
+  (`ShapiroUnitBridge::functor_map_unit_comp_coindIso`@143 → `groupCohomology.functor`,
+  `TateResCorBridge::tateCohomologyCoindIso_zero_opcyclesSeam`@658 → `tateComplexFunctor`) stay counted debt
+  (NOT-CLEAN-SEAL / bundled projection). **HELD** unmerged to `main` until v4.36.0 on both repos. See
+  [[implicit-reducible-lever-reach]], [[implicit-reducible-honest-seam]], [[freewin-build-is-arbiter]],
+  [[l0-actual-removal-landscape]].
+
+---
+
+### G29. L0 per-carrier reshape #9 (new carriers `Representation.trivial` + `Representation.tprod`, mixed sole + multi-carrier in≤3): — **4 honest seals LEVER-WIN + 1 NOT-CLEAN-SEAL kept as debt**, `respectTransparency` 510→506, strict total 874→870 (on `debt/g20-build-certifiable` = PR #58, **HELD for v4.36.0**, 2026-11-04)
+
+- **The carriers (catalogue §5).** The two §5 `projected (plain def — likely sealable)` rows, now **build-certified
+  sealable** — `Representation.trivial` (1 sole / 2 in≤3 / 30 total) and `Representation.tprod` (1 sole / 3 in≤3 /
+  50 total). This cycle also **build-certifies three new co-carriers** as sealable plain `def`s: `LinearMap.ofClass`,
+  `CategoryTheory.Functor.mapProjectiveResolution`, and confirms `Rep.barResolution` in a fresh bundle. **New wrinkle:**
+  3 of the 5 guarding flags are the **`respectTransparency.types`** variant (vs §G24–G28's plain variant); both variants
+  are counted strict debt and the `implicit_reducible` seal retires either.
+
+- **V2-FIRST gate (operator-run on `/tmp/g20scratch`, frozen substrate never mutated).** Five sites across five
+  import-independent modules. decl@ / flag@ are frozen-substrate lines.
+
+  | module · decl | decl@ | flag@ | flag kind | carriers | V2 | V1 | verdict |
+  |---|---:|---:|---|---|---|---|---|
+  | `HomologyMackeyCoinvariantsBaseChar` · `indTraceCoinv_mk_indVMk` | 223 | 207 | `.types` | `Representation.trivial` | **RED** | GREEN 3281j | **LEVER-WIN** |
+  | `DeflationCupProjectionNegOne` · `deflCupProj_negOne_cochain` | 331 | 317 | `.types` | `LinearMap.ofClass Representation.tprod` | **RED** | GREEN 3860j | **LEVER-WIN** |
+  | `DeflationCupProjectionNegSucc` · `pull_tateNegCupCochain` | 471 | 451 | `.types` | `LinearMap.ofClass Representation.tprod` | **RED** | GREEN 3860j | **LEVER-WIN** |
+  | `HomologyRestrictionShapiroDesc` · `stepCRhsComm` | 2407 | 2405 | plain | `CategoryTheory.Functor.mapProjectiveResolution Rep.barResolution Representation.trivial` | **RED** | GREEN 2513j | **LEVER-WIN** |
+  | `CompatDeflLayerBothProfinite` · `botFwdCoeff_cochainCup` | 349 | 345 | `.types` | `Representation.tprod` | **RED** | **RED** `387:2: No goals to be solved` | **NOT-CLEAN-SEAL** |
+
+  All five V2 (flag removed, no seal) go **RED** → every flag load-bearing (no DEAD / easy-removal). Four V1 seals →
+  **GREEN**. The fifth (`botFwdCoeff_cochainCup`, the `Representation.tprod` *sole* row): the attribute **is accepted**
+  but the seal makes `rw [DiagonalApprox.botRelabel]`@386 fully close the goal, so the trailing `rfl`@387 over-solves —
+  identical signature to `groupCohomology.functor` (§3 NOT-CLEAN-SEAL). Retirable only with greenlight-gated proof
+  surgery (seal **+** drop the now-redundant terminal `rfl`); **kept as counted debt** this cycle.
+
+- **Committed-bytes cert.** All four sealed modules' worktree bytes materialized into `/tmp/g20scratch` and built
+  serially: `HomologyMackeyCoinvariantsBaseChar` **GREEN 3281j**, `DeflationCupProjectionNegOne` **GREEN 3860j**,
+  `DeflationCupProjectionNegSucc` **GREEN 3860j**, `HomologyRestrictionShapiroDesc` **GREEN 2513j**; diff vs frozen is
+  exactly the four seal lines, V0 symlink + olean restored on all.
+
+- **Seamcheck corroboration (`--repo /tmp/g20scratch`, `--cache none`, `--jobs 1`, per-module serial).** Each target
+  baseline-FAILs with its exact minimized needs-set (`declared=True`, `default-ok`); `--assume` of those carriers
+  **CLEARS** it with **no relocation**: `indTraceCoinv_mk_indVMk` `needs={Representation.trivial}` (fail_declared 3→2);
+  `deflCupProj_negOne_cochain` `needs={LinearMap.ofClass, Representation.tprod}` (2→1); `pull_tateNegCupCochain`
+  `needs={LinearMap.ofClass, Representation.tprod}` (2→1); `stepCRhsComm`
+  `needs={CategoryTheory.Functor.mapProjectiveResolution, Rep.barResolution, Representation.trivial}` **CLEARED**,
+  fail_declared 12→8, **no relocation** (confirmed post-commit — `HomologyRestrictionShapiroDesc` is pathologically slow
+  for seamcheck, 82 Prop decls checked, >20 min per probe; its build-arbiter cert V2 red / V1 green 2513j + committed-bytes
+  GREEN 2513j already certified the seal per [[implicit-reducible-honest-seam]]). Multi-element needs ⇒ all carriers per
+  row genuinely required (seamcheck min default).
+
+- **Honesty + ledger.** All four sealed decls are **Prop-valued**; decl-scoped seals → **no downstream blast radius**
+  beyond the edited modules (proof-irrelevance). Flags are *sealed*, never deleted or `rfl`-cast. Mechanical gate
+  (`generate.py` source scan): `respectTransparency` **510→506** (−4 exactly, set_options 701→697), removable
+  **494→490**, upstream-mirrored held 16, **strict total 874→870** ([[verify-debt-reduction-before-claiming]]).
+  Build is the arbiter ([[implicit-reducible-honest-seam]]).
+
+- **Disposition.** Ninth per-carrier reshape, committed directly onto `debt/g20-build-certifiable` (PR #58).
+  Cumulative genuine L0 reduction now **38** (1 `Rep.ihom` + 15 qtif + 5 CharacterModule + 3 ihom + 2 shortComplexH0 +
+  2 FiniteGrp.of + 2 groupCohomology + 2 `[groupCohomology, Rep.barResolution]` + 2 3-carrier `groupCohomology` rows +
+  1 `Representation.trivial` sole + 2 `[LinearMap.ofClass, Representation.tprod]` + 1
+  `[mapProjectiveResolution, Rep.barResolution, Representation.trivial]`). The `Representation.tprod` **sole** row
+  (`botFwdCoeff_cochainCup`) is **NOT-CLEAN-SEAL** (over-solve), queued as a greenlight candidate for proof surgery in
+  `dashboard/upstream-suggestions.md` §3. **HELD** unmerged to `main` until v4.36.0 on both repos. See
+  [[implicit-reducible-lever-reach]], [[implicit-reducible-honest-seam]], [[freewin-build-is-arbiter]],
+  [[l0-actual-removal-landscape]].
+
+---
+
+### G30. L0 per-carrier reshape #10 (`Rep.ihom` sole row in `CofinalLayerHomTNNonposResidualPrimalMatch`): — **1 honest seal LEVER-WIN; 3 non-targets build-classified (1 DEAD, 2 DEFAULT-FAIL) kept as debt**, `respectTransparency` 506→505, strict total 870→869 (on `debt/g20-build-certifiable` = PR #58, **HELD for v4.36.0**, 2026-11-05)
+
+- **The carrier (catalogue §5).** `Rep.ihom` (2 sole / 2 in≤3 / 41 total; upstream `def`). Its §G20 Cycle-6
+  `hApp_nsmul` seal already landed in a *different* module (ModuleCat / HomRepPrimeToPTorsion); this cycle lands the
+  **second** sole-blocker row, `ihom_apply_eq_self_of_apply_eq_one` (internal-hom triviality from factor triviality),
+  guarded by a `respectTransparency.types` flag. The module `CofinalLayerHomTNNonposResidualPrimalMatch.lean` has four
+  such flags; the other three are **not** lever targets (classified below), so this is a one-seal cycle.
+
+- **V2-FIRST gate (operator-run on `/tmp/g20scratch`, frozen substrate never mutated).** decl@ / flag@ are
+  frozen-substrate lines (worktree == frozen, byte-identical, confirmed by diff).
+
+  | module · decl | decl@ | flag@ | flag kind | carriers | V2 | V1 | verdict |
+  |---|---:|---:|---|---|---|---|---|
+  | `CofinalLayerHomTNNonposResidualPrimalMatch` · `ihom_apply_eq_self_of_apply_eq_one` | 402 | 391 | `.types` | `Rep.ihom` | **RED** | GREEN 3971j | **LEVER-WIN** |
+
+  V2 (flag removed, no seal) → **RED** (load-bearing); V1 (`attribute [local implicit_reducible] Rep.ihom in`) → **GREEN**.
+
+- **The other three flags — build-classified, kept as counted debt (maximum-effort investigation, `--assume` lead).**
+  The §G30 seamcheck `--assume Rep.ihom` incidentally cleared `cofinalNonposHomSideLayerResidualPrimalMatch` (decl@1059,
+  flag@1015) at the `.implicit` oracle even though the population screen labelled it `DEFAULT-FAIL`. The oracle is a
+  lead, not the arbiter, so I certified it: **V2 GREEN** (flag-removed builds 3971j) ⇒ it is a **DEAD easy-removal**, not
+  load-bearing — the population label was wrong for load-bearingness and V2-FIRST caught the §G19 over-count trap. Left
+  untouched as counted debt per the operator *no-easy-removals* rule (removal = hiding / a free −1 for zero insight). The
+  remaining two (`…PRE` decl@662 flag@641, `…POST` decl@840 flag@819) were **not** cleared by `--assume Rep.ihom`; §G30c
+  certified both **V2 RED** (load-bearing) **+ V1 RED** with a `Rep.ihom` seal (`unsolved goals` @730 / `unsolved goals`
+  + application-type-mismatch @879/955) — i.e. load-bearing and **not single-carrier `Rep.ihom`-sealable** (population
+  `DEFAULT-FAIL`, deeply-bundled ~75–95-carrier seams); kept as counted debt.
+
+- **Committed-bytes cert.** The sealed module's worktree bytes materialized into `/tmp/g20scratch` and built **GREEN
+  3971j**; diff vs frozen is exactly the one seal line @391; V0 symlink + olean restored. Binding arbiter per
+  [[implicit-reducible-honest-seam]].
+
+- **Seamcheck corroboration (`--repo /tmp/g20scratch`, `--cache none`, `--jobs 1`).** Baseline: `ihom_apply_eq_self_of_apply_eq_one`
+  `needs={Rep.ihom}` (`declared=True`, `default-ok`), fail_declared=4. `--assume Rep.ihom`: **TARGET CLEARED**,
+  fail_declared 4→2, **no relocation** (the second cleared row, `cofinalNonposHomSideLayerResidualPrimalMatch`, is the
+  DEAD flag@1015 above — an oracle side effect, not a new removal).
+
+- **Honesty + ledger.** The sealed decl is **Prop-valued**; decl-scoped seal → no downstream blast radius
+  (proof-irrelevance). Flag *sealed*, never deleted or `rfl`-cast. Mechanical gate (`generate.py` source scan):
+  `respectTransparency` **506→505** (−1 exactly), removable **490→489**, upstream-mirrored held 16, **strict total
+  870→869** ([[verify-debt-reduction-before-claiming]]). Build is the arbiter ([[implicit-reducible-honest-seam]],
+  [[freewin-build-is-arbiter]]).
+
+- **Disposition.** Tenth per-carrier reshape, committed directly onto `debt/g20-build-certifiable` (PR #58).
+  Cumulative genuine L0 reduction now **39** (1 `Rep.ihom` §G20 + 15 qtif + 5 CharacterModule + 3 ihom + 2 shortComplexH0 +
+  2 FiniteGrp.of + 2 groupCohomology + 2 `[groupCohomology, Rep.barResolution]` + 2 3-carrier `groupCohomology` rows +
+  1 `Representation.trivial` sole + 2 `[LinearMap.ofClass, Representation.tprod]` + 1
+  `[mapProjectiveResolution, Rep.barResolution, Representation.trivial]` + **1 `Rep.ihom` §G30**). The three non-target
+  flags stay as counted debt (1 DEAD + 2 DEFAULT-FAIL), pinned in `dashboard/upstream-suggestions.md` §4. **HELD** unmerged
+  to `main` until v4.36.0 on both repos. See [[implicit-reducible-lever-reach]], [[implicit-reducible-honest-seam]],
+  [[freewin-build-is-arbiter]], [[intrinsic-seam-keep-flag-in-source]].
+
+---
+
+### G31. L0 per-carrier reshape #11 (worktree-aware frontier batch, carriers `HomologicalComplex.single` / `Rep.barResolution` / `CategoryTheory.Functor.mapProjectiveResolution` / `LinearMap.ofClass`): — **7 honest seals LEVER-WIN across 6 modules; 2 non-targets certified DEAD and kept as debt**, `respectTransparency` 505→498, strict total 869→862 (on `debt/g20-build-certifiable` = PR #58, **HELD for v4.36.0**, 2026-11-05)
+
+- **The frontier (worktree-aware).** Re-screened the frozen §G21 population (49 candidate rows whose `needs ⊆` the
+  16 certified-sealable carriers) against the *current worktree* flags: 36 already landed, 3 not-found, **10 unlanded**;
+  minus 1 greenlight-pending (`botFwdCoeff_cochainCup`, §G29 NOT-CLEAN-SEAL, upstream-suggestions §3b) = **9 new
+  certifiable candidates**. All 9 batch-certified V2-FIRST on `/tmp/g20scratch` (frozen substrate, never mutated):
+  **7 LEVER-WIN + 2 DEAD**.
+
+- **V2-FIRST gate (operator-run, `/tmp/g20scratch`).** decl@ / flag@ are frozen-substrate lines (worktree == frozen,
+  byte-identical, confirmed by diff); all flags plain `respectTransparency` unless noted.
+
+  | # | module · decl | decl@ | flag@ | carriers | V2 | V1 | verdict |
+  |---|---|---:|---:|---|---|---|---|
+  | 1 | `FiniteLayerCupTNAgreementPos` · `profiniteLayerCup_evalPairing_swapped_eq_nakayamaPairing` | 196 | 174 | `CategoryTheory.ihom` | **GREEN** | — | **DEAD** |
+  | 2 | `HomologyRestrictionShapiroStandardBridge` · `groupHomologyIso_completeStandardRestricted_standardResolution_eq_homologyMap` | 106 | 88 | `HomologicalComplex.single` | **RED** | GREEN 2528j | **LEVER-WIN** |
+  | 3 | `Duality` · `tateCup_delta_both_eval_step_shiftUp` (`.types`) | 3458 | 3450 | `CategoryTheory.ihom` | **GREEN** | — | **DEAD** |
+  | 4 | `ShapiroUnitBridge` · `cochainsMap_unit_comp_shPhi` | 113 | 106 | `Rep.barResolution` | **RED** | GREEN 2491j | **LEVER-WIN** |
+  | 5 | `HomologyRestrictionShapiroDesc` · `D_eq_coinvChangeMap` | 2032 | 2023 | `[mapProjectiveResolution, Rep.barResolution]` | **RED** | GREEN 2513j | **LEVER-WIN** |
+  | 6 | `HomologyRestrictionShapiroDesc` · `D_eq_coinvariantsTensor_barMapφ_mk` | 716 | 706 | `[mapProjectiveResolution, Rep.barResolution]` | **RED** | GREEN 2513j | **LEVER-WIN** |
+  | 7 | `ShapiroStdBarReshape` · `stdChange_comp_res_isoStd_hom` | 98 | 92 | `[mapProjectiveResolution, Rep.barResolution]` | **RED** | GREEN 2566j | **LEVER-WIN** |
+  | 8 | `ShapiroStdChangeOfGroup` · `stdChangeOfGroupChainMap_f_zero` | 87 | 84 | `[mapProjectiveResolution, Rep.barResolution]` | **RED** | GREEN 2537j | **LEVER-WIN** |
+  | 9 | `ShapiroGlue` · `barChangeOfGroupComp_comm` | 581 | 574 | `[mapProjectiveResolution, LinearMap.ofClass, Rep.barResolution]` | **RED** | GREEN 2490j | **LEVER-WIN** |
+
+  V2 (flag removed, no seal) → **RED** = load-bearing (seal lands); **GREEN** = DEAD (flag not load-bearing).
+  V1 = `attribute [local implicit_reducible] <carriers> in`.
+
+- **The 2 DEAD — certified, kept as counted debt (`no-easy-removals`).** Rows 1 & 3 are `CategoryTheory.ihom`-carrier
+  flags whose V2 (flag-removed, no seal) builds **GREEN** (4313j / 3009j) ⇒ the flag is **not load-bearing** — a DEAD
+  easy-removal. `CategoryTheory.ihom` *is* a certified-sealable carrier (§G23), so this is **row-dependent**, not a
+  carrier verdict (cf. the §G19 over-count lesson). Left untouched in source as counted debt (removal = hiding / a free
+  −1 for zero insight); pinned in `dashboard/g20-l0-catalogue.md` §3 and `dashboard/upstream-suggestions.md` §0 as
+  **no upstream change needed**.
+
+- **Committed-bytes cert (binding arbiter).** The 7 LEVER-WIN seals applied to the worktree (line-targeted 1:1 swap,
+  indent preserved, content-asserted); all 6 sealed modules' worktree bytes materialized into `/tmp/g20scratch` and built
+  together **GREEN 2575j**; V0 symlinks + oleans restored. The worktree-vs-frozen diff is exactly the seal lines (plus
+  prior landed seals in `HomologyRestrictionShapiroDesc` — 1 `Representation.trivial`-bundle §G29 — and `ShapiroGlue` —
+  4 `groupCohomology`-family §G26–G28). Arbiter per [[implicit-reducible-honest-seam]].
+
+- **Seamcheck corroboration (`--repo /tmp/g20scratch`, `--cache none`, `--jobs 1`).** Per sealed module, baseline vs
+  `--assume <carriers>`: **all 7 target decls CLEARED** (6 modules; Desc's two targets both cleared under one
+  `--assume`), **no relocation** in any module (0 `WARNING`). Confirms each seal clears its target at the `.implicit`
+  oracle without displacing the blocker elsewhere — corroborating the committed-bytes build (which remains the arbiter,
+  §G30 lead-not-arbiter lesson).
+
+- **Honesty + ledger.** All 7 sealed decls are theorems/lemmas (Prop-valued) → decl-scoped seals, no downstream blast
+  radius (proof-irrelevance). Flags *sealed*, never deleted or `rfl`-cast. Mechanical gate (`generate.py` source scan):
+  `respectTransparency` **505→498** (−7 exactly), removable **489→482**, upstream-mirrored held 16, **strict total
+  869→862**, files 229→228 ([[verify-debt-reduction-before-claiming]]). Build is the arbiter
+  ([[implicit-reducible-honest-seam]], [[freewin-build-is-arbiter]]).
+
+- **Disposition.** Eleventh per-carrier reshape (a 7-seal batch), committed directly onto `debt/g20-build-certifiable`
+  (PR #58). Cumulative genuine L0 reduction now **46** (39 at §G30 + 7: 1 `HomologicalComplex.single` sole + 1
+  `Rep.barResolution` sole + 4 `[mapProjectiveResolution, Rep.barResolution]` + 1 `[mapProjectiveResolution,
+  LinearMap.ofClass, Rep.barResolution]`). The 2 DEAD stay as counted debt, pinned in the catalogue §3 and
+  upstream-suggestions §0. **HELD** unmerged to `main` until v4.36.0 on both repos. See
+  [[implicit-reducible-lever-reach]], [[implicit-reducible-honest-seam]], [[freewin-build-is-arbiter]],
+  [[l0-actual-removal-landscape]].
+
+---
+
+### G32. L0 per-carrier reshape #12 (first NEW sealable carrier beyond the 16 — the pair `CategoryTheory.linearYoneda` / `ChainComplex.linearYonedaObj`): — **5 honest seals LEVER-WIN across 5 modules; 0 DEAD**, `respectTransparency` 498→493, strict total 862→857 (on `debt/g20-build-certifiable` = PR #58, **HELD for v4.36.0**, 2026-11-05)
+
+- **The frontier (the needs⊆16 vein is dry — this opens a NEW carrier).** §G31 exhausted the 49 rows whose
+  `needs ⊆` the 16 certified-sealable carriers. Re-screening the remaining **379** declared-fail rows (frozen §G21
+  population) for the smallest non-blocked residue surfaced the pure signature **`[CategoryTheory.linearYoneda,
+  ChainComplex.linearYonedaObj]`** (5 rows). Its near-cousins are *poisoned* by a blocked co-carrier and stay debt:
+  the 6-row `[CategoryTheory.eqToHom, linearYoneda, linearYonedaObj, Eq.mpr]` and the 5-row `[eqToHom, Eq.mpr]`
+  carry `eqToHom`/`Eq.mpr` (category-law / reflexivity eliminator — upstream-suggestions §2, no carrier to seal).
+  Both pair carriers are plain upstream `def`s — `linearYoneda`@`Mathlib/CategoryTheory/Linear/Yoneda.lean:38`,
+  `ChainComplex.linearYonedaObj`@`Mathlib/CategoryTheory/Abelian/Ext.lean:56` — so `attribute [local
+  implicit_reducible] …` is **attr-eligible** ([[implicit-reducible-lever-reach]]). This is the **first sealable
+  carrier found outside the original 16** — the certified-sealable set is now **18**.
+
+- **V2-FIRST gate (operator-run, `/tmp/g20scratch`, frozen substrate byte-identical to worktree, confirmed by diff).**
+  All 5 flags are the `.types` (type-level) `respectTransparency` variant; carrier for every row is `[CategoryTheory.linearYoneda ChainComplex.linearYonedaObj]`.
+
+  | # | module · decl (`.types` flag) | decl@ | flag@ | V2 | V1 | verdict |
+  |---|---|---:|---:|---|---|---|
+  | 1 | `CompatDeltaBothPosDiscStage2NegFactorNegOne` · `negConn_layer_eq_tateδ_negOne` | 155 | 136 | **RED** | GREEN 3527j | **LEVER-WIN** |
+  | 2 | `CompatDeltaBothPosDiscStage2NegFactor` · `negConn_layer_eq_tateδ` | 221 | 201 | **RED** | GREEN 3524j | **LEVER-WIN** |
+  | 3 | `CompatDeltaBothPosDiscStage2Pass` · `profiniteCup_delta_both_posDisc_neg_stage2a` | 719 | 709 | **RED** | GREEN 3488j | **LEVER-WIN** |
+  | 4 | `CompatDeltaBothPosDiscStage2PassNegOne` · `profiniteCup_delta_both_posDisc_neg_stage2a_negOne` | 381 | 369 | **RED** | GREEN 3493j | **LEVER-WIN** |
+  | 5 | `TateExplicit` · `cochainCup_Dstd_negTwo_one_iCycles_apply` | 1269 | 1252 | **RED** | GREEN 3020j | **LEVER-WIN** |
+
+  V2 (flag removed, no seal) → **RED** = load-bearing. The V2 failure signature is uniform and diagnostic:
+  `Tactic rewrite failed: Did not find an occurrence of the pattern` / `Application type mismatch` — removing the
+  `.types` flag changes a *type-level* defeq so a downstream `rewrite` can no longer match its pattern; the seal
+  (both defs reducible) restores the match. V1 is clean GREEN (no `No goals` over-solve), so these are genuine
+  transparency levers, not NOT-CLEAN-SEALs.
+
+- **Committed-bytes cert (binding arbiter).** All 5 LEVER-WIN seals applied to the worktree (line-targeted 1:1 swap,
+  indent preserved, content-asserted via `g21_makevariant.py` v1); all 5 files' worktree bytes materialized into
+  `/tmp/g20scratch` and built together **GREEN 3530j**; V0 symlinks + oleans restored. Worktree-vs-frozen diff is
+  exactly the 5 seal lines (5 files, +5/−5). Arbiter per [[implicit-reducible-honest-seam]].
+
+- **Seamcheck corroboration (`--repo /tmp/g20scratch`, `--cache none`, `--jobs 1`) — MIXED, a documented oracle
+  blind spot.** Per sealed module, baseline vs `--assume CategoryTheory.linearYoneda,ChainComplex.linearYonedaObj`:
+  modules 3 & 4 **CLEARED** their target (fail_declared 4→3 / 3→2); modules 1 & 2 **did NOT** clear
+  (`CLEARED: False`) even though V2 is red and the committed-bytes build is green; **NO RELOCATION** in every module
+  (0 `WARNING`). All 5 flags are `.types`, yet only some clear — so this is a **per-row `.implicit`-oracle blind
+  spot**, not a clean `.types`-wide rule: `--assume` statically assumes the two named defs reducible but cannot
+  perform the transitive unfold the real elaborator does for rows 1 & 2. This is exactly the
+  [[implicit-reducible-honest-seam]] situation — seamcheck `declared:false` is a BLIND SPOT, not hiding; the
+  **committed-bytes build is the arbiter** ([[exact-tail-needs-seamcheck]] lead-not-arbiter), and it is GREEN with
+  V2 red + no relocation for all 5. (TateExplicit's seamcheck re-elaboration is long-running; its committed-bytes
+  build is green and it is V2-red — landed on the arbiter, seamcheck corroboration for it is non-blocking.)
+
+- **Honesty + ledger.** All 5 sealed decls are theorems (Prop-valued) → decl-scoped seals, no downstream blast
+  radius (proof-irrelevance). Flags *sealed*, never deleted or `rfl`-cast. Mechanical gate (`generate.py` source
+  scan): `respectTransparency` **498→493** (−5 exactly), removable **482→477**, upstream-mirrored held 16, **strict
+  total 862→857**, files 228→226 ([[verify-debt-reduction-before-claiming]]). Build is the arbiter
+  ([[implicit-reducible-honest-seam]], [[freewin-build-is-arbiter]]).
+
+- **Disposition.** Twelfth per-carrier reshape (a 5-seal batch), the **first to open a sealable carrier beyond the
+  original 16** (`[linearYoneda, linearYonedaObj]`, certified-sealable set now 18), committed directly onto
+  `debt/g20-build-certifiable` (PR #58). Cumulative genuine L0 reduction now **51** (46 at §G31 + 5). The poisoned
+  cousins (`eqToHom`/`Eq.mpr`) stay as counted debt, pinned in upstream-suggestions §2. **HELD** unmerged to `main`
+  until v4.36.0 on both repos. See [[implicit-reducible-lever-reach]], [[implicit-reducible-honest-seam]],
+  [[exact-tail-needs-seamcheck]], [[l0-actual-removal-landscape]].
+
+---
+
+### G33. v4.36.0-rc2 bump + `#45589` harvest: Mathlib master repin upstreams the `implicit_reducible` lever for a carrier family — **29 local seal carrier-instances retired for free (23 net seal lines, 83→60); `respectTransparency` UNCHANGED (debt-neutral); build green 10654 jobs, 0 sorries** (on `debt/g20-build-certifiable` = PR #58, **HELD for v4.36.0 on both repos**, 2026-11-06)
+
+The task Edison set ("bump CFT_clean on #58 and see if #45589 helps us" → "bump to the newest mathlib
+master and you'll see it"). It turned into a **full v4.36 port** (63 files touched for the toolchain's
+stricter defeq/`simp` behaviour), and it **confirmed the prediction**: his own merged Mathlib PR
+**#45589** retires a whole family of local seals for free.
+
+- **The bump.** `lean-toolchain` v4.35.0 → **v4.36.0-rc2**; mathlib pin `b5d0cc06b3` (master 2026-10-14) →
+  **`6d23dfb543`** (master 2026-11-06, **includes #45589**). Isolated worktree `.lake` (never the shared
+  v4.35 Mathlib). Base = `ec604601d` (§G32, v4.35.0).
+- **The `#45589` mechanism (mechanically confirmed).** #45589 tags a carrier family as upstream
+  `@[implicit_reducible]` (the `groupCohomology` family + `Rep.quotientToInvariantsFunctor` +
+  ShortComplex/HomologicalComplex cycles/homology). Once a carrier is upstream-reducible, **Lean REFUSES**
+  `attribute [local implicit_reducible] <carrier> in` — the redundant local seal must be removed. The
+  build is still green with it gone, so the removal is **honest, build-certified** — the escalation
+  `respectTransparency flag (debt) → local implicit_reducible seal (counted, honest) → upstream-reducible,
+  no seal at all`. These are NOT easy-removals/hiding: the seals were present and load-bearing at HEAD
+  (v4.35, `ec604601d`); only the bump made them redundant.
+- **The harvest (`git diff ec604601d`, build-certified).** Seal lines **83 → 60** (−23 net: 29 removed,
+  6 re-added). The 29 retired carrier-instances, all in #45589's family:
+  - `Rep.quotientToInvariantsFunctor` ×15 (the §G21 crux carrier, 15 sole-blocker rows)
+  - `groupCohomology` ×9 (3 bare + 6 as a member of multi-carrier `… in` lines)
+  - `groupCohomology.shortComplexH0` ×2
+  - `ShortComplex.ModuleCat.moduleCatLeftHomologyData` ×2
+  - `groupCohomology.functor` ×1
+  The **6 re-added lines preserve non-#45589 survivors** that shared a multi-carrier `… in` line with a
+  retired carrier — `Rep.barResolution` (×4-ish), `groupCohomology.cochainsFunctor`, `isoOfQuasiIsoAt`,
+  `HomotopyEquiv.ofIso`, `HomologicalComplex.homologyMapIso` — **kept as honest counted debt** (not in
+  #45589's set; still load-bearing). No carrier was dropped that the build did not certify removable.
+- **Debt movement (dashboard metric, `generate.py`).** `respectTransparency` **493 → 493 — UNCHANGED**
+  (349 `backward.isDefEq.respectTransparency` + 142 `.types` + 2; the bump adds **zero** new flags). `erw`
+  **133 → 132** (−1: one redundant terminal `erw [Category.assoc]` deleted under v4.36's self-closing
+  `rw`/`simp`; see below). **Strict total 857 → 856** (−1, all from that `erw`). `implicit_reducible` seal
+  lines are decl prefixes, not a counted dashboard class — tracked here and in `g20-l0-catalogue.md`.
+- **Source fixes (all debt-neutral; no new flag).** The v4.36 port's dominant root cause: `simp`/`rw` now
+  type-check the goal under **reducible (`implicit`) transparency**, and many CFT goals are only
+  type-correct at **default** transparency — fixed with default-transparency tactics (`rfl`, term-mode
+  `exact`, `congrArg` + injectivity) or by deleting a now-redundant terminal tactic (the `rw`/`simp` chain
+  now self-closes). Representative sites: `Cup/Compat.lean` (6 redundant-terminal deletes incl. the `erw`),
+  `TateSeamH1System.lean:874` (`congr 2` now leaves an `inflationMap_refl`-induced `𝟙 ≫` — collapse with
+  `Category.id_comp` before the colimit-leg `exact`), `TateDeltaZeroConcreteGen.lean:587`,
+  `CompatDeltaBothPosDiscSeamZeroPackage.lean:134`, `ResCupCompat.lean:115`,
+  `GeneralBijectivityOnePrimaryDeltaSquare.lean:193`. #45589's upstream tags are **why** these close with
+  `rfl`/`simp`/`congr` rather than needing NEW flags under v4.36's stricter checking.
+- **Honesty ([[verify-debt-reduction-before-claiming]]).** The build is the arbiter: `lake build CFT`
+  **green, 10654 jobs, 0 errors**; **0 `declaration uses 'sorry'` warnings** (sorry-free); the seal
+  removals are `git diff`-attributed to the bump (present+load-bearing at v4.35, redundant at v4.36+#45589);
+  `respectTransparency` recounted **unchanged** (no flag smuggled in to paper over a seal). No deletion,
+  no terminal-rfl-to-retire — these are mechanical upstream-reducibility retirements.
+- **Disposition.** The bump milestone on `debt/g20-build-certifiable` (PR #58). Cumulative genuine L0
+  carrier reduction: the §G20–§G32 local-seal campaign (51 seals) now **capped by 29 of those seals being
+  absorbed upstream** via #45589 — the lever Edison upstreamed pays back the local debt it was prototyped
+  on. Still **HELD** unmerged to `main` until v4.36.0 (non-rc) lands on both CFT_clean and local-cft.
+  #45589 marked **LANDED** in `upstream-suggestions.md` §0 and `g20-l0-catalogue.md`. v4.36 deprecation
+  warnings (466+: `Module.End.mul_apply`→`mul_apply_eq_comp`, `one_apply`→`one_apply_eq_self`, long-line /
+  unused-tactic linters) deferred to upstream-polish ([[master-bump-deferred-deprecations]]). See
+  [[implicit-reducible-lever-reach]], [[implicit-reducible-honest-seam]], [[freewin-build-is-arbiter]].
+
+---
+
+### G34. First post-`#45589` lever campaign (v4.36): the dominant Tate-functor 3-carrier seal — **12 `respectTransparency` flags retired, build-certified (493 → 481; strict total 856 → 844); full build green 10654 jobs, 0 sorries** (on `debt/g20-build-certifiable` = PR #58, **HELD**, 2026-11-07)
+
+The standing task ("keep attacking L0 goals at maximum effort"). The §G33 bump exposed a new vein:
+once `#45589` tags its carrier family upstream-`@[implicit_reducible]`, those carriers **drop out of
+every load-bearing `needs` set** under v4.36, so rows that used to be mixed signatures are now **pure
+Tate-functor signatures** — sealable with one dominant carrier triple. This campaign harvests that vein.
+
+- **The lever.** `attribute [local implicit_reducible] HomologicalComplex.homologyFunctor tateCohomologyFunctor
+  tateComplexFunctor in` (all three plain upstream `def`s, attr-eligible) — the **pure-dominant 3-carrier
+  seal**, 11 rows; plus one 2-carrier variant `[groupCohomology.cochainsFunctor, tateComplexFunctor]` (1 row).
+- **Method — V2-FIRST per module, build is the arbiter** ([[verify-debt-reduction-before-claiming]],
+  [[exact-tail-needs-seamcheck]]). Per row: (V0) flag present → green baseline; (V2) flag removed, NO seal →
+  **must go RED** (red ⇒ load-bearing; green ⇒ DEAD easy-removal, left in place per *no-easy-removals*);
+  (V1) flag → 3-carrier seal → **GREEN with no over-solve** ⇒ honest LEVER-WIN. The frontier `.implicit`
+  `--assume` oracle (`/tmp/g34/frontier-v436.json`) was the candidate-finder; the **committed-bytes build
+  decided every row**.
+- **Per-module results (12 WIN / 1 NOT-CLEAN-SEAL / 2 DEAD).**
+
+  | module | flags before→after | retired (flag→decl) | verdict |
+  |---|---|---|---|
+  | `TateResCorBridge` | 10 → 6 | 803→`tateRes_comp_iso_hom`, 836→`tateCor_iso_bridge`, 915→`tateCor_comp_iso_hom` (3-carrier); 641→`tateCohomologyCoindIso_zero_opcyclesSeam` (2-carrier) | **4 WIN** |
+  | `TateCohomologyZeroCoind` | 7 → 5 | 953→`restrictedTateZeroπ_comp_restrictedTateComplexHomologyIso`, 1047→`tateZeroπ_comp_tateCor_zero_aux` | **2 WIN** |
+  | `TateCorGroupIso` | 5 → 3 | 961→`tateCor_comp_tateCohomologyIsoOfCompatiblePair`, 1008→`tateRes_comp_tateCohomologyIsoOfCompatiblePair` | **2 WIN** |
+  | `Tate` | 17 → 14 | 1084→`tateNegOneToH0_naturality`, 1271→`tateH0ToTateZero_naturality`, 2155→`tateNegOneToH0_H0Iso_hom` | **3 WIN** |
+  | `Deflation` | 15 → 14 | 5292→`modifiedHomologyZeroIsoTateNegOne_inv_comp_modifiedHomologyZeroToHomologyZero` | **1 WIN** |
+  | `Compat` | 23 → 23 | — (L345 `profiniteLayerCup_coeff_naturality`@flag330, L440 `profiniteLayerCupPos_coeff_naturality`@flag423) | **2 DEAD** |
+
+- **NOT-CLEAN-SEAL (kept as counted debt).** `TateResCorBridge::tateCoindStd_barShapiro_opcyclesSeam`
+  (flag@592): attr `[local implicit_reducible] CochainComplex.ConnectData.cochainComplex
+  groupCohomology.cochainsFunctor tateComplexFunctor]` **is accepted** (so `ConnectData.cochainComplex` is a
+  plain def, not a structure projection), but V1 is **RED** — the 3-carrier seal does not reproduce the
+  flag's effect (the `rewrite`@633 still fails to find its pattern, the same as V2). A textbook
+  **"`.implicit` oracle necessary-not-sufficient, build overrules the oracle"** ([[seamcheck-tracked-json]]).
+  Flag restored; row stays debt.
+- **DEAD easy-removals (left in place).** Compat L345/L440 (both `.types` flags): V2 builds **GREEN with both
+  flags removed and NO seal** — not load-bearing under v4.36 (the bump made the former explicit `rfl`
+  redundant, matching their own `BUMP (v4.36)` source comments). Per the operator *no-easy-removals* rule
+  (removal = a free-win cleanup, not a lever-win; cf. the §G19/§G30 over-count trap, [[freewin-build-is-arbiter]])
+  both flags are **restored and left as counted debt**.
+- **Debt movement (dashboard metric, `generate.py`).** `respectTransparency` **493 → 481** (−12); **strict
+  total 856 → 844** (−12); upstream-mirrored 16 → 13 (3 of the retired carriers were Mathlib-mirrored — still
+  honest local seals). 12 new `implicit_reducible` seal lines (11 three-carrier + 1 two-carrier; decl
+  prefixes, not a counted dashboard class). **Zero new flags.**
+- **Honesty.** The build is the arbiter: `lake build CFT` **green, 10654 jobs, 0 sorries**; every WIN passed
+  V2-RED then V1-GREEN-no-over-solve; the two DEAD rows were refused the seal and restored; the one
+  NOT-CLEAN-SEAL was restored. No deletion, no terminal-`rfl`-to-retire. `respectTransparency` recounted
+  **−12** by the mechanical gate, not asserted.
+- **Disposition.** On `debt/g20-build-certifiable` (PR #58), **HELD** unmerged to `main` until v4.36.0
+  (non-rc) lands on both repos. Cumulative genuine L0 carrier reduction: §G20–§G32 (51 seals, 29 since
+  absorbed upstream by #45589 per §G33) **+ 12 (§G34)**. The NSW #45589-followup ask (tag the Tate-functor
+  family upstream-`@[implicit_reducible]`) recorded in `upstream-suggestions.md` §0b, **HELD for Edison's
+  greenlight**. See [[implicit-reducible-lever-reach]], [[implicit-reducible-honest-seam]],
+  [[freewin-build-is-arbiter]], [[seamcheck-tracked-json]].
+
+### G35. Post-`#45589` lever campaign, second increment (v4.36): `Rep.barResolution` + `Representation.tprod` single-carrier veins — **3 `respectTransparency` flags retired, build-certified (481 → 478; strict total 844 → 841); full build green 10654 jobs, 0 sorries** (on `debt/g20-build-certifiable` = PR #58, **HELD**, 2026-11-07)
+
+Continuation of the standing task ("keep attacking L0 goals at maximum effort"). After the §G34
+Tate-functor vein, a carrier-frequency re-scan of the v4.36 frontier surfaced two more sealable
+single-carrier veins that the #45589 bump exposed: `Rep.barResolution` (a plain upstream `def`, already
+a landed §G31/§G27 co-carrier) and `Representation.tprod` (plain upstream `def`, landed §G29 as a co-carrier —
+but here its *own* sole-ish row, distinct from the §3b `botFwdCoeff_cochainCup` NOT-CLEAN-SEAL row).
+
+- **The levers.** `attribute [local implicit_reducible] Rep.barResolution in` (single-carrier, 2 rows) and
+  `attribute [local implicit_reducible] Representation.tprod in` (single-carrier, 1 row). Both plain upstream
+  `def`s, attr-eligible.
+- **Method — V2-FIRST per row, build is the arbiter** ([[verify-debt-reduction-before-claiming]]). Same
+  V0/V2/V1 protocol as §G34: (V2) flag removed, no seal → **must go RED** (confirms load-bearing); (V1) flag
+  → single-carrier seal → **GREEN with no over-solve** ⇒ honest LEVER-WIN. Every row cleared V2-RED then
+  V1-GREEN; the committed-bytes full build decided all three.
+- **Per-module results (3 WIN / 0 NOT-CLEAN-SEAL / 0 DEAD).**
+
+  | module | carrier | flags before→after | retired (flag@→decl) | verdict |
+  |---|---|---|---|---|
+  | `HomologyBarResolutionBridge` | `Rep.barResolution` | 6 → 4 | 80→`groupHomologyIso_barResolution_inv` (L85), 195→`H0Iso_hom_eq_groupHomologyIso` (L201) | **2 WIN** |
+  | `Cup/ResCupCompat` | `Representation.tprod` | 13 → 12 | 221 (`.types`)→`tateCup_res_bottomBridge` (L245) | **1 WIN** |
+
+- **`ResCupCompat` note.** This module is historically hard ([[upstream-ready-reshape]] §2 category-law/reflexivity
+  residue; the §G19 intrinsic-seam over-count). The `tateCup_res_bottomBridge` row is a genuine `Representation.tprod`
+  signature (V2 RED @269 "rewrite failed: did not find pattern"; V1 GREEN, no over-solve), **distinct** from the
+  §3b `botFwdCoeff_cochainCup` sole row that stays NOT-CLEAN-SEAL (trailing-`rfl` over-solve). The remaining 12
+  flags in this module were not single-carrier `Representation.tprod`-sealable in this pass and stay counted debt.
+- **Debt movement (dashboard metric, `generate.py`).** `respectTransparency` **481 → 478** (−3); **strict total
+  844 → 841** (−3); upstream-mirrored unchanged at 13. 3 new `implicit_reducible` seal lines (decl prefixes,
+  not a counted dashboard class). **Zero new flags.**
+- **Honesty.** `lake build` **green, 10654 jobs, 0 sorries**; every WIN passed V2-RED then V1-GREEN-no-over-solve.
+  No deletion, no terminal-`rfl`-to-retire. `respectTransparency` recounted **−3** by the mechanical gate, not asserted.
+- **Disposition.** On `debt/g20-build-certifiable` (PR #58), **HELD** unmerged to `main` until v4.36.0 (non-rc)
+  lands on both repos. Cumulative genuine L0 carrier reduction since §G20: **+12 (§G34) +3 (§G35) = 15** under v4.36
+  (plus the §G20–§G32 seals, 29 since absorbed upstream by #45589). See [[implicit-reducible-lever-reach]],
+  [[implicit-reducible-honest-seam]], [[freewin-build-is-arbiter]].
+
+### G36. Post-`#45589` lever campaign, third increment (v4.36): frontier-mining sweep across the Tate/Nakayama cluster — **29 `respectTransparency` flags retired, build-certified (478 → 449; strict total 841 → 812); full build green 10654 jobs, 0 sorries** (on `debt/g20-build-certifiable` = PR #58, **HELD**, 2026-11-07)
+
+Continuation of the standing task ("keep attacking L0 goals at maximum effort"). Where §G34/§G35 cleared
+single-carrier veins one at a time, this increment ran a **tight frontier-mining loop**: V2-FIRST probe a
+candidate → on a build-certified WIN, add its newly-proven carriers to the sealable set → re-scan the v4.36
+frontier (`/tmp/g36_scan.py` over `/tmp/g34/frontier-v436.json`, ranked by smallest residual-of-unsealable
+carriers) → take the next cheapest row. The loop drove the still-flagged declared frontier from ~75 → 37
+default-ok rows before the cheap tier was exhausted.
+
+- **Method — V2-FIRST per row, build is the sole arbiter** ([[verify-debt-reduction-before-claiming]],
+  [[freewin-build-is-arbiter]]). (V2) flag removed, **no** seal → **must go RED** (confirms load-bearing;
+  a GREEN here is a DEAD easy-removal → flag **restored**, left as counted debt, per the no-easy-removals
+  rule); (V1) flag → `attribute [local implicit_reducible] <carriers> in` seal → **GREEN with no over-solve
+  / no "No goals" / no `sorry`** ⇒ honest LEVER-WIN. The committed-bytes **full-repo** build is the final
+  arbiter (per-module green is necessary, not sufficient): all 29 seals hold together, 10654 jobs green.
+
+- **Per-module results (29 WIN / 0 NOT-CLEAN-SEAL).** Each cell is `respectTransparency` flags before→after.
+
+  | module | before→after | seals |
+  |---|---|---|
+  | `TateCohomology/Tate` | 14 → 5 | **9** |
+  | `TateCohomology/Nakayama/Duality` | 11 → 7 | **4** |
+  | `GroupCohomology/Cup/CochainDescent` | 8 → 5 | **3** |
+  | `ContCohomology/HomologyBarResolutionBridge` | 4 → 2 | **2** |
+  | `ContCohomology/TateCohomologyZeroCoind` | 5 → 3 | **2** |
+  | `TateCohomology/AcyclicResolution` | 10 → 8 | **2** |
+  | `TateCohomology/InflationRestriction` | 15 → 13 | **2** |
+  | `TateCohomology/TateCorGroupIso` | 3 → 1 | **2** |
+  | `TateCohomology/TateResCorBridge` | 6 → 4 | **2** |
+  | `ContCohomology/HomologyRestrictionShapiroDesc` | 15 → 14 | **1** |
+  | **total** | **485 → 456** (raw git) | **29** |
+
+- **Newly build-certified carriers (the valuable finding — the sealable landscape is far broader than §G34/§G35
+  believed).** Beyond the §G34/§G35 set (`homologyFunctor`, `ComplexShape.*`, `linearYoneda*`, `Rep.Tor`,
+  `groupHomologyIso*`, `Rep.barResolution`, `Representation.tprod`), this increment build-certified:
+  - **CFT-local functors:** `tateComplexFunctor`, `tateCohomologyFunctor`, `groupCohomology.cochainsFunctor`,
+    `groupCohomology.infNatTrans`, `tateComplexConnectData`, `Rep.coinvariantsMk`, `Rep.mkIso`.
+  - **Structure projections — seal IN COMBINATION (reverses the prior "projections non-sealable" belief):**
+    `CochainComplex.ConnectData.{cochainComplex,X,d}`, `CategoryTheory.ConcreteCategory.hom`,
+    `CategoryTheory.ShortComplex.SnakeInput.{L₁',L₂'}`, `CategoryTheory.ShortComplex.π₃`,
+    `CategoryTheory.ShortComplex.ShortExact.δ`, `CategoryTheory.ShortComplex.LeftHomologyData.ofHasKernelOfHasCokernel`,
+    `HomologicalComplex.HomologySequence.snakeInput`, `Submodule.subtype`, `Equiv.inv`, `Function.Involutive.toPerm`.
+  - **The deep `IntertwiningMap` vein IS sealable (maximal-seal probe, `Nakayama/Duality:1459`):**
+    `Representation.IntertwiningMap.comp` (a 20-row residual carrier), `LinearMap.compLeft`,
+    `LinearMap.intertwiningMap_of_isIntertwiningMap` — reversing the earlier fear this was the blocked boundary.
+  - **Bifunctor/graded + misc upstream defs:** `HomologicalComplex₂.ofGradedObject`,
+    `CategoryTheory.Functor.mapBifunctorHomologicalComplex{,Obj}`, `CategoryTheory.GradedObject.mapBifunctor`,
+    `HomotopyEquiv.ofIso`, `LinearMap.range`, `Set.range`, `Submodule.copy`, `Representation.norm`,
+    `Representation.linHom`. Most are plain upstream/local `def`s — **no upstream change needed to seal locally**.
+
+- **DEAD rows correctly left in place (no-easy-removals discipline).** V2-FIRST caught and **restored** flags that
+  went GREEN with no seal — not load-bearing, so removing them would be a hidden easy-removal: `ResCupCompat:927`
+  (`tateLayerRelabel_fixedInclRes_commute`, V2 green 8789 jobs), plus the standing `Duality:3458`,
+  `Deflation:{3028,3039,2926,2932}`, `AcyclicResolution:{2462,3015}`. These stay as counted debt.
+
+- **The genuine remaining boundary.** The 37 surviving default-ok rows are all residual ≥ 4 on the
+  **tensor-product / quotient / coercion core** — `Quotient.mk` (20 rows), `Quotient.liftOn'`/`AddCon.lift`
+  (16–17), `DFunLike.coe` (14), `TensorProduct.mk`/`LinearMap.mk₂'ₛₗ`/`LinearMap.mk₂'` (12–13) — the
+  proof-brittle boundary ([[implicit-reducible-lever-reach]]: projections + category-laws + DEFAULT-FAIL +
+  proof-brittle stay blocked). Sealing these over-unfolds tensor/quotient elaboration and breaks `rw`. The
+  cheap-cascade vein is exhausted; further wins here need per-row maximal-seal probes at high rebuild cost.
+
+- **Honesty.** `lake build` **green, 10654 jobs, 0 sorries**; the diff is **exactly 29 clean seals** (29
+  `set_option … respectTransparency … false in` removed, 29 `attribute [local implicit_reducible] … in` added,
+  **zero** other edits — mechanically verified). `respectTransparency` recounted **−29** by the generate.py gate
+  (478 → 449; strict 841 → 812), not asserted. No deletion, no terminal-`rfl`-to-retire.
+
+- **Disposition.** On `debt/g20-build-certifiable` (PR #58), **HELD** unmerged to `main` until v4.36.0 (non-rc)
+  lands on both repos. Cumulative genuine L0 carrier reduction since §G20: **+12 (§G34) +3 (§G35) +29 (§G36) = 44**
+  under v4.36. See [[implicit-reducible-lever-reach]], [[implicit-reducible-honest-seam]], [[freewin-build-is-arbiter]].
+
+---
+
+### G37. Frontier-mining tail (v4.36): the last two clean residual rows before the tensor/quotient boundary — **2 `respectTransparency` flags retired, build-certified (449 → 447; strict total 812 → 810); full build green 10654 jobs, 0 sorries** (on `debt/g20-build-certifiable` = PR #58, **HELD**, 2026-11-07)
+
+A short continuation of §G36's frontier-mining loop: after the 29-win increment, completing the
+scan's SEALABLE set with the historical §G20–§G33 carriers exposed two more clean rows, and probing
+the last residual-3 row landed a sixth new carrier family. Both LEVER-WINS (V2 red / V1 green, no
+over-solve).
+
+| module | decl (flag@) | seal carriers | V2 | V1 | note |
+|---|---|---|---|---|---|
+| `ContCohomology/HomologyRestrictionShapiroDesc` | `stepCLhsComm`@2312 (`.types`) | `CategoryTheory.Functor.mapProjectiveResolution Rep.barResolution Representation.trivial Representation.IntertwiningMap.comp HomologicalComplex.comp Function.Injective HomologicalComplex.single` | red | green 5047j | residual-2 after full SEALABLE set (the `comp` suffix masked `HomologicalComplex.comp`); build certified both carriers |
+| `TateCohomology/InflationRestriction` | `res_eq_top_comp`@84 | `LinearMap.ofClass MonoidHom.mk' Subgroup.subtype Representation.IntertwiningMap.comp Subgroup.inclusion Representation.IntertwiningMap.id` | red | green 5069j | last clean residual-3 row; **new carriers certified**: `MonoidHom.mk'` (constructor), `Subgroup.inclusion`, `Representation.IntertwiningMap.id` |
+
+- **Frontier now genuinely exhausted for clean wins.** Post-§G37 re-scan: the only remaining residual-1/2/3
+  rows are the known-**DEAD** easy-removals (`Duality:3458`, `Deflation:{2932,3039}`, `AcyclicResolution:{2462,3015}`,
+  `ResCupCompat:927` — all V2-green, flag not load-bearing, kept as counted debt per *no-easy-removals*) plus the
+  one **NOT-CLEAN-SEAL** over-solve row (`TateResCorBridge:304`, the category-iso vein `LinearEquiv.toModuleIso` /
+  `inhomogeneousCochainsIso` that over-unfolds — kept as counted debt, greenlight-gated). Every other live row is
+  residual ≥ 4 on the **tensor-product / quotient / coercion core** (`Quotient.mk` ×20, `AddCon.lift` ×16,
+  `DFunLike.coe` ×14, `TensorProduct.mk`/`LinearMap.mk₂'` ×12), whose reducibility over-unfolds elaboration —
+  the documented hard boundary; further wins need high-cost per-row maximal-seal probes.
+
+- **Honesty.** `lake build` **green, 10654 jobs, 0 sorries**; the diff is **exactly 2 clean seals** (2
+  `set_option … respectTransparency … false in` removed, 2 `attribute [local implicit_reducible] … in` added,
+  **zero** other edits — mechanically verified). `respectTransparency` recounted **−2** by the generate.py gate
+  (449 → 447; strict 812 → 810), not asserted.
+
+- **Disposition.** On `debt/g20-build-certifiable` (PR #58), **HELD**. Cumulative genuine L0 carrier reduction
+  since §G20: **+12 (§G34) +3 (§G35) +29 (§G36) +2 (§G37) = 46** under v4.36.
+  See [[implicit-reducible-lever-reach]], [[implicit-reducible-honest-seam]], [[freewin-build-is-arbiter]].
+
+---
+
+### G38. Maximal-seal campaign against the "hard boundary" (v4.36): the tensor/quotient/`DFunLike` core **is sealable** — **10 `respectTransparency` flags retired, build-certified (447 → 437; strict total 810 → 800); full build green 10654 jobs, 0 sorries** (on `debt/g20-build-certifiable` = PR #58, **HELD**, 2026-11-07)
+
+§G37 declared the clean-win frontier "exhausted" and the residual-≥4 rows "genuinely blocked" on the
+tensor/quotient/coercion core. **That was an untested assumption, and the build falsified it.** Applying
+the V2-FIRST discipline to the residual-≥4 rows with *maximal seals* (the full `needs` carrier list named
+together) retired **10 more flags** — including rows whose residual was the exact carriers §1 called
+"genuinely-unreachable". The build is the arbiter; the static def/projection distinction is dead.
+
+| module | decl (flag@) | key new carriers certified sealable | V1 | note |
+|---|---|---|---|---|
+| `TateResCorBridge` | `tateRes_iso_bridge`@755 | **`Quiver.Hom`** (structure projection!), **`Inhabited.default`**, **`HMul.hMul`**, `ShortComplex.leftHomologyMap'`, `Adjunction.mk'` | green 5167j | residual-4; **projections + class-method heads seal in combination** |
+| `ContCohomology/TateCohomologyZeroCoind` | `standardHomEval_transported_zero_eq_shEval1Underlying`@522 | `LinearEquiv.toModuleIso`, `NatIso.mapHomologicalComplex`, `NatTrans.mapHomologicalComplex`, `classifyingSpaceUniversalCover`, `Rep.standardComplex`, `Action.ofMulAction` | green 5135j | residual-6; `LinearEquiv.toModuleIso` sealed clean here (it over-solved at `:304` — **row-dependent, build decides**) |
+| `ContCohomology/HomologyRestrictionShapiroDesc` | `barPi_f0_single`@2247 | `MonoidAlgebra.{mapDomainLinearMap,single}`, `Representation.linearize`, `MulAction.toEndHom`, `standardComplex.{ε,εToSingle₀}`, `barComplex.isoStandardComplex`, `TypeCat.endEquiv` | green 5047j | residual-7 |
+| `TateResCorBridge` | `tateCoindStd_barShapiro_opcyclesSeam_component`@524 | `LinearEquiv.funUnique`, `Equiv.{piUnique,funUnique}`, `AddEquiv.funUnique`, `Rep.tateNorm`, `groupCohomology.cochainsIso₀`, `Rep.norm` | green 5167j | residual-6 (funUnique-equiv seam) |
+| `ContCohomology/HomologyRestrictionShapiroDesc` | `indChangeOfGroup_chainNaturality`@942, `indIso_chainNaturality`@983 | **`TensorProduct.mk`, `LinearMap.mk₂'`, `LinearMap.mk₂'ₛₗ`, `LinearMap.mk₂`, `Finsupp.lsingle`, `Finsupp.singleAddHom`** | green 5047j | **the raw tensor/Finsupp core — §1's canonical "over-unfolds elaboration" carriers — SEAL** |
+| `GroupCohomology/Cup/CochainDescent` | `iCycles_comp_tateComplexIsoLinearYoneda_hom_f_zero`@235 | 24-carrier maximal seal (fully-covered after the tier-10..14 expansion) | green 5381j | — |
+| `ContCohomology/HomologyRestrictionShapiroDesc` | `barPi_f0_tensorStep`@2196, `barPi_f0_muStep`@2227 | `Representation.{Equiv.symm,Equiv.mk,linearizeOfMulActionIso,linearizeTrivialIso}`, `LinearEquiv.refl`, `Equiv.refl` | green 5047j | — |
+| `TateCohomology/TateCorGroupIso` | `tateComplexCoindHomIso_relabel_compat`@638 | **`DFunLike.coe`**, `Iso.op`, `relabelStandardHomComplex{,X}Iso`, `Linear.rightComp` | green 5135j | **`DFunLike.coe` (the coercion head §1 flagged) seals** |
+
+- **Boundary claim REVERSED.** §G36/§G37 narrowed the "genuinely-blocked" set to the tensor-product /
+  quotient / coercion core (`Quotient.mk`, `AddCon.lift`, `DFunLike.coe`, `TensorProduct.mk`, `LinearMap.mk₂'`).
+  §G38 build-certifies that **`TensorProduct.mk`, `LinearMap.mk₂'`/`mk₂'ₛₗ`/`mk₂`, `Finsupp.lsingle`,
+  `DFunLike.coe`, `Quiver.Hom`, `Inhabited.default`, `HMul.hMul` all seal** when named in the row's full
+  `needs` set. The realistic residual blocker is **not** "which carrier" but **(a)** a row whose maximal seal
+  still leaves `unsolved goals` (the `needs` set underdetermines full elaboration — e.g.
+  `tateCoindStd_transport_hom_f_zero_single`@TateResCorBridge:204, V1 unsolved @211 → **restored**, counted
+  debt), and **(b)** DEAD rows (`CochainDescent:910` V2-green → **restored**, counted debt per *no-easy-removals*).
+  See [[freewin-build-is-arbiter]], [[implicit-reducible-lever-reach]].
+
+- **Honesty.** `lake build` **green, 10654 jobs, 0 sorries**; the diff is **exactly 10 clean seals** (10
+  `set_option … respectTransparency … false in` removed, 10 `attribute [local implicit_reducible] … in` added,
+  **zero** other `.lean` edits — mechanically verified). `respectTransparency` recounted **−10** by generate.py
+  (447 → 437; strict 810 → 800). No deletion, no terminal-`rfl`.
+
+- **Disposition.** On `debt/g20-build-certifiable` (PR #58), **HELD**. Cumulative genuine L0 carrier reduction
+  since §G20: **+12 (§G34) +3 (§G35) +29 (§G36) +2 (§G37) +10 (§G38) = 56** under v4.36. See
+  [[implicit-reducible-lever-reach]], [[freewin-build-is-arbiter]].
+
+- **Post-landing frontier probe log (same session, no net source change — both rows restored & counted debt).**
+  After landing §G38 the scanner was corrected (a local-tool empty-set guard bug: a module whose flags are
+  *all* sealed, e.g. `TateCorGroupIso` after §G34/§G38, resurfaced *all* its snapshot rows as false
+  "still-flagged" candidates — fixed to treat a parsed module's flag set as authoritative even when empty).
+  Re-ranked by **total `needs`** (the real maximal-seal cost), the two cheapest genuinely-live rows were
+  probed V2-FIRST, and the remaining frontier proved to be NOT the broad fresh vein §G38's momentum
+  suggested — it splits into two non-win classes:
+  - `modHomIso_tateNegOneToH0_H0Iso_mk`@Deflation:6790 (needs 19): V2 **red** (load-bearing), V1 maximal
+    seal **NOT-CLEAN** — "No goals to be solved" @6866 (the quotient-eliminator carriers
+    `Submodule.Quotient.mk`/`Quot.map`/`Quotient.congr`/`Submodule.mkQ` over-unfold and the proof
+    over-solves). **Flag restored, counted debt** (proof-surgery greenlight-gated). The quotient-**eliminator**
+    regime behaves unlike §G38's tensor-**constructor** wins.
+  - `res_relabel_fixedInclRes_eq_layerRes`@ResCupCompat:137 (needs 20, zero eliminators — the §G38 winning
+    profile): V2 **green** = **DEAD-now**. The frontier-v436 snapshot is **stale** — §G34–§G38 seals in
+    dependency modules made this flag redundant. **Flag restored, counted debt** per *no-easy-removals*.
+  **Takeaway:** post-§G38 the clean-win vein is effectively exhausted — the live rows are either stale-DEAD
+  (easy-removals, left in place) or quotient-eliminator NOT-CLEAN (need greenlit proof-surgery). Future
+  mining should re-snapshot the frontier (the v436 JSON over-counts load-bearing) before probing, and target
+  the eliminator regime only under a proof-surgery greenlight. See [[verify-debt-reduction-before-claiming]],
+  [[freewin-build-is-arbiter]].
+
+---
+
+### G39. Mathlib bump to **v4.36.0 master** (`#44011`/`#45277` homology `implicit_reducible`) — forced bump-repair + Edison-authorized deprecation cleanup; **`respectTransparency` debt-NEUTRAL (437 → 437), strict total 800 → 798 (erw −1), full build green 10674 jobs, 0 sorries** (on `debt/g20-build-certifiable` = PR #58, **HELD**, 2026-11-16)
+
+Edison: *"Mathlib is now on v4.36.0, can you now bump CFT_clean to the newest main on #58 and then re-run
+tech debt removal? (Note that there has been many PRs about Algebra/Homology like #44011) Maximum effort."*
+Then, when asked how to sequence: *"Also fix 307 deprecations now"* — expanding the bump to clear every
+v4.36.0 deprecation warning as part of the repair (overriding the earlier defer-to-upstream-polish policy,
+[[master-bump-deferred-deprecations]]).
+
+This is **not** a seal campaign — no new flags were retired, so cumulative genuine L0 carrier reduction
+stays **56** (§G34–§G38). It is bump-repair (operational, act-then-report) + one Edison-authorized elective
+cleanup (the deprecations). The point of record is that the bump is **`respectTransparency`-neutral**: the
+`#44011`/`#45277` homology `implicit_reducible` work did **not** dissolve any CFT flag.
+
+- **The bump.** `lean-toolchain` → `leanprover/lean4:v4.36.0`; Mathlib `rev` → master HEAD
+  `0bc832dfa228bafe8cac2f81ad11b79c210aad1f` (2026-11-16, includes `#44011` + `#45277`). Shared Mathlib at
+  `~/workspace/cft/.lake/packages/mathlib` **untouched** — the worktree's `.lake/packages/mathlib` is isolated.
+
+- **`#44011`/`#45277` — the homology `implicit_reducible` work (the exact §G34–§G38 lever, now upstream).**
+  Upstream made `ShortComplex.homology`/`leftHomology` and `HomologicalComplex.homology`
+  `local implicit_reducible`. Consequence for CFT: a CFT seal `attribute [local implicit_reducible] <carrier> in`
+  **collides** (errors) when `<carrier>` is now already upstream-`[implicit_reducible]`. Fix = drop the
+  now-redundant carrier from the seal. Applied across ~43 seal sites (AcyclicResolution, InflationRestriction,
+  Deflation, HomologyBarResolutionBridge, HomologyRestrictionShapiroDesc, TateCohomologyZeroCoind,
+  CochainDescent, Nakayama/Duality, ShapiroGlue, Tate, TateCorGroupIso, TateResCorBridge, …). **These are
+  carrier-set edits to EXISTING seals — no flag added or removed**, so `respectTransparency` is unchanged.
+
+- **DecidableEq-API migration (forced bump-repair, 8 files).** Upstream dropped `[DecidableEq G]` from the
+  whole `groupHomology` API (`groupHomologyIso`, `groupHomology.indIso`, `groupHomology.indIso_naturality`,
+  `coinflationHomology`'s `[DecidableEq (Q ⧸ N)]`). Migration: `@`-form call sites drop the decEq slot;
+  non-`@` sites infer and still compile; the decEq-canonicalization machinery (`…_decEq_irrel` theorems,
+  `hdec`/`Subsingleton.elim`/`Classical.propDecidable` normalization `rw` blocks) went **DEAD → deleted**.
+  Files: CompleteStandardHomIntertwiner, CorLayerCoeffTransport{,Delta}, HomologyRestrictionDelta,
+  HomologyRestrictionShapiroCoeffAlignmentDegOne{,NaturalityPushMid}, HomologyCoindIsoCoinf, NaturalityPush.
+  One site needed an explicit `(Classical.decEq ↥K)` where the rewritten LHS no longer carried a decEq term
+  for `_` to unify (PushMid:203). Touches **no** `respectTransparency` flag.
+
+- **3 bump-dissolution tactic removals (forced bump-repair).** `#44011`/`#45277` dissolved three defeq
+  bridges that previously needed an explicit tactic step, each now an over-solve ("No goals to be solved"):
+  - `ContinuousInfResExact:1692` — `erw [Iso.hom_inv_id_assoc, Category.assoc]` deleted (the preceding
+    `rw [reassoc_of% hc]` now closes the goal; the homology carrier being `implicit_reducible` upstream
+    dissolved the homology-vs-`forgottenContCohomologyFunctor` diamond). **This is the only debt-count
+    delta: erw 172 → 170** (−1 here, −1 pre-existing committed-SUMMARY staleness corrected by generate.py).
+  - `LayerTransportTermHomologyIdentify:309` — redundant trailing `rfl` deleted.
+  - `HomologyRestrictionShapiroCoeffAlignmentDegOneNaturalityPushMid` — `_` → `(Classical.decEq ↥K)` fix.
+
+- **Deprecation cleanup (Edison-authorized elective, 83 files, 284 source occurrences / 307 compiler
+  warnings).** v4.36.0 deprecated the `Module.End` apply lemmas in favour of the FunLike-class-generalized
+  forms (`+typeChanged`, since 2026-10-26):
+  - `Module.End.mul_apply` → `mul_apply_eq_comp` (189 occurrences, 57 files)
+  - `Module.End.one_apply` → `one_apply_eq_self` (95 occurrences, 52 files)
+
+  **Safety of the swap (build-verified, not assumed).** Despite the `+typeChanged` deprecation marker, the
+  *propositional statements are identical* — old `Module.End.mul_apply : (f*g) x = f (g x)` ≡ new
+  `mul_apply_eq_comp : (f*g) x = f (g x)`; old `Module.End.one_apply : (1) x = x` ≡ new
+  `one_apply_eq_self : (1) x = x`. The "type change" is generalization to the `IsMulApplyEqComp` /
+  `IsOneApplyEqSelf` classes (instances exist for `Module.End`, `End.lean:54`), and the aliases keep the
+  **same explicit arg structure** `(f g x)` / `(x)`, so the two term-mode call sites
+  (`mul_apply_eq_comp (P.ρ …) (P.ρ …)` in CorestrictionTransfer:124, RestrictionLimit:459) line up
+  positionally. All other sites are bare names in `rw`/`simp` lists (`←` preserved). Build-certified green.
+  (No `coe_sub`/`coe_one`/`coe_mul`/bare-`End.` sites exist in CFT.)
+
+- **Debt accounting (the mechanical gate — generate.py recount on the final tree).** `respectTransparency`
+  **437 → 437 (NEUTRAL** — confirmed 3 ways: raw grep working-tree == HEAD, zero flag-lines in the diff,
+  generate.py identical). Only count delta: **erw 172 → 170**. **Strict total 800 → 798.** No seal added or
+  removed; no deletion; no terminal-`rfl`/cast flag retirement (verified: 0 `respectTransparency` lines and
+  0 `set_option` lines in the `.lean` diff).
+
+- **Catalogued, decision pending (not fixed in this commit).** v4.36.0's `unusedDecidableInType` linter now
+  flags **99** CFT lemmas that still declare a now-unused `[DecidableEq G]` param (post-DecidableEq-API
+  migration: `groupHomologyIso_comparison_eq_homologyMap`, `deflTransfer_reduce`,
+  `tensorIndChain_mk_tmul_single`, …). These are *warnings*, not errors; cleaning them (drop the param +
+  `classical` in the proof, per the linter hint) is a separate elective pass — **held for an Edison call**,
+  tracked here as a known post-bump warning class.
+
+- **Disposition.** On `debt/g20-build-certifiable` (PR #58), **HELD** (do not merge to main without explicit
+  confirmation). No upstream ask arises (`#44011`/`#45277` already upstream; the deprecations are upstream's
+  own renames). See [[master-bump-deferred-deprecations]], [[implicit-reducible-lever-reach]],
+  [[implicit-reducible-honest-seam]], [[verify-debt-reduction-before-claiming]].
+
+---
+
+### G40. Post-v4.36.0 L0 re-run: the bump is frontier-neutral, but the 3 modules §G38's scan skipped hold a fresh clean seal vein — **6 `respectTransparency` flags retired, build-certified (437 → 431; strict total 798 → 792); full build green 10674 jobs, 0 sorries** (on `debt/g20-build-certifiable` = PR #58, **HELD**, 2026-11-16)
+
+Edison (same governing instruction as §G39): *"…then re-run tech debt removal? (… many PRs about Algebra/Homology like #44011) Maximum effort, don't worry about the cost."* §G39 did the bump; §G40 is the re-run of the removal lever against the bumped tree. Two findings — one negative (the bump opened nothing at the frontier), one positive (a vein the earlier scan never saw).
+
+- **(A) The bump is `respectTransparency`-neutral at the per-flag frontier (airtight negative).** A min-vs-min
+  `seamcheck` diff (`--upstream min`, the same mode as the pre-bump §G38 frontier snapshot) over the 13 densely-flagged
+  modules both scans covered: of **461** load-bearing (declared-FAIL) flags, **0 became removable** post-bump and **0
+  regressed**. The `#44011`/`#45277` homology `implicit_reducible` work (the exact §G34–§G38 lever, now upstream) did
+  **not** dissolve a single CFT flag — plain removal still opens nothing. Root cause (confirmed in §G39): the homology
+  carriers are reducible only inside upstream's **own** `attribute [local implicit_reducible] … in` scopes (Homology.lean
+  402/729/738), which do not leak into CFT's elaboration; the globally-reducible `ofHas*` constructors sit buried among
+  dozens of other opaque carriers. Comparing in the same mode matters: `--upstream superset-ours` over-reports FAIL, so a
+  FAIL→OK transition can never surface under it (lesson re-confirmed).
+
+- **(B) The actionable vein: 3 modules §G38's scan *skipped* (`checked=0`) now scan cleanly under v4.36.0 + slicing.**
+  `RestrictedDeflationNeg`, `CompleteResolutionTateBridge`, `TotalComplexQuasiIso` each bailed before any check in the
+  pre-bump snapshot (dense modules, pre-slicing) — so §G38's *"clean-win vein effectively exhausted"* was true only for the
+  modules it actually evaluated; coverage, not reality, was the limit. Re-scanned (`--jobs`, `--cache none`,
+  `--slice-threshold 10 --slice-size 5`) they yield **17 declared seal candidates** (flag-carrying decls with a genuine
+  defeq seam) among 53 total FAIL rows. **6 are clean** single/double *upstream-named-carrier* seals; the other 11 are not.
+
+  | # | module | flag@L | decl | carrier(s) | verdict |
+  |---|---|---|---|---|---|
+  | 1 | RestrictedDeflationNeg | 1268 | `tateNegCyclesHom_iCycles` | `HomologicalComplex.iCycles` | **SEAL** |
+  | 2 | RestrictedDeflationNeg | 1441 | `tateNegCyclesInv_iCycles` | `HomologicalComplex.iCycles` | **SEAL** |
+  | 3 | RestrictedDeflationNeg | 1283 | `tateNegTermHom_mem_ker` | `iCycles`, `Submodule.subtype` | **SEAL** |
+  | 4 | RestrictedDeflationNeg | 1546 | `tateNegTermInv_restrictionXIso_mem_cycles` | `iCycles`, `Submodule.subtype` | **SEAL** |
+  | 5 | TotalComplexQuasiIso | 1194 | `singleColumnKerIncl_comp_truncLEProj` | `CategoryTheory.NatTrans.mapHomologicalComplex` | **SEAL** |
+  | 6 | TotalComplexQuasiIso | 936 | `stupidTrunc_d_eq` | `HomologicalComplex.stupidTruncXIso`, `…restrictionXIso` | **SEAL** |
+  | — | TotalComplexQuasiIso | 1452/1653 | `stupidTruncXIso_hom_d`(`_gen`) | `Eq.mpr`, `eqToHom`, `eqToIso`, `stupidTruncXIso` | NOT-CLEAN (motive-cast glue) |
+  | — | TotalComplexQuasiIso | 2320 | `outerTruncStepTotalSES_δ_eq_homologyMap_φ` | `Eq.mpr`, `totalFunctor`, `eqToHom`, `eqToIso`, `XIsoOfEq` | NOT-CLEAN (glue) |
+  | — | RestrictedDeflationNeg | 1332/1457 | `tateNegIsoHomology_{hom,inv}_mkQ` | `homologyπ`, `iCycles`, **`tateComplexFunctor`, `tateCohomologyFunctor`, `TateCohomology.isoGroupHomology`**, `Submodule.subtype`, `Function.Injective` | NOT-CLEAN (needs=7, CFT-local carriers + `Function.Injective`) |
+  | — | CompleteResolutionTateBridge | 718/753/795/878/904 | `inhomogeneousCochainsStandardHomIso_…` etc. (×5) | `linearYoneda` + Finsupp/MonoidAlgebra/ConnectData/Action storms (needs 8–18) | NOT-CLEAN (large multi-carrier) |
+
+  (`moduleCatHomologyIso_hom_mkQ_of_π`@1232 is a **separate flag variant** — `respectTransparency.types`, not plain
+  `respectTransparency` — not a plain-flag candidate; left as counted debt.)
+
+- **Each of the 6 is LEAD-confirmed then build-arbitrated.** Per candidate: `seamcheck --assume <carrier(s)>` vs baseline
+  on its module → the target decl goes **FAIL→OK (cleared)** with **zero relocation** (no new FAIL appears); then the
+  `set_option … respectTransparency … false in` flag is replaced by `attribute [local implicit_reducible] <carrier(s)> in`
+  and the module **rebuilds green with no over-solve** (no *"No goals to be solved"*, no *"simp made no progress"* — the
+  `simp only [HomologicalComplex.iCycles, …]` + terminal `rfl` proofs stay intact). **The BUILD is the arbiter**, the
+  `--assume` LEAD the corroboration — exactly the §G34–§G38 discipline.
+
+- **seamcheck blind spot (expected, not a regression).** After a seal the `respectTransparency` marker is gone, so
+  `seamcheck` reclassifies the sealed decl from *declared*-FAIL to *hidden*-FAIL (it does not recognise
+  `implicit_reducible … in` as a marker) — observed directly on `tateNegCyclesHom_iCycles`/`…Inv_iCycles` in the post-seal
+  baseline. This is the documented blind spot ([[implicit-reducible-honest-seam]]); the green build with the flag removed
+  is the honest retirement. **Do not re-scan a sealed module and read the hidden-FAIL as a reopened seam.**
+
+- **Honesty.** `lake build` (full tree) **green, 10674 jobs, 0 sorries**; the diff is **exactly 6 clean seals** (6
+  `set_option … respectTransparency … false in` removed, 6 `attribute [local implicit_reducible] … in` added, **zero**
+  other `.lean` edits — mechanically verified via `git diff --numstat`: RDN 4/4, TCQI 2/2). `respectTransparency` recounted
+  **−6** by generate.py (437 → 431; strict 798 → 792). No deletion, no terminal-`rfl`.
+
+- **Disposition.** On `debt/g20-build-certifiable` (PR #58), **HELD** (do not merge to main without explicit confirmation).
+  Cumulative genuine L0 carrier reduction since §G20: **+12 (§G34) +3 (§G35) +29 (§G36) +2 (§G37) +10 (§G38) +6 (§G40)
+  = 62** under v4.36. No new upstream ask arises (all 6 carriers seal *locally*; an upstream ask would arise only for a
+  carrier that cannot). The **11 NOT-CLEAN** rows stay as counted debt: the `Eq.mpr`/`eqToHom`/`eqToIso` motive-cast glue
+  and the CFT-local (`tateComplexFunctor`/`tateCohomologyFunctor`/`isoGroupHomology`) + `Function.Injective` carriers are
+  not upstream-named-def seals, and the 5 `CompleteResolutionTateBridge` rows are large multi-carrier (`linearYoneda` +
+  Finsupp/MonoidAlgebra/ConnectData storms) — any of these would be proof-surgery, **greenlight-gated**. **Methodology note
+  for future mining:** the frontier scan must cover *every* dense module; a module that bails (`checked=0`) silently hides
+  a vein — re-scan bailed modules with slicing before declaring a frontier exhausted. See
+  [[implicit-reducible-honest-seam]], [[implicit-reducible-lever-reach]], [[freewin-build-is-arbiter]],
+  [[verify-debt-reduction-before-claiming]].
+
+---
+
+### G41. Second master bump: repin to Mathlib master `1b009c293` (#45277 landed today), on top of §C26 — **build green 10674 jobs, 0 sorries/0 sorryAx; strict-NEUTRAL (792), respectTransparency-NEUTRAL (431); −23 upstream-redundant `implicit_reducible` seal statement-lines; warnings 8 → 7 (zero new)** (on `debt/g20-build-certifiable` = PR #58, HELD, 2026-11-17)
+
+Edison: *"On top of what you did, can you bump again to the newest master, note that #45277 has landed today."* A second repin of the Mathlib dependency (`0bc832dfa` → master HEAD `1b009c293`, 2026-11-17; toolchain `leanprover/lean4:v4.36.0` unchanged) layered on the §C25/§C26 review-fix commit `29c68c4f5`. #45277 (with #44011, the "homology `implicit_reducible` work, now upstream") is the headline landed PR, and it is exactly the lever behind finding (B).
+
+- **(A) The bump is debt-NEUTRAL at every strict-counted marker.** git-diff marker delta (HEAD → working tree, baseline-independent): `set_option maxHeartbeats` +0/−0, `backward.isDefEq.respectTransparency` +0/−0, `erw [` +0/−0, `change` +0/−0, `sorry`/`admit` +0/−0. generate.py recounts the working tree at **strict total 792, respectTransparency 431** — identical to §G40's post-seal numbers → the bump moves neither frontier (consistent with §G40's negative finding; the L0 vein stays sealed where §G40 left it, 62 cumulative carriers since §G20).
+
+- **(B) −23 upstream-redundant `implicit_reducible` seal statement-lines.** #45277/#44011 now provide the homology / `ComplexShape.*` / `HomologicalComplex.single` / `Ext` / `ConnectData.*` reducibility upstream, so the hand-installed `attribute [local implicit_reducible] … in` seals over those carriers became redundant. git diff: **+16 / −39 = net −23** `implicit_reducible` statement-lines across ~15 modules (`TateCohomologyZeroCoind`, `Cup/CochainDescent`, `Nakayama/Duality`, `ShapiroGlue`, `ShapiroGlueHomology`, `ChainComplexConnectHomotopy`, `HomologyRestrictionShapiroDesc`/`…StandardBridge`, `InflationRestriction`, `FiniteRepZeroModelTate`, `TateResCorBridge`, `AcyclicResolution`, `Tate`, `TateCorGroupIso`). Not strict-counted (the seam category is tracked separately); net effect is CFT carries 23 fewer hand-seals because upstream now supplies them. Working tree holds 101 `implicit_reducible` statement-lines total.
+
+- **(C) The forced API adaptations (all meaning-preserving, build-arbitrated).**
+  1. **cokernel w-arg flips (statement-embedded, the carved-out exception).** The new `cokernel.map` / `preserves_cokernel_iso_comp_cokernel_map` expect a FLIPPED w-arg vs the old; only compiler-flagged cokernel-side w-args toggled `.symm` — kernel w-args verified UNCHANGED tree-wide (mechanical audit). Proof-irrelevant (`w` is a `_ = _` proof), meaning-preserving — the documented exception.
+  2. **`cokernelEpiComp` / `cokernelCompIsIso` argument reorder (NEW this bump — flagged).** The new Mathlib regenerated these via `@[to_dual]` from `kernelCompMono` (`Mathlib/.../Limits/Shapes/Kernels.lean:530`, doc "`f` epi ⇒ `cokernel (f ≫ g) ≅ cokernel g`") with the two morphism binders SWAPPED, so the old spelling no longer typechecks and the swapped spelling denotes the **identical iso of the identical type** (`cokernelEpiComp a b` new ≡ `cokernelEpiComp b a` old). Appears in def bodies (allowed — the def's ascribed type is unchanged and compiler-checked, e.g. `cokernelTateToNorm0`, `tateCohomologyIsoNormQuotient`) AND in one lemma **conclusion** (`cokernelEpiComp_tateAlpha0_naturality`'s equation, where both sides keep the identical iso type). Meaning-preserving (same `.hom`, same type), build-corroborated, independently confirmed by a decl-by-decl diff audit. **This is a second meaning-preserving API-adaptation beyond the literal cokernel-w-flip exception — called out explicitly per the "flag in report" discipline.**
+  3. **AddCommMonoid instance-diamond type ascriptions.** `-- BUMP` `(ModuleCat.ofHom (…) : ModuleCat.of k X ⟶ ModuleCat.of k Y)` ascriptions in proof bodies (`TateLESBoundaryZeroSnakeExactInput`) pinning the `ModuleCat ⟶ ModuleCat` type where the bump re-opened a "declaration has metavariables". Proof-body only.
+  - Plus: one genuine-new-warning fix (`CorLayerCoeffTransportDelta`: upstream dropped `DecidableEq` from `groupHomology.indIso`, so `[Finite G]` became an unused auto-section-var at `corLayerCoinvIndIso_δ_naturality` — fixed by extending the pre-existing `omit [Finite U] [Finite K] in` to `omit [Finite G] [Finite U] [Finite K] in`, idiom-matching the file's line-112 omit; **not** a suppression); redundant trailing `rfl` / `exact Iff.rfl` / `rw [Category.assoc]` drops where the bump made them no-ops; and the `TateCorGroupIso` `set_option maxHeartbeats 400000` / `attribute [local instance 10000] Fintype.ofFinite` reorder that cleared a stale maxHeartbeats warning (set_option count net 0 — reordered, not removed).
+
+- **(D) Warnings 8 → 7 (zero new).** HEAD (§C26) documented 8 residuals. Full clean rebuild (10674 jobs, LAKE_RC=0, 0 errors, 0 sorryAx) emits **7**, a strict SUBSET of the 8: 1 UDIT (`GroupHomologyIsoComparison:64`) + 4 concreteInstance `[NeZero …]` (`DiagonalCornerBridge:162`, `Compat:2990`, `DeflationCupProjectionGenuineDecoupledBase:168`, `CompatLayerDeltaBothSeamPosCts:118`) + 2 maxHeartbeats (`HomologyIndIsoCoinf:683`, `HomologyRestrictionDelta:60`). The 8th (a maxHeartbeats on `TateCorGroupIso`) cleared via the reorder in (C); the CorLayer section-var warning the bump introduced was fixed before counting → net **−1 warning, 0 new**.
+
+- **(E) Honesty.** Diff scanned: **0** `set_option linter.X false` / `@[nolint]` / `sorry` / `admit` / `native_decide` added; **0** `theorem`/`def`/`lemma` name/binder/hypothesis/conclusion-math changes (only the meaning-preserving cokernel-API adaptations of (C), each keeping its iso type identical). Full 31-file `.lean` diff audited decl-by-decl (independent pass): **ALL LEGITIMATE, 0 forbidden**; kernel w-args mechanically verified unchanged tree-wide.
+
+- **Disposition.** New commit on top of `29c68c4f5` on `debt/g20-build-certifiable` (PR #58), **HELD** (DRAFT, do not merge without explicit confirmation). Dashboard `index.html`/`SUMMARY.md` regen deferred to merge (§C25/§C26 precedent — they carry an in-flight §G21 state; regenerated transiently only to read the 792/431 counts, then reverted). See [[master-bump-deferred-deprecations]], [[implicit-reducible-honest-seam]], [[freewin-build-is-arbiter]], [[verify-debt-reduction-before-claiming]].
 
 ---
 

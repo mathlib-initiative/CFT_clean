@@ -305,7 +305,6 @@ theorem diagonalφ_neg_seam_interior_AW_match (a : ℕ) (c : Fin (a + 2) → H) 
   refine Finset.sum_congr rfl (fun t _ => ?_)
   simp only [hFront i t, Fin.val_castSucc]
   rw [TensorProduct.smul_tmul', ← map_smul, one_mul]
-  -- BUMP (B.1): `Finsupp.smul_single_one` no longer applies on the `k[·]` carrier.
   rw [MonoidAlgebra.smul_single', mul_one]
 
 /-!

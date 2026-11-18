@@ -23,7 +23,6 @@ public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZ
 
 public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnakeDeflationKerMap
 
-
 /-!
 # Part 9: cofiltered inverse systems of the terminal deg-0 snake source/target
 
@@ -89,11 +88,7 @@ open CategoryTheory Limits Representation ContinuousCohomology
 
 namespace ClassFieldTheory
 
-/-- `Fintype` from `Finite`, for Mathlib's degree-`(-1)` Tate functor on `[Finite H]` groups
-(replaces port-source's file-level `attribute [local instance] Fintype.ofFinite`). -/
-noncomputable local instance instFintypeOfFiniteTateLESBoundaryZeroSnake (α : Type*)
-    [Finite α] : Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 universe u
 
@@ -486,8 +481,6 @@ theorem unSnakeTargetTransition_cokernelπ (A' A A'' : Rep k G) (i : A' ⟶ A) (
     simp only [unSnakeTargetTransition, cokernel.map, Category.id_comp]
     exact cokernel.π_desc _ _ _
   have hcomp := congrArg (fun m => m.hom c) hc
-  -- BUMP (A.1): `rw [ModuleCat.hom_comp, LinearMap.comp_apply] at hcomp` no longer finds
-  -- `Hom.hom (?f ≫ ?g)` at `implicit` transparency; the two sides are `default`-defeq.
   exact hcomp
 
 /-- **The `k`-linear diagonal** `(A')^G →ₗ[k] varprojlim_U ((A')^G/N_{G/U}A'(U))`.

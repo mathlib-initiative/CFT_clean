@@ -85,14 +85,7 @@ lemma infTransEquiv_self_eq_cofinalResidualQuotientEquiv (U : OpenNormalSubgroup
 
 section DegreeCast
 
--- `Fintype` out of `[Finite]` for Mathlib's `tateCohomology` in `tateCP_eqToHom_deg` only: the
--- source carried a file-level `attribute [local instance] Fintype.ofFinite`, which the port
--- standard (rule 1) forbids. A named `local instance` is `instanceReducible`, so the statement
--- stays defeq-interchangeable with the `Fintype.ofFinite _` spelling of
--- `tateCohomologyIsoOfCompatiblePair`.
-noncomputable local instance instFintypeOfFiniteNTNonposResidualASideReconcile
-    (α : Type*) [Finite α] : Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 /-- **Degree-cast naturality of `tateCohomologyIsoOfCompatiblePair`.**  For a
 compatible pair `(e, φ)` and a degree equality `h : m = n`, the degree-cast

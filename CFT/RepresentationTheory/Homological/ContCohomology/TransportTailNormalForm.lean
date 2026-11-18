@@ -53,6 +53,7 @@ variable {k G : Type u} [CommRing k] [Group G] [Finite G] [DecidableEq G]
   (A : Rep k G) (U : Subgroup G) [U.Normal] [Finite U] [DecidableEq (G ⧸ U)]
   (K : Subgroup G) [Finite K]
 
+open scoped Classical in
 /-- **Shapiro-iso relabel along a coefficient isomorphism.**
 
 General, coefficient-abstract helper: for an isomorphism `ψ : A ≅ B` of
@@ -74,7 +75,7 @@ Hoisted here (upstream of `CorLayerCoeffTransport`, which imports this module) a
 the single source of truth for the Shapiro relabel helper, kept in a cycle-free
 ancestor so downstream consumers need not import each other. -/
 -- blueprint.tex foundations:shapiro (Prop 1.13) (Shapiro-iso relabel helper)
-theorem indIso_hom_relabel {H : Type u} [Group H] [DecidableEq H]
+theorem indIso_hom_relabel {H : Type u} [Group H]
     (S : Subgroup H) {X Y : Rep.{u} k S} (ψ : X ≅ Y) (n : ℕ) :
     (groupHomology.indIso S X n).hom
       = groupHomology.map (MonoidHom.id H) (Rep.indMap S.subtype ψ.hom) n

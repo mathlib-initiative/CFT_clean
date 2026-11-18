@@ -59,12 +59,7 @@ universe u
 
 variable {k G : Type u} [CommRing k] [Group G] [Finite G] [DecidableEq G]
 
--- PORT (PORT_STANDARD.md rule 1): the source supplied this enumeration with a file-level
--- `attribute [local instance] Fintype.ofFinite`, which the port standard forbids.  It is declared
--- here as a named `local instance` on the section variable instead — the same `Fintype.ofFinite`
--- datum, `local` so it does not leak downstream (as `CFT/Cup/TateNegTwoFirstFactor.lean` does).
-noncomputable local instance fintypeOfFiniteTateNegCupCochainICycles : Fintype G :=
-  Fintype.ofFinite G
+attribute [local instance] Fintype.ofFinite
 
 open TateCohomology
 
@@ -212,8 +207,8 @@ lemma componentNeg_reduce_tensor_termIso_single
   -- subsingleton `DecidableEq` mismatch on the `reduce`/`dualStandardComplex_xIso` leaves.
   rw [Rep.hom_tensorHom, Representation.IntertwiningMap.tensor_apply]
   refine congrArg (· ⊗ₜ[k] (Rep.Hom.hom g) b) ?_
-  convert tateComplexIsoLinearYoneda.componentNegEquiv_reduce_dsx_inv_single A n x u using 4 <;>
-    congr!
+  convert tateComplexIsoLinearYoneda.componentNegEquiv_reduce_dsx_inv_single A n x u using 4
+  congr!
 
 /-- **Second-degree-general seam transport** (analogue of
 `eqToHom_id_tensor_termIso_inv_single` with the *second* tensor factor at an
@@ -272,8 +267,8 @@ lemma componentNeg_reduce_tensor_termIso_single_gen
     eqToHom_id_tensor_termIso_inv_single_gen (n := n) (d := d) heq]
   rw [Rep.hom_tensorHom, Representation.IntertwiningMap.tensor_apply]
   refine congrArg (· ⊗ₜ[k] (Rep.Hom.hom g) b) ?_
-  convert tateComplexIsoLinearYoneda.componentNegEquiv_reduce_dsx_inv_single A n x u using 4 <;>
-    congr!
+  convert tateComplexIsoLinearYoneda.componentNegEquiv_reduce_dsx_inv_single A n x u using 4
+  congr!
 
 omit [Finite G] [DecidableEq G] in
 /-- **First-factor equivariant collapse.**  The negative-degree first factor value
@@ -312,7 +307,7 @@ lemma Psi_rho (B : Rep k G) (m : ℕ) (y : (Fin m → G) → B) (g : G)
     (h : Fin (m + 1) → G) :
     B.ρ g (Psi B m y h) = Psi B m y (fun i => g * h i) := by
   change B.ρ g (B.ρ (h 0) _) = B.ρ (g * h 0) _
-  rw [← Module.End.mul_apply, ← map_mul]
+  rw [← mul_apply_eq_comp, ← map_mul]
   refine congrArg (B.ρ (g * h 0)) (congrArg y (funext fun i => ?_))
   group
 

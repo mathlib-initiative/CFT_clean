@@ -65,10 +65,6 @@ variable {G : Type}
 -- `nakayamaTateProfinitePosTargetDualEquiv_apply`)
 -- now live with their definitions and replaced the `have … := rfl` ladders. Strategy: direct
 -- (claim B on the target side, claim A on the NT side), not circular.
--- Declared seam, Mathlib-only (`dashboard/annotations.json`, cause `upstream`):
--- `rw [tateProfiniteLayerPontryaginDualComparison_ι_apply]` does not unify across the
--- `AddCommGrpCat.Hom.hom` / `ConcreteCategory.hom` carrier seam at the default
--- `backward.isDefEq.respectTransparency.types := true` (BUMP.md A.1, translation 5).
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **RHS pos-layer coordinate reading of the target-dual composite (`i ≥ 2`)**
 (`cf:nakayama-tate-profinite`, `dual-4-3-3-2-6`).

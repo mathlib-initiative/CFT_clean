@@ -11,7 +11,6 @@ public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NakayamaTateNonp
 
 public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.HomLayerCoeffReductionInfNat
 
-
 /-!
 # A-side leg identity for the nonpos residual clause `-3-2` (`i ≤ 0`)
 
@@ -81,14 +80,7 @@ open TateCohomology TateCohomology ClassFieldTheory ContinuousCohomology
 open ContinuousCohomology (IsFixedBy)
 
 namespace ClassFieldTheory
--- Route P (p15-finite-refactor-8-5): Fintype hypothesis binders generalized to
--- [Finite _]; enumerations needed by definition bodies / Mathlib APIs are supplied
--- locally via Fintype.ofFinite (proof-irrelevance defeq, Route-P idiom).
-/-- Mathlib's `tateCohomology` needs `Fintype`; the binders here are `[Finite _]`. Replaces
-port-source's file-level `attribute [local instance] Fintype.ofFinite` (rule 1). -/
-noncomputable local instance instFintypeOfFiniteNakayamaTateNonposResidualASideLeg
-    (α : Type*) [Finite α] : Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 /-- `rfl`-unfolding of `pontryaginDualLayerCongr` (forward) as a `PontryaginDual.map`. -/
 private lemma pdlc_apply' {X Y : ModuleCat ℤ}

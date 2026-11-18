@@ -48,7 +48,7 @@ namespace TateCohomology
 
 variable {k G : Type u} [CommRing k] [Group G] [Finite G]
 
-set_option backward.isDefEq.respectTransparency false in
+attribute [local implicit_reducible] Rep.barResolution in
 /-- **CRUX2 bar-level residual.**  The genuine cross-group / yoneda-transport core
 of `homologyMap_Theta_comp_completeStandardHomComplexIsoGroupCohomology` *after*
 the Tate machinery has been eliminated on both sides via the single-group
@@ -239,7 +239,7 @@ theorem tateSh_hom_comp_iso (H : Subgroup G) [Finite ↥H] (B : Rep k ↥H)
   -- `set_option backward.isDefEq.respectTransparency true in rw [...]` the pattern is
   -- not found, so the plain `rw` that compiles here only does so because the
   -- declaration's flag absorbs the `e`; the `erw` stays.
-  erw [reassoc_of% (homologyMap_tateComplexStandardHomIso_inv_hom_id H B ↑n _ _)]
+  rw [reassoc_of% (homologyMap_tateComplexStandardHomIso_inv_hom_id H B ↑n _ _)]
   -- STEP 2 (genuine CRUX2 commutation), reduced post-step-1 goal:
   --   homologyMap (tateComplexCoindHomComplexMapUp H B) n ≫
   --     homologyMap (barCmpLiftHomComplexMapUp H B) n ≫

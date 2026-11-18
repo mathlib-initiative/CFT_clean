@@ -13,7 +13,6 @@ public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LevelCompactMap
 
 public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNResidualLayerZeroVanish
 
-
 /-!
 # The isolated `Θ⁰` δ-vanishing datum of the `factor''`/`normcyclelift` chain
 
@@ -73,11 +72,7 @@ namespace ClassFieldTheory
 
 universe u
 
-/-- `Fintype` from `Finite`, local to this module: the norm maps `ρ.norm` in the statements
-need an enumeration of the finite (quotient) groups they carry as `[Finite _]`. -/
-noncomputable local instance instFintypeOfFiniteRestrictedNormCycleLiftSurj (α : Type*)
-    [Finite α] : Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 /-! ### The honest `Θ⁰`-endpoint datum -/
 
@@ -472,6 +467,5 @@ and the whole-group `Θ⁰(G, A')` terminal endpoint.  The `factor''`/`normcycle
 chain must therefore be re-architected to consume the **whole-group** `Θ⁰`
 endpoint rather than a per-`V` `NormSurjOnInvariants (subrep A₁ V)`.  That
 re-architecture is filed as a follow-up task; see the task notes. -/
-
 
 end ClassFieldTheory

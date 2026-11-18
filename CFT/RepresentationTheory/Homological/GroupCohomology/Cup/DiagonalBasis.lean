@@ -75,7 +75,10 @@ universe u
 variable (k : Type u) [CommRing k] (H : Type u) [Group H] [hfinH : Finite H] [DecidableEq H]
 
 include hfinH in
-noncomputable local instance fintypeOfFiniteH_RepresentationTheory_Homological_GroupCohomology_Cup_DiagonalBasis : Fintype H := Fintype.ofFinite H
+noncomputable
+local instance
+    fintypeOfFiniteH_RepresentationTheory_Homological_GroupCohomology_Cup_DiagonalBasis :
+    Fintype H := Fintype.ofFinite H
 
 open TateCohomology
 
@@ -168,8 +171,8 @@ blueprint.tex `cup:tate` (proof, the degree formulas are defined on basis tuples
 noncomputable def freeHom {A : Rep k H} (f : S → A)
     (hf : ∀ (h : H) (s : S), f (h • s) = A.ρ h (f s)) :
     Rep.ofMulAction k H S ⟶ A :=
-  -- BUMP (B.1): `Rep.ofMulAction k H S` now has carrier `k[S]`; `Finsupp.lift` is
-  -- precomposed with `MonoidAlgebra.coeffLinearEquiv` (as in `Rep.leftRegularHom`).
+  -- `Finsupp.lift` is precomposed with `MonoidAlgebra.coeffLinearEquiv`
+  -- (as in `Rep.leftRegularHom`).
   Rep.ofHom ⟨Finsupp.lift A k S f ∘ₗ (MonoidAlgebra.coeffLinearEquiv k).toLinearMap, fun h => by
     refine MonoidAlgebra.lhom_ext' fun s => LinearMap.ext_ring ?_
     simp [hf]⟩
@@ -557,8 +560,7 @@ lemma termIso_conj_d_single (n : ℕ) (σ : Fin (n + 2) → H) :
         = ((Rep.standardComplex k H).d (n + 1) n).hom (MonoidAlgebra.single σ (1 : k)) := by
     rw [completeStandardComplex.d_ofNat]
     rfl
-  -- BUMP (A.1): `rw [d_apply]` no longer fires (`Fin (n + 2)` vs `Fin (n + 1 + 1)` in the
-  -- rewrite motive at `implicit` transparency); chain the equalities as terms instead.
+  -- Chain the equalities as terms rather than rewriting.
   refine hrfl.trans ((Rep.standardComplex.d_apply (k := k) (G := H) (n := n)
     (MonoidAlgebra.single σ (1 : k))).trans ?_)
   change Rep.standardComplex.d k H (n + 1) (MonoidAlgebra.single σ (1 : k)) = _

@@ -60,6 +60,8 @@ universe u
 variable {k G : Type u} [CommRing k] [Group G] [Finite G] [DecidableEq G]
     (A : Rep.{u} k G) (K : Subgroup G) [Finite ↥K] [DecidableEq ↥K]
 
+omit [DecidableEq ↥K] in
+open scoped Classical in
 -- The three same-class facts hold without finiteness of `G`/`K` or `DecidableEq G`; the
 -- zero-warning rule forces the `omit` (the source had the two linter warnings).
 omit [Finite G] [DecidableEq G] [Finite ↥K] in

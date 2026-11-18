@@ -59,14 +59,7 @@ open CategoryTheory CategoryTheory.Limits
 
 namespace ClassFieldTheory
 
--- Enumerations obtained from `[Finite _]` via the proof-irrelevant `Fintype.ofFinite` local
--- instance. The source carried a file-level `attribute [local instance] Fintype.ofFinite`, which
--- the port standard (rule 1) forbids; a named `local instance` is `instanceReducible`, so the
--- statements below stay defeq-interchangeable with the `Fintype.ofFinite _` spelling
--- (TechDebt.md §21; idiom of `CFT/FiniteReciprocity/NakayamaMap.lean`).
-noncomputable local instance instFintypeOfFiniteNaturalityGroupIso (α : Type*) [Finite α] :
-    Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 variable {G₁ G₂ : Type} [Group G₁] [Group G₂] [Finite G₁] [Finite G₂]
   [DecidableEq G₁] [DecidableEq G₂]
@@ -166,10 +159,10 @@ transports and the naturality square `tateH0Norm_naturality_groupIso`. -/
 -- blueprint.tex def:finrec-rec (transport of `Cᴳ/N_G C` under a group iso)
 @[implicit_reducible] noncomputable def cokernelNormTransport :
     cokernel (tateH0Norm C₁) ⟶ cokernel (tateH0Norm C₂) :=
-  cokernel.map (f := tateH0Norm C₁) (tateH0Norm C₂)
+  cokernel.map (tateH0Norm C₁) (tateH0Norm C₂)
     (groupHomologyIsoOfCompatiblePair e φ.symm 0).hom
     (groupCohomologyIsoOfCompatiblePair e φ.symm 0).hom
-    (tateH0Norm_naturality_groupIso e φ).symm
+    (tateH0Norm_naturality_groupIso e φ)
 
 omit [DecidableEq G₁] [DecidableEq G₂] in
 /-- **Naturality of the reciprocity projection under a group iso.**  The
@@ -187,14 +180,14 @@ theorem recProjection_naturality :
 /-! ## Group-iso relabel-invariance of `tnTargetDual` (`class-formations-9-1-4-2-4`)
 
 `tnTargetDual : (Ĥ²(G,ℤ))ᵛ ≅ Gᵃᵇ` is the target-end factor of `rho`
-(`NakayamaMap.lean`).  It is the factor where `Abelianization.map e` enters, so it
+(`NakayamaMap.lean`).  It is the factor where `Group.Abelianization.map e` enters, so it
 is the crux of the group-iso naturality of `rho`.  We first package the three
 shared relabel maps (`abMapModule`, `tateZDualGroupIso`, `charModuleTateZMap` —
 also used by `class-formations-9-1-4-2-3`/`-2-5`), then state and prove the
 naturality square. -/
 
-/-- **Abelianization relabel as a `ℤ`-linear `ModuleCat` hom.**  Packages
-`Abelianization.map e.toMonoidHom` (via `TateCohomology.abMap`) as a `ModuleCat ℤ`
+/-- **Group.Abelianization relabel as a `ℤ`-linear `ModuleCat` hom.**  Packages
+`Group.Abelianization.map e.toMonoidHom` (via `TateCohomology.abMap`) as a `ModuleCat ℤ`
 morphism `Additive (Ab G₁) ⟶ Additive (Ab G₂)`; the `Gᵃᵇ`-end edge of the
 `tnTargetDual` naturality square. -/
 -- blueprint.tex foundations:H-2-ab (Prop. 1.20): abelianization relabel under a group iso.
@@ -202,8 +195,8 @@ morphism `Additive (Ab G₁) ⟶ Additive (Ab G₂)`; the `Gᵃᵇ`-end edge of 
 -- (PORT_STANDARD.md rule 2).
 @[implicit_reducible]
 noncomputable def abMapModule (e : G₁ ≃* G₂) :
-    ModuleCat.of ℤ (Additive (Abelianization G₁)) ⟶
-      ModuleCat.of ℤ (Additive (Abelianization G₂)) :=
+    ModuleCat.of ℤ (Additive (Group.Abelianization G₁)) ⟶
+      ModuleCat.of ℤ (Additive (Group.Abelianization G₂)) :=
   TateCohomology.abMap e.toMonoidHom
 
 /-- **Group-iso relabel of `Ĥⁿ(G,ℤ)`** (trivial `ℤ` coefficients).  The compatible
@@ -318,7 +311,7 @@ theorem tnTargetDual_naturality (e : G₁ ≃* G₂) :
     exact hy
   -- Assemble the naturality square element-wise.
   -- `ext w : 2` (hom ext, then linear-map ext): an unbounded `ext` keeps applying the
-  -- `Additive`/`Abelianization` ext lemmas to the codomain and blows the recursion depth.
+  -- `Additive`/`Group.Abelianization` ext lemmas to the codomain and blows the recursion depth.
   ext w : 2
   rw [ModuleCat.comp_apply, ModuleCat.comp_apply]
   rw [charModuleTateZMap, ModuleCat.ofHom_apply, tnTargetDual_hom_apply,

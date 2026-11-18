@@ -206,7 +206,7 @@ theorem finite_quotientToInvariants {H : Type} [Group H] (A : Rep ℤ H) [Module
     (@Representation.invariants ℤ _ ↑A _ _ _ A.hV2 (A.ρ.comp U.subtype))
   convert (@Module.Finite.iff_fg ℤ ↑A _ _ A.hV2
     (@Representation.invariants ℤ _ ↑A _ _ _ A.hV2 (A.ρ.comp U.subtype))).mpr hFG using 2
-  first | rfl | exact Subsingleton.elim _ _
+  first | exact Subsingleton.elim _ _
 
 /-- **The invariants of a finitely generated free `Rep ℤ` are free.**  `A^U` is f.g.
 (`finite_quotientToInvariants`) and torsion-free (its scalar action is computed in the free,

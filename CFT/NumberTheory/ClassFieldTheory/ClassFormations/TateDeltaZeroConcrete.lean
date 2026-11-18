@@ -35,7 +35,6 @@ public import CFT.RepresentationTheory.Homological.ContCohomology.TateConnecting
 
 public import CFT.RepresentationTheory.Homological.ContCohomology.DeflationH0Seam
 
--- BUMP (E.8 family): `Concrete.colimit_rep_eq_zero` is no longer in the transitive closure.
 public import Mathlib.CategoryTheory.Limits.ConcreteCategory.WithAlgebraicStructures
 
 /-!
@@ -97,14 +96,7 @@ open Representation
 
 namespace ClassFieldTheory
 
--- `Fintype` out of `[Finite]`: the source carried a file-level
--- `attribute [local instance] Fintype.ofFinite`, which the port standard (rule 1) forbids; a named
--- `local instance` is `instanceReducible`, so the statements stay defeq-interchangeable with the
--- `Fintype.ofFinite _` spelling (TechDebt.md Part III, "Replacing `attribute [local instance]
--- Fintype.ofFinite`").
-noncomputable local instance instFintypeOfFiniteTateDeltaZeroConcrete (α : Type*)
-    [Finite α] : Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 universe u
 
@@ -232,7 +224,7 @@ theorem seamPre_coset (i : A' ⟶ A) (j : A ⟶ A'')
   apply hmono
   rw [seamPre_spec, seamPre_spec]
   have hum : A.ρ u m = m := hmU ⟨u, hu⟩
-  rw [map_mul, Module.End.mul_apply, hum]
+  rw [map_mul, mul_apply_eq_comp, hum]
 
 omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
 /-- **`U`-invariance** of the seam value: each `seamPre g` lies in `(A')ᵁ`.  Uses
@@ -261,11 +253,11 @@ theorem seamPre_mem_invariants (i : A' ⟶ A) (j : A ⟶ A'')
   have hfixm : A.ρ (g⁻¹ * u * g) m = m := hmU ⟨_, hconj⟩
   have hug : A.ρ u (A.ρ g m) = A.ρ g m := by
     have h1 : A.ρ u (A.ρ g m) = A.ρ (u * g) m := by
-      rw [map_mul, Module.End.mul_apply]
+      rw [map_mul, mul_apply_eq_comp]
     have h2 : A.ρ (u * g) m = A.ρ (g * (g⁻¹ * u * g)) m := by
       congr 1; group
     have h3 : A.ρ (g * (g⁻¹ * u * g)) m = A.ρ g (A.ρ (g⁻¹ * u * g) m) := by
-      rw [map_mul, Module.End.mul_apply]
+      rw [map_mul, mul_apply_eq_comp]
     rw [h1, h2, h3, hfixm]
   have hum : A.ρ u m = m := hmU ⟨u, hu⟩
   rw [hug, hum]
@@ -346,7 +338,7 @@ noncomputable def seamLayerCocycle (i : A' ⟶ A) (j : A ⟶ A'')
           = A.ρ g (i.hom.toLinearMap (seamPre i j hexact m hfix h)) from
         Rep.hom_comm_apply i g _, seamPre_spec, seamPre_spec]
     -- `(gh)•m − m = g•(h•m − m) + (g•m − m)`
-    rw [map_mul, Module.End.mul_apply, map_sub]
+    rw [map_mul, mul_apply_eq_comp, map_sub]
     abel⟩
 
 /-- **The per-representative finite-layer seam class** in

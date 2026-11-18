@@ -89,8 +89,6 @@ theorem mem_tateZeroLimitSub {x} :
 /-- Evaluation-at-`U` `k`-linear map on `↥(tateZeroLimitSub A)`. -/
 noncomputable def tateZeroLimitSubEval (U : (OpenNormalSubgroup G)ᵒᵈ) :
     ↥(tateZeroLimitSub A) →ₗ[k] layerTateZero A (OrderDual.ofDual U) :=
-  -- BUMP (A.1, translation 1): pin `φ`; unification through `OrderDual.ofDual U` no longer
-  -- finds the `AddCommMonoid` instance on the product at `.implicit` transparency.
   (LinearMap.proj
     (φ := fun U : (OpenNormalSubgroup G)ᵒᵈ => layerTateZero A (OrderDual.ofDual U)) U).comp
     (tateZeroLimitSub A).subtype
@@ -123,8 +121,6 @@ noncomputable def tateZeroLimitCone :
         apply LinearMap.ext
         intro x
         -- transition compatibility via the per-layer naturality lemma
-        -- BUMP (A.1, translation 4): `simp only [comp_apply] at hnat` no longer fires across
-        -- the `tateCohomology _ 0` presentation seam; state the pointwise form (it is `rfl`).
         have hnat : (profiniteLayerTateZeroIso A U).hom
               ((tateProfiniteTransition A hVU 0 (le_refl 0))
                 ((profiniteLayerTateZeroIso A V).inv (x.1 (OrderDual.toDual V))))
@@ -180,8 +176,6 @@ theorem tateZeroSectionFun_mem
     congrArg (fun m => m x)
       (s.w (homOfLE (show (OrderDual.ofDual j : OpenNormalSubgroup G)
         ≤ OrderDual.ofDual i from hle)))
-  -- BUMP (A.1, translation 4): as in `tateZeroLimitCone`, state `hnat` pointwise (`rfl`-defeq
-  -- to the `congrArg` of the naturality square) instead of `simp only [comp_apply] at hnat`.
   have hnat : (profiniteLayerTateZeroIso A (OrderDual.ofDual i)).hom
         ((tateProfiniteTransition A hsub 0 (le_refl 0))
           ((profiniteLayerTateZeroIso A (OrderDual.ofDual j)).inv

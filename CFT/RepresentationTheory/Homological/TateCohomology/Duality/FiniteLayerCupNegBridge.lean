@@ -52,11 +52,7 @@ open scoped Finsupp
 
 namespace TateCohomology
 
-/-- Module-local `Fintype` from `Finite` (replaces the blanket
-`attribute [local instance] Fintype.ofFinite`; `TechDebt.md` rule-1 recipe). -/
-noncomputable local instance instFintypeOfFiniteFiniteLayerCupNegBridge (α : Type*)
-    [Finite α] : Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 universe u
 
@@ -82,7 +78,7 @@ noncomputable def expand (A : Rep k H) (n : ℕ) :
       have hdiff : (fun i : Fin n => (g * τ i.castSucc)⁻¹ * (g * τ i.succ))
           = fun i : Fin n => (τ i.castSucc)⁻¹ * τ i.succ := by
         funext i; group
-      rw [hdiff, map_mul, Module.End.mul_apply]⟩
+      rw [hdiff, map_mul, mul_apply_eq_comp]⟩
   map_add' w₁ w₂ := by
     refine Subtype.ext (funext fun τ => ?_)
     simp only [Submodule.coe_add, Pi.add_apply, Finsupp.add_apply, map_add]
@@ -99,6 +95,8 @@ lemma expand_coe_apply (A : Rep k H) (n : ℕ) (w : (Fin n → H) →₀ A)
       = A.ρ (τ 0) (w (fun i => (τ i.castSucc)⁻¹ * τ i.succ)) :=
   rfl
 
+omit [DecidableEq H] in
+open scoped Classical in
 /-- **`reduce` is a left inverse of `expand`.**  Reducing the section-value
 expansion of a chain `w` recovers `w`: on the orbit section `τ = Fin.partialProd z`
 the value is `A.ρ 1 (w z) = w z`, so `reduce_apply_single_sum` collapses to
@@ -120,6 +118,8 @@ lemma reduce_expand (A : Rep k H) (n : ℕ) (w : (Fin n → H) →₀ A) :
   simp_rw [hval]
   exact Finsupp.univ_sum_single w
 
+omit [DecidableEq H] in
+open scoped Classical in
 /-- **`expand` is a left inverse of `reduce`.**  Follows from `reduce_expand` and
 the injectivity of `reduce` (`TateCohomology.reduce_injective`).
 
@@ -139,10 +139,12 @@ noncomputable def valueChainEquiv (A : Rep k H) (n : ℕ) :
   LinearEquiv.ofLinearMap (expand A n) (TateCohomology.reduce A n)
     (LinearMap.ext (expand_reduce A n)) (LinearMap.ext (reduce_expand A n))
 
+omit [DecidableEq H] in
 @[simp]
 lemma valueChainEquiv_apply (A : Rep k H) (n : ℕ) (w : (Fin n → H) →₀ A) :
     valueChainEquiv A n w = expand A n w := rfl
 
+omit [DecidableEq H] in
 @[simp]
 lemma valueChainEquiv_symm_apply (A : Rep k H) (n : ℕ)
     (x : Rep.EquivariantValueFun A (Fin (n + 1) → H)) :

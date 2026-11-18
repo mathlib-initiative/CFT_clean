@@ -141,7 +141,6 @@ theorem termTopology_continuous_chain_d (hτ : @IsTopologicalAddGroup M τ _)
   have hdhom : ⇑((tateComplex M).d (-(m + 2 : ℤ)) (-(m + 1 : ℤ))).hom
       = ⇑(groupHomology.inhomogeneousChains.d M m).hom := by
     rw [tateComplex_d_neg, groupHomology.inhomogeneousChains.d_def]
-    rfl
   set eD : ((Fin (m + 1) → Q) →₀ M) ≃+ ((Fin (m + 1) → Q) → M) := Finsupp.addEquivFunOnFinite
   set eC : ((Fin m → Q) →₀ M) ≃+ ((Fin m → Q) → M) := Finsupp.addEquivFunOnFinite
   have hCodEq : termTopology M τ (-(m + 1 : ℤ)) = TopologicalSpace.induced eC Pi.topologicalSpace :=

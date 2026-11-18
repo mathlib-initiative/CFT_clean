@@ -67,6 +67,8 @@ noncomputable abbrev restrictedBarComparisonMapDegOne :
     ((((Rep.coinvariantsTensor k ↥K).obj (Rep.res K.subtype A)).mapHomologicalComplex
         (ComplexShape.down ℕ)).map (restrictedBarComparison K (k := k) (G := G))) 1
 
+omit [DecidableEq ↥K] in
+open scoped Classical in
 omit [Finite G] [DecidableEq G] [Finite ↥K] in
 /-- **Degree-1 restricted-bar vs intrinsic-bar agreement on `H₁(K, C)`
 (categorical form).**
@@ -92,10 +94,10 @@ theorem groupHomologyIso_restrictedBar_barResolution_eq_homologyMap :
   -- the comparison lift covers the identity augmentation
   have h := ProjectiveResolution.lift_commutes_zero (𝟙 (Rep.trivial k ↥K k))
     (restrictedBarResolution K (k := k) (G := G)) (Rep.barResolution k ↥K)
-  -- BUMP (A.1): the two sides differ only by a trailing `≫ 𝟙 _` and the `restrictedBarComparison`
-  -- `def` unfolding, which `simpa` no longer bridges; close by a term.
   exact h.trans (Category.comp_id _)
 
+omit [DecidableEq ↥K] in
+open scoped Classical in
 omit [Finite G] [DecidableEq G] [Finite ↥K] in
 /-- **Degree-1 restricted-bar vs intrinsic-bar agreement on `H₁(K, C)`
 (class level).**

@@ -178,8 +178,8 @@ theorem coinflation_slide_compat_sealed (n : ℕ) :
   -- instances (`Classical.decEq`, matching the statement's `haveI`s), so the trailing
   -- `indIsoShapiroSealed`/`indIsoKSealed` carriers key-match the goal's raw `indIso`
   -- factors term-for-term instead of triggering the `f a =?= f b` decidability whnf.
-  exact @coinflation_slide_compat_seam_shapiro k _ G _ (Classical.decEq G) A U _
-    (Classical.decEq (G ⧸ U)) K n (indUnitCoeffSealed A K)
+  exact @coinflation_slide_compat_seam_shapiro k _ G _ A U _
+    K n (indUnitCoeffSealed A K)
 
 -- respectTransparency false: the assembly rewrites through the sealed induced coefficient
 -- carrier baked by `coinvTransportPrefix`; without it `rw [Iso.hom_inv_id_assoc]` finds no

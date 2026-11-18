@@ -53,13 +53,7 @@ namespace ContinuousCohomology
 
 universe u
 
--- `Fintype` out of `[Finite]` for the Tate-cohomology API: the source carried a file-level
--- `attribute [local instance] Fintype.ofFinite`, which the port standard (rule 1) forbids. A named
--- `local instance` is `instanceReducible`, so the statements stay defeq-interchangeable with the
--- `Fintype.ofFinite _` spelling of the neighbouring modules (TechDebt.md §21).
-noncomputable local instance instFintypeOfFiniteHomologyCoindDeltaLHS (α : Type*)
-    [Finite α] : Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 variable {k G : Type u} [CommRing k] [Group G] [Finite G]
 

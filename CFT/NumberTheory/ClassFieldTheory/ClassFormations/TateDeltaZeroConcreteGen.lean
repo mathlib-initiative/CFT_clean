@@ -584,7 +584,6 @@ theorem layerInfl_naturalityGen (i : A' ⟶ A) (U : OpenNormalSubgroup G)
       colimit_ι_comp_eqToHom_comp_tateProfiniteMap_oneGen, finiteLayerSystemNatTrans_app]
     simp only [Opposite.unop_op]
     rw [reassoc_of% hnat]
-    exact (Category.assoc _ _ _).symm
   have hc := DFunLike.congr_fun (congrArg ModuleCat.Hom.hom hmor) c
   simpa only [ModuleCat.hom_comp, LinearMap.comp_apply] using hc
 

@@ -106,7 +106,7 @@ noncomputable def coindBarShapiroCochainMap {H : Subgroup G} [Finite ↥H]
         (barChangeOfGroupChainMap H) B ≫
       (groupCohomology.inhomogeneousCochainsIso B).inv
 
-set_option backward.isDefEq.respectTransparency false in
+attribute [local implicit_reducible] Rep.barResolution in
 omit [Finite G] in
 /-- **The degree-`0` ordinary Shapiro transport realises `coindIso B 0` on
 homology** (`foundations:shapiro`, Prop. 1.13).  Mathlib's `groupCohomology.coindIso
@@ -233,8 +233,9 @@ theorem tateCoindStd_transport_hom_f_zero_single [DecidableEq G] {H : Subgroup G
           ((tateComplexStandardHomIso (Rep.coind H.subtype B : Rep.{u, u, u} k G)).hom.f 0 φ)
       from rfl]
   -- `erw`: `rw` finds no occurrence of these LHSs (`Rep.Hom`/`IntertwiningMap` coercions).
-  erw [Rep.hom_comp_toLinearMap, LinearMap.comp_apply, barCmpLift_f_zero,
-    Representation.IntertwiningMap.toLinearMap_apply, barCmpComponent_hom_single]
+  rw [Rep.hom_comp_toLinearMap, LinearMap.comp_apply, barCmpLift_f_zero,
+    Representation.IntertwiningMap.toLinearMap_apply]
+  erw [barCmpComponent_hom_single]
   -- `resCoindHomEquiv.symm` is evaluation of the coinduced function at `1`.
   change (((((tateComplexStandardHomIso (Rep.coind H.subtype B : Rep.{u, u, u} k G)).hom.f 0 φ).hom
           (MonoidAlgebra.single (⇑H.subtype ∘ g) a) :
@@ -496,7 +497,6 @@ theorem coindBarShapiroCochainMap_f_zero_default_sub_mem {H : Subgroup G} [Finit
   rw [harg, sub_self]
   exact ⟨0, map_zero B.ρ.norm⟩
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Degree-`0` chain-map component identity of the two Shapiro transports (mod
 the Tate norm image)** (`foundations:tate-cor-res`, Prop. 1.20; degree-`0` seam
 residual).  This is the pure mathematical content extracted from
@@ -587,7 +587,7 @@ theorem tateCoindStd_barShapiro_opcyclesSeam_component [DecidableEq G]
   rw [hp, ← LinearMap.comp_apply, ← ModuleCat.hom_comp]
   exact hz
 
-set_option backward.isDefEq.respectTransparency false in
+attribute [local implicit_reducible] tateComplexFunctor groupCohomology.cochainsFunctor in
 /-- **Degree-`0` cochain-component identity of the two Shapiro transports (mod the
 Tate norm image)** (`foundations:tate-cor-res`, Prop. 1.20; degree-`0` seam
 residual).  At degree `0`, the chapter-local coinduced Tate transport `κ`
@@ -636,7 +636,7 @@ theorem tateCoindStd_barShapiro_opcyclesSeam [DecidableEq G] {H : Subgroup G}
   --            ≫ (tateComplexStandardHomIso B).inv`.
   exact tateCoindStd_barShapiro_opcyclesSeam_component (H := H) B
 
-set_option backward.isDefEq.respectTransparency false in
+attribute [local implicit_reducible] groupCohomology.cochainsFunctor tateComplexFunctor in
 /-- **Degree-`0` coinduced-bridge opcycles seam** (`foundations:tate-cor-res`,
 Prop. 1.20; degree-`0` seam residual).  This is the opcycles-level residual of
 `tateH0ToTateZero_comp_tateCohomologyCoindIso_zero` after the mono-cancellation
@@ -683,7 +683,7 @@ theorem tateCohomologyCoindIso_zero_opcyclesSeam [DecidableEq G] {H : Subgroup G
   rw [hseam, reassoc_of% hnat]
 
 attribute [local instance] Fintype.ofFinite in
-set_option backward.isDefEq.respectTransparency false in
+attribute [local implicit_reducible] tateComplexFunctor tateCohomologyFunctor in
 /-- **Degree-`0` Tate–Shapiro / coinduced-bridge compatibility of the tying
 surjection** (`foundations:tate-cor-res`, Prop. 1.20; `foundations:restr-complete`,
 Lemma 1.19; degree-`0` seam).  This is the degree-`0` analogue of
@@ -731,7 +731,7 @@ theorem tateH0ToTateZero_comp_tateCohomologyCoindIso_zero {H : Subgroup G} [Fini
   exact tateCohomologyCoindIso_zero_opcyclesSeam B
 
 attribute [local instance] Fintype.ofFinite in
-set_option backward.isDefEq.respectTransparency false in
+attribute [local implicit_reducible] tateComplexFunctor in
 /-- **Chain-level restriction bridge / naturality lemma** (`foundations:tate-cor-res`,
 Prop. 1.20).  The reusable naturality statement that discharges
 `tateRes_comp_iso_hom` (`foundations-10-2-5-1`); res-side mirror of
@@ -798,7 +798,7 @@ theorem tateRes_iso_bridge (A : Rep k G) (H : Subgroup G) [Finite ↥H]
   rw [hmap, hiso]
   exact key
 
-set_option backward.isDefEq.respectTransparency false in
+attribute [local implicit_reducible] tateCohomologyFunctor tateComplexFunctor in
 /-- **Agreement of Tate restriction with ordinary restriction for `n ≥ 1`**
 (`foundations:tate-cor-res`, Prop. 1.20).  For `n ≥ 1` the Tate `res^G_H`
 (`tateRes`, defined for all `n ∈ ℤ`) agrees with the ordinary restriction
@@ -831,7 +831,7 @@ attribute [local instance] Fintype.ofFinite in
 -- assembly `rw`/`exact` steps cross Mathlib functor-object spellings
 -- (`tateCohomologyFunctor`, `tateComplexFunctor`, `groupCohomology.functor`); the scoped
 -- transparency flag below is that upstream seam (annotated `cause: upstream`).
-set_option backward.isDefEq.respectTransparency false in
+attribute [local implicit_reducible] tateComplexFunctor in
 /-- **Chain-level corestriction bridge / naturality lemma** (`foundations:tate-cor-res`,
 Prop. 1.20).  This is the reusable naturality statement that discharges
 `tateCor_comp_iso_hom` (`foundations-10-2-5-2-1`).
@@ -910,7 +910,7 @@ theorem tateCor_iso_bridge (A : Rep k G) (H : Subgroup G) [Finite ↥H]
   exact key
 
 attribute [local instance] Fintype.ofFinite in
-set_option backward.isDefEq.respectTransparency false in
+attribute [local implicit_reducible] tateCohomologyFunctor tateComplexFunctor in
 /-- **Agreement of Tate corestriction with ordinary corestriction for `n ≥ 1`**
 (`foundations:tate-cor-res`, Prop. 1.20).  For `n ≥ 1` the Tate `cor^H_G`
 (`tateCor`, defined for all `n ∈ ℤ`) agrees with the ordinary corestriction

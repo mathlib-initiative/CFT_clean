@@ -157,7 +157,6 @@ theorem seamZeroPSylowComapCtsMap_coe_eq_tateProfiniteδ (S : ShortComplex (Rep 
         ((tateProfiniteπ S.X₃ 0 (le_refl (0 : ℤ)) U₀).hom.toAddMonoidHom (eTgtA w))
       = (tateProfiniteSeamZeroDeltaHom S hS U₀ h₁ h₂ h₃).hom (eTgtA w) := by
     rw [tateProfiniteSeamZeroDeltaHom, ModuleCat.hom_comp]; rfl
-  -- BUMP (A.3): `rw` now closes the residual `rfl` goal itself.
   rw [hcomp, tateProfiniteSeamZeroDeltaHom_eq_tateProfiniteδ S hS U₀ h₁ h₂ h₃]
 
 open MonoidalCategory in

@@ -102,7 +102,6 @@ theorem tateCup_evalPairing_fixedLayer_coeff_reduction (A C : Rep ℤ G)
   exact hfun.symm
 
 set_option linter.unusedDecidableInType false in
--- BUMP: A.1 (`respectTransparency.types`), per-declaration knob.
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **Wrapped finite-layer cup ↔ `nakayamaPairing` reconciliation** (blueprint
 `prop:profinite-cup-compat` reconciled with `tn:nakayama-tate`, nonpos range).

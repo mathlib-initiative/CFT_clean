@@ -13,7 +13,6 @@ public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RestrictedDeflat
 
 public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FlexibilityLayerCompact
 
-
 /-!
 # Part: degree `i = -(n+1) ≤ -2` term-level lift of the plain-coefficient deflation
 (`cf:universal-norms-lc`)
@@ -47,12 +46,7 @@ open CategoryTheory Representation ContinuousCohomology TateCohomology
 
 namespace ClassFieldTheory
 
-/-- `Fintype` from `Finite`, module-local: the definition bodies and Mathlib APIs used here bind
-`[Fintype _]`, while this module binds `[Finite _]` (`port-source`'s signatures; replaces its
-file-level `attribute [local instance] Fintype.ofFinite`, PORT_STANDARD.md rule 1). -/
-noncomputable local instance instFintypeOfFiniteDeflationLayerNegLift (α : Type*)
-    [Finite α] : Fintype α :=
-  Fintype.ofFinite α
+attribute [local instance] Fintype.ofFinite
 
 universe u
 
@@ -153,8 +147,6 @@ private lemma chainsMap_f_mem_ker_sc_g
   simp only [HomologicalComplex.shortComplexFunctor_obj_g]
   exact hgoal
 
--- BUMP: A.1 — flexibility / restricted-deflation `eqToHom` seams need the pre-v4.35 defeq check;
--- Mathlib's knob.
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **Cocycle preservation of `deflationTateNegLift`** (`cf:universal-norms-lc`,
 degrees `i = -(n+1) ≤ -2`): the term-level lift carries the whole-layer cocycles
@@ -199,8 +191,6 @@ lemma deflationTateNegLift_cycles (n : ℕ) [NeZero n] :
   simpa only [deflationTateNegLift, deflationChainsTerm, wholeLayerCycles, wholeLayerSc,
     ModuleCat.hom_comp, LinearMap.comp_apply] using h3
 
--- BUMP: A.1 — flexibility / restricted-deflation `eqToHom` seams need the pre-v4.35 defeq check;
--- Mathlib's knob.
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **Descent identity pinning `deflationTateNeg` to `deflationTateNegLift`**
 (`cf:universal-norms-lc`, degrees `i = -(n+1) ≤ -2`): on the concrete `Zⁱ/Bⁱ`

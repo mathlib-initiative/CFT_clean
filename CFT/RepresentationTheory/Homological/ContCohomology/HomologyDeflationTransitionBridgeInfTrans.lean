@@ -133,7 +133,7 @@ theorem infTransBridgeCoeff_hom_apply_coe
             (MulEquiv.refl (↥H ⧸ (restrictionONS H V : Subgroup H))).toMonoidHom))).V) :
     (((infTransBridgeCoeff A H hVU).hom.hom.toLinearMap x :
         (Rep.quotientToInvariants (Rep.res H.subtype A) (restrictionONS H U : Subgroup H)).V) : A.V)
-      = ((x.1 : (Rep.quotientToInvariants (Rep.res H.subtype A)
+      = ((x.val : (Rep.quotientToInvariants (Rep.res H.subtype A)
           (restrictionONS H V : Subgroup H)).V) : A.V) :=
   rfl
 

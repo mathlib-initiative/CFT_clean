@@ -196,8 +196,9 @@ theorem unResidualLayerPkgIso_hom_coe (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A
     (U : OpenNormalSubgroup G)
     (w : unResidualRepFaithful A' A A'' i j U) :
     (((unSurjColumnResidualLayerRepIso A' A A'' i j hij hexact hmono U ≪≫
-        unSurjColumnX₁PkgIso A A'' j U).hom.hom w).1 : Rep.quotientToInvariants A U.toSubgroup)
-      = (fixedRepMap A' A i U.toSubgroup).hom (w.1 : Rep.quotientToInvariants A' U.toSubgroup) := by
+        unSurjColumnX₁PkgIso A A'' j U).hom.hom w).val : Rep.quotientToInvariants A U.toSubgroup)
+      = (fixedRepMap A' A i U.toSubgroup).hom (w.val : Rep.quotientToInvariants A' U.toSubgroup) :=
+          by
   rw [← unSurjColumnResidualLayerRepIso_hom_coe A' A A'' i j hij hexact hmono U w]
   rfl
 
@@ -284,7 +285,8 @@ theorem unSurjColumnResidualLayerIso_transition_square (A' A A'' : Rep k G) (i :
     rw [hpsiU, hpsiV, hRU, hPU, hRV, hPV, unResidualLayerPkgIso_hom_coe,
       restrictedNormTransition_coe, restrictedNormTransition_coe, unResidualLayerPkgIso_hom_coe]
     apply Subtype.ext
-    exact fixedRepMap_layerNormTransition A' A i h (x.1 : Rep.quotientToInvariants A' V.toSubgroup)
+    exact fixedRepMap_layerNormTransition A' A i h (x.val : Rep.quotientToInvariants A'
+        V.toSubgroup)
   -- Naturality of `restrictedDeflationTransition` under the equivariant iso `ψ`, with
   -- source the A'-side residual (`unResidualSub`) and target the A-side flattening
   -- (`unResidualFixed`).
@@ -377,9 +379,9 @@ theorem unSurjColumnPkgF_coe (A A'' : Rep k G) (j : A ⟶ A'')
     (w : Rep.subrepresentation (Rep.quotientToInvariants A U.toSubgroup) (unResidualFixed A A'' j U)
       (unResidualFixed_le_comap A A'' j U)) :
     ((((unSurjColumn A A'' j U).f : unResidualRep A A'' j U ⟶ unLayerRep A U).hom
-        ((unSurjColumnX₁PkgIso A A'' j U).inv.hom w)).1
+        ((unSurjColumnX₁PkgIso A A'' j U).inv.hom w)).val
         : Rep.quotientToInvariants A U.toSubgroup)
-      = (w.1 : Rep.quotientToInvariants A U.toSubgroup) := by
+      = (w.val : Rep.quotientToInvariants A U.toSubgroup) := by
   -- `pkgIso.inv w` has the same underlying `\UN_U(A)`-value as `w` (inverse of
   -- `equivMapOfInjective`, which is the identity on values), and `Rep.subtype`
   -- is the inclusion into `\UN_U(A) ⊆ A^U`.
@@ -425,10 +427,10 @@ noncomputable def groupCohomologyResResMapIso {Γ : Type u} [Group Γ]
     groupCohomology (Rep.res H'.subtype (Rep.res Q.subtype X)) n ≅
       groupCohomology (Rep.res (H'.map Q.subtype).subtype X) n :=
   let e : ↥H' ≃* ↥(H'.map Q.subtype) :=
-    { toFun := fun g => ⟨(g.1 : Γ), Subgroup.mem_map.mpr ⟨g.1, g.2, rfl⟩⟩
-      invFun := fun y => ⟨⟨y.1, Subgroup.map_subtype_le H' y.2⟩, by
-        obtain ⟨x, hx, hxy⟩ := Subgroup.mem_map.mp y.2
-        have hx' : x = ⟨y.1, Subgroup.map_subtype_le H' y.2⟩ := Subtype.ext hxy
+    { toFun := fun g => ⟨(g.val : Γ), Subgroup.mem_map.mpr ⟨g.val, g.property, rfl⟩⟩
+      invFun := fun y => ⟨⟨y.val, Subgroup.map_subtype_le H' y.property⟩, by
+        obtain ⟨x, hx, hxy⟩ := Subgroup.mem_map.mp y.property
+        have hx' : x = ⟨y.val, Subgroup.map_subtype_le H' y.property⟩ := Subtype.ext hxy
         rwa [hx'] at hx⟩
       left_inv := fun _ => Subtype.ext (Subtype.ext rfl)
       right_inv := fun _ => Subtype.ext rfl
@@ -443,7 +445,7 @@ owned once here (its own elaboration budget). -/
 -- blueprint.tex cf:universal-norms (layer carrier is a submodule-subtype of `A^V ⊆ A`)
 lemma small_unLayerRep_V (A : Rep k G) (V : OpenNormalSubgroup G) [Small.{0} A.V] :
     Small.{0} (unLayerRep A V).V :=
-  small_of_injective (f := fun x : (unLayerRep A V).V => (x.1.1 : A.V))
+  small_of_injective (f := fun x : (unLayerRep A V).V => (x.val.val : A.V))
     (fun _ _ hab => Subtype.ext (Subtype.ext hab))
 
 omit [IsTopologicalGroup G] [CompactSpace G] in
@@ -534,8 +536,8 @@ lemma isZero_gc_res_one_of_tateTrivial_res_quotOfQuot
       (groupCohomology (Rep.res K.subtype (Rep.res Q.subtype Y)) 1) :=
     hzT.of_iso (TateCohomology.tateCohomologyIsoGroupCohomology _ 1).symm
   let e : ↥H ≃* ↥K :=
-    { toFun := fun hh => ⟨⟨hh.1, hHQ hh.2⟩, hh.2⟩
-      invFun := fun kk => ⟨kk.1.1, kk.2⟩
+    { toFun := fun hh => ⟨⟨hh.val, hHQ hh.property⟩, hh.property⟩
+      invFun := fun kk => ⟨kk.val.val, kk.property⟩
       left_inv := fun _ => rfl
       right_inv := fun _ => rfl
       map_mul' := fun _ _ => rfl }
@@ -897,15 +899,15 @@ noncomputable def unSurjColumnCompatibleRestrictedSES (A A'' : Rep.{u} k G) (j :
           (layerUniversalNorms_le_comap A V) (layerUniversalNorms_le_comap A U)
           (layerUniversalNorms_transition_le h)
           (((unSurjColumn A A'' j V).f : unResidualRep A A'' j V ⟶ unLayerRep A V).hom
-            ((unSurjColumnX₁PkgIso A A'' j V).inv.hom w))).1
+            ((unSurjColumnX₁PkgIso A A'' j V).inv.hom w))).val
         : Rep.quotientToInvariants A U.toSubgroup) = _
     rw [restrictedNormTransition_coe, unSurjColumnPkgF_coe]
-    change layerNormTransition (A := A) h (w.1 : Rep.quotientToInvariants A V.toSubgroup)
+    change layerNormTransition (A := A) h (w.val : Rep.quotientToInvariants A V.toSubgroup)
       = (((unSurjColumn A A'' j U).f : unResidualRep A A'' j U ⟶ unLayerRep A U).hom
           ((unSurjColumnX₁PkgIso A A'' j U).inv.hom
           (restrictedNormTransition h (unResidualFixed A A'' j V) (unResidualFixed A A'' j U)
             (unResidualFixed_le_comap A A'' j V) (unResidualFixed_le_comap A A'' j U)
-            (unResidualFixed_transition_le A A'' j h) w))).1
+            (unResidualFixed_transition_le A A'' j h) w))).val
     rw [unSurjColumnPkgF_coe, restrictedNormTransition_coe]
   natg := by
     -- On underlying `A''^·`-values the SES leg (position 2 → 3) is `N_·(j) = fixedRepMap j`
@@ -916,26 +918,27 @@ noncomputable def unSurjColumnCompatibleRestrictedSES (A A'' : Rep.{u} k G) (j :
     change ((restrictedNormTransition h (layerUniversalNorms A'' V) (layerUniversalNorms A'' U)
           (layerUniversalNorms_le_comap A'' V) (layerUniversalNorms_le_comap A'' U)
           (layerUniversalNorms_transition_le h)
-          ((unSurjColumn A A'' j V).g.hom w)).1 : Rep.quotientToInvariants A'' U.toSubgroup) = _
+          ((unSurjColumn A A'' j V).g.hom w)).val : Rep.quotientToInvariants A'' U.toSubgroup) = _
     rw [restrictedNormTransition_coe]
     change layerNormTransition (A := A'') h
-        ((fixedRepMap A A'' j V.toSubgroup).hom (w.1 : Rep.quotientToInvariants A V.toSubgroup))
+        ((fixedRepMap A A'' j V.toSubgroup).hom (w.val : Rep.quotientToInvariants A V.toSubgroup))
       = (((unSurjColumn A A'' j U).g.hom
           (restrictedNormTransition h (layerUniversalNorms A V) (layerUniversalNorms A U)
             (layerUniversalNorms_le_comap A V) (layerUniversalNorms_le_comap A U)
-            (layerUniversalNorms_transition_le h) w)).1 : Rep.quotientToInvariants A'' U.toSubgroup)
+            (layerUniversalNorms_transition_le h) w)).val : Rep.quotientToInvariants A''
+                U.toSubgroup)
     rw [show ((unSurjColumn A A'' j U).g.hom
           (restrictedNormTransition h (layerUniversalNorms A V) (layerUniversalNorms A U)
             (layerUniversalNorms_le_comap A V) (layerUniversalNorms_le_comap A U)
-            (layerUniversalNorms_transition_le h) w)).1
+            (layerUniversalNorms_transition_le h) w)).val
         = (fixedRepMap A A'' j U.toSubgroup).hom
             ((restrictedNormTransition h (layerUniversalNorms A V) (layerUniversalNorms A U)
               (layerUniversalNorms_le_comap A V) (layerUniversalNorms_le_comap A U)
-              (layerUniversalNorms_transition_le h) w).1 : A.quotientToInvariants U.toSubgroup)
+              (layerUniversalNorms_transition_le h) w).val : A.quotientToInvariants U.toSubgroup)
         from rfl,
       restrictedNormTransition_coe]
     exact Subtype.ext
-      (fixedRepMap_layerNormTransition A A'' j h (w.1 : A.quotientToInvariants V.toSubgroup)).symm
+      (fixedRepMap_layerNormTransition A A'' j h (w.val : A.quotientToInvariants V.toSubgroup)).symm
 
 -- Kept suppression (TechDebt.md Part I §12): `linter.defProp` asks for `theorem`, which changes
 -- the `port-source` signature the textual sigdiff compares (precedent: `port-cup-l16-1`,

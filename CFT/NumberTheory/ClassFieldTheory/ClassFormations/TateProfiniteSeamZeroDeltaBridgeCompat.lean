@@ -135,7 +135,7 @@ composition: `comm` sends `x ⊗ 1 ↦ 1 ⊗ x`, `congr` sends `1 ⊗ x ↦ (1 :
 private theorem tensorPadic_equiv_invLim_padic_tmul_one_coe
     (B : Type) [AddCommGroup B] [Module.Finite ℤ B] (p : ℕ) [Fact p.Prime]
     (x : B) (n : ℕ) :
-    ((tensorPadic_equiv_invLim_padic p (x ⊗ₜ[ℤ] (1 : ℤ_[p]))).1 n)
+    ((tensorPadic_equiv_invLim_padic p (x ⊗ₜ[ℤ] (1 : ℤ_[p]))).val n)
       = (QuotientAddGroup.mk x : B ⧸ padicRange p B n) := by
   have key : tensorPadic_equiv_invLim_padic p (x ⊗ₜ[ℤ] (1 : ℤ_[p]))
       = adicCompletionEquivInvLim p (AdicCompletion.of (Ideal.span {(p : ℤ)}) B x) := by
@@ -164,7 +164,7 @@ reusable computation on the `AdicCompletion` model underlying
 theorem tensorPadic_equiv_invLim_padic'_tmul_one_coe
     (M : Type) [AddCommGroup M] [Module.Finite ℤ M] (p : ℕ) [Fact p.Prime]
     (m : M) (n : ℕ) :
-    ((tensorPadic_equiv_invLim_padic' p (m ⊗ₜ[ℤ] (1 : ℤ_[p]))).1 n)
+    ((tensorPadic_equiv_invLim_padic' p (m ⊗ₜ[ℤ] (1 : ℤ_[p]))).val n)
       = (QuotientAddGroup.mk m : M ⧸ padicRange p M n) := by
   have : Small.{0} M := Module.Finite.small ℤ M
   rw [tensorPadic_equiv_invLim_padic'_coe]
@@ -236,7 +236,7 @@ theorem tateProfiniteZero_padic_addEquiv_layerComponent_evalAux
     (g : ↥(invLimPrimary (normFiltration A) p)) (n : ℕ) :
     ((tensorPadic_equiv_invLim_padic' p
         (LinearMap.rTensor ℤ_[p] (tateProfiniteZeroLayerProj A U₀).hom
-          (tateProfiniteZero_padic_addEquiv A hd p hG g))).1 n)
+          (tateProfiniteZero_padic_addEquiv A hd p hG g))).val n)
       = QuotientAddGroup.mk
           (↑(g.val U₀) : ↥((Rep.invariantsFunctor ℤ G).obj A) ⧸ normFiltration A U₀) := by
   classical
@@ -320,7 +320,7 @@ theorem tateProfiniteZero_padic_addEquiv_layerComponent_evalAux
     rw [map_sub, qm_mk]
     congr 1
     rw [hproj]
-    exact (mem_invLimPrimary_iff _ p g.1).1 g.2 k U₀ hBk_U0
+    exact (mem_invLimPrimary_iff _ p g.val).1 g.property k U₀ hBk_U0
   rw [← hqmw]
   have hmem := padicRange_le_comap p (qm hBk_U0) n hw
   rwa [AddSubgroup.mem_comap] at hmem

@@ -99,7 +99,7 @@ noncomputable def rightTransversalEquiv (H : Subgroup G) :
       have hrel : (QuotientGroup.rightRel H) ((h : G) * q.out) q.out := by
         rw [QuotientGroup.rightRel_apply]
         have : q.out * ((h : G) * q.out)⁻¹ = (h : G)⁻¹ := by group
-        rw [this]; exact H.inv_mem h.2
+        rw [this]; exact H.inv_mem h.property
       have hq : (Quotient.mk'' ((h : G) * q.out) : rightCosets H) = q :=
         (Quotient.sound hrel).trans (Quotient.out_eq q)
       refine Prod.ext ?_ hq
@@ -156,7 +156,7 @@ lemma cosetSumCoeff_norm (B : Rep k ↥H) (w : (Rep.coind H.subtype B).V) :
         rw [cosetSumCoeff_apply, map_sum]
     _ = ∑ h : ↥H, ∑ q : rightCosets H, (w : G → B.V) ((H.subtype h) * q.out) := by
         refine Finset.sum_congr rfl fun h _ => Finset.sum_congr rfl fun q _ => ?_
-        exact (w.2 h q.out).symm
+        exact (w.property h q.out).symm
     _ = ∑ p : ↥H × rightCosets H, (w : G → B.V) ((H.subtype p.1) * p.2.out) :=
         (Fintype.sum_prod_type
           (fun p : ↥H × rightCosets H => (w : G → B.V) ((H.subtype p.1) * p.2.out))).symm
@@ -201,7 +201,7 @@ noncomputable def cosetSumNormKer (B : Rep k ↥H) :
   (cosetSumCoeff B ∘ₗ (normKer (Rep.coind H.subtype B)).subtype).codRestrict (normKer B)
     (fun w => by
       have hw : Representation.norm (Rep.coind H.subtype B).ρ (w : (Rep.coind H.subtype B).V) = 0 :=
-        LinearMap.mem_ker.1 w.2
+        LinearMap.mem_ker.1 w.property
       change cosetSumCoeff B (w : (Rep.coind H.subtype B).V)
         ∈ LinearMap.ker (Representation.norm B.ρ)
       rw [LinearMap.mem_ker, cosetSumCoeff_norm]
@@ -298,7 +298,7 @@ lemma cosetSumCoeff_coinvariantsKer_le (B : Rep k ↥H) :
     have hev : ((Rep.coind H.subtype B).ρ g w : G → B.V) q.out
         = (w : G → B.V) (q.out * g) := rfl
     rw [hev, ← hmul q]
-    exact w.2 (hh q) (rightMulCosetEquiv g q).out
+    exact w.property (hh q) (rightMulCosetEquiv g q).out
   -- coset-sum of `w`, reindexed along the same bijection
   have e2 : cosetSumCoeff B w
       = ∑ q : rightCosets H, (w : G → B.V) (rightMulCosetEquiv g q).out := by

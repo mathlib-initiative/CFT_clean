@@ -574,10 +574,10 @@ theorem seamLayerCocycle_sub_mem_coboundaries (i : A' ⟶ A) (j : A ⟶ A'')
   have ha₀V : a₀ ∈ invariants (A'.ρ.comp (V : Subgroup G).subtype) := by
     intro g
     apply hmono
-    change i.hom.toLinearMap (A'.ρ g.1 a₀) = i.hom.toLinearMap a₀
-    rw [show (Rep.Hom.hom i).toLinearMap (A'.ρ g.1 a₀) = A.ρ g.1 (i.hom.toLinearMap a₀)
-        from Rep.hom_comm_apply i g.1 a₀, ha₀, map_sub,
-      show A.ρ g.1 m₁ = m₁ from hmV₁ g, show A.ρ g.1 m₂ = m₂ from hmV₂ g]
+    change i.hom.toLinearMap (A'.ρ g.val a₀) = i.hom.toLinearMap a₀
+    rw [show (Rep.Hom.hom i).toLinearMap (A'.ρ g.val a₀) = A.ρ g.val (i.hom.toLinearMap a₀)
+        from Rep.hom_comm_apply i g.val a₀, ha₀, map_sub,
+      show A.ρ g.val m₁ = m₁ from hmV₁ g, show A.ρ g.val m₂ = m₂ from hmV₂ g]
   refine ⟨⟨a₀, ha₀V⟩, ?_⟩
   funext q
   induction q using QuotientGroup.induction_on with
@@ -619,9 +619,9 @@ theorem layerInfl_seamLayerClass_indep (i : A' ⟶ A) (j : A ⟶ A'')
   have hSub₂ : ((U₁ ⊓ U₂ : OpenNormalSubgroup G) : Subgroup G) ≤ (U₂ : Subgroup G) :=
     fun x hx => hV₂ hx
   have hmV₁ : m₁ ∈ invariants (A.ρ.comp ((U₁ ⊓ U₂ : OpenNormalSubgroup G) : Subgroup G).subtype) :=
-    fun g => hmU₁ ⟨g.1, hSub₁ g.2⟩
+    fun g => hmU₁ ⟨g.val, hSub₁ g.property⟩
   have hmV₂ : m₂ ∈ invariants (A.ρ.comp ((U₁ ⊓ U₂ : OpenNormalSubgroup G) : Subgroup G).subtype) :=
-    fun g => hmU₂ ⟨g.1, hSub₂ g.2⟩
+    fun g => hmU₂ ⟨g.val, hSub₂ g.property⟩
   rw [layerInfl_seamLayerClass_refine i j hexact hmono hV₁ m₁ hmU₁ hmV₁ hfix₁,
     layerInfl_seamLayerClass_refine i j hexact hmono hV₂ m₂ hmU₂ hmV₂ hfix₂]
   -- now both are computed at the common layer `V`; the two seam classes agree
@@ -767,7 +767,7 @@ theorem layerInfl_seamLayerClass_norm_eq_zero
   -- lift `a''.val` to `a ∈ A^{U₀}` (`j` surjective; `A` fixed by `U₀`)
   obtain ⟨a, ha⟩ := hepi a''.val
   have haInv : a ∈ invariants (A.ρ.comp (U₀ : Subgroup G).subtype) :=
-    fun u => hfixA a u.1 u.2
+    fun u => hfixA a u.val u.property
   -- the underlying value of the functor-mapped `j` is `j.hom` on `.val`
   have hvalmap : ∀ v : (Rep.quotientToInvariants A (U₀ : Subgroup G)).V,
       (((Rep.quotientToInvariantsFunctor (k := k) (U₀ : Subgroup G)).map j).hom v).val
@@ -776,7 +776,7 @@ theorem layerInfl_seamLayerClass_norm_eq_zero
   set m₀ : A.V :=
     ((Rep.norm (Rep.quotientToInvariants A (U₀ : Subgroup G))).asHom.hom ⟨a, haInv⟩).val with hm₀
   have hm₀Inv : m₀ ∈ invariants (A.ρ.comp (U₀ : Subgroup G).subtype) :=
-    ((Rep.norm (Rep.quotientToInvariants A (U₀ : Subgroup G))).asHom.hom ⟨a, haInv⟩).2
+    ((Rep.norm (Rep.quotientToInvariants A (U₀ : Subgroup G))).asHom.hom ⟨a, haInv⟩).property
   have hm₀G : ∀ g : G, A.ρ g m₀ = m₀ := fun g =>
     congrArg Subtype.val
       (Representation.self_norm_apply (Rep.quotientToInvariants A (U₀ : Subgroup G)).ρ
@@ -959,7 +959,7 @@ noncomputable def seamGlobalVal (i : A' ⟶ A) (j : A ⟶ A'') (hij : i ≫ j = 
       (seamLayerLift i j hij hA hSE m''.val).choose_spec.choose_spec.2
       (fun g => by
         rw [(seamLayerLift i j hij hA hSE m''.val).choose_spec.choose_spec.1]
-        exact m''.2 g))
+        exact m''.property g))
 
 /-- **Well-definedness of the seam value** (deliverable 1): `seamGlobalVal m''`
 equals the inflated seam class of *any* lift datum `(U, m)` of `m''`, not only the
@@ -1007,18 +1007,18 @@ noncomputable def seamGlobal (i : A' ⟶ A) (j : A ⟶ A'') (hij : i ≫ j = 0)
       fun x hx => (inf_le_right : (U₁ ⊓ U₂ : OpenNormalSubgroup G) ≤ U₂) hx
     have hmV₁ : m₁ ∈
         invariants (A.ρ.comp ((U₁ ⊓ U₂ : OpenNormalSubgroup G) : Subgroup G).subtype) :=
-      fun g => hmU₁ ⟨g.1, hV₁ g.2⟩
+      fun g => hmU₁ ⟨g.val, hV₁ g.property⟩
     have hmV₂ : m₂ ∈
         invariants (A.ρ.comp ((U₁ ⊓ U₂ : OpenNormalSubgroup G) : Subgroup G).subtype) :=
-      fun g => hmU₂ ⟨g.1, hV₂ g.2⟩
+      fun g => hmU₂ ⟨g.val, hV₂ g.property⟩
     have hmVs : m₁ + m₂ ∈
         invariants (A.ρ.comp ((U₁ ⊓ U₂ : OpenNormalSubgroup G) : Subgroup G).subtype) :=
       add_mem hmV₁ hmV₂
-    have hfix₁ : ∀ g : G, A''.ρ g (j.hom m₁) = j.hom m₁ := fun g => by rw [hjm₁]; exact a.2 g
-    have hfix₂ : ∀ g : G, A''.ρ g (j.hom m₂) = j.hom m₂ := fun g => by rw [hjm₂]; exact b.2 g
+    have hfix₁ : ∀ g : G, A''.ρ g (j.hom m₁) = j.hom m₁ := fun g => by rw [hjm₁]; exact a.property g
+    have hfix₂ : ∀ g : G, A''.ρ g (j.hom m₂) = j.hom m₂ := fun g => by rw [hjm₂]; exact b.property g
     have hjms : j.hom (m₁ + m₂) = (a + b).val := by rw [map_add, hjm₁, hjm₂]; rfl
     have hfixs : ∀ g : G, A''.ρ g (j.hom (m₁ + m₂)) = j.hom (m₁ + m₂) := fun g => by
-      rw [hjms]; exact (a + b).2 g
+      rw [hjms]; exact (a + b).property g
     rw [seamGlobalVal_eq i j hij hexact hmono hA hSE (a + b) (U₁ ⊓ U₂) (m₁ + m₂) hmVs hfixs hjms,
       seamGlobalVal_eq i j hij hexact hmono hA hSE a (U₁ ⊓ U₂) m₁ hmV₁ hfix₁ hjm₁,
       seamGlobalVal_eq i j hij hexact hmono hA hSE b (U₁ ⊓ U₂) m₂ hmV₂ hfix₂ hjm₂,
@@ -1028,10 +1028,10 @@ noncomputable def seamGlobal (i : A' ⟶ A) (j : A ⟶ A'') (hij : i ≫ j = 0)
     obtain ⟨U₁, m₁, hjm₁, hmU₁⟩ := seamLayerLift i j hij hA hSE a.val
     have hmVc : c • m₁ ∈ invariants (A.ρ.comp (U₁ : Subgroup G).subtype) :=
       Submodule.smul_mem _ c hmU₁
-    have hfix₁ : ∀ g : G, A''.ρ g (j.hom m₁) = j.hom m₁ := fun g => by rw [hjm₁]; exact a.2 g
+    have hfix₁ : ∀ g : G, A''.ρ g (j.hom m₁) = j.hom m₁ := fun g => by rw [hjm₁]; exact a.property g
     have hjmc : j.hom (c • m₁) = (c • a).val := by rw [map_smul, hjm₁]; rfl
     have hfixc : ∀ g : G, A''.ρ g (j.hom (c • m₁)) = j.hom (c • m₁) := fun g => by
-      rw [hjmc]; exact (c • a).2 g
+      rw [hjmc]; exact (c • a).property g
     rw [RingHom.id_apply,
       seamGlobalVal_eq i j hij hexact hmono hA hSE (c • a) U₁ (c • m₁) hmVc hfixc hjmc,
       seamGlobalVal_eq i j hij hexact hmono hA hSE a U₁ m₁ hmU₁ hfix₁ hjm₁,
@@ -1098,7 +1098,7 @@ theorem seamGlobal_eq_zero_of_mem_universalNorms
   have huG : ∀ g : G, A.ρ g u = u := mem_universalNorms_isInvariant huUN
   -- Compute `seamGlobal m''` from any lift datum `(U, m)` of `m''`.
   obtain ⟨U, m, hjm, hmU⟩ := seamLayerLift i j hij hA hSE m''.val
-  have hfix : ∀ g : G, A''.ρ g (j.hom m) = j.hom m := fun g => by rw [hjm]; exact m''.2 g
+  have hfix : ∀ g : G, A''.ρ g (j.hom m) = j.hom m := fun g => by rw [hjm]; exact m''.property g
   rw [seamGlobal_apply, seamGlobalVal_eq i j hij hexact hmono hA hSE m'' U m hmU hfix hjm]
   -- The `G`-fixed lift `u` of `m''` forces the inflated seam class to vanish.
   set U₀ : OpenNormalSubgroup G := topOpenNormal with hU₀
@@ -1127,7 +1127,7 @@ theorem seamGlobal_eq_zero_of_exists_isGInvariant_lift
     seamGlobal i j hij hexact hmono hA hSE m'' = 0 := by
   -- Compute `seamGlobal m''` from any lift datum `(U, m)` of `m''`.
   obtain ⟨U, m, hjm, hmU⟩ := seamLayerLift i j hij hA hSE m''.val
-  have hfix : ∀ g : G, A''.ρ g (j.hom m) = j.hom m := fun g => by rw [hjm]; exact m''.2 g
+  have hfix : ∀ g : G, A''.ρ g (j.hom m) = j.hom m := fun g => by rw [hjm]; exact m''.property g
   rw [seamGlobal_apply, seamGlobalVal_eq i j hij hexact hmono hA hSE m'' U m hmU hfix hjm]
   -- The `G`-fixed lift `u` of `m''` (at the top layer) forces the seam class to vanish.
   set U₀ : OpenNormalSubgroup G := topOpenNormal with hU₀
@@ -1341,7 +1341,7 @@ theorem exists_tateδ0_eq_layerInfl
   obtain ⟨m'', hmx⟩ := tateZeroFromInvariants_surjective A'' hlcA'' x
   -- choose a layer lift `(U, m)` of `m''`.
   obtain ⟨U, m, hjm, hmU⟩ := seamLayerLift i j hij hA hSE m''.val
-  have hfix : ∀ g : G, A''.ρ g (j.hom m) = j.hom m := fun g => by rw [hjm]; exact m''.2 g
+  have hfix : ∀ g : G, A''.ρ g (j.hom m) = j.hom m := fun g => by rw [hjm]; exact m''.property g
   refine ⟨U, seamLayerClass i j hexact hmono U m hmU hfix, ?_⟩
   subst hmx
   rw [tateδ0_tateZeroFromInvariants i j hij hexact hmono hA hSE hlcA hlcA'' hf hsurj m'',
@@ -1456,7 +1456,7 @@ theorem tateProfiniteMap_zero_tateZeroFromInvariants
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at hcompπ
   -- LHS `V`-component reduced to the layer form `[j m]`.
   have hLHS : (tateProfinite_zero_addEquiv_invLim A''
-        ((tateLESMapj A A'' j 0).hom X0)).1 V
+        ((tateLESMapj A A'' j 0).hom X0)).val V
       = (tateProfiniteZeroLayerProj A'' V).hom
           (((Rep.invariantsFunctor ℤ G).map j).hom m) := by
     have e1 := (tateProfiniteπ_layerZeroIso_hom_apply A'' V
@@ -1479,7 +1479,7 @@ theorem tateProfiniteMap_zero_tateZeroFromInvariants
       ((tateProfiniteLayerZeroIso A'' V).inv_hom_id_apply _)
   -- RHS `V`-component reduced to the layer form `[j m]`.
   have hRHS : (tateProfinite_zero_addEquiv_invLim A''
-        (tateZeroFromInvariants A'' mjm)).1 V
+        (tateZeroFromInvariants A'' mjm)).val V
       = (tateProfiniteZeroLayerProj A'' V).hom mjm := by
     have e1 := (tateProfiniteπ_layerZeroIso_hom_apply A'' V
       (tateZeroFromInvariants A'' mjm)).symm
@@ -1542,7 +1542,7 @@ theorem tateLESMapj_comp_tateδ0
   -- `j m ∈ (A'')^G`: naturality of `j` plus invariance of `m`.
   have hinv : j.hom (m : A) ∈ (A''.ρ).invariants :=
     (A''.ρ.mem_invariants _).2 (fun g => by
-      rw [← Rep.hom_comm_apply j g (m : A)]; exact congrArg j.hom (m.2 g))
+      rw [← Rep.hom_comm_apply j g (m : A)]; exact congrArg j.hom (m.property g))
   simp only [ModuleCat.hom_comp, ModuleCat.hom_zero, LinearMap.comp_apply,
     LinearMap.zero_apply]
   -- Degree-`0` naturality (child `…-1`) : `Θ⁰(j)(q_A m) = q_{A''}(j m)`.
@@ -1552,7 +1552,7 @@ theorem tateLESMapj_comp_tateδ0
       ⟨j.hom (m : A), hinv⟩]
   -- `j m` has the `G`-invariant lift `m`, so the seam class vanishes.
   exact seamGlobal_eq_zero_of_exists_isGInvariant_lift i j hij hexact hmono hAdisc hSE
-    ⟨j.hom (m : A), hinv⟩ (m : A) (fun g => m.2 g) rfl
+    ⟨j.hom (m : A), hinv⟩ (m : A) (fun g => m.property g) rfl
 
 omit [TotallyDisconnectedSpace G] in
 /-- **Finite-layer inflation naturality under `Θ¹(i)`** (helper for the degree-`0`
@@ -1688,7 +1688,7 @@ theorem tateδ0_comp_tateLESMapι
   -- lifts to `m ∈ A^U`, and `δ⁰ x = infl_U(seamLayerClass … U m)`.
   obtain ⟨m'', hmx⟩ := tateZeroFromInvariants_surjective A'' hlcA'' x
   obtain ⟨U, m, hjm, hmU⟩ := seamLayerLift i j hij hAdisc hSE m''.val
-  have hfix : ∀ g : G, A''.ρ g (j.hom m) = j.hom m := fun g => by rw [hjm]; exact m''.2 g
+  have hfix : ∀ g : G, A''.ρ g (j.hom m) = j.hom m := fun g => by rw [hjm]; exact m''.property g
   have hval : (tateδ0 i j hij hexact hmono hAdisc hSE hlcA hlcA'' hf hsurj).hom x
       = layerInfl A' U (seamLayerClass i j hexact hmono U m hmU hfix) := by
     rw [← hmx,
@@ -1808,7 +1808,7 @@ theorem exists_isGInvariant_lift_of_seamGlobal_eq_zero
   have _ := hsurj
   -- Layer-lift datum `(U, m)` of `m''`: `m ∈ A^U`, `j(m) = m''`.
   obtain ⟨U, m, hjm, hmU⟩ := seamLayerLift i j hij hAdisc hSE m''.val
-  have hfix : ∀ g : G, A''.ρ g (j.hom m) = j.hom m := fun g => by rw [hjm]; exact m''.2 g
+  have hfix : ∀ g : G, A''.ρ g (j.hom m) = j.hom m := fun g => by rw [hjm]; exact m''.property g
   -- The vanishing hypothesis is exactly `layerInfl A' U (seamLayerClass …) = 0`.
   rw [seamGlobal_apply,
     seamGlobalVal_eq i j hij hexact hmono hAdisc hSE m'' U m hmU hfix hjm] at hsg
@@ -1872,7 +1872,7 @@ theorem tateδ0_exact_at_A''
   -- `j n ∈ (A'')^G`: naturality of `j` plus invariance of `n`.
   have hinv : j.hom (n : A) ∈ (A''.ρ).invariants :=
     (A''.ρ.mem_invariants _).2 (fun g => by
-      rw [← Rep.hom_comm_apply j g (n : A)]; exact congrArg j.hom (n.2 g))
+      rw [← Rep.hom_comm_apply j g (n : A)]; exact congrArg j.hom (n.property g))
   refine ⟨tateZeroFromInvariants A n, ?_⟩
   -- The preimage: `Θ⁰(j)(q_A n) = q_{A''}(j n) = q_{A''}(m'')` mod norms.
   change (tateLESMapj A A'' j 0).hom (tateZeroFromInvariants A n)
@@ -2115,32 +2115,32 @@ theorem exists_layer_lift_seamLayerClass_eq_of_layer_coeff_eq_zero
   obtain ⟨y, hy⟩ := hpush
   -- Underlying `A`-values of the coboundary identity: `i(x[g]) = g • y.1 − y.1`.
   have hspec : ∀ g₀ : G,
-      i.hom.toLinearMap ((x (QuotientGroup.mk g₀)).1)
-        = A.ρ g₀ (y.1 : A.V) - y.1 := by
+      i.hom.toLinearMap ((x (QuotientGroup.mk g₀)).val)
+        = A.ρ g₀ (y.val : A.V) - y.val := by
     intro g₀
     have hq := funext_iff.1 hy.symm (QuotientGroup.mk g₀)
     rw [groupCohomology.coe_mapCocycles₁] at hq
     exact congrArg Subtype.val hq
   -- `j(y.1)` is `G`-fixed: `g • y.1 − y.1 ∈ im i = ker j`.
-  have hfix : ∀ g₀ : G, A''.ρ g₀ (j.hom (y.1 : A.V)) = j.hom (y.1 : A.V) := by
+  have hfix : ∀ g₀ : G, A''.ρ g₀ (j.hom (y.val : A.V)) = j.hom (y.val : A.V) := by
     intro g₀
-    have hj0 : j.hom.toLinearMap (A.ρ g₀ (y.1 : A.V) - y.1) = 0 := by
+    have hj0 : j.hom.toLinearMap (A.ρ g₀ (y.val : A.V) - y.val) = 0 := by
       rw [← hspec g₀]; exact hexact.apply_apply_eq_zero _
-    have hcomm : j.hom.toLinearMap (A.ρ g₀ (y.1 : A.V))
-        = A''.ρ g₀ (j.hom (y.1 : A.V)) := Rep.hom_comm_apply j g₀ (y.1 : A.V)
+    have hcomm : j.hom.toLinearMap (A.ρ g₀ (y.val : A.V))
+        = A''.ρ g₀ (j.hom (y.val : A.V)) := Rep.hom_comm_apply j g₀ (y.val : A.V)
     rw [map_sub, hcomm, sub_eq_zero] at hj0
     exact hj0
   -- Produce the lift datum `(y.1, y.2, hfix)`; the seam cocycle equals `x`.
-  refine ⟨y.1, y.2, hfix, ?_⟩
-  have hcoceq : seamLayerCocycle i j hexact hmono V y.1 y.2 hfix = x := by
+  refine ⟨y.val, y.property, hfix, ?_⟩
+  have hcoceq : seamLayerCocycle i j hexact hmono V y.val y.property hfix = x := by
     apply Subtype.ext
     funext q
     induction q using QuotientGroup.induction_on with
     | H g₀ =>
       apply Subtype.ext
       apply hmono
-      change i.hom.toLinearMap (seamPre i j hexact y.1 hfix g₀)
-        = i.hom.toLinearMap ((x (QuotientGroup.mk g₀)).1)
+      change i.hom.toLinearMap (seamPre i j hexact y.val hfix g₀)
+        = i.hom.toLinearMap ((x (QuotientGroup.mk g₀)).val)
       rw [seamPre_spec]
       exact (hspec g₀).symm
   rw [seamLayerClass, hcoceq, hx,

@@ -64,7 +64,7 @@ noncomputable def layerIncl (U : OpenNormalSubgroup G) :
 
 @[simp]
 theorem layerIncl_apply (U : OpenNormalSubgroup G) (x : F.residualRep U) :
-    F.layerIncl U x = (x.1 : Rep.quotientToInvariants A U.toSubgroup) :=
+    F.layerIncl U x = (x.val : Rep.quotientToInvariants A U.toSubgroup) :=
   rfl
 
 /-- The augmentation submodule `aug_{G/U} A(U)` of the residual
@@ -91,7 +91,7 @@ theorem augSubLayer_le_augSub (U : OpenNormalSubgroup G) :
       obtain ⟨⟨g, x⟩, rfl⟩ := hy
       rw [map_sub, layerIncl_apply, layerIncl_apply, residualRep_ρ_coe]
       exact Representation.Coinvariants.sub_mem_ker g
-        (x.1 : Rep.quotientToInvariants A U.toSubgroup)
+        (x.val : Rep.quotientToInvariants A U.toSubgroup)
   | zero => rw [map_zero]; exact (augSub A U).zero_mem
   | add a b _ _ ha hb => rw [map_add]; exact (augSub A U).add_mem ha hb
   | smul c a _ ha => rw [map_smul]; exact (augSub A U).smul_mem c ha

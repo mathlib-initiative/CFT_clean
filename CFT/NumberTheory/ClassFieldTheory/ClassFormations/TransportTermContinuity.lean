@@ -242,7 +242,7 @@ subgroups is continuous. -/
 theorem layerTopology_continuous_of_eq (hlc : IsLevelCompact A) (P Q : OpenSubgroup G)
     (hPQ : P = Q) :
     @Continuous _ _ (hlc.topology P) (hlc.topology Q)
-      (fun a : invSub A P => (⟨(a : A), hPQ ▸ a.2⟩ : invSub A Q)) := by
+      (fun a : invSub A P => (⟨(a : A), hPQ ▸ a.property⟩ : invSub A Q)) := by
   subst hPQ
   exact @continuous_id _ (hlc.topology P)
 
@@ -277,7 +277,7 @@ theorem transportCoeff_continuous_hom (hlc : IsLevelCompact A) :
   have hψ := key (preimSub V W) U.toOpenSubgroup hPU
   have hfun : ⇑(transportCoeffIso A V U hVU).hom.hom
       = (fun a : invSub A (preimSub V W) =>
-          (⟨(a : A), hPU ▸ a.2⟩ : invSub A U.toOpenSubgroup)) ∘ ⇑(layerEquiv A V W) := by
+          (⟨(a : A), hPU ▸ a.property⟩ : invSub A U.toOpenSubgroup)) ∘ ⇑(layerEquiv A V W) := by
     funext b
     apply Subtype.ext
     rw [Function.comp_apply, layerEquiv_apply_coe]
@@ -309,7 +309,7 @@ theorem transportCoeff_continuous_inv (hlc : IsLevelCompact A) :
   have hψ := key U.toOpenSubgroup (preimSub V W) hPU.symm
   have hfun : ⇑(layerEquiv A V W) ∘ ⇑(transportCoeffIso A V U hVU).inv.hom
       = (fun a : invSub A U.toOpenSubgroup =>
-          (⟨(a : A), hPU.symm ▸ a.2⟩ : invSub A (preimSub V W))) := by
+          (⟨(a : A), hPU.symm ▸ a.property⟩ : invSub A (preimSub V W))) := by
     funext y
     apply Subtype.ext
     rw [Function.comp_apply, layerEquiv_apply_coe]

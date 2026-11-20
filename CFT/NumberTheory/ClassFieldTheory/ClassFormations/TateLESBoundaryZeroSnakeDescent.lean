@@ -137,7 +137,7 @@ private lemma unSnakeAug_aug_surj (hsurjU : UNNormImageSurjAt A A'' j U)
     rintro _ ⟨⟨g, y⟩, rfl⟩
     rw [UNNormImageSurjAt] at hsurjU
     obtain ⟨a, ha⟩ := hsurjU y
-    set b : (univNormFamily A).residualRep U := ⟨a.1, a.2⟩ with hb
+    set b : (univNormFamily A).residualRep U := ⟨a.val, a.property⟩ with hb
     -- The preimage `w = (σ - 1)·b` of the generator `(σ - 1)·m` (`m = N_U(j) b = y`), living in
     -- `ker(N_{G/U}(A))` by `unLayerNorm_residual_ρ` and mapping onto `(σ - 1)·m` by
     -- `unNormImageMap_residual_ρ`.
@@ -290,7 +290,7 @@ theorem unSnakeδ_U_comp_unSnakeAug_subtype :
   intro y
   -- `y : ↥(unSnakeAug A'' U)`; its value lies in the range of `unSnakeSourceFromL₀`.
   obtain ⟨w, hw⟩ :=
-    unSnakeAug_le_range_unSnakeSourceFromL₀ A' A A'' i j hij hexact hmono U hsurj y.2
+    unSnakeAug_le_range_unSnakeSourceFromL₀ A' A A'' i j hij hexact hmono U hsurj y.property
   have hA := unSnakeSourceFromL₀_comp_unSnakeδ_U A' A A'' i j hij hexact hmono U hsurj
   have := congrArg ModuleCat.Hom.hom hA
   rw [ModuleCat.hom_comp, ModuleCat.hom_zero] at this

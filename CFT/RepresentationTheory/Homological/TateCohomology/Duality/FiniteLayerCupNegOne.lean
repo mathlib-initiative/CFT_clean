@@ -116,7 +116,7 @@ value `x := z ()`, the norm-kernel representative `x ∈ ₙ((Hom(A,C))^V)` that
 noncomputable def negOneTateCoord (z : finiteLayerCycles A C V (-1)) :
     Rep.quotientToInvariants (homRep A C) (V : Subgroup G) :=
   (show (Fin 0 → G ⧸ (V : Subgroup G)) →₀ Rep.quotientToInvariants (homRep A C)
-      (V : Subgroup G) from z.1)
+      (V : Subgroup G) from z.val)
     (fun i => i.elim0)
 
 /-- **The raw `i = -1` cup 2-cochain** `G/V × G/V → C^V` induced by `z` and the
@@ -184,13 +184,13 @@ theorem negOneTateCoord_normCoinvariants_zero
   have hz : (Rep.tateNorm (Rep.quotientToInvariants (homRep A C) (V : Subgroup G))).hom
         (show (groupHomology.inhomogeneousChains
           (Rep.quotientToInvariants (homRep A C) (V : Subgroup G))).X 0
-          from (z : ↥(finiteLayerCycles A C V (-1))).1) = 0 := by
-    have hmem := LinearMap.mem_ker.mp z.2
+          from (z : ↥(finiteLayerCycles A C V (-1))).val) = 0 := by
+    have hmem := LinearMap.mem_ker.mp z.property
     -- `finiteLayerSc.g = (tateComplex M).d (-1) (next (-1))` (defeq); rewrite the seam
     -- index to `0` and identify `d (-1) 0 = Rep.tateNorm M` (`tateComplex_d_neg_one`, rfl).
     change ((tateComplex (Rep.quotientToInvariants (homRep A C) (V : Subgroup G))).d (-1)
         ((ComplexShape.up ℤ).next (-1))).hom
-        (z : ↥(finiteLayerCycles A C V (-1))).1 = 0 at hmem
+        (z : ↥(finiteLayerCycles A C V (-1))).val = 0 at hmem
     rw [hnext, tateComplex_d_neg_one] at hmem
     exact hmem
   -- The finite-layer coordinate `negOneTateCoord z = z ()` is the unique Finsupp
@@ -199,7 +199,7 @@ theorem negOneTateCoord_normCoinvariants_zero
     (Rep.quotientToInvariants (homRep A C) (V : Subgroup G))
     (show (groupHomology.inhomogeneousChains
       (Rep.quotientToInvariants (homRep A C) (V : Subgroup G))).X 0
-      from (z : ↥(finiteLayerCycles A C V (-1))).1) hz
+      from (z : ↥(finiteLayerCycles A C V (-1))).val) hz
 
 omit [TotallyDisconnectedSpace G] [Module.Finite ℤ A] in
 /-- **Deliverable 2 (cocycle membership).** The raw `i = -1` cup 2-cochain is a
@@ -322,7 +322,7 @@ theorem finiteLayerCupCoeffEval_apply_coe
     (c : ↥(Rep.quotientToInvariants A (V : Subgroup G)))
     (m : ↥(Rep.quotientToInvariants (homRep A C) (V : Subgroup G))) :
     ((finiteLayerCupCoeffEval A C V c m : ↥(Rep.quotientToInvariants C (V : Subgroup G))) : ↑C)
-      = homRepApply A C m.1 c.1 :=
+      = homRepApply A C m.val c.val :=
   rfl
 
 /-- **Continuity of the coefficient leg evaluated at a fixed `A^V`-point.**  For a
@@ -393,7 +393,7 @@ theorem finiteLayerCupCoeffEval_continuous
     hιcont.isClosedEmbedding hιinj
   refine (Topology.IsEmbedding.continuous_iff hemb.toIsEmbedding).mpr ?_
   -- Write the fixed `A`-point `c` as a ℤ-combination of the generators `aᵢ`.
-  obtain ⟨n, hn⟩ := homRepGen_repr A c.1
+  obtain ⟨n, hn⟩ := homRepGen_repr A c.val
   -- `ι ∘ (m ↦ φ(m ⊗ c)) = m ↦ ∑ᵢ nᵢ • homRepEv m i`, a finite ℤ-combination of the
   -- continuous per-generator evaluation maps.
   have hfun : (⇑(sigmaMap C (1 : G) hincl) ∘ finiteLayerCupCoeffEval A C V c)
@@ -405,8 +405,8 @@ theorem finiteLayerCupCoeffEval_continuous
     -- expand `c = ∑ nᵢ aᵢ` and use `homRepLM`-linearity of `m` in the `A`-argument.
     -- pass to the `A.hV2`/`C.hV2`-pinned additive hom to avoid the ℤ-module diamond;
     -- the generator combination and coordinate action are the canonical group `zsmul`.
-    set F : ↑A →+ ↑C := (m.1 : homRepLM A C).toAddMonoidHom with hF
-    have hfa : ∀ x, homRepApply A C m.1 x = F x := fun _ => rfl
+    set F : ↑A →+ ↑C := (m.val : homRepLM A C).toAddMonoidHom with hF
+    have hfa : ∀ x, homRepApply A C m.val x = F x := fun _ => rfl
     rw [finiteLayerCupCoeffEval_apply_coe, hfa, ← hn, AddSubmonoidClass.coe_finsetSum, map_sum]
     refine Finset.sum_congr rfl (fun i _ => ?_)
     rw [map_zsmul F, ← hfa, ← homRepEv_apply_coe A C hA V.toOpenSubgroup m i]
@@ -596,7 +596,7 @@ theorem negOneSrcClass_eq_tateNegOneClass
     -- `z.1 = (chainsIso₀ M).inv (negOneTateCoord z)` (`chainsIso₀.inv = uniqueLinearEquiv.symm`).
     have hval : (show (Fin 0 → G ⧸ (V : Subgroup G)) →₀ Rep.quotientToInvariants (homRep A C)
         (V : Subgroup G)
-          from (z : ↑(finiteLayerCycles A C V (-1))).1)
+          from (z : ↑(finiteLayerCycles A C V (-1))).val)
         = (groupHomology.chainsIso₀ (Rep.quotientToInvariants (homRep A C)
             (V : Subgroup G))).inv.hom
             (negOneTateCoord A C V z) := by

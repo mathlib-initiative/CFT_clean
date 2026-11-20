@@ -206,7 +206,7 @@ theorem cofinalResidualNakayamaArgReconcile
                 ((nakayamaPairing (Rep.quotientToInvariants C (U : Subgroup G))
                     (Rep.quotientToInvariants A (U : Subgroup G)) i).hom
                   (((_root_.tateCohomologyFunctor i).map
-                        (homFixedRepIso A C U (fun u a => hAU a u u.2)).hom).hom z
+                        (homFixedRepIso A C U (fun u a => hAU a u u.property)).hom).hom z
                     ⊗ₜ[ℤ]
                     ((tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants A (U : Subgroup G))
                           (2 - i).toNat).inv ≫
@@ -335,7 +335,7 @@ theorem cofinalResidualInvTopNakayamaCollapse
               ((nakayamaPairing (Rep.quotientToInvariants C (U : Subgroup G))
                   (Rep.quotientToInvariants A (U : Subgroup G)) i).hom
                 (((_root_.tateCohomologyFunctor i).map
-                      (homFixedRepIso A C U (fun u a => hAU a u u.2)).hom).hom z
+                      (homFixedRepIso A C U (fun u a => hAU a u u.property)).hom).hom z
                   ⊗ₜ[ℤ]
                   ((tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants A (U : Subgroup G))
                         (2 - i).toNat).inv ≫

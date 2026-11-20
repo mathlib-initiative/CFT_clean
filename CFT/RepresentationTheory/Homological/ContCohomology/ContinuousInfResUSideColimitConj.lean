@@ -330,7 +330,7 @@ theorem uSideLayerInvariantsToApex_apply (V : LayerInfResIndexCat U)
       = colimit.ι (uSideColimDiagram A U n) V
           ((finiteGroupCohomologyIso
             (Rep.res ((layerHom (↑U : Subgroup G) V.obj.unop).range).subtype
-              (Rep.quotientToInvariants A (V.obj.unop : Subgroup G))) n).inv x.1) := by
+              (Rep.quotientToInvariants A (V.obj.unop : Subgroup G))) n).inv x.val) := by
   have : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
   have := layerHom_range_normal U V.obj.unop
   rw [uSideLayerInvariantsToApex, ModuleCat.comp_apply, ModuleCat.comp_apply,
@@ -349,13 +349,13 @@ theorem uSideLayerConjEndo_fixes_invariants (σ : G) (V : LayerInfResIndexCat U)
     (uSideLayerConjEndo A U n σ V.obj.unop)
         ((finiteGroupCohomologyIso
           (Rep.res ((layerHom (↑U : Subgroup G) V.obj.unop).range).subtype
-            (Rep.quotientToInvariants A (V.obj.unop : Subgroup G))) n).inv x.1)
+            (Rep.quotientToInvariants A (V.obj.unop : Subgroup G))) n).inv x.val)
       = (finiteGroupCohomologyIso
           (Rep.res ((layerHom (↑U : Subgroup G) V.obj.unop).range).subtype
-            (Rep.quotientToInvariants A (V.obj.unop : Subgroup G))) n).inv x.1 := by
+            (Rep.quotientToInvariants A (V.obj.unop : Subgroup G))) n).inv x.val := by
   have : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
   have := layerHom_range_normal U V.obj.unop
-  have hx := (Representation.mem_invariants _ x.1).1 x.2
+  have hx := (Representation.mem_invariants _ x.val).1 x.property
     ((σ : G ⧸ (V.obj.unop : Subgroup G)) :
       (G ⧸ (V.obj.unop : Subgroup G)) ⧸ (layerHom (↑U : Subgroup G) V.obj.unop).range)
   rw [TateCohomology.conjQuotientRepresentation_mk] at hx
@@ -450,7 +450,7 @@ noncomputable def uSideLayerInvariantsColimForward :
               (colimit.w (uSideColimDiagram A U n) φ))
               ((finiteGroupCohomologyIso
                 (Rep.res ((layerHom (↑U : Subgroup G) P.obj.unop).range).subtype
-                  (Rep.quotientToInvariants A (P.obj.unop : Subgroup G))) n).inv x.1)
+                  (Rep.quotientToInvariants A (P.obj.unop : Subgroup G))) n).inv x.val)
             simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at hw
             rw [← hw]
             congr 1
@@ -544,11 +544,11 @@ noncomputable def uSideLayerInvariantsToDiagram :
     change (finiteGroupCohomologyIso
           (Rep.res ((layerHom (↑U : Subgroup G) Q.obj.unop).range).subtype
             (Rep.quotientToInvariants A (Q.obj.unop : Subgroup G))) n).inv
-          ((uSideLayerInvariantsSystem A U n).map φ x).1
+          ((uSideLayerInvariantsSystem A U n).map φ x).val
       = (uSideColimDiagram A U n).map φ
           ((finiteGroupCohomologyIso
             (Rep.res ((layerHom (↑U : Subgroup G) P.obj.unop).range).subtype
-              (Rep.quotientToInvariants A (P.obj.unop : Subgroup G))) n).inv x.1)
+              (Rep.quotientToInvariants A (P.obj.unop : Subgroup G))) n).inv x.val)
     rw [uSideLayerInvariantsSystem_map, uSideLayerInvariantsRightMap_apply_coe,
       Functor.comp_map, uSideLayerSystem_map, uSideInflationMap]
     simp only [ObjectProperty.ι_obj, ModuleCat.comp_apply, Iso.inv_hom_id_apply]
@@ -718,7 +718,7 @@ omit [TotallyDisconnectedSpace G] in
 theorem uSideLayerInvariantsToApex_apply_layerIso (W : LayerInfResIndexCat U)
     (x : uSideLayerInvariantsObj A U n W) :
     (uSideLayerInvariantsToApex A U n W) x
-      = colimit.ι (uSideColimDiagram A U n) W ((uSideColimLayerIso A U n W).inv x.1) :=
+      = colimit.ι (uSideColimDiagram A U n) W ((uSideColimLayerIso A U n W).inv x.val) :=
   uSideLayerInvariantsToApex_apply A U n W x
 
 omit [TotallyDisconnectedSpace G] in
@@ -778,7 +778,7 @@ forward comparison map, on the colimit leg of its `(G/V)/(U/V)`-invariant image
 theorem uSideLayerInvariantsColimForward_exists_of_fixed (W : LayerInfResIndexCat U)
     (x : (uSideColimDiagram A U n).obj W)
     (hfix : ∀ σ : G, (uSideColimConjNatTrans A U n σ).app W x = x) :
-    ∃ z, ((uSideLayerInvariantsColimForward A U n) z).1
+    ∃ z, ((uSideLayerInvariantsColimForward A U n) z).val
       = colimit.ι (uSideColimDiagram A U n) W x := by
   have : (W.obj.unop : Subgroup G).Normal := W.obj.unop.isNormal'
   have := layerHom_range_normal U W.obj.unop
@@ -810,14 +810,15 @@ theorem uSideLayerInvariantsColimForward_surjective :
     Function.Surjective (uSideLayerInvariantsColimForward A U n).hom := by
   have : (↑U : Subgroup G).Normal := U.isNormal'
   intro y
-  obtain ⟨V, x₀, hx₀⟩ := uSideColimDiagram_ι_jointly_surjective A U n y.1
+  obtain ⟨V, x₀, hx₀⟩ := uSideColimDiagram_ι_jointly_surjective A U n y.val
   choose σrep hσrep using
     (fun g : G ⧸ (↑U : Subgroup G) => QuotientGroup.mk_surjective g)
   -- one witness layer per coset representative, refined to a common layer `W`
   obtain ⟨W, ψ, hψ⟩ := uSideColimDiagram_exists_common_refinement A U n V
     (fun g => (uSideColimConjNatTrans A U n (σrep g)).app V x₀) (fun _ => x₀) fun g => by
       apply (uSideColimDiagram_ι_eq_iff A U n V _ _).mp
-      have hinv := (Representation.mem_invariants _ y.1).1 y.2 (σrep g : G ⧸ (↑U : Subgroup G))
+      have hinv := (Representation.mem_invariants _ y.val).1 y.property (σrep g : G ⧸ (↑U : Subgroup
+          G))
       rwa [uSideColimConjRepresentation_mk, ← hx₀, ← ModuleCat.comp_apply, ι_colimMap,
         ModuleCat.comp_apply] at hinv
   obtain ⟨z, hz⟩ := uSideLayerInvariantsColimForward_exists_of_fixed A U n W _

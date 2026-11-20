@@ -229,7 +229,7 @@ family `(tateProfiniteZeroInvLimIso B).hom u` at `V` reads off the layer project
 `tateProfiniteπ B 0 V u` through `profiniteLayerTateZeroIso`. -/
 theorem tateProfiniteZeroInvLimIso_hom_eval (B : Rep k G) (V : OpenNormalSubgroup G)
     (u : tateProfinite B 0) :
-    ((tateProfiniteZeroInvLimIso B).hom.hom u).1 (OrderDual.toDual V)
+    ((tateProfiniteZeroInvLimIso B).hom.hom u).val (OrderDual.toDual V)
       = (profiniteLayerTateZeroIso B V).hom.hom
           ((tateProfiniteπ B 0 (le_refl (0 : ℤ)) V).hom u) := by
   have hcancel : (tateProfiniteZeroInvLimIso B).inv.hom
@@ -238,8 +238,8 @@ theorem tateProfiniteZeroInvLimIso_hom_eval (B : Rep k G) (V : OpenNormalSubgrou
   rw [hcancel, tateZeroLimitSubEval_apply] at key
   have hcancel2 : (profiniteLayerTateZeroIso B V).hom.hom
       ((profiniteLayerTateZeroIso B V).inv.hom
-        (((tateProfiniteZeroInvLimIso B).hom.hom u).1 (OrderDual.toDual V)))
-      = ((tateProfiniteZeroInvLimIso B).hom.hom u).1 (OrderDual.toDual V) :=
+        (((tateProfiniteZeroInvLimIso B).hom.hom u).val (OrderDual.toDual V)))
+      = ((tateProfiniteZeroInvLimIso B).hom.hom u).val (OrderDual.toDual V) :=
     ModuleCat.hom_inv_apply _ _
   rw [key, hcancel2]
 

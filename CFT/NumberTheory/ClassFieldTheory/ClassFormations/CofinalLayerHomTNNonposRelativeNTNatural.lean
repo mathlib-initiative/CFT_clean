@@ -100,7 +100,7 @@ private lemma map_mk'_self_triv {Γ : Type} [Group Γ] (U : Subgroup Γ) [U.Norm
     (X : Rep ℤ (Γ ⧸ U)) (u : ↥(U.map (QuotientGroup.mk' U))) (a : X) :
     X.ρ (u : Γ ⧸ U) a = a := by
   have hu1 : (u : Γ ⧸ U) = 1 := by
-    obtain ⟨g, hg, hgu⟩ := u.2
+    obtain ⟨g, hg, hgu⟩ := u.property
     rw [← hgu]
     exact (QuotientGroup.eq_one_iff g).mpr hg
   rw [hu1]

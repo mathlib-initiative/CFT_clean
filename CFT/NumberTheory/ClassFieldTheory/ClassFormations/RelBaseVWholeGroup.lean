@@ -77,7 +77,7 @@ theorem layerNormLimit_exists_of_layerUniversalNorms
     (hlc : IsLevelCompact A) {V : OpenNormalSubgroup G}
     {a₀ : Rep.quotientToInvariants A V.toSubgroup} (ha₀ : a₀ ∈ layerUniversalNorms A V) :
     ∃ X : layerNormLimit A,
-      (X.1 (OrderDual.toDual V) : Rep.quotientToInvariants A V.toSubgroup) = a₀ := by
+      (X.val (OrderDual.toDual V) : Rep.quotientToInvariants A V.toSubgroup) = a₀ := by
   obtain ⟨s, hfib, hcoh⟩ := RelBaseV.relFibre_coherent_thread hlc ha₀
   -- the whole-group family `X_W := N_{(W ⊓ V)/W}(s_{W ⊓ V})`
   refine ⟨⟨fun i =>

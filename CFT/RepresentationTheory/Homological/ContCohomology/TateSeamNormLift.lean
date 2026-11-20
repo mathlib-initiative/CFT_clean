@@ -99,12 +99,12 @@ theorem seam_deep_norm_lift
       (V : Subgroup G) ≤ (U0 : Subgroup G) ∧
       ∃ (w : ((Rep.invariantsFunctor k G).obj S.X₂)),
         (p ^ n : ℕ) ∣ ((V : Subgroup G).subgroupOf (U0 : Subgroup G)).index ∧
-        (((Rep.invariantsFunctor k G).map S.g).hom w).1
+        (((Rep.invariantsFunctor k G).map S.g).hom w).val
           = (((V : Subgroup G).subgroupOf (U0 : Subgroup G)).index)
-              • ∑ q : G ⧸ (U0 : Subgroup G), S.X₃.ρ q.out z.1 := by
+              • ∑ q : G ⧸ (U0 : Subgroup G), S.X₃.ρ q.out z.val := by
   classical
   -- Step 1: surjectivity of `S.g` gives a lift `y` of `z`.
-  obtain ⟨y, hy⟩ := (Rep.epi_iff_surjective S.g).1 hS.epi_g z.1
+  obtain ⟨y, hy⟩ := (Rep.epi_iff_surjective S.g).1 hS.epi_g z.val
   -- Step 2: choose a deep-enough layer `V ≤ U₀`.
   obtain ⟨W, hW⟩ := hp (n + (U0 : Subgroup G).index.factorization p)
   rw [← Subgroup.index_eq_card] at hW
@@ -118,7 +118,7 @@ theorem seam_deep_norm_lift
     have hyV : y ∈ invariants (S.X₂.ρ.comp
         ((W ⊓ U0 : OpenNormalSubgroup G) : Subgroup G).subtype) := by
       intro v
-      exact hfix2 y ⟨(v : G), hVU v.2⟩
+      exact hfix2 y ⟨(v : G), hVU v.property⟩
     -- `w := N_{G/V} y`, as an element of `(S.X₂)ᴳ`.
     set w :=
         invariantsOfInvariantsAddHom S.X₂
@@ -134,16 +134,16 @@ theorem seam_deep_norm_lift
       · rw [← Subgroup.relIndex, hmul]; exact hW.trans (Subgroup.index_dvd_of_le hVW)
     · -- The norm-lift identity.
       -- Underlying vector of `w` is the coset sum `∑_{q∈G/V} ρ(q.out) y`.
-      have hwcoe : w.1
+      have hwcoe : w.val
           = ∑ q : G ⧸ ((W ⊓ U0 : OpenNormalSubgroup G) : Subgroup G),
               S.X₂.ρ q.out y :=
         norm_fixedRep_coe S.X₂ (W ⊓ U0) ⟨y, hyV⟩
       -- Push `g^G` through the invariants: on underlying vectors it is `S.g.hom`,
       -- then use `G`-equivariance of `S.g` and norm multiplicativity.
-      change S.g.hom w.1 = _
+      change S.g.hom w.val = _
       rw [hwcoe, map_sum]
       simp_rw [Rep.hom_comm_apply S.g, hy]
-      exact norm_mult_U0 S.X₃ U0 (W ⊓ U0) hfix3 hVU z.1
+      exact norm_mult_U0 S.X₃ U0 (W ⊓ U0) hfix3 hVU z.val
 
 end SeamNormLift
 

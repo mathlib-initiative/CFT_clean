@@ -134,7 +134,7 @@ theorem thetaGeTwoPrimaryMap_bijective_geThree_of_resolution {A F R : Rep ℤ G}
   have hUN' := @ContinuousCohomology.unSurjHyp_dualSC_of_divisible G _ _ _ _ SA C
       (by convert finR using 2) (by convert freeR using 2) (by convert finF using 2)
       (by convert freeF using 2) ((Rep.mono_iff_injective _).1 hSEA.mono_f) hdiv U₀
-      (fun m g => hfixF m g.1 g.2) (fun m g => hfixR m g.1 g.2)
+      (fun m g => hfixF m g.val g.property) (fun m g => hfixR m g.val g.property)
   -- **Upper row** (`cf:tate-les-lc`(iii)): the level-compact Tate LES of the dual
   -- sequence, bundled via `dualLevelCompactSES`.
   let hSES : ClassFieldTheory.LevelCompactSES

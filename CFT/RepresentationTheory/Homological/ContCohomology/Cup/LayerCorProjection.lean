@@ -275,7 +275,8 @@ noncomputable def resLayerPairing (A B C : Rep k G) (phi : A ⊗ B ⟶ C)
   have : (U.subgroupOf H).Normal := Subgroup.normal_subgroupOf
   exact tensorCoeff (Rep.res H.subtype A) (Rep.res H.subtype B) (U.subgroupOf H) ≫
     fixedRepMap (Rep.res H.subtype A ⊗ Rep.res H.subtype B) (Rep.res H.subtype C)
-      (Rep.ofHom ⟨phi.hom.toLinearMap, fun h => phi.hom.2 (H.subtype h)⟩) (U.subgroupOf H)
+      (Rep.ofHom ⟨phi.hom.toLinearMap, fun h => phi.hom.isIntertwining' (H.subtype h)⟩)
+          (U.subgroupOf H)
 
 /-- Carrier API of `resLayerPairing`: on invariant pure tensors it is `phi` on the
 underlying vectors (`tensorCoeff` then the restricted `fixedRepMap`).  Consumers rewrite

@@ -212,7 +212,7 @@ theorem tateCup_explicit_p0_two {k G : Type} [CommRing k] [Group G] [Finite G]
           (fun g => φ.hom (groupCohomology.cupCochain A B 0 2 (fun _ => (x : A)) y g)) = 0 := by
         have hx0 : (inhomogeneousCochains.d A 0).hom (fun _ => (x : A)) = 0 := by
           ext g
-          simp [inhomogeneousCochains.d, x.2 (g 0), Pi.zero_apply (M := fun _ => A)]
+          simp [inhomogeneousCochains.d, x.property (g 0), Pi.zero_apply (M := fun _ => A)]
         exact groupCohomology.d_cochain_comp_eq_zero φ _
           (groupCohomology.cupCochain_cocycle A B 0 2 (fun _ => (x : A)) y hx0 hy)
       (eqToHom (congrArg (tateCohomology C)
@@ -267,7 +267,7 @@ theorem exists_invariant_of_compatiblePair
     have hcomm := Rep.hom_comm_apply φ.inv h (y : A.V)
     -- `(Rep.res e B).ρ h = B.ρ (e h)` definitionally; rewrite via `hcomm` then invariance of `y`
     have : B.ρ (e h) (φ.inv.hom (y : A.V)) = φ.inv.hom (A.ρ h (y : A.V)) := hcomm.symm
-    rw [this, y.2 h]
+    rw [this, y.property h]
   · have h := Iso.inv_hom_id_apply φ (y : A.V)
     exact h.symm
 

@@ -99,9 +99,10 @@ theorem tateδ_unLayerHomologyEquiv_negOne_unSurjColumn
               ((unNormImageRepHom A A'' j U).hom xW')) = 0)
     (c₀ : (unResidualRepFaithful A' A A'' i j U).ρ.invariants)
     (y : ((unSurjColumn A A'' j U).X₁).ρ.invariants)
-    (hy : (y.1.1.1 : Rep.quotientToInvariants A U.toSubgroup)
-        = (fixedRepMap A' A i U.toSubgroup).hom (c₀.1.1 : Rep.quotientToInvariants A' U.toSubgroup))
-    (hc₀ : (unSurjColumn A A'' j U).f.hom y.1
+    (hy : (y.val.val.val : Rep.quotientToInvariants A U.toSubgroup)
+        = (fixedRepMap A' A i U.toSubgroup).hom (c₀.val.val : Rep.quotientToInvariants A'
+            U.toSubgroup))
+    (hc₀ : (unSurjColumn A A'' j U).f.hom y.val
             = (unLayerRep A U).ρ.norm xW') :
     (TateCohomology.δ (unSurjColumn_shortExact A A'' j U h) (-1)).hom
         ((unLayerHomologyEquiv A'' U (-1)).symm

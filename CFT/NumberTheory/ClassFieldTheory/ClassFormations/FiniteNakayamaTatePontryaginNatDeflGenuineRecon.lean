@@ -86,7 +86,7 @@ theorem genuineFixedComp_mem (π : H' →* H) (A : Rep k H) (D : Rep k H')
       invariants (((Rep.ihom (Rep.res π A)).obj D).ρ.comp π.ker.subtype) := by
   intro s
   refine LinearMap.ext fun x => ?_
-  have hs1 : π (s : H') = 1 := MonoidHom.mem_ker.mp s.2
+  have hs1 : π (s : H') = 1 := MonoidHom.mem_ker.mp s.property
   have hres : (Rep.res π A).ρ ((s : H'))⁻¹ = 1 := by
     rw [Rep.coe_res_obj_ρ', map_inv, hs1, inv_one, map_one]
   change D.ρ (s : H') (((invariants (D.ρ.comp π.ker.subtype)).subtype ∘ₗ g)
@@ -94,7 +94,7 @@ theorem genuineFixedComp_mem (π : H' →* H) (A : Rep k H) (D : Rep k H')
       = ((invariants (D.ρ.comp π.ker.subtype)).subtype ∘ₗ g) x
   rw [hres]
   simp only [one_apply_eq_self, LinearMap.comp_apply, Submodule.subtype_apply]
-  simpa using (Representation.mem_invariants _ _).mp (g x).2 s
+  simpa using (Representation.mem_invariants _ _).mp (g x).property s
 
 /-- The forward `k`-linear map from `ihom(res e A, D^{ker π})` (viewed as the plain
 hom module `A.V →ₗ D^{ker π}`) to the `ker π`-invariant homs in `ihom(res π A, D)`,
@@ -140,7 +140,7 @@ theorem genuineFixedComp_bijective (π : H' →* H) (A : Rep k H) (D : Rep k H')
       rw [ihom_obj_ρ_apply_coe] at hfs
       have hres : (Rep.res π A).ρ (π.ker.subtype s)⁻¹ = 1 := by
         rw [Rep.coe_res_obj_ρ', map_inv,
-          show π (π.ker.subtype s) = 1 from MonoidHom.mem_ker.mp s.2, inv_one, map_one]
+          show π (π.ker.subtype s) = 1 from MonoidHom.mem_ker.mp s.property, inv_one, map_one]
       rw [hres] at hfs
       simp only [Module.End.one_eq_id] at hfs
       rw [MonoidHom.comp_apply]
@@ -240,9 +240,9 @@ lemma genuineResIhomFixedIso_inv_hom_apply_coe (π : H' →* H) (e : (H' ⧸ π.
     (he : ∀ x : H', e (QuotientGroup.mk x) = π x) (A : Rep k H) (D : Rep k H')
     (g : ((Rep.ihom (Rep.res e.toMonoidHom A)).obj (Rep.quotientToInvariants D π.ker)).V)
     (b : A.V) :
-    (show (Rep.res π A).V →ₗ[k] D.V from ((genuineResIhomFixedIso π e he A D).inv.hom g).1) b
+    (show (Rep.res π A).V →ₗ[k] D.V from ((genuineResIhomFixedIso π e he A D).inv.hom g).val) b
       = ((show (Rep.res e.toMonoidHom A).V →ₗ[k] (Rep.quotientToInvariants D π.ker).V
-          from g) b).1 := rfl
+          from g) b).val := rfl
 
 end GenericRecon
 

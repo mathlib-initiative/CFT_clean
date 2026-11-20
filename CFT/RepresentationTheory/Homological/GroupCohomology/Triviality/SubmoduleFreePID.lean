@@ -180,23 +180,23 @@ theorem leadFamily_linearIndependent [WellFoundedLT ι]
   have hg_i₀ : g i₀ ≠ 0 := (Finset.mem_filter.1 hi₀_s').2
   -- the `i₀`-coordinate functional on `N`
   let φ : N →ₗ[R] R :=
-    (Finsupp.lapply i₀.1).comp ((b.repr.toLinearMap).comp N.subtype)
-  have hφ : ∀ j : leadSupport b N, φ (leadFamily b N j) = b.repr (xwit b N j.1) i₀.1 := by
+    (Finsupp.lapply i₀.val).comp ((b.repr.toLinearMap).comp N.subtype)
+  have hφ : ∀ j : leadSupport b N, φ (leadFamily b N j) = b.repr (xwit b N j.val) i₀.val := by
     intro j
     simp only [φ, LinearMap.comp_apply, Finsupp.lapply_apply, Submodule.subtype_apply,
       LinearEquiv.coe_coe, leadFamily]
   -- apply the functional to the vanishing combination
-  have key : ∑ j ∈ s, g j • b.repr (xwit b N j.1) i₀.1 = 0 := by
+  have key : ∑ j ∈ s, g j • b.repr (xwit b N j.val) i₀.val = 0 := by
     have h := congrArg φ hsum
     simp only [map_sum, map_smul, map_zero, hφ] at h
     exact h
   -- only the `i₀` term survives
   rw [Finset.sum_eq_single i₀] at key
   · rw [xwit_coord, smul_eq_mul] at key
-    exact (mul_ne_zero hg_i₀ i₀.2) key
+    exact (mul_ne_zero hg_i₀ i₀.property) key
   · intro j _hj_s hj_ne
-    rcases lt_trichotomy j.1 i₀.1 with hlt | heq | hgt
-    · rw [xwit_below b N j.1 i₀.1 hlt, smul_zero]
+    rcases lt_trichotomy j.val i₀.val with hlt | heq | hgt
+    · rw [xwit_below b N j.val i₀.val hlt, smul_zero]
     · exact absurd (Subtype.ext heq) hj_ne
     · have hgj : g j = 0 := by
         by_contra hgj
@@ -298,7 +298,7 @@ theorem leadFamily_span [WellFoundedLT ι]
     · rintro ⟨w, ⟨j, rfl⟩, rfl⟩; exact ⟨j, rfl⟩
     · rintro ⟨j, rfl⟩; exact ⟨leadFamily b N j, ⟨j, rfl⟩, rfl⟩
   intro y _
-  have hyS : (y : M) ∈ S := hNS (y : M) y.2
+  have hyS : (y : M) ∈ S := hNS (y : M) y.property
   have hymap : (y : M) ∈ Submodule.map N.subtype P := by rw [hmap]; exact hyS
   rw [Submodule.mem_map] at hymap
   obtain ⟨w, hwP, hwy⟩ := hymap

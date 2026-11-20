@@ -107,7 +107,7 @@ noncomputable def freeBiproductResIso :
   haveI hfree : @Module.Free ℤ ↑(Rep.res W.subtype F) _ _ (Rep.res W.subtype F).hV2 := by
     convert (inferInstance : Module.Free ℤ ↑F) using 2
   exact @ihomTrivialFreeBiprodIso ℤ _ _ ↥W _ (Rep.res W.subtype F) (Rep.res W.subtype C)
-    hfin hfree (fun w a => htriv a (W.subtype w) w.2)
+    hfin hfree (fun w a => htriv a (W.subtype w) w.property)
 
 end BiproductIso
 

@@ -74,7 +74,7 @@ noncomputable def restrictBilin
     (φ : M →ₗ[k] N →ₗ[k] P) (ZM : Submodule k M) (ZN : Submodule k N) (ZP : Submodule k P)
     (hZ : ∀ x ∈ ZM, ∀ y ∈ ZN, φ x y ∈ ZP) : ZM →ₗ[k] ZN →ₗ[k] ZP where
   toFun x :=
-    { toFun := fun y => ⟨φ x.1 y.1, hZ x.1 x.2 y.1 y.2⟩
+    { toFun := fun y => ⟨φ x.val y.val, hZ x.val x.property y.val y.property⟩
       map_add' := fun a b => by apply Subtype.ext; simp
       map_smul' := fun c a => by apply Subtype.ext; simp }
   map_add' x y := by ext z; simp
@@ -84,7 +84,7 @@ noncomputable def restrictBilin
 theorem restrictBilin_apply_coe
     (φ : M →ₗ[k] N →ₗ[k] P) (ZM : Submodule k M) (ZN : Submodule k N) (ZP : Submodule k P)
     (hZ : ∀ x ∈ ZM, ∀ y ∈ ZN, φ x y ∈ ZP) (x : ZM) (y : ZN) :
-    (restrictBilin φ ZM ZN ZP hZ x y : P) = φ x.1 y.1 := rfl
+    (restrictBilin φ ZM ZN ZP hZ x y : P) = φ x.val y.val := rfl
 
 variable (φ : M →ₗ[k] N →ₗ[k] P)
   (ZM : Submodule k M) (BM : Submodule k ZM)
@@ -253,7 +253,7 @@ theorem mem_Zcoc_iff (A : Rep k G) (n : ℕ) (f : (Fin n → G) → A) :
 Canonical shared lemma reused by `CFT/Cup/Functorial.lean` and `CFT/Cup/ChangeOfGroup.lean`. -/
 theorem d_iCocycles_eq_zero (A : Rep k G) (n : ℕ) (c : groupCohomology.cocycles A n) :
     (inhomogeneousCochains.d A n).hom (groupCohomology.iCocycles A n c) = 0 :=
-  (mem_Zcoc_iff A n _).mp (cocycleClass_coe A n c ▸ (cocycleClass A n c).2)
+  (mem_Zcoc_iff A n _).mp (cocycleClass_coe A n c ▸ (cocycleClass A n c).property)
 
 /-- The incoming differential of the degree-`m+1` short complex is `d_m`, up to the
 `prev (m+1) = m` reindexing of its source object; hence its range (a submodule of
@@ -360,7 +360,7 @@ theorem cupH_hBM (A B : Rep k G) (p q : ℕ) :
     obtain ⟨w, hw⟩ := hx
     rw [inhomogeneousCochains.d_def] at hw
     have hy : (inhomogeneousCochains.d B q).hom (y : (Fin q → G) → B) = 0 :=
-      (mem_Zcoc_iff B q _).mp y.2
+      (mem_Zcoc_iff B q _).mp y.property
     have he : (m + 1) + q = m + q + 1 := by omega
     rw [mem_Bcoc_cast (A ⊗ B) he]
     refine coboundary_mem_Bcoc (A ⊗ B) (m + q) (cupCochain A B m q w (y : _)) _ ?_
@@ -383,7 +383,7 @@ theorem cupH_hBN (A B : Rep k G) (p q : ℕ) :
     obtain ⟨w, hw⟩ := hy
     rw [inhomogeneousCochains.d_def] at hw
     have hx : (inhomogeneousCochains.d A p).hom (x : (Fin p → G) → A) = 0 :=
-      (mem_Zcoc_iff A p _).mp x.2
+      (mem_Zcoc_iff A p _).mp x.property
     refine coboundary_mem_Bcoc (A ⊗ B) (p + m)
       ((-1 : k) ^ p • cupCochain A B p m (x : _) w) _ ?_
     rw [restrictBilin_apply_coe, ← hw, map_smul]
@@ -445,7 +445,8 @@ noncomputable def cup00 (A B : Rep k G) :
     (fun a b => ⟨(a : A) ⊗ₜ[k] (b : B), by
       rw [Representation.mem_invariants]
       intro g
-      rw [Rep.tensor_ρ, Representation.tprod_apply, TensorProduct.map_tmul, a.2 g, b.2 g]⟩)
+      rw [Rep.tensor_ρ, Representation.tprod_apply, TensorProduct.map_tmul, a.property g, b.property
+          g]⟩)
     (fun a₁ a₂ b => by apply Subtype.ext; simp [TensorProduct.add_tmul])
     (fun r a b => by apply Subtype.ext; simp [TensorProduct.smul_tmul'])
     (fun a b₁ b₂ => by apply Subtype.ext; simp [TensorProduct.tmul_add])
@@ -462,7 +463,7 @@ theorem cup00_apply_coe (A B : Rep k G) (a : A.ρ.invariants) (b : B.ρ.invarian
 theorem d_cochainsIso₀_inv_invariant (A : Rep k G) (a : A.ρ.invariants) :
     (inhomogeneousCochains.d A 0).hom ((cochainsIso₀ A).inv.hom (a : A)) = 0 := by
   ext g
-  simp [cochainsIso₀, a.2 (g 0), inhomogeneousCochains.d,
+  simp [cochainsIso₀, a.property (g 0), inhomogeneousCochains.d,
     Pi.zero_apply (M := fun _ => A)]
 
 /-- `(H0Iso A).inv` on an invariant `a` is the cohomology class of the constant

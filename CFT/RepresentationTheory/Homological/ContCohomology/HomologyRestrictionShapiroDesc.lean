@@ -102,8 +102,8 @@ lemma chainsIso_hom_f_single {G : Type u} [Group G] (C : Rep.{u} k G) (i : ℕ)
   simp only [groupHomology.inhomogeneousChainsIso, HomologicalComplex.Hom.isoOfComponents_hom_f,
     Iso.symm_hom, LinearEquiv.toModuleIso]
   rw [ModuleCat.ofHom_apply]
-  simp only [LinearEquiv.coe_coe, coinvariantsTensorFreeLEquiv_symm_apply,
-    finsuppToCoinvariantsTensorFree_single]
+  simp only [LinearEquiv.coe_coe, tensor_V, tensor_ρ, LinearEquiv.symm_ofLinearMap,
+    LinearEquiv.coe_ofLinearMap, finsuppToCoinvariantsTensorFree_single]
   rfl
 
 open scoped Classical in
@@ -122,8 +122,8 @@ lemma chainsIso_hom_f_single' {G : Type u} [Group G]
   simp only [groupHomology.inhomogeneousChainsIso, HomologicalComplex.Hom.isoOfComponents_hom_f,
     Iso.symm_hom, LinearEquiv.toModuleIso]
   rw [ModuleCat.ofHom_apply]
-  simp only [LinearEquiv.coe_coe, coinvariantsTensorFreeLEquiv_symm_apply,
-    finsuppToCoinvariantsTensorFree_single]
+  simp only [LinearEquiv.coe_coe, tensor_V, tensor_ρ, LinearEquiv.symm_ofLinearMap,
+    LinearEquiv.coe_ofLinearMap, finsuppToCoinvariantsTensorFree_single]
   rfl
 
 open Classical in

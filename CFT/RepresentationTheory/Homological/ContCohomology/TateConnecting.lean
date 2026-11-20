@@ -152,50 +152,51 @@ noncomputable def tateProfiniteConnectingNatTrans (S : ShortComplex (Rep k G))
     restrictedTateDiagram S.X₃ U₀ i (by omega) ⟶
       restrictedTateDiagram S.X₁ U₀ (i + 1) (by omega) where
   app V := TateCohomology.δ
-    (layerShortExact S hS U₀ h₁ h₂ h₃ V.1 V.2) i
+    (layerShortExact S hS U₀ h₁ h₂ h₃ V.val V.property) i
   naturality := by
     intro V U φ
     -- `φ : V ⟶ U` in the down-set poset gives `V.1 ≤ U.1` (and `U.1 ≤ U₀`).
-    have hVU : (V.1 : Subgroup G) ≤ (U.1 : Subgroup G) := fun _ hx => (leOfHom φ) hx
-    set P : Subgroup (G ⧸ (V.1 : Subgroup G)) :=
-      quotOfQuot (V.1 : Subgroup G) (U.1 : Subgroup G) with hP
+    have hVU : (V.val : Subgroup G) ≤ (U.val : Subgroup G) := fun _ hx => (leOfHom φ) hx
+    set P : Subgroup (G ⧸ (V.val : Subgroup G)) :=
+      quotOfQuot (V.val : Subgroup G) (U.val : Subgroup G) with hP
     -- The double-fixed layer sequence `(S^V)^{U/V}` is short exact: below `U₀`
     -- the action of `U` is trivial, so it is isomorphic (identity on underlying
     -- vectors, via `infTransCoeffLinearEquiv`) to the `U`-layer sequence `S^U`,
     -- which is short exact by `layerShortExact` at `U`.
-    have hU := layerShortExact S hS U₀ h₁ h₂ h₃ U.1 U.2
+    have hU := layerShortExact S hS U₀ h₁ h₂ h₃ U.val U.property
     have hT' : (((S.map
-        (Rep.quotientToInvariantsFunctor (k := k) (V.1 : Subgroup G))).map
+        (Rep.quotientToInvariantsFunctor (k := k) (V.val : Subgroup G))).map
         (Rep.quotientToInvariantsFunctor (k := k) P))).ShortExact := by
       have hUM := hU.map_of_exact
-        (forget₂ (Rep k (G ⧸ (U.1 : Subgroup G))) (ModuleCat k))
+        (forget₂ (Rep k (G ⧸ (U.val : Subgroup G))) (ModuleCat k))
       apply CategoryTheory.ShortExact.reflects_shortExact_of_faithful
         (forget₂ _ (ModuleCat k))
       refine ShortComplex.shortExact_of_iso (ShortComplex.isoMk
-        (TateCohomology.infTransCoeffLinearEquiv S.X₁ (V.1 : Subgroup G)
-          (U.1 : Subgroup G) hVU).symm.toModuleIso
-        (TateCohomology.infTransCoeffLinearEquiv S.X₂ (V.1 : Subgroup G)
-          (U.1 : Subgroup G) hVU).symm.toModuleIso
-        (TateCohomology.infTransCoeffLinearEquiv S.X₃ (V.1 : Subgroup G)
-          (U.1 : Subgroup G) hVU).symm.toModuleIso ?_ ?_) hUM
+        (TateCohomology.infTransCoeffLinearEquiv S.X₁ (V.val : Subgroup G)
+          (U.val : Subgroup G) hVU).symm.toModuleIso
+        (TateCohomology.infTransCoeffLinearEquiv S.X₂ (V.val : Subgroup G)
+          (U.val : Subgroup G) hVU).symm.toModuleIso
+        (TateCohomology.infTransCoeffLinearEquiv S.X₃ (V.val : Subgroup G)
+          (U.val : Subgroup G) hVU).symm.toModuleIso ?_ ?_) hUM
       · apply ModuleCat.hom_ext; ext x; exact Subtype.ext (Subtype.ext rfl)
       · apply ModuleCat.hom_ext; ext x; exact Subtype.ext (Subtype.ext rfl)
     -- Reduce the naturality square (of the restricted diagram) to the deflation
     -- transitions and the finite-layer boundaries.
     change tateProfiniteTransition S.X₃ hVU i (by omega)
-        ≫ TateCohomology.δ (layerShortExact S hS U₀ h₁ h₂ h₃ U.1 U.2) i
-      = TateCohomology.δ (layerShortExact S hS U₀ h₁ h₂ h₃ V.1 V.2) i
+        ≫ TateCohomology.δ (layerShortExact S hS U₀ h₁ h₂ h₃ U.val U.property) i
+      = TateCohomology.δ (layerShortExact S hS U₀ h₁ h₂ h₃ V.val V.property) i
         ≫ tateProfiniteTransition S.X₁ hVU (i + 1) (by omega)
     -- (a) `TateCohomology.δ` commutes with `deflation` (profinite-cohom-5-2-1-1-1).
-    have l1 := tateδ_comp_deflation (layerShortExact S hS U₀ h₁ h₂ h₃ V.1 V.2) P hT' i hi
+    have l1 := tateδ_comp_deflation (layerShortExact S hS U₀ h₁ h₂ h₃ V.val V.property) P hT' i hi
     -- (b) `TateCohomology.δ` commutes with the compatible-pair Tate iso
     -- (profinite-cohom-5-2-1-1-2), instantiated at the third-isomorphism pair.
     have l2 := TateCohomology.tateCohomologyIsoOfCompatiblePair_δ_naturality
-      (QuotientGroup.quotientQuotientEquivQuotient (V.1 : Subgroup G) (U.1 : Subgroup G) hVU).symm
-      (layerShortExact S hS U₀ h₁ h₂ h₃ U.1 U.2) hT'
-      (TateCohomology.infTransCoeffIso S.X₁ (V.1 : Subgroup G) (U.1 : Subgroup G) hVU)
-      (TateCohomology.infTransCoeffIso S.X₂ (V.1 : Subgroup G) (U.1 : Subgroup G) hVU)
-      (TateCohomology.infTransCoeffIso S.X₃ (V.1 : Subgroup G) (U.1 : Subgroup G) hVU)
+      (QuotientGroup.quotientQuotientEquivQuotient (V.val : Subgroup G) (U.val : Subgroup G)
+          hVU).symm
+      (layerShortExact S hS U₀ h₁ h₂ h₃ U.val U.property) hT'
+      (TateCohomology.infTransCoeffIso S.X₁ (V.val : Subgroup G) (U.val : Subgroup G) hVU)
+      (TateCohomology.infTransCoeffIso S.X₂ (V.val : Subgroup G) (U.val : Subgroup G) hVU)
+      (TateCohomology.infTransCoeffIso S.X₃ (V.val : Subgroup G) (U.val : Subgroup G) hVU)
       (infTransCoeffIso_hom_naturality S.X₁ S.X₂ S.f hVU)
       (infTransCoeffIso_hom_naturality S.X₂ S.X₃ S.g hVU) i
     -- Unfold both deflation transitions to `deflation ≫ (compatible-pair iso).hom`.
@@ -220,7 +221,7 @@ theorem tateProfiniteConnectingNatTrans_app (S : ShortComplex (Rep k G))
     (h₃ : IsFixedBy S.X₃ (U₀ : Subgroup G)) (i : ℤ) (hi : i ≤ -1)
     (V : {V : OpenNormalSubgroup G // V ≤ U₀}) :
     (tateProfiniteConnectingNatTrans S hS U₀ h₁ h₂ h₃ i hi).app V
-      = TateCohomology.δ (layerShortExact S hS U₀ h₁ h₂ h₃ V.1 V.2) i := rfl
+      = TateCohomology.δ (layerShortExact S hS U₀ h₁ h₂ h₃ V.val V.property) i := rfl
 
 /-- **The negative/integral profinite Tate connecting homomorphism** `δ`
 (`\label{profinite-cohom:tate-les}`), for `i ≤ -1`:
@@ -264,9 +265,9 @@ theorem tateProfiniteδNeg_comp_π (S : ShortComplex (Rep k G)) (hS : S.ShortExa
     (h₁ : IsFixedBy S.X₁ (U₀ : Subgroup G)) (h₂ : IsFixedBy S.X₂ (U₀ : Subgroup G))
     (h₃ : IsFixedBy S.X₃ (U₀ : Subgroup G)) (i : ℤ) (hi : i ≤ -1)
     (V : {V : OpenNormalSubgroup G // V ≤ U₀}) :
-    tateProfiniteδNeg S hS U₀ h₁ h₂ h₃ i hi ≫ tateProfiniteπ S.X₁ (i + 1) (by omega) V.1
-      = tateProfiniteπ S.X₃ i (by omega) V.1
-        ≫ TateCohomology.δ (layerShortExact S hS U₀ h₁ h₂ h₃ V.1 V.2) i := by
+    tateProfiniteδNeg S hS U₀ h₁ h₂ h₃ i hi ≫ tateProfiniteπ S.X₁ (i + 1) (by omega) V.val
+      = tateProfiniteπ S.X₃ i (by omega) V.val
+        ≫ TateCohomology.δ (layerShortExact S hS U₀ h₁ h₂ h₃ V.val V.property) i := by
   -- Helper: the restricted-limit projection through `limitIso`, at the layer `V`.
   have key : (Functor.Initial.limitIso (trivializingIncl U₀)
         (tateProfiniteDiagram S.X₃ i (by omega))).inv
@@ -276,7 +277,7 @@ theorem tateProfiniteδNeg_comp_π (S : ShortComplex (Rep k G)) (hS : S.ShortExa
       ≫ limit.π (tateProfiniteDiagram S.X₁ (i + 1) (by omega))
           ((trivializingIncl U₀).obj V)
       = limit.π (tateProfiniteDiagram S.X₃ i (by omega)) ((trivializingIncl U₀).obj V)
-        ≫ TateCohomology.δ (layerShortExact S hS U₀ h₁ h₂ h₃ V.1 V.2) i := by
+        ≫ TateCohomology.δ (layerShortExact S hS U₀ h₁ h₂ h₃ V.val V.property) i := by
     -- Reassociate and contract `limitIso.inv ≫ limit.π` *before* unfolding the component
     -- (`tateProfiniteConnectingNatTrans_app`): while the component is still `.app V` the composite
     -- is type-correct at `.implicit` transparency, so plain `rw` matches.
@@ -593,27 +594,27 @@ theorem tateProfiniteδPNeg_map_comp_π (S : ShortComplex (Rep ℤ G)) (hS : S.S
     (V : {V : OpenNormalSubgroup G // V ≤ U₀}) :
     tateProfiniteδPNeg S hS U₀ h₁ h₂ h₃ p i hi
         ≫ (ModuleCat.extendScalars (Int.castRingHom ℤ_[p])).map
-            (tateProfiniteπ S.X₁ (i + 1) (by omega) V.1)
+            (tateProfiniteπ S.X₁ (i + 1) (by omega) V.val)
       = (ModuleCat.extendScalars (Int.castRingHom ℤ_[p])).map
-            (tateProfiniteπ S.X₃ i (by omega) V.1)
+            (tateProfiniteπ S.X₃ i (by omega) V.val)
         ≫ (ModuleCat.extendScalars (Int.castRingHom ℤ_[p])).map
-            (TateCohomology.δ (layerShortExact S hS U₀ h₁ h₂ h₃ V.1 V.2) i) := by
+            (TateCohomology.δ (layerShortExact S hS U₀ h₁ h₂ h₃ V.val V.property) i) := by
   -- Both sides are `extendScalars` applied to the two sides of the integral
   -- compatibility `tateProfiniteδNeg_comp_π`, so functoriality closes the goal.
   have hcomp : tateProfiniteδPNeg S hS U₀ h₁ h₂ h₃ p i hi
         ≫ (ModuleCat.extendScalars (Int.castRingHom ℤ_[p])).map
-            (tateProfiniteπ S.X₁ (i + 1) (by omega) V.1)
+            (tateProfiniteπ S.X₁ (i + 1) (by omega) V.val)
       = (ModuleCat.extendScalars (Int.castRingHom ℤ_[p])).map
           (tateProfiniteδNeg S hS U₀ h₁ h₂ h₃ i hi
-            ≫ tateProfiniteπ S.X₁ (i + 1) (by omega) V.1) := by
+            ≫ tateProfiniteπ S.X₁ (i + 1) (by omega) V.val) := by
     rw [Functor.map_comp]; rfl
   have hcomp2 : (ModuleCat.extendScalars (Int.castRingHom ℤ_[p])).map
-          (tateProfiniteπ S.X₃ i (by omega) V.1
-            ≫ TateCohomology.δ (layerShortExact S hS U₀ h₁ h₂ h₃ V.1 V.2) i)
+          (tateProfiniteπ S.X₃ i (by omega) V.val
+            ≫ TateCohomology.δ (layerShortExact S hS U₀ h₁ h₂ h₃ V.val V.property) i)
       = (ModuleCat.extendScalars (Int.castRingHom ℤ_[p])).map
-            (tateProfiniteπ S.X₃ i (by omega) V.1)
+            (tateProfiniteπ S.X₃ i (by omega) V.val)
         ≫ (ModuleCat.extendScalars (Int.castRingHom ℤ_[p])).map
-            (TateCohomology.δ (layerShortExact S hS U₀ h₁ h₂ h₃ V.1 V.2) i) :=
+            (TateCohomology.δ (layerShortExact S hS U₀ h₁ h₂ h₃ V.val V.property) i) :=
     Functor.map_comp _ _ _
   exact hcomp.trans (((congrArg (ModuleCat.extendScalars (Int.castRingHom ℤ_[p])).map
     (tateProfiniteδNeg_comp_π S hS U₀ h₁ h₂ h₃ i hi V)).trans hcomp2))
@@ -967,13 +968,13 @@ noncomputable def normFiltrationInclusion (A : Rep ℤ G) (V : OpenNormalSubgrou
     ModuleCat.of ℤ (↥(normFiltration A V)) ⟶ (Rep.invariantsFunctor ℤ G).obj A :=
   @ModuleCat.ofHom ℤ _ (↥(normFiltration A V))
     (↥((Rep.invariantsFunctor ℤ G).obj A)) _ _ _ _
-    { toFun := fun x => x.1
+    { toFun := fun x => x.val
       map_add' := fun _ _ => rfl
       map_smul' := fun (r : ℤ) x => by
         simp only [RingHom.id_apply]
         exact map_intCast_smul
             (show (↥(normFiltration A V)) →+ (↥((Rep.invariantsFunctor ℤ G).obj A)) from
-              { toFun := fun y => y.1, map_zero' := rfl, map_add' := fun _ _ => rfl })
+              { toFun := fun y => y.val, map_zero' := rfl, map_add' := fun _ _ => rfl })
             ℤ ℤ r x }
 
 /-- The integral short complex `N_{G/V}A^V ↪ A^G ↠ A^G/N_{G/V}A^V` (inclusion of
@@ -986,7 +987,7 @@ noncomputable def normFiltrationLayerComplex (A : Rep ℤ G) (V : OpenNormalSubg
     apply ModuleCat.hom_ext
     apply LinearMap.ext
     intro x
-    exact (QuotientAddGroup.eq_zero_iff x.1).2 x.2)
+    exact (QuotientAddGroup.eq_zero_iff x.val).2 x.property)
 
 omit [TotallyDisconnectedSpace G] in
 /-- **The norm-filtration inclusion is exactly the kernel of the layer projection.**
@@ -1685,7 +1686,7 @@ theorem tateProfiniteπPZero_seam_ker_le_range (S : ShortComplex (Rep.{0, 0, 0} 
     have hpart2 : ι c ∈ (Ideal.span {(p : ℤ_[p])}) ^ n
         • (⊤ : Submodule ℤ_[p] ↥((ModuleCat.extendScalars.{0, 0, 0} (Int.castRingHom ℤ_[p])).obj
             ((Rep.invariantsFunctor ℤ G).obj S.X₃))) := by
-      have hle := normFiltration_le_pow S.X₃ U₀ V (fun a g => h₃ a g g.2) hVU p n hdiv
+      have hle := normFiltration_le_pow S.X₃ U₀ V (fun a g => h₃ a g g.property) hVU p n hdiv
       have hcmem := hle hc
       rw [AddMonoidHom.mem_range] at hcmem
       obtain ⟨c'0, hc'⟩ := hcmem
@@ -1715,7 +1716,7 @@ theorem tateProfiniteπPZero_seam_ker_le_range (S : ShortComplex (Rep.{0, 0, 0} 
   refine extendScalars_padic_map_range_le p (normFiltrationInclusion S.X₃ U₀) R ?_ hx2
   intro m
   -- `normFiltrationInclusion.hom m = ↑m ∈ normFiltration`, so `1 ⊗ ↑m ∈ R` by `key`.
-  exact key m.1 m.2
+  exact key m.val m.property
 
 omit [TotallyDisconnectedSpace G] in
 /-- **Surjectivity of the corrected degree-`0` seam source projection after
@@ -1900,21 +1901,21 @@ image under `invariantsOfInvariantsAddHom` of the genuine `G/U₀`-norm
 `tateProfiniteZeroLayerProj A U₀`. Shared step of `tateProfiniteδPSeamZero_norm_eq_zero`. -/
 theorem tateProfiniteZeroLayerProj_cosetSum_eq_zero (A : Rep ℤ G) (U₀ : OpenNormalSubgroup G)
     (z : (Rep.invariantsFunctor ℤ G).obj A) (gen : (Rep.invariantsFunctor ℤ G).obj A)
-    (hgen : (gen.1 : A.V) = ∑ q : G ⧸ (U₀ : Subgroup G), A.ρ q.out z.1) :
+    (hgen : (gen.val : A.V) = ∑ q : G ⧸ (U₀ : Subgroup G), A.ρ q.out z.val) :
     (tateProfiniteZeroLayerProj A U₀).hom gen = 0 := by
   classical
   have : (U₀ : Subgroup G).Normal := U₀.isNormal'
   -- `z.1` viewed as a `U₀`-fixed vector, obtained through the invariants-of-invariants
   -- identification to avoid the `Module ℤ` diamond on `Rep ℤ G`.
   set y0 : (Rep.quotientToInvariants A (U₀ : Subgroup G)).V :=
-    ((invariantsOfInvariantsAddEquiv A (U₀ : Subgroup G)).symm z).1 with hy0
-  have hy0_coe : (y0 : A.V) = z.1 := rfl
+    ((invariantsOfInvariantsAddEquiv A (U₀ : Subgroup G)).symm z).val with hy0
+  have hy0_coe : (y0 : A.V) = z.val := rfl
   -- The constructed norm generator: the genuine `G/U₀`-norm of `z`, manifestly in
   -- `normFiltration`.
   set gconstruct := invariantsOfInvariantsAddHom A (U₀ : Subgroup G)
     (tateNormToInvariants (Rep.quotientToInvariants A (U₀ : Subgroup G)) y0) with hgc
-  have hgc_coe : (gconstruct.1 : A.V)
-      = ∑ q : G ⧸ (U₀ : Subgroup G), A.ρ q.out z.1 := by
+  have hgc_coe : (gconstruct.val : A.V)
+      = ∑ q : G ⧸ (U₀ : Subgroup G), A.ρ q.out z.val := by
     have h := norm_fixedRep_coe (A := A) U₀ y0
     rw [hy0_coe] at h
     exact h
@@ -1966,8 +1967,8 @@ theorem tateProfiniteδPSeamZero_norm_eq_zero
     (h₃ : IsFixedBy S.X₃ (U₀ : Subgroup G)) (p : ℕ) [Fact p.Prime]
     (z : (Rep.invariantsFunctor ℤ G).obj S.X₃)
     (gen : (Rep.invariantsFunctor ℤ G).obj S.X₃)
-    (hgen : (gen.1 : S.X₃.V)
-      = ∑ q : G ⧸ (U₀ : Subgroup G), S.X₃.ρ q.out z.1) :
+    (hgen : (gen.val : S.X₃.V)
+      = ∑ q : G ⧸ (U₀ : Subgroup G), S.X₃.ρ q.out z.val) :
     (tateProfiniteδPSeamZero S hS U₀ h₁ h₂ h₃ p).hom
         ((1 : ℤ_[p]) ⊗ₜ[ℤ, Int.castRingHom ℤ_[p]] gen) = 0 := by
   -- The integral layer projection kills the norm generator, hence so does `δ_p`.
@@ -2017,8 +2018,8 @@ theorem tateProfiniteδPSeamZero_norm_padic_divisible
     (h₃ : IsFixedBy S.X₃ (U₀ : Subgroup G)) (p : ℕ) [Fact p.Prime]
     (z : (Rep.invariantsFunctor ℤ G).obj S.X₃)
     (gen : (Rep.invariantsFunctor ℤ G).obj S.X₃)
-    (hgen : (gen.1 : S.X₃.V)
-      = ∑ q : G ⧸ (U₀ : Subgroup G), S.X₃.ρ q.out z.1)
+    (hgen : (gen.val : S.X₃.V)
+      = ∑ q : G ⧸ (U₀ : Subgroup G), S.X₃.ρ q.out z.val)
     (n : ℕ) :
     ∃ w : (tateProfinitePadic S.X₁ p 1),
       (tateProfiniteδPSeamZero S hS U₀ h₁ h₂ h₃ p).hom
@@ -2210,23 +2211,23 @@ noncomputable def finiteLayerConnectingNatTrans (S : ShortComplex (Rep ℤ G))
     restrictedFiniteLayerSystem S.X₃ U₀ i.toNat ⟶
       restrictedFiniteLayerSystem S.X₁ U₀ (i + 1).toNat where
   app X := groupCohomology.δ
-    (layerShortExact S hS U₀ h₁ h₂ h₃ X.unop.1 X.unop.2) i.toNat (i + 1).toNat (by omega)
+    (layerShortExact S hS U₀ h₁ h₂ h₃ X.unop.val X.unop.property) i.toNat (i + 1).toNat (by omega)
   naturality := by
     intro X Y f
     -- `f : X ⟶ Y` in `{V ≤ U₀}ᵒᵖ` gives `Y.unop.1 ≤ X.unop.1`, i.e. the layer
     -- `G/Y.unop.1` sits below `G/X.unop.1`; the transition maps of
     -- `restrictedFiniteLayerSystem` are the inflations
     -- `Hⁿ(G/X.unop.1, ·) ⟶ Hⁿ(G/Y.unop.1, ·)`.
-    have hVU : (Y.unop.1 : Subgroup G) ≤ (X.unop.1 : Subgroup G) := leOfHom f.unop
+    have hVU : (Y.unop.val : Subgroup G) ≤ (X.unop.val : Subgroup G) := leOfHom f.unop
     -- The commuting square is exactly `map_comm_δ` (naturality of the ordinary
     -- group-cohomology connecting map under the group-changing inflation), with
     -- group hom the quotient projection `G/Y.unop.1 ↠ G/X.unop.1` and coefficient
     -- maps the fixed-point inclusions `fixedIncl`.
     exact TateCohomology.map_comm_δ
-      (QuotientGroup.map (N := (Y.unop.1 : Subgroup G)) (X.unop.1 : Subgroup G)
+      (QuotientGroup.map (N := (Y.unop.val : Subgroup G)) (X.unop.val : Subgroup G)
           (MonoidHom.id G) (by simpa using hVU))
-      (layerShortExact S hS U₀ h₁ h₂ h₃ X.unop.1 X.unop.2)
-      (layerShortExact S hS U₀ h₁ h₂ h₃ Y.unop.1 Y.unop.2)
+      (layerShortExact S hS U₀ h₁ h₂ h₃ X.unop.val X.unop.property)
+      (layerShortExact S hS U₀ h₁ h₂ h₃ Y.unop.val Y.unop.property)
       (fixedIncl (A := S.X₁) hVU) (fixedIncl (A := S.X₂) hVU) (fixedIncl (A := S.X₃) hVU)
       (fixedIncl_naturality S.f hVU) (fixedIncl_naturality S.g hVU)
       i.toNat (i + 1).toNat (by omega)

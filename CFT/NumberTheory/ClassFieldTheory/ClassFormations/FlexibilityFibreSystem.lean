@@ -132,8 +132,8 @@ def fibrePoint (hx : x ∈ augLimit A) (U : OpenNormalSubgroup G) : augSub A U :
 -- blueprint.tex cf:flexibility (fibre inverse system, i = -1)
 @[implicit_reducible]
 noncomputable def fibreObj (V : fibreIndex U) : TopCat.{u} :=
-  letI : TopologicalSpace (flexProd A U V.1) := flexProdTopology hlc U V.1
-  TopCat.of ↥(flexFV V.2 ⁻¹' {fibrePoint hx U})
+  letI : TopologicalSpace (flexProd A U V.val) := flexProdTopology hlc U V.val
+  TopCat.of ↥(flexFV V.property ⁻¹' {fibrePoint hx U})
 
 include hx in
 /-- The transition takes the fibre `f_{V'}⁻¹(a_U)` into `f_V⁻¹(a_U)`, by
@@ -153,16 +153,17 @@ by `continuous_flexTrans`. -/
 noncomputable def fibreFunctor : fibreIndex U ⥤ TopCat.{u} where
   obj V := fibreObj hlc hx V
   map {V' V} f :=
-    letI tV' : TopologicalSpace (flexProd A U V'.1) := flexProdTopology hlc U V'.1
-    letI tV : TopologicalSpace (flexProd A U V.1) := flexProdTopology hlc U V.1
+    letI tV' : TopologicalSpace (flexProd A U V'.val) := flexProdTopology hlc U V'.val
+    letI tV : TopologicalSpace (flexProd A U V.val) := flexProdTopology hlc U V.val
     TopCat.ofHom
       { toFun := fun a =>
-          ⟨flexTrans (Subtype.coe_le_coe.mpr (leOfHom f)) a.1,
-            fibreMap_mem hx (Subtype.coe_le_coe.mpr (leOfHom f)) V.2 a.1 a.2⟩
+          ⟨flexTrans (Subtype.coe_le_coe.mpr (leOfHom f)) a.val,
+            fibreMap_mem hx (Subtype.coe_le_coe.mpr (leOfHom f)) V.property a.val a.property⟩
         continuous_toFun :=
           ((continuous_flexTrans hlc (Subtype.coe_le_coe.mpr (leOfHom f))).comp
-              continuous_subtype_val).subtype_mk
-            (fun a => fibreMap_mem hx (Subtype.coe_le_coe.mpr (leOfHom f)) V.2 a.1 a.2) }
+              continuous_subtypeVal).subtype_mk
+            (fun a => fibreMap_mem hx (Subtype.coe_le_coe.mpr (leOfHom f)) V.property a.val
+                a.property) }
   map_id V := by
     apply TopCat.ext
     intro a
@@ -183,7 +184,7 @@ include hlc hx in
 -- blueprint.tex cf:flexibility (fibre inverse system, i = -1)
 theorem fibreFunctor_obj_nonempty (V : fibreIndex U) :
     Nonempty ((fibreFunctor hlc hx).obj V) := by
-  have hne := flexFV_fibre_nonempty (A := A) hx V.2
+  have hne := flexFV_fibre_nonempty (A := A) hx V.property
   exact hne.to_subtype
 
 include hlc hx in
@@ -191,8 +192,8 @@ include hlc hx in
 -- blueprint.tex cf:flexibility (fibre inverse system, i = -1)
 theorem fibreFunctor_obj_compactSpace (V : fibreIndex U) :
     CompactSpace ((fibreFunctor hlc hx).obj V) := by
-  let : TopologicalSpace (flexProd A U V.1) := flexProdTopology hlc U V.1
-  have hc := flexFV_fibre_isCompact hlc hx V.2
+  let : TopologicalSpace (flexProd A U V.val) := flexProdTopology hlc U V.val
+  have hc := flexFV_fibre_isCompact hlc hx V.property
   exact isCompact_iff_compactSpace.mp hc
 
 include hlc hx in
@@ -201,9 +202,9 @@ include hlc hx in
 -- blueprint.tex cf:flexibility (fibre inverse system, i = -1)
 theorem fibreFunctor_obj_t2Space (V : fibreIndex U) :
     T2Space ((fibreFunctor hlc hx).obj V) := by
-  let : TopologicalSpace (flexProd A U V.1) := flexProdTopology hlc U V.1
-  have : T2Space (flexProd A U V.1) := flexProd_t2Space hlc U V.1
-  exact (inferInstance : T2Space ↥(flexFV V.2 ⁻¹' {fibrePoint hx U}))
+  let : TopologicalSpace (flexProd A U V.val) := flexProdTopology hlc U V.val
+  have : T2Space (flexProd A U V.val) := flexProd_t2Space hlc U V.val
+  exact (inferInstance : T2Space ↥(flexFV V.property ⁻¹' {fibrePoint hx U}))
 
 end FibreSystem
 
@@ -252,8 +253,8 @@ functor during `whnf`. -/
 -- blueprint.tex cf:flexibility (augmentation product-space argument, i = -1)
 theorem fibreFunctor_map_val (hx : x ∈ augLimit A) {U : OpenNormalSubgroup G}
     {V' V : fibreIndex U} (f : V' ⟶ V) (w : (fibreFunctor hlc hx).obj V') :
-    ((((fibreFunctor hlc hx).map f) w).1 : flexProd A U V.1)
-      = flexTrans (Subtype.coe_le_coe.mpr (leOfHom f)) w.1 :=
+    ((((fibreFunctor hlc hx).map f) w).val : flexProd A U V.val)
+      = flexTrans (Subtype.coe_le_coe.mpr (leOfHom f)) w.val :=
   rfl
 
 /-- **Kőnig for the fibre system.** The cofiltered limit of the nonempty compact
@@ -286,8 +287,8 @@ theorem fibreSectionsFree (hx : x ∈ augLimit A) (U₀ : OpenNormalSubgroup G) 
         ∀ (V' V : OpenNormalSubgroup G) (hV' : V' ≤ V) (hV : V ≤ U₀),
           flexTrans hV' (w V' (hV'.trans hV)) = w V hV := by
   obtain ⟨u⟩ := fibreLimitNonempty hlc hx U₀
-  refine ⟨fun V hV => (u.val ⟨V, hV⟩).1,
-    fun V hV => congrArg Subtype.val (u.val ⟨V, hV⟩).2, ?_⟩
+  refine ⟨fun V hV => (u.val ⟨V, hV⟩).val,
+    fun V hV => congrArg Subtype.val (u.val ⟨V, hV⟩).property, ?_⟩
   intro V' V hV' hV
   have h := congrArg Subtype.val
     (u.property (i := ⟨V', hV'.trans hV⟩) (j := ⟨V, hV⟩)

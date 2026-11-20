@@ -94,7 +94,7 @@ theorem comp_coinvMk_mem_invariants
   -- `((A*).ρ s) (φ ∘ mk) = (φ ∘ mk) ∘ A.ρ s⁻¹`, and `mk (A.ρ s⁻¹ x) = mk x`.
   -- (`change`, not `show`: the restatement is definitional, `linter.style.show`.)
   change φ (coinvMk A N (A.ρ (s : G)⁻¹ x)) = φ (coinvMk A N x)
-  rw [coinvMk_rho A N (s : G)⁻¹ (N.inv_mem s.2) x]
+  rw [coinvMk_rho A N (s : G)⁻¹ (N.inv_mem s.property) x]
 
 /-- The forward `k`-linear map `(A_N)* → (A*)^N`, `φ ↦ φ ∘ mk` (corestricted to
 the `N`-invariant functionals). -/

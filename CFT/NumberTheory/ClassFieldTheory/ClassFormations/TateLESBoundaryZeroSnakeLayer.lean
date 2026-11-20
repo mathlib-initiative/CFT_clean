@@ -161,7 +161,7 @@ theorem unResidualToA_mem_range (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶ A
     (U : OpenNormalSubgroup G) (x : ↥(unResidualA' A A'' j U)) :
     unResidualToA A A'' j U x ∈ LinearMap.range i.hom.toLinearMap := by
   have h0 : unNormImageMap A A'' j U (x : layerUniversalNorms A U) = 0 :=
-    mem_unResidualA'.mp x.2
+    mem_unResidualA'.mp x.property
   have hj : j.hom (unResidualToA A A'' j U x) = 0 := by
     have hcoe : ((unNormImageMap A A'' j U (x : layerUniversalNorms A U) :
         layerUniversalNorms A'' U) : Rep.quotientToInvariants A'' U.toSubgroup)
@@ -216,7 +216,7 @@ theorem unResidualPreimage_mem_invariants (A' A A'' : Rep k G) (i : A' ⟶ A)
   rw [Representation.mem_invariants]
   intro u
   -- `(x : A)` lies in `A^U = invariants (A.ρ|_U)`
-  have hz := ((x : layerUniversalNorms A U) : Rep.quotientToInvariants A U.toSubgroup).2
+  have hz := ((x : layerUniversalNorms A U) : Rep.quotientToInvariants A U.toSubgroup).property
   -- reduce the goal on `A'` to an identity on `A` via the injection `i.hom`
   refine hmono ?_
   have key : i.hom ((A'.ρ.comp U.toSubgroup.subtype) u
@@ -874,7 +874,7 @@ noncomputable def unSnakeInputTransition (A' A A'' : Rep k G) (i : A' ⟶ A) (j 
 `SnakeInput.naturality_δ`: the source-leg component of the snake-input transition
 equals the honest source transition `unSnakeSourceTransition`, conjugated by the
 kernel presentation iso `unSnakeL₀X₃Iso`.  Obtained from the kernel-preservation
-naturality `kernel_map_comp_preserves_kernel_iso_inv` of `ShortComplex.π₃`. -/
+naturality `kernelMap_comp_preservesKernelIso_inv` of `ShortComplex.π₃`. -/
 -- blueprint.tex cf:tate-les-lc(i) (snake-input transition, f₀.τ₃ ↔ unSnakeSourceTransition)
 theorem unSnakeInputTransition_f₀_τ₃ (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶ A'')
     (hij : i ≫ j = 0)
@@ -890,7 +890,7 @@ theorem unSnakeInputTransition_f₀_τ₃ (A' A A'' : Rep k G) (i : A' ⟶ A) (j
         ≫ (unSnakeL₀X₃Iso A' A A'' i j hij hexact hmono U hsurjU).inv
       = (unSnakeL₀X₃Iso A' A A'' i j hij hexact hmono V hsurjV).inv
         ≫ (unSnakeInputTransition A' A A'' i j hij hexact hmono h hsurjV hsurjU).f₀.τ₃ :=
-    kernel_map_comp_preserves_kernel_iso_inv (G := ShortComplex.π₃)
+    kernelMap_comp_preservesKernelIso_inv (G := ShortComplex.π₃)
       (f := normVertUN A' A A'' i j hij hexact hmono V)
       (normVertUN A' A A'' i j hij hexact hmono U)
       (unSurjColumnForget₂Transition A A'' j h) (𝟙 _)
@@ -903,7 +903,7 @@ theorem unSnakeInputTransition_f₀_τ₃ (A' A A'' : Rep k G) (i : A' ⟶ A) (j
 `SnakeInput.naturality_δ`: the target-leg component of the snake-input transition
 equals the honest target transition `unSnakeTargetTransition`, conjugated by the
 cokernel presentation iso `unSnakeL₃X₁Iso`.  Obtained from the cokernel-preservation
-naturality `preserves_cokernel_iso_comp_cokernel_map` of `ShortComplex.π₁`.
+naturality `preservesCokernelIso_comp_cokernelMap` of `ShortComplex.π₁`.
 (Orientation `.hom ≫ … ≫ .inv` chosen so that, with `unSnakeInputTransition_f₀_τ₃`,
 `naturality_δ` composes to `δ_V ≫ unSnakeTargetTransition = unSnakeSourceTransition ≫ δ_U`.) -/
 -- blueprint.tex cf:tate-les-lc(i) (snake-input transition, f₃.τ₁ ↔ unSnakeTargetTransition)
@@ -921,10 +921,10 @@ theorem unSnakeInputTransition_f₃_τ₁ (A' A A'' : Rep k G) (i : A' ⟶ A) (j
         ≫ unSnakeTargetTransition A' A A'' i j hij hexact hmono h
       = (unSnakeInputTransition A' A A'' i j hij hexact hmono h hsurjV hsurjU).f₃.τ₁
         ≫ (unSnakeL₃X₁Iso A' A A'' i j hij hexact hmono U hsurjU).hom :=
-    preserves_cokernel_iso_comp_cokernel_map (G := ShortComplex.π₁)
-      (f := normVertUN A' A A'' i j hij hexact hmono V)
-      (normVertUN A' A A'' i j hij hexact hmono U)
-      (unSurjColumnForget₂Transition A A'' j h) (𝟙 _)
+    preservesCokernelIso_comp_cokernelMap (G := ShortComplex.π₁)
+      (f := normVertUN A' A A'' i j hij hexact hmono U)
+      (normVertUN A' A A'' i j hij hexact hmono V)
+      (𝟙 _) (unSurjColumnForget₂Transition A A'' j h)
       (by rw [Category.comp_id]
           exact (unSurjColumnForget₂Transition_comp_normVertUN
             A' A A'' i j hij hexact hmono h))

@@ -104,7 +104,7 @@ abbrev SplittingCarrier : Type := C.V × ({σ : G // σ ≠ 1} →₀ ℤ)
 `σ · b_τ = b_{στ} − b_σ + c(σ,τ)`. -/
 -- blueprint.tex tn:splitting-module (Def., `b_σ`, `b_1 := c(1,1)`)
 noncomputable def bElt (τ : G) : SplittingCarrier C :=
-  if h : τ = 1 then (c.1 (1, 1), 0) else (0, Finsupp.single ⟨τ, h⟩ 1)
+  if h : τ = 1 then (c.val (1, 1), 0) else (0, Finsupp.single ⟨τ, h⟩ 1)
 
 /-- The `ℤ`-linear map giving the action of `σ ∈ G` on `C(γ)`.  On the `C`-summand
 it is `C.ρ σ`; on the free summand it sends the generator `b_τ` (`τ ≠ 1`) to
@@ -115,7 +115,7 @@ noncomputable def splittingRhoMap (σ : G) : SplittingCarrier C →ₗ[ℤ] Spli
   (LinearMap.inl ℤ C.V ({σ : G // σ ≠ 1} →₀ ℤ)).comp
       ((C.ρ σ).toAddMonoidHom.toIntLinearMap.comp (LinearMap.fst ℤ C.V ({σ : G // σ ≠ 1} →₀ ℤ)))
     + (Finsupp.linearCombination ℤ (fun τ : {σ : G // σ ≠ 1} =>
-          bElt C c (σ * τ.1) - bElt C c σ + ((c.1 (σ, τ.1), 0) : SplittingCarrier C))).comp
+          bElt C c (σ * τ.val) - bElt C c σ + ((c.val (σ, τ.val), 0) : SplittingCarrier C))).comp
         (LinearMap.snd ℤ C.V ({σ : G // σ ≠ 1} →₀ ℤ))
 
 /-- Action on the `C`-summand: `σ · (x, 0) = (C.ρ σ x, 0)`. -/
@@ -129,7 +129,7 @@ noncomputable def splittingRhoMap (σ : G) : SplittingCarrier C →ₗ[ℤ] Spli
 -- blueprint.tex tn:splitting-module (`σ · b_τ = b_{στ} − b_σ + c(σ,τ)`)
 lemma splittingRhoMap_single (σ : G) (τ : {σ : G // σ ≠ 1}) :
     splittingRhoMap C c σ (0, Finsupp.single τ 1) =
-      bElt C c (σ * τ.1) - bElt C c σ + ((c.1 (σ, τ.1), 0) : SplittingCarrier C) := by
+      bElt C c (σ * τ.val) - bElt C c σ + ((c.val (σ, τ.val), 0) : SplittingCarrier C) := by
   simp [splittingRhoMap, Finsupp.linearCombination_single]
 
 /-- The uniform generator identity `σ · b_τ = b_{στ} − b_σ + c(σ, τ)`, valid for
@@ -138,7 +138,7 @@ Mathlib `groupCohomology.cocycles₂_map_one_snd`). -/
 -- blueprint.tex tn:splitting-module (`b_1 := c(1,1)`, uniform action rule)
 lemma splittingRhoMap_bElt (σ τ : G) :
     splittingRhoMap C c σ (bElt C c τ) =
-      bElt C c (σ * τ) - bElt C c σ + ((c.1 (σ, τ), 0) : SplittingCarrier C) := by
+      bElt C c (σ * τ) - bElt C c σ + ((c.val (σ, τ), 0) : SplittingCarrier C) := by
   by_cases h : τ = 1
   · subst h
     rw [bElt, dite_eq_left rfl, splittingRhoMap_inl, mul_one]
@@ -215,12 +215,12 @@ noncomputable def splittingρ : Representation ℤ G (SplittingCarrier C) where
     refine splitting_ext C (fun x => ?_) (fun τ => ?_)
     · simp
     · rw [splittingRhoMap_single, one_mul]
-      have hτ : bElt C c τ.1 = ((0 : C.V), Finsupp.single τ 1) := by
-        rw [bElt, dite_eq_right τ.2]
-      have hone : bElt C c 1 = ((c.1 (1, 1)), (0 : {σ : G // σ ≠ 1} →₀ ℤ)) := by
+      have hτ : bElt C c τ.val = ((0 : C.V), Finsupp.single τ 1) := by
+        rw [bElt, dite_eq_right τ.property]
+      have hone : bElt C c 1 = ((c.val (1, 1)), (0 : {σ : G // σ ≠ 1} →₀ ℤ)) := by
         rw [bElt, dite_eq_left rfl]
-      have hc : c.1 (1, τ.1) = c.1 (1, 1) := by
-        simpa using cocycles₂_map_one_fst c τ.1
+      have hc : c.val (1, τ.val) = c.val (1, 1) := by
+        simpa using cocycles₂_map_one_fst c τ.val
       rw [hτ, hone, hc]
       simp only [one_apply_eq_self]
       abel
@@ -230,18 +230,20 @@ noncomputable def splittingρ : Representation ℤ G (SplittingCarrier C) where
     intro a b
     refine splitting_ext C (fun x => ?_) (fun τ => ?_)
     · simp [map_mul]
-    · have hkey : c.1 (a * b, τ.1)
-          = c.1 (a, b * τ.1) - c.1 (a, b) + C.ρ a (c.1 (b, τ.1)) := by
-        have h := (mem_cocycles₂_def (A := C) c.1).1 c.2 a b τ.1
+    · have hkey : c.val (a * b, τ.val)
+          = c.val (a, b * τ.val) - c.val (a, b) + C.ρ a (c.val (b, τ.val)) := by
+        have h := (mem_cocycles₂_def (A := C) c.val).1 c.property a b τ.val
         apply eq_of_sub_eq_zero
-        rw [show c.1 (a * b, τ.1) - (c.1 (a, b * τ.1) - c.1 (a, b) + C.ρ a (c.1 (b, τ.1)))
-              = -(C.ρ a (c.1 (b, τ.1)) - c.1 (a * b, τ.1) + c.1 (a, b * τ.1) - c.1 (a, b))
+        rw [show c.val (a * b, τ.val) - (c.val (a, b * τ.val) - c.val (a, b) + C.ρ a (c.val (b,
+            τ.val)))
+              = -(C.ρ a (c.val (b, τ.val)) - c.val (a * b, τ.val) + c.val (a, b * τ.val) - c.val (a,
+                  b))
             from by abel]
         rw [h, neg_zero]
-      have key : ((c.1 (a * b, τ.1), 0) : SplittingCarrier C)
-          = ((c.1 (a, b * τ.1), 0) : SplittingCarrier C)
-              - ((c.1 (a, b), 0) : SplittingCarrier C)
-              + ((C.ρ a (c.1 (b, τ.1)), 0) : SplittingCarrier C) := by
+      have key : ((c.val (a * b, τ.val), 0) : SplittingCarrier C)
+          = ((c.val (a, b * τ.val), 0) : SplittingCarrier C)
+              - ((c.val (a, b), 0) : SplittingCarrier C)
+              + ((C.ρ a (c.val (b, τ.val)), 0) : SplittingCarrier C) := by
         rw [hkey]; ext <;> simp
       simp only [mul_apply_eq_comp, splittingRhoMap_single, map_sub, map_add,
         splittingRhoMap_bElt, splittingRhoMap_inl, mul_assoc]
@@ -331,7 +333,7 @@ noncomputable def splittingIncl : C ⟶ SplittingModule C c :=
 @[implicit_reducible]
 noncomputable def splittingφMap : SplittingCarrier C →ₗ[ℤ] MonoidAlgebra ℤ G :=
   (Finsupp.linearCombination ℤ (fun τ : {σ : G // σ ≠ 1} =>
-      MonoidAlgebra.single τ.1 (1 : ℤ) - MonoidAlgebra.single (1 : G) 1)).comp
+      MonoidAlgebra.single τ.val (1 : ℤ) - MonoidAlgebra.single (1 : G) 1)).comp
     (LinearMap.snd ℤ C.V ({σ : G // σ ≠ 1} →₀ ℤ))
 
 omit [DecidableEq G] in
@@ -363,8 +365,8 @@ noncomputable def splittingφ : SplittingModule C c ⟶ Rep.leftRegular ℤ G :=
           rw [splittingRhoMap_single, map_add, map_sub, splittingφMap_bElt,
             splittingφMap_bElt, splittingφMap_inl, add_zero]
           rw [show splittingφMap C (0, Finsupp.single τ 1)
-              = MonoidAlgebra.single τ.1 (1 : ℤ) - MonoidAlgebra.single (1 : G) 1 by
-            rw [← splittingφMap_bElt C c τ.1, bElt, dite_eq_right τ.2]]
+              = MonoidAlgebra.single τ.val (1 : ℤ) - MonoidAlgebra.single (1 : G) 1 by
+            rw [← splittingφMap_bElt C c τ.val, bElt, dite_eq_right τ.property]]
           rw [map_sub, Representation.ofMulAction_single, Representation.ofMulAction_single,
             smul_eq_mul, smul_eq_mul, mul_one]
           abel }
@@ -427,12 +429,12 @@ lemma splittingφMap_coord_ne (x : C.V) (f : {σ : G // σ ≠ 1} →₀ ℤ) (�
   rw [splittingφMap, LinearMap.comp_apply, LinearMap.snd_apply]
   change ((Finsupp.lapply ρ : (G →₀ ℤ) →ₗ[ℤ] ℤ) ∘ₗ (MonoidAlgebra.coeffLinearEquiv ℤ).toLinearMap)
     (Finsupp.linearCombination ℤ (fun τ : {σ : G // σ ≠ 1} =>
-      MonoidAlgebra.single τ.1 (1 : ℤ) - MonoidAlgebra.single (1 : G) 1) f) = _
+      MonoidAlgebra.single τ.val (1 : ℤ) - MonoidAlgebra.single (1 : G) 1) f) = _
   rw [Finsupp.apply_linearCombination ℤ]
   rw [show (((Finsupp.lapply ρ : (G →₀ ℤ) →ₗ[ℤ] ℤ) ∘ₗ
           (MonoidAlgebra.coeffLinearEquiv ℤ).toLinearMap) ∘
         (fun τ : {σ : G // σ ≠ 1} =>
-          MonoidAlgebra.single τ.1 (1 : ℤ) - MonoidAlgebra.single (1 : G) 1))
+          MonoidAlgebra.single τ.val (1 : ℤ) - MonoidAlgebra.single (1 : G) 1))
         = Pi.single (⟨ρ, h⟩ : {σ : G // σ ≠ 1}) (1 : ℤ) from ?_]
   · rw [Finsupp.linearCombination_single_index, smul_eq_mul, mul_one]
   · funext τ
@@ -440,7 +442,7 @@ lemma splittingφMap_coord_ne (x : C.V) (f : {σ : G // σ ≠ 1} →₀ ℤ) (�
       MonoidAlgebra.coeffLinearEquiv_apply, MonoidAlgebra.coeff_sub, MonoidAlgebra.coeff_single,
       Finsupp.lapply_apply, Finsupp.coe_sub, Pi.sub_apply, Finsupp.single_apply, Pi.single_apply]
     rw [ite_eq_right (Ne.symm h), sub_zero]
-    by_cases hτ : τ.1 = ρ
+    by_cases hτ : τ.val = ρ
     · rw [ite_eq_left hτ, ite_eq_left (Subtype.ext hτ)]
     · rw [ite_eq_right hτ, ite_eq_right (fun he => hτ (by rw [he]))]
 
@@ -453,12 +455,12 @@ lemma splittingφMap_coord_one (x : C.V) (f : {σ : G // σ ≠ 1} →₀ ℤ) :
   change ((Finsupp.lapply (1 : G) : (G →₀ ℤ) →ₗ[ℤ] ℤ) ∘ₗ
       (MonoidAlgebra.coeffLinearEquiv ℤ).toLinearMap)
     (Finsupp.linearCombination ℤ (fun τ : {σ : G // σ ≠ 1} =>
-      MonoidAlgebra.single τ.1 (1 : ℤ) - MonoidAlgebra.single (1 : G) 1) f) = _
+      MonoidAlgebra.single τ.val (1 : ℤ) - MonoidAlgebra.single (1 : G) 1) f) = _
   rw [Finsupp.apply_linearCombination ℤ]
   rw [show (((Finsupp.lapply (1 : G) : (G →₀ ℤ) →ₗ[ℤ] ℤ) ∘ₗ
           (MonoidAlgebra.coeffLinearEquiv ℤ).toLinearMap) ∘
         (fun τ : {σ : G // σ ≠ 1} =>
-          MonoidAlgebra.single τ.1 (1 : ℤ) - MonoidAlgebra.single (1 : G) 1))
+          MonoidAlgebra.single τ.val (1 : ℤ) - MonoidAlgebra.single (1 : G) 1))
         = (fun _ : {σ : G // σ ≠ 1} => (-1 : ℤ)) from ?_]
   · rw [Finsupp.linearCombination_apply, Finsupp.sum, Finsupp.sum, ← Finset.sum_neg_distrib]
     refine Finset.sum_congr rfl (fun τ _ => ?_)
@@ -467,7 +469,7 @@ lemma splittingφMap_coord_one (x : C.V) (f : {σ : G // σ ≠ 1} →₀ ℤ) :
     simp only [Function.comp_apply, LinearMap.comp_apply, LinearEquiv.coe_coe,
       MonoidAlgebra.coeffLinearEquiv_apply, MonoidAlgebra.coeff_sub, MonoidAlgebra.coeff_single,
       Finsupp.lapply_apply, Finsupp.coe_sub, Pi.sub_apply, Finsupp.single_apply]
-    rw [ite_eq_right τ.2]
+    rw [ite_eq_right τ.property]
     simp
 
 omit [DecidableEq G] in
@@ -504,7 +506,7 @@ theorem splittingIncl_splittingφ_exact :
     -- from `φ(x,f)=0`, coordinate at every `ρ ≠ 1` gives `f = 0`.
     have hf : f = 0 := by
       ext τ
-      have := splittingφMap_coord_ne C x f τ.1 τ.2
+      have := splittingφMap_coord_ne C x f τ.val τ.property
       rw [hv] at this
       simpa using this.symm
     refine ⟨x, ?_⟩
@@ -542,12 +544,12 @@ theorem splittingφ_splittingAug_exact :
     change (Finsupp.linearCombination ℤ (fun _ : G => (1 : ℤ)) ∘ₗ
         (MonoidAlgebra.coeffLinearEquiv ℤ).toLinearMap)
       (Finsupp.linearCombination ℤ (fun τ : {σ : G // σ ≠ 1} =>
-        MonoidAlgebra.single τ.1 (1 : ℤ) - MonoidAlgebra.single (1 : G) 1) f) = 0
+        MonoidAlgebra.single τ.val (1 : ℤ) - MonoidAlgebra.single (1 : G) 1) f) = 0
     rw [Finsupp.apply_linearCombination ℤ]
     rw [show ((Finsupp.linearCombination ℤ (fun _ : G => (1 : ℤ)) ∘ₗ
           (MonoidAlgebra.coeffLinearEquiv ℤ).toLinearMap) ∘
           (fun τ : {σ : G // σ ≠ 1} =>
-            MonoidAlgebra.single τ.1 (1 : ℤ) - MonoidAlgebra.single (1 : G) 1))
+            MonoidAlgebra.single τ.val (1 : ℤ) - MonoidAlgebra.single (1 : G) 1))
           = (fun _ : {σ : G // σ ≠ 1} => (0 : ℤ)) from ?_]
     · rw [Finsupp.linearCombination_apply]
       simp
@@ -582,11 +584,11 @@ change of basis `b_σ ↦ b_σ + y(σ)`. -/
 @[implicit_reducible]
 private noncomputable def shiftMap (y : G → C.V) :
     ({σ : G // σ ≠ 1} →₀ ℤ) →ₗ[ℤ] C.V :=
-  Finsupp.linearCombination ℤ (fun τ : {σ : G // σ ≠ 1} => y τ.1)
+  Finsupp.linearCombination ℤ (fun τ : {σ : G // σ ≠ 1} => y τ.val)
 
 omit [DecidableEq G] in
 @[simp] private lemma shiftMap_single (y : G → C.V) (τ : {σ : G // σ ≠ 1}) :
-    shiftMap C y (Finsupp.single τ 1) = y τ.1 := by
+    shiftMap C y (Finsupp.single τ 1) = y τ.val := by
   simp [shiftMap, Finsupp.linearCombination_single]
 
 /-- The nilpotent part `P` of the change of basis: `(x, f) ↦ (shiftMap C y f, 0)`
@@ -620,12 +622,12 @@ omit [DecidableEq G] in
 `∂y = c − c'`: `b_t ↦ y(t) + b'_t` for all `t`, including `t = 1`, where `b_1 = c(1,1)`
 shifts by `(∂y)(1,1) = y(1)`. -/
 private lemma shearEquiv_bElt (c' : cocycles₂ C) (y : G → C.V)
-    (hy : ∀ σ τ : G, C.ρ σ (y τ) - y (σ * τ) + y σ = c.1 (σ, τ) - c'.1 (σ, τ)) (t : G) :
+    (hy : ∀ σ τ : G, C.ρ σ (y τ) - y (σ * τ) + y σ = c.val (σ, τ) - c'.val (σ, τ)) (t : G) :
     shearEquiv C y (bElt C c t)
       = ((y t, (0 : {σ : G // σ ≠ 1} →₀ ℤ)) : SplittingCarrier C) + bElt C c' t := by
   by_cases ht : t = 1
   · subst ht
-    have e1 : y 1 = c.1 (1, 1) - c'.1 (1, 1) := by
+    have e1 : y 1 = c.val (1, 1) - c'.val (1, 1) := by
       simpa [map_one, one_apply_eq_self, mul_one, sub_self, zero_add] using hy 1 1
     rw [bElt, dite_eq_left rfl, bElt, dite_eq_left rfl]
     ext
@@ -642,22 +644,22 @@ Changing the representing cocycle by a coboundary `∂y` gives an isomorphic
 splitting module (absorbed by the change of basis `b_σ ↦ b_σ + y(σ)`). -/
 -- blueprint.tex tn:splitting-well-defined (Remark)
 theorem splittingModule_iso_of_sub_mem_coboundaries (c c' : cocycles₂ C)
-    (h : (c.1 - c'.1 : G × G → C) ∈ coboundaries₂ C) :
+    (h : (c.val - c'.val : G × G → C) ∈ coboundaries₂ C) :
     Nonempty (SplittingModule C c ≅ SplittingModule C c') := by
   -- Extract the `1`-cochain `y` with `∂y = c − c'` from the coboundary hypothesis.
   obtain ⟨y, hy0⟩ := h
   -- The coboundary identity `(∂y)(σ,τ) = σ·y(τ) − y(στ) + y(σ) = c(σ,τ) − c'(σ,τ)`
   -- (Mathlib `groupCohomology.d₁₂_hom_apply`).
-  have hy : ∀ σ τ : G, C.ρ σ (y τ) - y (σ * τ) + y σ = c.1 (σ, τ) - c'.1 (σ, τ) := by
+  have hy : ∀ σ τ : G, C.ρ σ (y τ) - y (σ * τ) + y σ = c.val (σ, τ) - c'.val (σ, τ) := by
     intro σ τ
     simpa [d₁₂_hom_apply, Pi.sub_apply] using congrFun hy0 (σ, τ)
   -- Effect of the change of basis on the basis elements `b_t` (`shearEquiv_bElt`).
   have hbElt := shearEquiv_bElt C c c' y hy
   -- `c(g,τ)` in terms of `c'(g,τ)` and `y` (rearranged coboundary identity).
   have h2c : ∀ g : G, ∀ τ : {σ : G // σ ≠ 1},
-      c.1 (g, τ.1) = (C.ρ g (y τ.1) - y (g * τ.1) + y g) + c'.1 (g, τ.1) := by
+      c.val (g, τ.val) = (C.ρ g (y τ.val) - y (g * τ.val) + y g) + c'.val (g, τ.val) := by
     intro g τ
-    exact (eq_sub_iff_add_eq.mp (hy g τ.1)).symm
+    exact (eq_sub_iff_add_eq.mp (hy g τ.val)).symm
   -- Assemble the `Rep ℤ G` isomorphism from `shearEquiv` and its `G`-equivariance.
   refine ⟨Rep.mkIso (Representation.Equiv.mk (shearEquiv C y) (fun g => ?_))⟩
   refine splitting_ext C (fun x => ?_) (fun τ => ?_)
@@ -681,7 +683,7 @@ With the `1`-cochain `σ ↦ b_σ`, the defining rule reads
 cocycle `c` is a `2`-coboundary in `C(γ)`; hence `i_* γ = 0` in `Ĥ²(G, C(γ))`. -/
 -- blueprint.tex tn:splitting-splits-gamma (Remark)
 theorem splittingModule_splits_gamma :
-    (fun p : G × G => splittingInclMap C (c.1 p)) ∈ coboundaries₂ (SplittingModule C c) := by
+    (fun p : G × G => splittingInclMap C (c.val p)) ∈ coboundaries₂ (SplittingModule C c) := by
   -- `coboundaries₂ = range (d₁₂ (SplittingModule C c))`; exhibit the `1`-cochain
   -- `b : G → C(γ)`, `b(σ) = b_σ = bElt C c σ`.  Then `(∂b)(σ,τ) = σ·b_τ − b_{στ} + b_σ`,
   -- and the defining rule `σ·b_τ = b_{στ} − b_σ + c(σ,τ)` collapses this to `(c(σ,τ), 0)`.

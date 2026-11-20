@@ -395,7 +395,7 @@ noncomputable def thetaGeTwoPrimaryMap (A C : Rep ℤ G) [Module.Finite ℤ A]
   toFun x :=
     (thetaGeTwoCts A C fmC hCd i hi hj eTgt hTgtπ (x : TateDisc (homRep A C) i)).comp
       ⟨((abelianProfinitePSylow p ↥(tateProfinite A (2 - i))).comap
-          eTgt.toAddMonoidHom).subtype, continuous_subtype_val⟩
+          eTgt.toAddMonoidHom).subtype, continuous_subtypeVal⟩
   map_zero' := by
     ext y
     simp only [AddSubgroup.coe_zero, thetaGeTwoCts_map_zero,

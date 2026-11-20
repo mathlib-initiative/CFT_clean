@@ -188,7 +188,7 @@ noncomputable def normSnakeHom :
 -- `(T.map …).Xᵢ` spelling and the two `have`s that name the transported outer legs; the argument
 -- proper is `hnat` (Mathlib's `SnakeInput.naturality_δ`) plus three rewrites.  Is there a lemma to
 -- extract or a construction to fix?  The two transport steps are already general lemmas
--- (`preserves_cokernel_iso_comp_cokernel_map`, `kernel_map_comp_preserves_kernel_iso_inv`); what is
+-- (`preservesCokernelIso_comp_cokernelMap`, `kernelMap_comp_preservesKernelIso_inv`); what is
 -- left is the explicit argument list of `kernel.map`/`cokernel.map` for the tying square, which
 -- would only shrink behind a one-use abbreviation for those legs — not worth a definition, and the
 -- objects themselves are fixed by the statement.  Is the strategy suboptimal or circular?  Neither:
@@ -245,12 +245,12 @@ theorem normSESδ_deflation_naturality :
           (normCoinvariantsToInvariants_comp_invariantsInclToFixed T.X₃ P)
         ≫ normSESδ hT'
   have hnat := ShortComplex.SnakeInput.naturality_δ (normSnakeHom hT P hT')
-  have hcok := preserves_cokernel_iso_comp_cokernel_map (G := ShortComplex.π₁)
-      (f := normVert T)
-      (normVert (T.map (Rep.quotientToInvariantsFunctor (k := k) P)))
-      (coinvDeflHom hT P hT') (invDeflHom hT P hT')
+  have hcok := preservesCokernelIso_comp_cokernelMap (G := ShortComplex.π₁)
+      (f := normVert (T.map (Rep.quotientToInvariantsFunctor (k := k) P)))
+      (normVert T)
+      (invDeflHom hT P hT') (coinvDeflHom hT P hT')
       (coinvDeflHom_comp_normVert hT P hT')
-  have hker := kernel_map_comp_preserves_kernel_iso_inv (G := ShortComplex.π₃)
+  have hker := kernelMap_comp_preservesKernelIso_inv (G := ShortComplex.π₃)
       (f := normVert T)
       (normVert (T.map (Rep.quotientToInvariantsFunctor (k := k) P)))
       (coinvDeflHom hT P hT') (invDeflHom hT P hT')

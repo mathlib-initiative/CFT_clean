@@ -77,7 +77,7 @@ lemma normEndo_compat (x : A.V) :
   rw [normEndo_apply, normEndo_apply, map_sum]
   refine (Fintype.sum_bijective
       (fun τ : U₂.comap e.toMonoidHom =>
-        (⟨e τ.1, (Subgroup.mem_comap.1 τ.2)⟩ : U₂))
+        (⟨e τ.val, (Subgroup.mem_comap.1 τ.property)⟩ : U₂))
       ?_ _ _ (fun τ => ?_)).symm
   · constructor
     · intro σ τ h
@@ -86,7 +86,7 @@ lemma normEndo_compat (x : A.V) :
       refine ⟨⟨e.symm g, ?_⟩, ?_⟩
       · rw [Subgroup.mem_comap]; simpa using hg
       · exact Subtype.ext (by simp)
-  · have h := Rep.hom_comm_apply φ.inv τ.1 x
+  · have h := Rep.hom_comm_apply φ.inv τ.val x
     simpa using h
 
 /-- `deflationHomology` folded into a single `groupHomology.map` (local copy of the

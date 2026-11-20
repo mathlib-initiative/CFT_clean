@@ -73,7 +73,7 @@ theorem cofinalResidualTrivialAction (A : Rep ℤ G) (U : OpenNormalSubgroup G) 
       (Rep.quotientToInvariants A (U : Subgroup G)).ρ (u : G ⧸ (U : Subgroup G)) a = a := by
   rintro u a
   have hu1 : (u : G ⧸ (U : Subgroup G)) = 1 := by
-    obtain ⟨g, hg, hgu⟩ := u.2
+    obtain ⟨g, hg, hgu⟩ := u.property
     rw [← hgu]
     exact (QuotientGroup.eq_one_iff g).mpr hg
   rw [hu1]; simp

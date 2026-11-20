@@ -336,7 +336,7 @@ theorem homStationaryTransitionIso (A : Rep ℤ G) [Module.Finite ℤ A] [Module
   let : Fintype ↥H := Fintype.ofFinite _
   -- `V ⊆ U₀` acts trivially on `A` (from `htriv`), so `A^V = A`.
   have hVtriv : ∀ (v : ((V.unop : OpenNormalSubgroup G) : Subgroup G)) (a : A),
-      A.ρ (v : G) a = a := fun v a => htriv ⟨(v : G), hle v.2⟩ a
+      A.ρ (v : G) a = a := fun v a => htriv ⟨(v : G), hle v.property⟩ a
   -- Coefficient identification `Hom(A,C)^V ≅ Hom(A^V, C^V)` (`homFixedRepIso`),
   -- restricted along `H = U₀/V ↪ G/V`.
   have coeffIso :
@@ -370,15 +370,15 @@ theorem homStationaryTransitionIso (A : Rep ℤ G) [Module.Finite ℤ A] [Module
   have htrivRes : ∀ (h : ↥H) (a : Rep.res H.subtype (Rep.quotientToInvariants A Vsub)),
       (Rep.res H.subtype (Rep.quotientToInvariants A Vsub)).ρ h a = a := by
     intro h a
-    obtain ⟨u, hu, hval⟩ := Subgroup.mem_map.1 h.2
+    obtain ⟨u, hu, hval⟩ := Subgroup.mem_map.1 h.property
     apply Subtype.ext
     have hsub : (H.subtype h : G ⧸ Vsub) = QuotientGroup.mk' Vsub u := hval.symm
     change ((Rep.quotientToInvariants A Vsub).ρ (H.subtype h)
-        (a : Rep.quotientToInvariants A Vsub)).1 = (a : Rep.quotientToInvariants A Vsub).1
+        (a : Rep.quotientToInvariants A Vsub)).val = (a : Rep.quotientToInvariants A Vsub).val
     rw [hsub]
     simpa [Rep.quotientToInvariants, QuotientGroup.mk'_apply,
       Representation.ofQuotient_coe_apply, Representation.subrepresentation_apply,
-      LinearMap.coe_restrict_apply] using htriv ⟨u, hu⟩ (a : Rep.quotientToInvariants A Vsub).1
+      LinearMap.coe_restrict_apply] using htriv ⟨u, hu⟩ (a : Rep.quotientToInvariants A Vsub).val
   -- `C^V|_H` is a class module (formation axiom (I)), so `Ĥ¹(H, C^V) = 0`.
   have hcm : TateCohomology.IsClassModule (Rep.quotientToInvariants C Vsub) :=
     fm.isClassModule_fixed (V.unop).toOpenSubgroup

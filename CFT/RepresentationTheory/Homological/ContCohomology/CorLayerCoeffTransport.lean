@@ -301,7 +301,8 @@ private theorem transportTail_block_eq
             (Representation.Coinvariants.mk
               ((Rep.res K.subtype A).ρ.comp (U.subgroupOf K).subtype) (A.ρ ((u : G) * g) x))) := by
     intro u g
-    rw [hF, map_mul, show QuotientGroup.mk' U (u : G) = 1 from (QuotientGroup.eq_one_iff _).mpr u.2,
+    rw [hF, map_mul, show QuotientGroup.mk' U (u : G) = 1 from (QuotientGroup.eq_one_iff _).mpr
+        u.property,
       one_mul]
   have hfib : ∀ u : rightCosets (K.subgroupOf U),
       F (Quotient.out ((corLayerFiberEquiv K U (corLayerRightCosetEquiv K U c) u :
@@ -325,7 +326,7 @@ private theorem transportTail_block_eq
     rw [Representation.mem_invariants]
     intro s
     exact (Representation.mem_invariants _ _).1 (normEndo_mem_invariants A U _)
-      ⟨_, Subgroup.mem_subgroupOf.mp s.2⟩
+      ⟨_, Subgroup.mem_subgroupOf.mp s.property⟩
   obtain ⟨m0, hm0⟩ : ∃ m0 : (Rep.quotientToInvariants (Rep.res K.subtype A) (U.subgroupOf K)).V,
       (m0 : A.V) = normEndo A U (A.ρ g₀ x) := ⟨⟨_, hinv⟩, rfl⟩
   have hblock : (∑ u : rightCosets (K.subgroupOf U),

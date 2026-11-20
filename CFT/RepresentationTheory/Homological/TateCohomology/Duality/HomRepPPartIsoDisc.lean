@@ -236,7 +236,8 @@ theorem primaryComponentMap_injective_of_comp_eq_nsmul {X Y : Type*} [AddCommGro
   rw [injective_iff_map_eq_zero]
   intro x hx
   have hfx : f x = 0 := by simpa [primaryComponentMap] using congrArg Subtype.val hx
-  refine Subtype.ext (TateCohomology.eq_zero_of_smul_eq_zero_of_mem_primaryComponent p x.2 hnp ?_)
+  refine Subtype.ext (TateCohomology.eq_zero_of_smul_eq_zero_of_mem_primaryComponent p x.property
+      hnp ?_)
   rw [← h, hfx, map_zero]
 
 /-- **`coker q*` is discrete** (needed as the third node of the coefficient SES for

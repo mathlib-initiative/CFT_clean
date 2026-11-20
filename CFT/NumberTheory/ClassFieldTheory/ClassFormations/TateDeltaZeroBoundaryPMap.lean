@@ -99,7 +99,7 @@ noncomputable def tateδ0p
   (((tateδ0 i j hij hexact hmono hAdisc hSE hlcA hlcA'' hf hsurj).hom.toAddMonoidHom).comp
     (abelianProfinitePSylow p (↥(tateProfinite A'' 0))).subtype).codRestrict
     _ (fun x => tateδ0_pSylow_mem_primaryComponent i j hij hexact hmono hAdisc hSE
-        hlcA hlcA'' hf hsurj p hp (x : ↥(tateProfinite A'' 0)) x.2)
+        hlcA hlcA'' hf hsurj p hp (x : ↥(tateProfinite A'' 0)) x.property)
 
 /-- **`(δ₀p-coh)`** (deliverable 2 of `class-formations-6-5-5-4-2`): `δ₀p` is the
 restriction of the concrete degree-`0` boundary to the `p`-parts, i.e.
@@ -196,7 +196,7 @@ theorem tateδ0p_exact_at_A''
             ((tateLESMapj A A'' j 0).hom x) := hnat.symm
       _ = pSylowRetraction (↥(tateProfinite A'' 0)) p hp (b : ↥(tateProfinite A'' 0)) := by
             rw [hx]
-      _ = (b : ↥(tateProfinite A'' 0)) := pSylowRetraction_of_mem _ p hp b.2
+      _ = (b : ↥(tateProfinite A'' 0)) := pSylowRetraction_of_mem _ p hp b.property
   · -- range ⊆ ker: composite-zero `Θ⁰(j) ≫ δ⁰ = 0`.
     rintro ⟨a, rfl⟩
     apply Subtype.ext
@@ -821,7 +821,7 @@ theorem tateδ0p_exact_at_A'
       rwa [primaryComponentMap_val, ZeroMemClass.coe_zero, LinearMap.toAddMonoidHom_coe] at this
     obtain ⟨x, hx⟩ := hex (c : ↥(tateProfinite A' 1)) hcker
     obtain ⟨b, hbmem, hbc⟩ := exists_mem_pSylow_tateδ0_eq i j hij hexact hmono hAdisc hSE
-      hlcA' hlcA hlcA'' hi hf hsurj p hp c.2 hx
+      hlcA' hlcA hlcA'' hi hf hsurj p hp c.property hx
     exact ⟨⟨b, hbmem⟩, Subtype.ext (by rw [tateδ0p_coe]; exact hbc)⟩
   · -- range ⊆ ker: composite-zero `δ⁰ ≫ Θ¹(i) = 0`.
     rintro ⟨b, rfl⟩

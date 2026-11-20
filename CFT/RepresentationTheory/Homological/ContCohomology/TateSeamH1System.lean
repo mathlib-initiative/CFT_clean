@@ -88,9 +88,9 @@ variance of `restrictedFiniteLayerSystem A U₀ 1`. -/
 -- blueprint.tex foundations:tate-les
 noncomputable def restrictedFiniteLayerTateH1System (U₀ : OpenNormalSubgroup G) :
     ({V : OpenNormalSubgroup G // V ≤ U₀})ᵒᵖ ⥤ ModuleCat ℤ where
-  obj X := tateCohomology (Rep.quotientToInvariants A (X.unop.1 : Subgroup G)) (1 : ℤ)
+  obj X := tateCohomology (Rep.quotientToInvariants A (X.unop.val : Subgroup G)) (1 : ℤ)
   map {X Y} f := tateInflationMapH1 (A := A)
-    (show (Y.unop.1 : Subgroup G) ≤ X.unop.1 from fun _ hx => (leOfHom f.unop) hx)
+    (show (Y.unop.val : Subgroup G) ≤ X.unop.val from fun _ hx => (leOfHom f.unop) hx)
   map_id _ := tateInflationMapH1_refl
   map_comp _ _ := (tateInflationMapH1_comp _ _).symm
 
@@ -106,13 +106,13 @@ noncomputable def restrictedFiniteLayerTateH1IsoH1 (U₀ : OpenNormalSubgroup G)
     restrictedFiniteLayerTateH1System A U₀ ≅ restrictedFiniteLayerSystem A U₀ 1 :=
   NatIso.ofComponents
     (fun X => tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants A
-        (X.unop.1 : Subgroup G)) 1)
+        (X.unop.val : Subgroup G)) 1)
     (fun {X Y} f => by
       change tateInflationMapH1 (A := A) _
           ≫ (tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants A
-              (Y.unop.1 : Subgroup G)) 1).hom
+              (Y.unop.val : Subgroup G)) 1).hom
         = (tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants A
-            (X.unop.1 : Subgroup G)) 1).hom
+            (X.unop.val : Subgroup G)) 1).hom
           ≫ inflationMap (A := A) _ 1
       rw [tateInflationMapH1, Category.assoc, Category.assoc, Iso.inv_hom_id,
         Category.comp_id])
@@ -192,15 +192,16 @@ noncomputable def seamConnectingNatTrans :
     TateCohomology.δ (layerShortExact S hS U₀ h₁ h₂ h₃ U₀ le_rfl) 0
       ≫ (tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants S.X₁ (U₀ : Subgroup G)) 1).hom
       ≫ inflationMap (A := S.X₁)
-          (show (X.unop.1 : Subgroup G) ≤ (U₀ : Subgroup G) from fun _ ha => X.unop.2 ha) 1
+          (show (X.unop.val : Subgroup G) ≤ (U₀ : Subgroup G) from fun _ ha => X.unop.property ha) 1
   naturality X Y f := by
     -- Source is constant, so `seamSourceConst.map f = 𝟙`; naturality reduces to
     -- `inflationMap_comp` (the target inflation `.map f` composes the two layers).
     have h : inflationMap (A := S.X₁)
-          (show (X.unop.1 : Subgroup G) ≤ (U₀ : Subgroup G) from fun _ ha => X.unop.2 ha) 1
+          (show (X.unop.val : Subgroup G) ≤ (U₀ : Subgroup G) from fun _ ha => X.unop.property ha) 1
           ≫ (restrictedFiniteLayerSystem S.X₁ U₀ 1).map f
         = inflationMap (A := S.X₁)
-          (show (Y.unop.1 : Subgroup G) ≤ (U₀ : Subgroup G) from fun _ ha => Y.unop.2 ha) 1 :=
+          (show (Y.unop.val : Subgroup G) ≤ (U₀ : Subgroup G) from fun _ ha => Y.unop.property ha) 1
+              :=
       inflationMap_comp _ _ 1
     exact (Category.id_comp _).trans (by rw [Category.assoc, Category.assoc, h])
 
@@ -214,7 +215,8 @@ theorem seamConnectingNatTrans_app (X : ({V : OpenNormalSubgroup G // V ≤ U₀
         ≫ (tateCohomologyIsoGroupCohomology
             (Rep.quotientToInvariants S.X₁ (U₀ : Subgroup G)) 1).hom
         ≫ inflationMap (A := S.X₁)
-            (show (X.unop.1 : Subgroup G) ≤ (U₀ : Subgroup G) from fun _ ha => X.unop.2 ha) 1 :=
+            (show (X.unop.val : Subgroup G) ≤ (U₀ : Subgroup G) from fun _ ha => X.unop.property ha)
+                1 :=
   rfl
 
 /-- **The right coefficient natural transformation `f_V`** over `{V ≤ U₀}ᵒᵖ`:
@@ -246,20 +248,20 @@ clean. -/
 -- general lemma to extract beyond `hzero`, which is specific to this seam; not circular.
 theorem seamConnectingNatTrans_comp_seamRightNatTrans_app
     (X : ({V : OpenNormalSubgroup G // V ≤ U₀})ᵒᵖ)
-    (hVU₀ : ((X.unop.1 : OpenNormalSubgroup G) : Subgroup G) ≤ (U₀ : Subgroup G)) :
+    (hVU₀ : ((X.unop.val : OpenNormalSubgroup G) : Subgroup G) ≤ (U₀ : Subgroup G)) :
     (TateCohomology.δ (layerShortExact S hS U₀ h₁ h₂ h₃ U₀ le_rfl) 0
         ≫ (tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants S.X₁ (U₀ : Subgroup G)) 1).hom
           ≫ inflationMap (A := S.X₁) hVU₀ 1)
         ≫ (finiteLayerSystemNatTrans S.X₁ S.X₂ S.f 1).app
-            (Opposite.op (X.unop.1 : OpenNormalSubgroup G)) = 0 := by
+            (Opposite.op (X.unop.val : OpenNormalSubgroup G)) = 0 := by
   -- Commute the ordinary inflation `infl_{U₀→V}` past the coefficient map `f`
   -- using naturality of `finiteLayerSystemNatTrans`.
   have hnat : inflationMap (A := S.X₁) hVU₀ 1
         ≫ (finiteLayerSystemNatTrans S.X₁ S.X₂ S.f 1).app
-            (Opposite.op (X.unop.1 : OpenNormalSubgroup G))
+            (Opposite.op (X.unop.val : OpenNormalSubgroup G))
       = (finiteLayerSystemNatTrans S.X₁ S.X₂ S.f 1).app (Opposite.op U₀)
         ≫ inflationMap (A := S.X₂) hVU₀ 1 :=
-    (finiteLayerSystemNatTrans S.X₁ S.X₂ S.f 1).naturality (homOfLE X.unop.2).op
+    (finiteLayerSystemNatTrans S.X₁ S.X₂ S.f 1).naturality (homOfLE X.unop.property).op
   -- The `U₀`-layer three-term composite `δ ≫ iso.hom ≫ f_{U₀}` is zero, from the
   -- Tate `δ_map` zero relation transported across the `Ĥ¹ ≅ H¹` comparison iso.
   have hzero : TateCohomology.δ (layerShortExact S hS U₀ h₁ h₂ h₃ U₀ le_rfl) 0
@@ -316,7 +318,7 @@ theorem seamConnectingNatTrans_comp_seamRightNatTrans :
   apply NatTrans.ext
   funext X
   exact seamConnectingNatTrans_comp_seamRightNatTrans_app S hS U₀ h₁ h₂ h₃ X
-    (fun _ ha => X.unop.2 ha)
+    (fun _ ha => X.unop.property ha)
 
 /-- **The seam `ShortComplex` of functors over `{V ≤ U₀}ᵒᵖ`.**
 
@@ -367,7 +369,7 @@ the parent `range` identity `tateδ_tateInflationMapH1_range_eq_layerδ`
 -- blueprint.tex profinite-cohom:topology (i) (degree-0 deflation onto)
 theorem layerDeflationTateZero_surjective
     (V : ({V : OpenNormalSubgroup G // V ≤ U₀})ᵒᵖ)
-    (hVU₀ : (V.unop.1 : Subgroup G) ≤ (U₀ : Subgroup G)) :
+    (hVU₀ : (V.unop.val : Subgroup G) ≤ (U₀ : Subgroup G)) :
     Function.Surjective (layerDeflationTateZero S U₀ V hVU₀) :=
   tateProfiniteTransition_zero_surjective S.X₃ hVU₀
 
@@ -381,7 +383,7 @@ change-of-group `δ`-square `δ_V = d ≫ (δ_{U₀} ≫ tateInflationMapH1)` to
 -- blueprint.tex profinite-cohom:topology (ii)
 theorem layerDeflationTateZero_range_eq_top
     (V : ({V : OpenNormalSubgroup G // V ≤ U₀})ᵒᵖ)
-    (hVU₀ : (V.unop.1 : Subgroup G) ≤ (U₀ : Subgroup G)) :
+    (hVU₀ : (V.unop.val : Subgroup G) ≤ (U₀ : Subgroup G)) :
     LinearMap.range (layerDeflationTateZero S U₀ V hVU₀).hom = ⊤ :=
   LinearMap.range_eq_top.2 (layerDeflationTateZero_surjective S U₀ V hVU₀)
 
@@ -407,16 +409,16 @@ norm-cokernel (modified `Ĥ⁰`) asymmetry (bridged via the `-1 → 0` model
 -- blueprint.tex foundations:tate-les
 theorem layerInflationMap_comm_δ
     (V : ({V : OpenNormalSubgroup G // V ≤ U₀})ᵒᵖ)
-    (hVU₀ : (V.unop.1 : Subgroup G) ≤ (U₀ : Subgroup G)) :
+    (hVU₀ : (V.unop.val : Subgroup G) ≤ (U₀ : Subgroup G)) :
     inflationMap (A := S.X₃) hVU₀ 0
         ≫ groupCohomology.δ
-            (layerShortExact S hS U₀ h₁ h₂ h₃ V.unop.1 V.unop.2) 0 1 rfl
+            (layerShortExact S hS U₀ h₁ h₂ h₃ V.unop.val V.unop.property) 0 1 rfl
       = groupCohomology.δ
             (layerShortExact S hS U₀ h₁ h₂ h₃ U₀ le_rfl) 0 1 rfl
         ≫ inflationMap (A := S.X₁) hVU₀ 1 :=
   TateCohomology.map_comm_δ (layerQuot hVU₀)
     (layerShortExact S hS U₀ h₁ h₂ h₃ U₀ le_rfl)
-    (layerShortExact S hS U₀ h₁ h₂ h₃ V.unop.1 V.unop.2)
+    (layerShortExact S hS U₀ h₁ h₂ h₃ V.unop.val V.unop.property)
     (fixedIncl hVU₀) (fixedIncl hVU₀) (fixedIncl hVU₀)
     (by rfl)
     (by rfl)
@@ -444,7 +446,7 @@ bridge iso `β₁ = Ĥ¹(Φ.τ₁)`. -/
 -- blueprint.tex foundations:tate-les
 theorem layerCogTauThree_tateδ_eq_deflation_comp
     (V : ({V : OpenNormalSubgroup G // V ≤ U₀})ᵒᵖ)
-    (hVU₀ : (V.unop.1 : Subgroup G) ≤ (U₀ : Subgroup G)) :
+    (hVU₀ : (V.unop.val : Subgroup G) ≤ (U₀ : Subgroup G)) :
     (_root_.tateCohomologyFunctor (0 : ℤ)).map
           (layerCogSESHom S U₀ h₁ h₂ h₃ hVU₀).τ₃
         ≫ TateCohomology.δ (layerInflSES_shortExact S U₀ hS h₁ h₂ h₃ hVU₀) 0
@@ -461,7 +463,7 @@ theorem layerCogTauThree_tateδ_eq_deflation_comp
   -- change-of-group iso `Φ = layerCogSESHom` of the `V`-layer SES into the
   -- inflation of the `U₀`-layer SES. (`0 + 1` and `1` are defeq.)
   have nat := TateCohomology.δ_naturality
-    (layerShortExact S hS U₀ h₁ h₂ h₃ V.unop.1 V.unop.2)
+    (layerShortExact S hS U₀ h₁ h₂ h₃ V.unop.val V.unop.property)
     (layerInflSES_shortExact S U₀ hS h₁ h₂ h₃ hVU₀)
     (layerCogSESHom S U₀ h₁ h₂ h₃ hVU₀) 0
   rw [← nat, layerδ_eq_deflation_comp S hS U₀ h₁ h₂ h₃ V hVU₀]
@@ -487,13 +489,13 @@ morphism square, whose proof is deferred to
 -- blueprint.tex foundations:tate-les
 theorem tateδ_tateInflationMapH1_range_eq_layerδ
     (V : ({V : OpenNormalSubgroup G // V ≤ U₀})ᵒᵖ)
-    (hVU₀ : (V.unop.1 : Subgroup G) ≤ (U₀ : Subgroup G)) :
+    (hVU₀ : (V.unop.val : Subgroup G) ≤ (U₀ : Subgroup G)) :
     LinearMap.range
         ((TateCohomology.δ (layerShortExact S hS U₀ h₁ h₂ h₃ U₀ le_rfl) 0
             ≫ tateInflationMapH1 (A := S.X₁) hVU₀).hom)
       = LinearMap.range
           (TateCohomology.δ
-            (layerShortExact S hS U₀ h₁ h₂ h₃ V.unop.1 V.unop.2) 0).hom := by
+            (layerShortExact S hS U₀ h₁ h₂ h₃ V.unop.val V.unop.property) 0).hom := by
   -- `δ_V = d ≫ (δ_{U₀} ≫ infl)` with `d = layerDeflationTateZero` SURJECTIVE, so
   -- `range δ_V = range (d ≫ (δ_{U₀} ≫ infl)) = range (δ_{U₀} ≫ infl)`
   -- (`range (g ∘ d) = g '' (range d) = g '' ⊤ = range g`).
@@ -508,16 +510,16 @@ theorem seamConnectingNatTrans_app_range_eq_layerδ
     LinearMap.range ((seamConnectingNatTrans S hS U₀ h₁ h₂ h₃).app V).hom
       = LinearMap.range
           (TateCohomology.δ
-              (layerShortExact S hS U₀ h₁ h₂ h₃ V.unop.1 V.unop.2) 0
+              (layerShortExact S hS U₀ h₁ h₂ h₃ V.unop.val V.unop.property) 0
             ≫ (tateCohomologyIsoGroupCohomology
-                (Rep.quotientToInvariants S.X₁ (V.unop.1 : Subgroup G)) 1).hom).hom := by
-  have hVU₀ : (V.unop.1 : Subgroup G) ≤ (U₀ : Subgroup G) := fun _ ha => V.unop.2 ha
+                (Rep.quotientToInvariants S.X₁ (V.unop.val : Subgroup G)) 1).hom).hom := by
+  have hVU₀ : (V.unop.val : Subgroup G) ≤ (U₀ : Subgroup G) := fun _ ha => V.unop.property ha
   -- Comparison-iso/inflation compatibility: `tateInflationMapH1` is, by
   -- definition, the ordinary `H¹`-inflation conjugated by the `Ĥ¹ ≅ H¹` iso, so
   -- `iso_{U₀}.hom ≫ infl_{U₀→V}` and `tateInflationMapH1 ≫ iso_V.hom` agree.
   have key : tateInflationMapH1 (A := S.X₁) hVU₀
         ≫ (tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants S.X₁
-            (V.unop.1 : Subgroup G)) 1).hom
+            (V.unop.val : Subgroup G)) 1).hom
       = (tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants S.X₁ (U₀ : Subgroup G)) 1).hom
         ≫ inflationMap (A := S.X₁) hVU₀ 1 := by
     rw [tateInflationMapH1, Category.assoc, Category.assoc, Iso.inv_hom_id, Category.comp_id]
@@ -526,7 +528,7 @@ theorem seamConnectingNatTrans_app_range_eq_layerδ
       = (TateCohomology.δ (layerShortExact S hS U₀ h₁ h₂ h₃ U₀ le_rfl) 0
           ≫ tateInflationMapH1 (A := S.X₁) hVU₀)
         ≫ (tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants S.X₁
-            (V.unop.1 : Subgroup G)) 1).hom := by
+            (V.unop.val : Subgroup G)) 1).hom := by
     rw [seamConnectingNatTrans_app, Category.assoc, key]
   -- Both images are the `iso_V.hom`-pushforward of a Tate-level image; since
   -- `iso_V.hom` is an iso, image agreement reduces to the Tate-level factorization.
@@ -546,31 +548,32 @@ theorem seamFunctorShortComplex_exact
   -- composites `dV ≫ iso1V.hom` etc. are *syntactically* well-typed (the raw
   -- `TateCohomology.δ` uses the defeq `(S.map …).Xᵢ` / `0+1` form).
   set iso1V := tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants S.X₁
-      (V.unop.1 : Subgroup G)) 1
+      (V.unop.val : Subgroup G)) 1
     with hiso1V
   set iso2V := tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants S.X₂
-      (V.unop.1 : Subgroup G)) 1
+      (V.unop.val : Subgroup G)) 1
     with hiso2V
-  set dV : tateCohomology (Rep.quotientToInvariants S.X₃ (V.unop.1 : Subgroup G)) 0
-        ⟶ tateCohomology (Rep.quotientToInvariants S.X₁ (V.unop.1 : Subgroup G)) ((1 : ℕ) : ℤ) :=
-    TateCohomology.δ (layerShortExact S hS U₀ h₁ h₂ h₃ V.unop.1 V.unop.2) 0 with hdV
-  set Lg : tateCohomology (Rep.quotientToInvariants S.X₁ (V.unop.1 : Subgroup G)) ((1 : ℕ) : ℤ)
-        ⟶ tateCohomology (Rep.quotientToInvariants S.X₂ (V.unop.1 : Subgroup G)) ((1 : ℕ) : ℤ) :=
+  set dV : tateCohomology (Rep.quotientToInvariants S.X₃ (V.unop.val : Subgroup G)) 0
+        ⟶ tateCohomology (Rep.quotientToInvariants S.X₁ (V.unop.val : Subgroup G)) ((1 : ℕ) : ℤ) :=
+    TateCohomology.δ (layerShortExact S hS U₀ h₁ h₂ h₃ V.unop.val V.unop.property) 0 with hdV
+  set Lg : tateCohomology (Rep.quotientToInvariants S.X₁ (V.unop.val : Subgroup G)) ((1 : ℕ) : ℤ)
+        ⟶ tateCohomology (Rep.quotientToInvariants S.X₂ (V.unop.val : Subgroup G)) ((1 : ℕ) : ℤ) :=
     (tateCohomologyFunctor ((1 : ℕ) : ℤ)).map
-      (fixedRepMap S.X₁ S.X₂ S.f (V.unop.1 : Subgroup G)) with hLg
+      (fixedRepMap S.X₁ S.X₂ S.f (V.unop.val : Subgroup G)) with hLg
   -- Layer Tate exactness `Ĥ⁰(A''^V) --dV--> Ĥ¹(A'^V) --Lg--> Ĥ¹(A^V)` (defeq recast).
   have hlayer : (ShortComplex.mk dV Lg
-      (TateCohomology.δ_map (layerShortExact S hS U₀ h₁ h₂ h₃ V.unop.1 V.unop.2) 0)).Exact :=
-    seamLayerTate_exact₁_all S hS U₀ h₁ h₂ h₃ V.unop.1 V.unop.2
+      (TateCohomology.δ_map (layerShortExact S hS U₀ h₁ h₂ h₃ V.unop.val V.unop.property) 0)).Exact
+          :=
+    seamLayerTate_exact₁_all S hS U₀ h₁ h₂ h₃ V.unop.val V.unop.property
   set g : (restrictedFiniteLayerSystem S.X₁ U₀ 1).obj V ⟶
       (restrictedFiniteLayerSystem S.X₂ U₀ 1).obj V :=
     (seamRightNatTrans S U₀).app V with hg
   -- Comparison-iso naturality `Lg ≫ iso2V.hom = iso1V.hom ≫ g` (`f_V^Tate` ↔ `f_V^H`).
   have hrel : Lg ≫ iso2V.hom = iso1V.hom ≫ g :=
     TateCohomology.tateCohomologyFunctor_map_comp_isoGroupCohomology
-      (fixedRepMap S.X₁ S.X₂ S.f (V.unop.1 : Subgroup G)) 1
+      (fixedRepMap S.X₁ S.X₂ S.f (V.unop.val : Subgroup G)) 1
   have hzero : dV ≫ Lg = 0 :=
-    TateCohomology.δ_map (layerShortExact S hS U₀ h₁ h₂ h₃ V.unop.1 V.unop.2) 0
+    TateCohomology.δ_map (layerShortExact S hS U₀ h₁ h₂ h₃ V.unop.val V.unop.property) 0
   have hz : (dV ≫ iso1V.hom) ≫ g = 0 :=
     calc (dV ≫ iso1V.hom) ≫ g = dV ≫ (iso1V.hom ≫ g) := Category.assoc _ _ _
       _ = dV ≫ (Lg ≫ iso2V.hom) := congrArg (dV ≫ ·) hrel.symm

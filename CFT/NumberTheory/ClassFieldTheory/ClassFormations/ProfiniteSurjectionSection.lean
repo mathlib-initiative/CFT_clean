@@ -119,9 +119,9 @@ private theorem SectionData.exists_lowerBound [CompactSpace M] [TopologicalSpace
     exact fun p hp ↦ (hc hp).add_mem x (hx p hp) s (hs p hp)
   · intro y
     have : Nonempty c := ⟨⟨q, hq⟩⟩
-    have hcl : ∀ p : c, IsClosed (p.1.2 ∩ f ⁻¹' {y}) := fun p ↦
-      (hc p.2).isClosed.inter (isClosed_singleton.preimage hf)
-    have hdir : Directed (· ⊇ ·) (fun p : c ↦ p.1.2 ∩ f ⁻¹' {y}) := by
+    have hcl : ∀ p : c, IsClosed (p.val.2 ∩ f ⁻¹' {y}) := fun p ↦
+      (hc p.property).isClosed.inter (isClosed_singleton.preimage hf)
+    have hdir : Directed (· ⊇ ·) (fun p : c ↦ p.val.2 ∩ f ⁻¹' {y}) := by
       rintro ⟨p, hp⟩ ⟨p', hp'⟩
       rcases eq_or_ne p p' with rfl | hne
       · exact ⟨⟨p, hp⟩, le_rfl, le_rfl⟩
@@ -129,7 +129,7 @@ private theorem SectionData.exists_lowerBound [CompactSpace M] [TopologicalSpace
       · exact ⟨⟨p', hp'⟩, Set.inter_subset_inter_left _ h.2, le_rfl⟩
       · exact ⟨⟨p, hp⟩, le_rfl, Set.inter_subset_inter_left _ h.2⟩
     obtain ⟨x, hx⟩ := IsCompact.nonempty_iInter_of_directed_nonempty_isCompact_isClosed
-      (fun p : c ↦ p.1.2 ∩ f ⁻¹' {y}) hdir (fun p ↦ (hc p.2).surj y)
+      (fun p : c ↦ p.val.2 ∩ f ⁻¹' {y}) hdir (fun p ↦ (hc p.property).surj y)
       (fun p ↦ (hcl p).isCompact) hcl
     simp only [Set.mem_iInter, Set.mem_inter_iff, Set.mem_preimage,
       Set.mem_singleton_iff, Subtype.forall] at hx
@@ -145,7 +145,7 @@ private theorem exists_cosetRep (V : AddSubgroup M) :
     ∃ r : M → M, (∀ x, r x - x ∈ V) ∧ ∀ x v, v ∈ V → r (x + v) = r x := by
   refine ⟨fun x ↦ (QuotientAddGroup.mk x : M ⧸ V).out, fun x ↦ ?_, fun x v hv ↦ ?_⟩
   · obtain ⟨v, hv⟩ := QuotientAddGroup.mk_out_eq_add V x
-    simp only [hv, add_sub_cancel_left, v.2]
+    simp only [hv, add_sub_cancel_left, v.property]
   · exact congrArg Quotient.out (QuotientAddGroup.eq.2 (by simpa using V.neg_mem hv))
 
 /-- A set that is a union of cosets of an open subgroup `U` is closed (its complement is a
@@ -247,13 +247,13 @@ theorem exists_continuous_section_of_surjective_profinite
   -- Then `f|T : T → N` is a continuous bijection from a compact space to a Hausdorff one.
   have : CompactSpace T := isCompact_iff_compactSpace.1 hST.isClosed.isCompact
   have hbij : Function.Bijective (fun x : T ↦ f x) :=
-    ⟨fun x x' h ↦ Subtype.ext (sub_eq_zero.1 (hbot _ (hST.sub_mem x x.2 x' x'.2 h))),
+    ⟨fun x x' h ↦ Subtype.ext (sub_eq_zero.1 (hbot _ (hST.sub_mem x x.property x' x'.property h))),
       fun y ↦ (hST.surj y).elim fun x hx ↦ ⟨⟨x, hx.1⟩, hx.2⟩⟩
   have he : Continuous (Equiv.ofBijective _ hbij) := by
     rw [Equiv.coe_ofBijective]
-    exact hf.comp continuous_subtype_val
+    exact hf.comp continuous_subtypeVal
   exact ⟨fun y ↦ ((Equiv.ofBijective _ hbij).symm y : M),
-    continuous_subtype_val.comp he.continuous_symm_of_equiv_compact_to_t2,
+    continuous_subtypeVal.comp he.continuous_symm_of_equiv_compact_to_t2,
     fun y ↦ Equiv.ofBijective_apply_symm_apply _ hbij y⟩
 
 end ClassFieldTheory

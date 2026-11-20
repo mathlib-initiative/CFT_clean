@@ -112,7 +112,7 @@ theorem unNormDenom_mono (A : Rep k G) {V W : OpenNormalSubgroup G} (h : V ≤ W
   obtain ⟨x, rfl⟩ := LinearMap.mem_range.mp hy
   refine LinearMap.mem_range.mpr
     ⟨⟨layerNormTransition (A := A) h (x : Rep.quotientToInvariants A V.toSubgroup),
-    layerUniversalNorms_transition_le h (Submodule.mem_map_of_mem x.2)⟩, ?_⟩
+    layerUniversalNorms_transition_le h (Submodule.mem_map_of_mem x.property)⟩, ?_⟩
   apply Subtype.ext
   rw [unLayerNorm_coe, unLayerNorm_coe]
   exact layerNorm_comp_normTransition h (x : Rep.quotientToInvariants A V.toSubgroup)
@@ -518,7 +518,7 @@ theorem coeffInvariantsMapG_middle_surjective (z : invariants A.ρ)
     apply hmono
     change i.hom (A'.ρ g w₀) = i.hom w₀
     rw [Rep.hom_comm_apply i, hw₀']
-    exact (mem_invariants A.ρ (z : A)).mp z.2 g
+    exact (mem_invariants A.ρ (z : A)).mp z.property g
   refine ⟨⟨w₀, hwinv⟩, ?_⟩
   apply Subtype.ext
   rw [coeffInvariantsMapG_coe]

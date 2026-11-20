@@ -97,7 +97,7 @@ variable {A : Rep k G}
 /-- Monotonicity of fixed submodules: if `V ≤ U` then `A^U ⊆ A^V`. -/
 theorem invariants_comp_subtype_mono {V U : Subgroup G} (h : V ≤ U) :
     invariants (A.ρ.comp U.subtype) ≤ invariants (A.ρ.comp V.subtype) :=
-  fun _ hx g => hx ⟨g, h g.2⟩
+  fun _ hx g => hx ⟨g, h g.property⟩
 
 /-- The `G ⧸ V`-equivariant inclusion `A^U ↪ A^V` (for `V ≤ U` normal), used as
 the coefficient morphism of the finite-layer inflation. Its source is the

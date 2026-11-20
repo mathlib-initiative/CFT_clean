@@ -187,7 +187,7 @@ lemma restrictedInvCoeffNormLE_naturality_f' :
             (subrepUD h D.SU₂ D.hU₂) => φ.hom x) D.coeff_naturality_f
   refine Rep.hom_ext ?_
   ext t
-  exact (key t.1).symm
+  exact (key t.val).symm
 
 omit [Finite (G ⧸ V.toSubgroup)]
   [Finite ((G ⧸ V.toSubgroup) ⧸ quotOfQuot V.toSubgroup U.toSubgroup)] in
@@ -210,7 +210,7 @@ lemma restrictedInvCoeffNormLE_naturality_g' :
             (subrepUD h D.SU₃ D.hU₃) => φ.hom x) D.coeff_naturality_g
   refine Rep.hom_ext ?_
   ext t
-  exact (key t.1).symm
+  exact (key t.val).symm
 
 /-- **The invariants identity-inclusion row** `restrictedInvInclRow'`
 (per-position): the morphism of short complexes objectwise the WELL-DEFINED
@@ -461,7 +461,7 @@ set_option linter.defProp false in
 /-- **Restricted cokernel-side (`Ĥ⁰`, `f₃.τ₁`) outer-leg transport, per-position
 `Q`-invariants picture.**  Primed analogue of `restrictedNormSnakeQ_e_cok`: the
 `e_cok` step is PURE REUSE of the whole-layer
-`preserves_cokernel_iso_comp_cokernel_map` at `G ⧸ V`, subgroup
+`preservesCokernelIso_comp_cokernelMap` at `G ⧸ V`, subgroup
 `Q := quotOfQuot V U`, instantiated at `hT := D.shortExactV`,
 `hT' := restrictedShortExactQ' D`.  Type left INFERRED for the Fintype-instance
 reason noted in `restrictedNormSnakeQL₀X₃Iso'`. -/
@@ -470,14 +470,14 @@ reason noted in `restrictedNormSnakeQL₀X₃Iso'`. -/
 noncomputable def restrictedNormSnakeQ_e_cok'
     (D : CompatibleRestrictedSES' (A₁ := A₁) (A₂ := A₂) (A₃ := A₃) h)
     (hSEQ : D.QShortExact) :=
-  (Limits.preserves_cokernel_iso_comp_cokernel_map (G := ShortComplex.π₁)
-      (f := normVert (ShortComplex.mk D.fV D.gV D.zeroV))
-      (normVert ((ShortComplex.mk D.fV D.gV D.zeroV).map
+  (Limits.preservesCokernelIso_comp_cokernelMap (G := ShortComplex.π₁)
+      (f := normVert ((ShortComplex.mk D.fV D.gV D.zeroV).map
         (Rep.quotientToInvariantsFunctor (k := k)
           (quotOfQuot V.toSubgroup U.toSubgroup))))
-      (coinvDeflHom D.shortExactV (quotOfQuot V.toSubgroup U.toSubgroup)
-        hSEQ)
+      (normVert (ShortComplex.mk D.fV D.gV D.zeroV))
       (invDeflHom D.shortExactV (quotOfQuot V.toSubgroup U.toSubgroup)
+        hSEQ)
+      (coinvDeflHom D.shortExactV (quotOfQuot V.toSubgroup U.toSubgroup)
         hSEQ)
       (coinvDeflHom_comp_normVert D.shortExactV (quotOfQuot V.toSubgroup U.toSubgroup)
         hSEQ)).symm
@@ -497,7 +497,7 @@ set_option linter.defProp false in
 /-- **Restricted kernel-side (`Ĥ⁻¹`, `f₀.τ₃`) outer-leg transport, per-position
 `Q`-invariants picture.**  Primed analogue of `restrictedNormSnakeQ_e_ker`: the
 `e_ker` step is PURE REUSE of the whole-layer
-`kernel_map_comp_preserves_kernel_iso_inv` at `G ⧸ V`, subgroup
+`kernelMap_comp_preservesKernelIso_inv` at `G ⧸ V`, subgroup
 `Q := quotOfQuot V U`, instantiated at `hT := D.shortExactV`,
 `hT' := restrictedShortExactQ' D` (NOT `.symm`, unlike the cokernel leg).  Type
 left INFERRED for the Fintype-instance reason. -/
@@ -506,7 +506,7 @@ left INFERRED for the Fintype-instance reason. -/
 noncomputable def restrictedNormSnakeQ_e_ker'
     (D : CompatibleRestrictedSES' (A₁ := A₁) (A₂ := A₂) (A₃ := A₃) h)
     (hSEQ : D.QShortExact) :=
-  Limits.kernel_map_comp_preserves_kernel_iso_inv (G := ShortComplex.π₃)
+  Limits.kernelMap_comp_preservesKernelIso_inv (G := ShortComplex.π₃)
       (f := normVert (ShortComplex.mk D.fV D.gV D.zeroV))
       (normVert ((ShortComplex.mk D.fV D.gV D.zeroV).map
         (Rep.quotientToInvariantsFunctor (k := k)
@@ -843,7 +843,7 @@ The cokernel-side outer leg `f₃.τ₁` of the change-of-group snake morphism
 Proof route (per the task/prerequisite `…-3-3-1-2-3` notes): the first two LHS
 factors are exactly the abstract cokernel-leg `e_cok` square
 `normSnakeCokerLeg_e_cok` (a pure-reuse instance of
-`preserves_cokernel_iso_comp_cokernel_map`) at the finite subquotient
+`preservesCokernelIso_comp_cokernelMap`) at the finite subquotient
 `H := G ⧸ V`, `P := Q := quotOfQuot V U`, `hT' := restrictedShortExactQ' D`;
 rewriting by it and reassociating turns the LHS into the whole-layer iso followed
 by `step-A cokernel.map ≫ restrictedNormCokerBridge_a' D`, which is definitionally

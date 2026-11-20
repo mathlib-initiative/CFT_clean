@@ -75,7 +75,7 @@ above `tbar`: `∑_{τ : (mk' U) ∘ τ = tbar} x τ`. -/
 @[implicit_reducible]
 noncomputable def deflFiberSumRaw (tbar : Fin (N + 1) → G ⧸ U) : A :=
   ∑ τ : {τ : Fin (N + 1) → G // (fun i => QuotientGroup.mk' U (τ i)) = tbar},
-    (x : (Fin (N + 1) → G) → A) τ.1
+    (x : (Fin (N + 1) → G) → A) τ.val
 
 /-- Reindex the fibre above `tbar` by the `U`-action `τ ↦ s • τ` (well defined:
 each fibre is a coset of `U^{N+1}`, invariant under left translation by `U`). -/
@@ -83,18 +83,18 @@ private def fibShiftEquiv (U : Subgroup G) [U.Normal] {N : ℕ}
     (tbar : Fin (N + 1) → G ⧸ U) (s : U) :
     {τ : Fin (N + 1) → G // (fun i => QuotientGroup.mk' U (τ i)) = tbar} ≃
       {τ : Fin (N + 1) → G // (fun i => QuotientGroup.mk' U (τ i)) = tbar} where
-  toFun τ := ⟨(s : G) • τ.1, by
+  toFun τ := ⟨(s : G) • τ.val, by
     funext i
     simp only [Pi.smul_apply, smul_eq_mul, map_mul]
     have hs : QuotientGroup.mk' U (s : G) = 1 := by
-      rw [QuotientGroup.mk'_apply]; exact (QuotientGroup.eq_one_iff _).2 s.2
-    rw [hs, one_mul]; exact congrFun τ.2 i⟩
-  invFun τ := ⟨(s : G)⁻¹ • τ.1, by
+      rw [QuotientGroup.mk'_apply]; exact (QuotientGroup.eq_one_iff _).2 s.property
+    rw [hs, one_mul]; exact congrFun τ.property i⟩
+  invFun τ := ⟨(s : G)⁻¹ • τ.val, by
     funext i
     simp only [Pi.smul_apply, smul_eq_mul, map_mul]
     have hs : QuotientGroup.mk' U ((s : G)⁻¹) = 1 := by
-      rw [QuotientGroup.mk'_apply]; exact (QuotientGroup.eq_one_iff _).2 (U.inv_mem s.2)
-    rw [hs, one_mul]; exact congrFun τ.2 i⟩
+      rw [QuotientGroup.mk'_apply]; exact (QuotientGroup.eq_one_iff _).2 (U.inv_mem s.property)
+    rw [hs, one_mul]; exact congrFun τ.property i⟩
   left_inv τ := by apply Subtype.ext; simp [inv_smul_smul]
   right_inv τ := by apply Subtype.ext; simp [smul_inv_smul]
 
@@ -115,10 +115,10 @@ theorem deflFiberSumRaw_mem (tbar : Fin (N + 1) → G ⧸ U) :
   rw [Representation.mem_invariants]
   intro s
   rw [MonoidHom.comp_apply, Subgroup.coe_subtype, deflFiberSumRaw, map_sum,
-    ← Equiv.sum_comp (fibShiftEquiv U tbar s) (fun τ => (x : (Fin (N + 1) → G) → A) τ.1)]
+    ← Equiv.sum_comp (fibShiftEquiv U tbar s) (fun τ => (x : (Fin (N + 1) → G) → A) τ.val)]
   refine Finset.sum_congr rfl fun τ _ => ?_
   rw [fibShiftEquiv_apply_coe]
-  exact (Rep.EquivariantValueFun.apply_smul x (s : G) τ.1).symm
+  exact (Rep.EquivariantValueFun.apply_smul x (s : G) τ.val).symm
 
 /-- The deflated fibre-sum value, as an element of `A^U = (Rep.quotientToInvariants A U).V`. -/
 noncomputable def deflFiberSumVal (tbar : Fin (N + 1) → G ⧸ U) : (Rep.quotientToInvariants A U).V :=
@@ -131,14 +131,14 @@ private def fibTranslateEquiv (U : Subgroup G) [U.Normal] {N : ℕ}
     {τ : Fin (N + 1) → G // (fun i => QuotientGroup.mk' U (τ i)) = s} ≃
       {τ : Fin (N + 1) → G //
         (fun i => QuotientGroup.mk' U (τ i)) = QuotientGroup.mk' U g₀ • s} where
-  toFun τ := ⟨g₀ • τ.1, by
+  toFun τ := ⟨g₀ • τ.val, by
     funext i
     simp only [Pi.smul_apply, smul_eq_mul, map_mul]
-    rw [congrFun τ.2 i]⟩
-  invFun τ := ⟨g₀⁻¹ • τ.1, by
+    rw [congrFun τ.property i]⟩
+  invFun τ := ⟨g₀⁻¹ • τ.val, by
     funext i
     simp only [Pi.smul_apply, smul_eq_mul, map_mul, map_inv]
-    rw [congrFun τ.2 i]
+    rw [congrFun τ.property i]
     simp only [Pi.smul_apply, smul_eq_mul, inv_mul_cancel_left]⟩
   left_inv τ := by apply Subtype.ext; simp [inv_smul_smul]
   right_inv τ := by apply Subtype.ext; simp [smul_inv_smul]
@@ -157,11 +157,11 @@ noncomputable def deflFiberSumFun :
           = A.ρ g₀ (deflFiberSumRaw A U N x s)
       unfold deflFiberSumRaw
       rw [map_sum, ← Equiv.sum_comp (fibTranslateEquiv U s g₀)
-        (fun τ => (x : (Fin (N + 1) → G) → A) τ.1)]
+        (fun τ => (x : (Fin (N + 1) → G) → A) τ.val)]
       refine Finset.sum_congr rfl fun τ _ => ?_
-      change (x : (Fin (N + 1) → G) → A) (g₀ • τ.1)
-          = A.ρ g₀ ((x : (Fin (N + 1) → G) → A) τ.1)
-      exact x.2 g₀ τ.1⟩
+      change (x : (Fin (N + 1) → G) → A) (g₀ • τ.val)
+          = A.ρ g₀ ((x : (Fin (N + 1) → G) → A) τ.val)
+      exact x.property g₀ τ.val⟩
 
 omit [DecidableEq G] [DecidablePred (· ∈ U)] [Finite U] in
 /-- **Deliverable 3.**  Value lemma: the underlying value of `deflFiberSumFun`
@@ -171,7 +171,7 @@ theorem deflFiberSumFun_apply (tbar : Fin (N + 1) → G ⧸ U) :
     (((deflFiberSumFun A U N x : (Fin (N + 1) → G ⧸ U) → (Rep.quotientToInvariants A U)) tbar
         : Rep.quotientToInvariants A U) : A)
       = ∑ τ : {τ : Fin (N + 1) → G // (fun i => QuotientGroup.mk' U (τ i)) = tbar},
-          (x : (Fin (N + 1) → G) → A) τ.1 :=
+          (x : (Fin (N + 1) → G) → A) τ.val :=
   rfl
 
 omit [DecidableEq G] [DecidablePred (· ∈ U)] [Finite U] in
@@ -747,7 +747,7 @@ private theorem quotientToInvariants_ρ_normToInvariants_coe (q : G ⧸ U) (V : 
     · -- maps to fibre
       intro u _
       refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩
-      rw [QuotientGroup.mk_mul, (QuotientGroup.eq_one_iff _).2 u.2, mul_one]
+      rw [QuotientGroup.mk_mul, (QuotientGroup.eq_one_iff _).2 u.property, mul_one]
     · intro h _; exact Finset.mem_univ _
     · intro u _; apply Subtype.ext; simp
     · intro h _; simp [mul_inv_cancel_left]
@@ -1058,7 +1058,7 @@ theorem deflTransfer_reduce
     change (QuotientGroup.mk (((p.2 : G) • Fin.partialProd p.1) i) : G ⧸ U)
         = Fin.partialProd ybar₀ i
     rw [Pi.smul_apply, smul_eq_mul, QuotientGroup.mk_mul,
-      (QuotientGroup.eq_one_iff (p.2 : G)).2 (p.2).2, one_mul, hmk_pp, hp2]
+      (QuotientGroup.eq_one_iff (p.2 : G)).2 (p.2).property, one_mul, hmk_pp, hp2]
   · -- `j (i τ) = τ`
     intro τ hτ
     exact Fin.partialProd_left_inv τ

@@ -96,13 +96,14 @@ theorem totallyDisconnectedSpace_quotient (hH : IsClosed (H : Set G)) :
   -- (via `TotallySeparatedSpace.of_discrete`).
   have hTDS : ∀ N : S, TotallyDisconnectedSpace (G ⧸ (N : Subgroup G)) := by
     intro N
-    have : DiscreteTopology (G ⧸ (N : Subgroup G)) := QuotientGroup.discreteTopology N.2.1
+    have : DiscreteTopology (G ⧸ (N : Subgroup G)) := QuotientGroup.discreteTopology N.property.1
     infer_instance
   -- The descent maps `G ⧸ H → G ⧸ N` (for `H ≤ N`) assemble into a continuous injection
   -- of `G ⧸ H` into the product of the discrete quotients.
   set f : G ⧸ H → ∀ N : S, G ⧸ (N : Subgroup G) := fun q N =>
     Quotient.map' id
-      (fun _ _ h => QuotientGroup.leftRel_apply.mpr (N.2.2 (QuotientGroup.leftRel_apply.mp h))) q
+      (fun _ _ h => QuotientGroup.leftRel_apply.mpr (N.property.2 (QuotientGroup.leftRel_apply.mp
+          h))) q
     with hfdef
   have hf_cont : Continuous f :=
     continuous_pi fun _ => continuous_id.quotient_map' _
@@ -307,9 +308,9 @@ theorem exists_section_lift_local {S S' : Subgroup G} (hS'S : S' ≤ S) (hSH : S
   -- The local homeomorphism `↥O ≃ₜ ↥(π '' O)`.
   have : CompactSpace ↥O := isCompact_iff_compactSpace.mp hO_compact
   set e : ↥O → ↥(Subgroup.quotientMapOfLE hS'S '' O) :=
-    fun y => ⟨Subgroup.quotientMapOfLE hS'S y.1, Set.mem_image_of_mem _ y.2⟩ with hedef
+    fun y => ⟨Subgroup.quotientMapOfLE hS'S y.val, Set.mem_image_of_mem _ y.property⟩ with hedef
   have he_cont : Continuous e :=
-    (hπ_cont.comp continuous_subtype_val).subtype_mk _
+    (hπ_cont.comp continuous_subtypeVal).subtype_mk _
   have he_bij : Function.Bijective e := by
     constructor
     · rintro ⟨y₁, hy₁⟩ ⟨y₂, hy₂⟩ hEq
@@ -323,16 +324,16 @@ theorem exists_section_lift_local {S S' : Subgroup G} (hS'S : S' ≤ S) (hSH : S
   set hE : ↥O ≃ₜ ↥(Subgroup.quotientMapOfLE hS'S '' O) :=
     Continuous.homeoOfEquivCompactToT2 (f := E) he_cont with hEhomeo
   -- The local section `τ` of `π` on `π '' O`, with `π (τ x) = x`.
-  set τ : ↥(Subgroup.quotientMapOfLE hS'S '' O) → G ⧸ S' := fun x => (hE.symm x).1 with hτdef
+  set τ : ↥(Subgroup.quotientMapOfLE hS'S '' O) → G ⧸ S' := fun x => (hE.symm x).val with hτdef
   have hτ : ∀ x : ↥(Subgroup.quotientMapOfLE hS'S '' O),
-      Subgroup.quotientMapOfLE hS'S (τ x) = x.1 := by
+      Subgroup.quotientMapOfLE hS'S (τ x) = x.val := by
     intro x
     have hax : hE (hE.symm x) = x := hE.apply_symm_apply x
     calc Subgroup.quotientMapOfLE hS'S (τ x)
-        = (e (hE.symm x)).1 := rfl
-      _ = (hE (hE.symm x)).1 := rfl
-      _ = x.1 := by rw [hax]
-  have hτ_cont : Continuous τ := continuous_subtype_val.comp hE.continuous_invFun
+        = (e (hE.symm x)).val := rfl
+      _ = (hE (hE.symm x)).val := rfl
+      _ = x.val := by rw [hax]
+  have hτ_cont : Continuous τ := continuous_subtypeVal.comp hE.continuous_invFun
   -- The clopen neighbourhood `V := s ⁻¹' (π '' O)` of `b₀`.
   set V : Set (G ⧸ H) := s ⁻¹' (Subgroup.quotientMapOfLE hS'S '' O) with hVdef
   have hV_open : IsOpen V := hπO_open.preimage s.continuous
@@ -348,8 +349,8 @@ theorem exists_section_lift_local {S S' : Subgroup G} (hS'S : S' ≤ S) (hSH : S
     · exact hV_closed.isOpen_compl
     · exact hV_open
   set φtrue : C(↥V, G ⧸ S') :=
-    ⟨fun p => τ ⟨s p.1, p.2⟩,
-      hτ_cont.comp ((s.continuous.comp continuous_subtype_val).subtype_mk _)⟩ with hφtruedef
+    ⟨fun p => τ ⟨s p.val, p.property⟩,
+      hτ_cont.comp ((s.continuous.comp continuous_subtypeVal).subtype_mk _)⟩ with hφtruedef
   set φfalse : C(↥(Vᶜ), G ⧸ S') := ContinuousMap.const _ y₀ with hφfalsedef
   set φ : ∀ b : Bool, C(↥(cover b), G ⧸ S') :=
     fun b => match b with
@@ -445,9 +446,9 @@ theorem exists_section_lift {S S' : Subgroup G} (hS'S : S' ≤ S) (hSH : S ≤ H
     obtain ⟨b, hb, hxb⟩ := Set.mem_iUnion₂.1 (ht (Set.mem_univ x))
     have hbL : b ∈ L := by rw [hL]; exact Finset.mem_toList.2 hb
     obtain ⟨idx, hidx⟩ := List.mem_iff_get.1 hbL
-    refine Set.mem_iUnion.2 ⟨idx.1, ?_⟩
-    simp only [hVsdef, dite_eq_left idx.2]
-    have he : (⟨idx.1, idx.2⟩ : Fin L.length) = idx := rfl
+    refine Set.mem_iUnion.2 ⟨idx.val, ?_⟩
+    simp only [hVsdef, dite_eq_left idx.isLt]
+    have he : (⟨idx.val, idx.isLt⟩ : Fin L.length) = idx := rfl
     rw [he, hidx]
     exact hxb
   -- The disjointified clopen partition.
@@ -708,7 +709,7 @@ theorem exists_limitSection (hH : IsClosed (H : Set G)) (c : Set (SectionPair H)
     have hCcompact : ∀ a, IsCompact (C a) := fun a => (hCclosed a).isCompact
     have hdir : Directed (· ⊇ ·) C := by
       intro a b
-      rcases hc.total a.2 b.2 with hab | hba
+      rcases hc.total a.property b.property with hab | hba
       · exact ⟨b, subCA hab, subset_rfl⟩
       · exact ⟨a, subset_rfl, subCA hba⟩
     have : Nonempty c := hne.to_subtype
@@ -982,7 +983,7 @@ theorem exists_continuousSection (hH : IsClosed (H : Set G)) :
   have : CompactSpace T := isCompact_iff_compactSpace.mp hT_closed.isCompact
   set f : T → G ⧸ H := fun t => QuotientGroup.mk (t : G) with hf_def
   have hf_cont : Continuous f :=
-    QuotientGroup.isOpenQuotientMap_mk.continuous.comp continuous_subtype_val
+    QuotientGroup.isOpenQuotientMap_mk.continuous.comp continuous_subtypeVal
   have hf_bij : Function.Bijective f := by
     refine ⟨?_, ?_⟩
     · rintro ⟨a, ha⟩ ⟨b, hb⟩ hab
@@ -996,7 +997,7 @@ theorem exists_continuousSection (hH : IsClosed (H : Set G)) :
       exact ⟨⟨g, hgT⟩, hgq⟩
   let e : T ≃ₜ (G ⧸ H) :=
     Continuous.homeoOfEquivCompactToT2 (f := Equiv.ofBijective f hf_bij) hf_cont
-  refine ⟨⟨fun q => (e.symm q : G), continuous_subtype_val.comp e.symm.continuous⟩, ?_⟩
+  refine ⟨⟨fun q => (e.symm q : G), continuous_subtypeVal.comp e.symm.continuous⟩, ?_⟩
   intro q
   have hfe : f (e.symm q) = q := e.apply_symm_apply q
   simpa [hf_def] using hfe
@@ -1026,7 +1027,7 @@ noncomputable def quotientProdEquiv (hH : IsClosed (H : Set G)) :
   left_inv := by
     rintro ⟨h, q⟩
     have key : (QuotientGroup.mk (contSection H hH q * (h : G)) : G ⧸ H) = q :=
-      (QuotientGroup.mk_mul_of_mem (contSection H hH q) h.2).trans (contSection_mk H hH q)
+      (QuotientGroup.mk_mul_of_mem (contSection H hH q) h.property).trans (contSection_mk H hH q)
     refine Prod.ext ?_ ?_
     · apply Subtype.ext
       simp only [key]
@@ -1051,7 +1052,7 @@ noncomputable def quotientProdHomeomorph (hH : IsClosed (H : Set G)) :
   refine Continuous.homeoOfEquivCompactToT2 (f := quotientProdEquiv H hH) ?_
   change Continuous fun p : H × (G ⧸ H) => contSection H hH p.2 * (p.1 : G)
   exact ((map_continuous (contSection H hH)).comp continuous_snd).mul
-    (continuous_subtype_val.comp continuous_fst)
+    (continuous_subtypeVal.comp continuous_fst)
 
 @[simp]
 theorem quotientProdHomeomorph_apply (hH : IsClosed (H : Set G)) (p : H × (G ⧸ H)) :

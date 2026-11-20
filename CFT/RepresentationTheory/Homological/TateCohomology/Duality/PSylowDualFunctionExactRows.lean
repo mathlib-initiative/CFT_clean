@@ -84,13 +84,13 @@ theorem compactSpace_comap_pSylow {X Y : Type*} [AddGroup X] [TopologicalSpace X
     (p : ℕ) (e : X ≃+ Y) :
     CompactSpace ↥((abelianProfinitePSylow p Y).comap e.toAddMonoidHom) := by
   have hset : ((abelianProfinitePSylow p Y).comap e.toAddMonoidHom : Set X)
-      = ⋂ m : {m : ℕ // 0 < m ∧ ¬ p ∣ m}, Set.range (fun x : X => m.1 • x) := by
+      = ⋂ m : {m : ℕ // 0 < m ∧ ¬ p ∣ m}, Set.range (fun x : X => m.val • x) := by
     ext x
     simp only [SetLike.mem_coe, AddSubgroup.mem_comap, mem_abelianProfinitePSylow,
       AddEquiv.coe_toAddMonoidHom, Set.mem_iInter, Set.mem_range]
     constructor
     · intro h m
-      obtain ⟨y, hy⟩ := h m.1 m.2.1 m.2.2
+      obtain ⟨y, hy⟩ := h m.val m.property.1 m.property.2
       refine ⟨e.symm y, ?_⟩
       apply e.injective
       rw [map_nsmul, e.apply_symm_apply, hy]
@@ -99,7 +99,7 @@ theorem compactSpace_comap_pSylow {X Y : Type*} [AddGroup X] [TopologicalSpace X
       exact ⟨e x', by rw [← map_nsmul, hx']⟩
   have hclosed : IsClosed ((abelianProfinitePSylow p Y).comap e.toAddMonoidHom : Set X) := by
     rw [hset]
-    exact isClosed_iInter (fun m => (isCompact_range (continuous_nsmul m.1)).isClosed)
+    exact isClosed_iInter (fun m => (isCompact_range (continuous_nsmul m.val)).isClosed)
   exact isCompact_iff_compactSpace.mp hclosed.isCompact
 
 namespace ThetaResolutionVerticalsPos

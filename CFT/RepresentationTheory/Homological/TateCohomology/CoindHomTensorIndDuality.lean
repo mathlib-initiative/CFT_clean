@@ -69,7 +69,7 @@ lemma mk_coe_mul_rep (q : Quotient (QuotientGroup.rightRel H)) (s : H) :
       = Quotient.mk (QuotientGroup.rightRel H) (rep q) := by
     refine Quotient.sound (QuotientGroup.rightRel_apply.mpr ?_)
     rw [mul_inv_rev, ← mul_assoc, mul_inv_cancel, one_mul]
-    exact H.inv_mem s.2
+    exact H.inv_mem s.property
   rw [h, hrep q]
 
 /-- `resFreeIso.inv` on a `k[H]`-basis element: `e_{(a,q),s} ↦ e_{(a, s · rep q)}`. -/
@@ -213,7 +213,7 @@ lemma tensorIndChain_mk_tmul_single (c : coind K.subtype C) (i : α) (g : G) :
               (Representation.Coinvariants.mk _ (c ⊗ₜ single i (MonoidAlgebra.single g 1)))))))
     = ∑ q : Quotient (QuotientGroup.rightRel K),
         Representation.Coinvariants.mk _
-          (c.1 (Quotient.out q * g⁻¹) ⊗ₜ
+          (c.val (Quotient.out q * g⁻¹) ⊗ₜ
             single (i, q) (MonoidAlgebra.single (1 : ↥K) (1 : k))) := by
   rw [coinvariantsTensorFreeLEquiv_mk_tmul_single, one_smul,
     Finsupp.mapRange.linearMap_apply, Finsupp.mapRange_single]
@@ -287,7 +287,8 @@ theorem coindHomDuality_eq_tensorIndTransport :
             (resFreeIso k K Quotient.out (fun q => Quotient.out_eq q) α).inv.op
           ≫ freeTensorHomDualityEquiv C _
             (Representation.Coinvariants.mk _
-              (c.1 (Quotient.out q * g⁻¹) ⊗ₜ single (i, q) (MonoidAlgebra.single (1 : ↥K) (1 : k))))
+              (c.val (Quotient.out q * g⁻¹) ⊗ₜ single (i, q) (MonoidAlgebra.single (1 : ↥K) (1 :
+                  k))))
   refine Rep.hom_ext ?_
   -- From here on the goal is not type-correct at `.implicit`: the `change` above composes
   -- elements of Mathlib's `linearYoneda` carrier with `≫`, and the dual-basis `ext` feeds
@@ -309,7 +310,7 @@ theorem coindHomDuality_eq_tensorIndTransport :
       ((freeBasis (k := k) (G := G) α).toDual (freeBasis α (j, g')))
       = (((freeTensorHomDualityEquiv (coind K.subtype C) α)
           (Representation.Coinvariants.mk _ (c ⊗ₜ single i (MonoidAlgebra.single g 1)))).hom
-            ((freeBasis (k := k) (G := G) α).toDual (freeBasis α (j, g')))).1 1 := rfl
+            ((freeBasis (k := k) (G := G) α).toDual (freeBasis α (j, g')))).val 1 := rfl
   erw [hL]
   rw [freeTensorHomDualityEquiv_mk_tmul_single_apply_toDual]
   have hR : ∀ q : Quotient (QuotientGroup.rightRel K),
@@ -317,12 +318,12 @@ theorem coindHomDuality_eq_tensorIndTransport :
             (resFreeIso k K Quotient.out (fun q => Quotient.out_eq q) α).inv.op ≫
             (freeTensorHomDualityEquiv C (α × Quotient (QuotientGroup.rightRel K)))
               (Representation.Coinvariants.mk _
-                (c.1 (Quotient.out q * g⁻¹) ⊗ₜ
+                (c.val (Quotient.out q * g⁻¹) ⊗ₜ
                   single (i, q) (MonoidAlgebra.single (1 : ↥K) (1 : k))))))
         ((freeBasis (k := k) (G := G) α).toDual (freeBasis α (j, g')))
       = ((freeTensorHomDualityEquiv C (α × Quotient (QuotientGroup.rightRel K)))
               (Representation.Coinvariants.mk _
-                (c.1 (Quotient.out q * g⁻¹) ⊗ₜ
+                (c.val (Quotient.out q * g⁻¹) ⊗ₜ
                   single (i, q) (MonoidAlgebra.single (1 : ↥K) (1 : k))))).hom
           ((freeBasis (k := k) (G := ↥K) (α × Quotient (QuotientGroup.rightRel K))).toDual
             (freeBasis _ ((j, Quotient.mk _ g'),
@@ -343,7 +344,7 @@ theorem coindHomDuality_eq_tensorIndTransport :
   have hT := fun q : Quotient (QuotientGroup.rightRel K) =>
     freeTensorHomDualityEquiv_mk_tmul_single_apply_toDual C
       (α × Quotient (QuotientGroup.rightRel K))
-      (c.1 (Quotient.out q * g⁻¹)) (i, q)
+      (c.val (Quotient.out q * g⁻¹)) (i, q)
       (1 : ↥K) (1 : k) ((j, Quotient.mk _ g'),
         ⟨g' * (Quotient.out (Quotient.mk _ g'))⁻¹,
           resFree_mem K Quotient.out (fun q => Quotient.out_eq q) g'⟩)
@@ -352,8 +353,8 @@ theorem coindHomDuality_eq_tensorIndTransport :
   by_cases hj : j = i
   · subst hj
     simp only [true_and, ite_true, Finset.sum_ite_eq, Finset.mem_univ]
-    change c.1 (1 * g' * g⁻¹) = _
-    rw [← c.2 ⟨g' * (Quotient.out (Quotient.mk _ g'))⁻¹, _⟩, one_mul]
+    change c.val (1 * g' * g⁻¹) = _
+    rw [← c.property ⟨g' * (Quotient.out (Quotient.mk _ g'))⁻¹, _⟩, one_mul]
     simp only [Subgroup.coe_subtype, mul_assoc, inv_mul_cancel_left]
   · rw [ite_eq_right hj, Finset.sum_eq_zero fun q _ => ite_eq_right fun h => hj h.1]
     rfl

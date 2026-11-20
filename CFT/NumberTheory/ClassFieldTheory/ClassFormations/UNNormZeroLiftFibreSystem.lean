@@ -229,7 +229,7 @@ theorem normZeroLiftFibreSet_isClosed {A A'' : Rep k G} (hlcA : IsLevelCompact A
   have hcont : @Continuous _ _ tLV tV
       (fun c : ↥(layerUniversalNorms A V) =>
         layerNorm A V (c : Rep.quotientToInvariants A V.toSubgroup)) :=
-    (layerNorm_continuous hlcA V).comp continuous_subtype_val
+    (layerNorm_continuous hlcA V).comp continuous_subtypeVal
   have hleg2 : @IsClosed _ tLV
       {c : ↥(layerUniversalNorms A V) | ((unLayerNorm A V c : invariants A.ρ) : A) = 0} := by
     have hpre := hsub.preimage hcont
@@ -271,22 +271,22 @@ noncomputable def normZeroLiftFibreFunctor {A A'' : Rep k G} (hlcA : IsLevelComp
     letI tLU : TopologicalSpace ↥(layerUniversalNorms A U) := unLayerTopology hlcA U
     TopCat.ofHom
       { toFun := fun c =>
-          ⟨unLayerTransition A (leOfHom f) c.1,
-            normZeroLiftFibreMap_mem htcoh (leOfHom f) c.2⟩
+          ⟨unLayerTransition A (leOfHom f) c.val,
+            normZeroLiftFibreMap_mem htcoh (leOfHom f) c.property⟩
         continuous_toFun :=
           ((continuous_normZeroLiftTransition hlcA (leOfHom f)).comp
-            continuous_subtype_val).subtype_mk _ }
+            continuous_subtypeVal).subtype_mk _ }
   map_id U := by
     apply TopCat.ext
     intro c
     exact Subtype.ext (Subtype.ext
-      (layerNormTransition_self (A := A) (c.1 : Rep.quotientToInvariants A U.toSubgroup)))
+      (layerNormTransition_self (A := A) (c.val : Rep.quotientToInvariants A U.toSubgroup)))
   map_comp {V₁ V₂ V₃} f g := by
     apply TopCat.ext
     intro c
     exact Subtype.ext (Subtype.ext
       (layerNormTransition_comp (leOfHom f) (leOfHom g)
-        (c.1 : Rep.quotientToInvariants A V₁.toSubgroup)).symm)
+        (c.val : Rep.quotientToInvariants A V₁.toSubgroup)).symm)
 
 /-! ## Per-object König inputs -/
 

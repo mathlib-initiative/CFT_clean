@@ -233,22 +233,22 @@ noncomputable def unSectionFibreFunctor (F : FlexibleFamily A) (hlc : IsLevelCom
       unHomologyCarrierTopology hlc V n
     TopCat.ofHom
       { toFun := fun y =>
-          ⟨(layerUniversalNormsTransitionHomology (A := A) (leOfHom f) n).hom y.1,
-            hpres (leOfHom f) y.1 y.2⟩
+          ⟨(layerUniversalNormsTransitionHomology (A := A) (leOfHom f) n).hom y.val,
+            hpres (leOfHom f) y.val y.property⟩
         continuous_toFun :=
           Continuous.subtype_mk
             (f := fun y : (unSectionFibreObj F hlc z W) =>
-              (layerUniversalNormsTransitionHomology (A := A) (leOfHom f) n).hom y.1)
+              (layerUniversalNormsTransitionHomology (A := A) (leOfHom f) n).hom y.val)
             ((layerUniversalNormsTransitionHomology_continuous hlc (leOfHom f) n).comp
-              continuous_subtype_val)
-            (fun y => hpres (leOfHom f) y.1 y.2) }
+              continuous_subtypeVal)
+            (fun y => hpres (leOfHom f) y.val y.property) }
   map_id V := by
     apply TopCat.ext
     intro z0
     have hid : layerUniversalNormsTransitionHomology (A := A) (leOfHom (𝟙 V)) n
         = 𝟙 (groupHomology (layerUniversalNormsRep A V) n) :=
       layerUniversalNormsTransitionHomology_self n
-    have h2 := congrArg (fun m => (ModuleCat.Hom.hom m) z0.1) hid
+    have h2 := congrArg (fun m => (ModuleCat.Hom.hom m) z0.val) hid
     refine Subtype.ext ?_
     simp only [ModuleCat.id_apply] at h2
     exact h2
@@ -256,7 +256,7 @@ noncomputable def unSectionFibreFunctor (F : FlexibleFamily A) (hlc : IsLevelCom
     apply TopCat.ext
     intro z0
     exact Subtype.ext
-      (layerUniversalNormsTransitionHomology_comp_apply (leOfHom f) (leOfHom g) n z0.1).symm
+      (layerUniversalNormsTransitionHomology_comp_apply (leOfHom f) (leOfHom g) n z0.val).symm
 
 /-- **Compact cofiltered-limit section on the UN carrier**
 (`\label{cf:flexibility}`, varprojlim exactness on compact groups, `i ≤ -2`;
@@ -327,14 +327,14 @@ theorem flexibilityLimit_UNcarrier_coherent_section (F : FlexibleFamily A)
       (fun V => ⟨⟨(hnonempty V).choose, (hnonempty V).choose_spec⟩⟩)
       (fun {V W} f => ((unSectionFibreFunctor F hlc z hpres).map f).hom.continuous)
   obtain ⟨s, hs⟩ := hsec
-  refine ⟨fun U => (s U).1, ?_, ?_⟩
+  refine ⟨fun U => (s U).val, ?_, ?_⟩
   · -- Transition coherence from section compatibility on `W ⟶ V`.
     intro W V hWV
     have hcoh := hs (homOfLE hWV : W ⟶ V)
     exact congrArg Subtype.val hcoh
   · -- Recovery: each section component lies in its fibre by construction.
     intro U
-    exact (s U).2
+    exact (s U).property
 
 /-- **Coherent choice of per-`U` UN-lifts** (`\label{cf:flexibility}`, varprojlim
 exactness on compact groups, `i ≤ -2`; `\label{cf:universal-norms-lc}`).

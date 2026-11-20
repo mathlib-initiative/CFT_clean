@@ -91,7 +91,7 @@ noncomputable def shapiroCoeff (B : Rep k ↥H) :
   intro g₀ x
   simp only [LinearMap.coe_mk, AddHom.coe_mk]
   by_cases hx : x ∈ H
-  · have hgx : (H.subtype g₀ * x) ∈ H := H.mul_mem g₀.2 hx
+  · have hgx : (H.subtype g₀ * x) ∈ H := H.mul_mem g₀.property hx
     rw [dite_eq_left hgx, dite_eq_left hx]
     have heq : (⟨H.subtype g₀ * x, hgx⟩ : ↥H) = g₀ * ⟨x, hx⟩ := by
       apply Subtype.ext; rfl
@@ -101,7 +101,7 @@ noncomputable def shapiroCoeff (B : Rep k ↥H) :
       apply hx
       have : x = (H.subtype g₀)⁻¹ * (H.subtype g₀ * x) := by group
       rw [this]
-      exact H.mul_mem (H.inv_mem g₀.2) hc
+      exact H.mul_mem (H.inv_mem g₀.property) hc
     rw [dite_eq_right hgx, dite_eq_right hx, map_zero]
 
 open scoped Classical in
@@ -132,7 +132,7 @@ lemma shapiroCoeff_sum (B : Rep k ↥H) (b : B.V) :
       (fun x => by simp) (fun y => (shapiroCoeff B b : G → B.V) y)]
   · rw [Representation.norm, LinearMap.coe_sum, Finset.sum_apply]
     refine Finset.sum_congr rfl (fun a _ => ?_)
-    rw [shapiroCoeff_coe_apply, dite_eq_left a.2]
+    rw [shapiroCoeff_coe_apply, dite_eq_left a.property]
 
 /-- **The norm of a concentrated function is constant equal to `N_H b`.**
 
@@ -172,7 +172,7 @@ noncomputable def shapiroNegOneNormKer (B : Rep k ↥H) :
     (fun x => by
       have hx : Representation.norm B.ρ (x : B.V) = 0 :=
         LinearMap.mem_ker.1
-          (show (x : B.V) ∈ LinearMap.ker (Representation.norm B.ρ) from x.2)
+          (show (x : B.V) ∈ LinearMap.ker (Representation.norm B.ρ) from x.property)
       change shapiroCoeff B (x : B.V)
         ∈ LinearMap.ker (Representation.norm (Rep.coind H.subtype B).ρ)
       rw [LinearMap.mem_ker]
@@ -205,7 +205,7 @@ lemma shapiroCoeff_rho (B : Rep k ↥H) (h : ↥H) (b : B.V) :
       = (shapiroCoeff B b : G → B.V) (x * H.subtype h) := rfl
   rw [hrt, shapiroCoeff_coe_apply, shapiroCoeff_coe_apply]
   by_cases hx : x ∈ H
-  · have hxh : (x * H.subtype h) ∈ H := H.mul_mem hx h.2
+  · have hxh : (x * H.subtype h) ∈ H := H.mul_mem hx h.property
     rw [dite_eq_left hx, dite_eq_left hxh]
     have heq : (⟨x * H.subtype h, hxh⟩ : ↥H) = ⟨x, hx⟩ * h := Subtype.ext rfl
     rw [heq, map_mul, mul_apply_eq_comp]
@@ -214,7 +214,7 @@ lemma shapiroCoeff_rho (B : Rep k ↥H) (h : ↥H) (b : B.V) :
       apply hx
       have : x = (x * H.subtype h) * (H.subtype h)⁻¹ := by group
       rw [this]
-      exact H.mul_mem hc (H.inv_mem h.2)
+      exact H.mul_mem hc (H.inv_mem h.property)
     rw [dite_eq_right hx, dite_eq_right hxh]
 
 omit [Fintype G] [Fintype ↥H] in

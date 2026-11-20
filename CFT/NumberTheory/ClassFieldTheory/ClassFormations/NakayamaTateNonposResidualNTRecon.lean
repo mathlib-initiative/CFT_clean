@@ -175,26 +175,26 @@ noncomputable def cofinalNonposResCoeffIso {k : Type} [CommRing k]
   -- `port-source` one, not wrong; the strategy is direct, not circular.
   refine Rep.mkIso (Representation.Equiv.mk
     { toFun := fun x =>
-        ⟨⟨(x.1.1 : M.V), fun g => x.1.2 ⟨g.1, hWV g.2⟩⟩,
+        ⟨⟨(x.val.val : M.V), fun g => x.val.property ⟨g.val, hWV g.property⟩⟩,
           fun q => by
-            obtain ⟨w, hw, hwq⟩ := Subgroup.mem_map.1 q.2
+            obtain ⟨w, hw, hwq⟩ := Subgroup.mem_map.1 q.property
             apply Subtype.ext
             change ((Rep.quotientToInvariants M (W : Subgroup G)).ρ (q : G ⧸ (W : Subgroup G))
-              ⟨(x.1.1 : M.V), _⟩ : M.V) = (x.1.1 : M.V)
+              ⟨(x.val.val : M.V), _⟩ : M.V) = (x.val.val : M.V)
             rw [show (q : G ⧸ (W : Subgroup G)) = QuotientGroup.mk w from hwq.symm]
-            change M.ρ w (x.1.1 : M.V) = (x.1.1 : M.V)
-            exact x.1.2 ⟨w, hWV hw⟩⟩
+            change M.ρ w (x.val.val : M.V) = (x.val.val : M.V)
+            exact x.val.property ⟨w, hWV hw⟩⟩
       map_add' := fun x y => rfl
       map_smul' := fun r x => rfl
       invFun := fun y =>
-        ⟨⟨(y.1.1 : M.V), fun g => hfix _ g.1 g.2⟩,
+        ⟨⟨(y.val.val : M.V), fun g => hfix _ g.val g.property⟩,
           fun q => by
-            obtain ⟨v, hv, hvq⟩ := Subgroup.mem_map.1 q.2
+            obtain ⟨v, hv, hvq⟩ := Subgroup.mem_map.1 q.property
             apply Subtype.ext
             change ((Rep.quotientToInvariants M (V : Subgroup G)).ρ (q : G ⧸ (V : Subgroup G))
-              ⟨(y.1.1 : M.V), _⟩ : M.V) = (y.1.1 : M.V)
+              ⟨(y.val.val : M.V), _⟩ : M.V) = (y.val.val : M.V)
             rw [show (q : G ⧸ (V : Subgroup G)) = QuotientGroup.mk v from hvq.symm]
-            change M.ρ v (y.1.1 : M.V) = (y.1.1 : M.V)
+            change M.ρ v (y.val.val : M.V) = (y.val.val : M.V)
             exact hfix _ v hv⟩
       left_inv := fun x => rfl
       right_inv := fun y => rfl } ?_)
@@ -205,7 +205,7 @@ noncomputable def cofinalNonposResCoeffIso {k : Type} [CommRing k]
   ext x
   -- `q̄ (mk (mk β)) = mk (mk β)` and both `ofQuotient` layers unfold, so on the
   -- underlying `M`-vector both sides are `M.ρ β (x.1.1)`.
-  change M.ρ β (x.1.1 : M.V) = M.ρ β (x.1.1 : M.V)
+  change M.ρ β (x.val.val : M.V) = M.ρ β (x.val.val : M.V)
   rfl
 
 omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
@@ -221,8 +221,8 @@ lemma cofinalNonposResCoeffIso_hom_apply_coe {k : Type} [CommRing k]
     (x : (Rep.res (cofinalNonposReducedQuot V W hWV)
         (Rep.quotientToInvariants (Rep.quotientToInvariants M (V : Subgroup G))
           ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G))))).V) :
-    ((((cofinalNonposResCoeffIso M V W hWV hfix).hom.hom x).1 :
-        (Rep.quotientToInvariants M (W : Subgroup G)).V).1 : M.V) = (x.1.1 : M.V) :=
+    ((((cofinalNonposResCoeffIso M V W hWV hfix).hom.hom x).val :
+        (Rep.quotientToInvariants M (W : Subgroup G)).V).val : M.V) = (x.val.val : M.V) :=
   rfl
 
 /-- **C-side coefficient reconciliation iso** (deliverable (C), C-side): the

@@ -114,7 +114,7 @@ theorem uSideInhomogContMap_comp {W V U : OpenNormalSubgroup G}
   rw [Rep.hom_comp_toLinearMap, uSideContCoeff_hom_toLinearMap, uSideContCoeff_hom_toLinearMap]
   ext x
   rw [LinearMap.comp_apply, Submodule.coe_inclusion, Submodule.coe_inclusion]
-  change ((uSideContCoeff A H h₁).hom.toLinearMap x).1 = _
+  change ((uSideContCoeff A H h₁).hom.toLinearMap x).val = _
   rw [uSideContCoeff_hom_toLinearMap, Submodule.coe_inclusion]
 
 /-- **The inhomogeneous continuous-layer cochain system** (the intermediate

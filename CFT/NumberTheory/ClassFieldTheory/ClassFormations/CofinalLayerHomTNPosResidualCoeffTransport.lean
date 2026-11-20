@@ -286,8 +286,8 @@ lemma homReducedN_triv (A : Rep ℤ G) (U : OpenNormalSubgroup G)
   rintro ⟨u, hu⟩ a
   obtain ⟨g, hg, rfl⟩ := (mem_homReducedN U u).1 hu
   apply Subtype.ext
-  change A.ρ g (a.1 : A) = a.1
-  exact a.2 ⟨g, hg⟩
+  change A.ρ g (a.val : A) = a.val
+  exact a.property ⟨g, hg⟩
 
 omit [CompactSpace G] [TotallyDisconnectedSpace G] in
 /-- **Route-2 morphism form of `homReducedCoeffMap_eq`.**  The honest reduced

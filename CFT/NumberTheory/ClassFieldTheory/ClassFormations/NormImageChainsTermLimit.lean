@@ -136,20 +136,20 @@ and the tower laws `layerNormImageTowerIncl_self`/`_comp`, mirroring
 @[implicit_reducible]
 noncomputable def chainsTermDiagram (U : OpenNormalSubgroup G) (j : ℕ) :
     normImageHomIndex U ⥤ ModuleCat.{u} k where
-  obj V := (groupHomology.inhomogeneousChains (layerNormImageRep (A := A) V.2)).X j
+  obj V := (groupHomology.inhomogeneousChains (layerNormImageRep (A := A) V.property)).X j
   map {V W} f :=
     (groupHomology.chainsMap (MonoidHom.id (G ⧸ U.toSubgroup))
-      (layerNormImageTowerIncl (A := A) (leOfHom f) W.2)).f j
+      (layerNormImageTowerIncl (A := A) (leOfHom f) W.property)).f j
   map_id V := by
-    rw [show layerNormImageTowerIncl (A := A) (leOfHom (𝟙 V)) V.2
-          = 𝟙 (layerNormImageRep (A := A) V.2)
-        from layerNormImageTowerIncl_self V.2]
+    rw [show layerNormImageTowerIncl (A := A) (leOfHom (𝟙 V)) V.property
+          = 𝟙 (layerNormImageRep (A := A) V.property)
+        from layerNormImageTowerIncl_self V.property]
     rw [groupHomology.chainsMap_id, HomologicalComplex.id_f]
   map_comp {V₁ V₂ V₃} f g := by
-    rw [show layerNormImageTowerIncl (A := A) (leOfHom (f ≫ g)) V₃.2
-          = layerNormImageTowerIncl (A := A) (leOfHom f) V₂.2
-              ≫ layerNormImageTowerIncl (A := A) (leOfHom g) V₃.2
-        from (layerNormImageTowerIncl_comp (A := A) (leOfHom f) (leOfHom g) V₃.2).symm]
+    rw [show layerNormImageTowerIncl (A := A) (leOfHom (f ≫ g)) V₃.property
+          = layerNormImageTowerIncl (A := A) (leOfHom f) V₂.property
+              ≫ layerNormImageTowerIncl (A := A) (leOfHom g) V₃.property
+        from (layerNormImageTowerIncl_comp (A := A) (leOfHom f) (leOfHom g) V₃.property).symm]
     rw [groupHomology.chainsMap_id_comp, HomologicalComplex.comp_f]
 
 /-- Definitional unfolding of the chain-term diagram's transition map (a
@@ -159,7 +159,7 @@ theorem chainsTermDiagram_map (U : OpenNormalSubgroup G) (j : ℕ)
     {V W : normImageHomIndex U} (f : V ⟶ W) :
     (chainsTermDiagram (A := A) U j).map f
       = (groupHomology.chainsMap (MonoidHom.id (G ⧸ U.toSubgroup))
-          (layerNormImageTowerIncl (A := A) (leOfHom f) W.2)).f j :=
+          (layerNormImageTowerIncl (A := A) (leOfHom f) W.property)).f j :=
   rfl
 
 /-- The commuting square relating the chain-term transition map, the coefficient
@@ -173,7 +173,7 @@ theorem chainsTermDiagram_map_comp_lapply (U : OpenNormalSubgroup G) (j : ℕ)
       = ModuleCat.ofHom (Finsupp.lapply (R := k) x) ≫ (coeffModuleDiagram (A := A) U).map f := by
   refine ModuleCat.hom_ext (LinearMap.ext fun m => ?_)
   have hL := groupHomology.chainsMap_id_f_hom_eq_mapRange (k := k)
-    (G := G ⧸ U.toSubgroup) j (layerNormImageTowerIncl (A := A) (leOfHom f) W.2)
+    (G := G ⧸ U.toSubgroup) j (layerNormImageTowerIncl (A := A) (leOfHom f) W.property)
   change (Finsupp.lapply (R := k) x) (((chainsTermDiagram (A := A) U j).map f).hom m)
       = ((coeffModuleDiagram (A := A) U).map f).hom ((Finsupp.lapply (R := k) x) m)
   exact (congrArg (fun L => (Finsupp.lapply (R := k) x) (L m)) hL).trans
@@ -196,15 +196,15 @@ noncomputable def chainsTermCone (U : OpenNormalSubgroup G) (j : ℕ) :
   π :=
     { app := fun V =>
         (groupHomology.chainsMap (MonoidHom.id (G ⧸ U.toSubgroup))
-          (layerUniversalNormsToNormImage (A := A) V.2)).f j
+          (layerUniversalNormsToNormImage (A := A) V.property)).f j
       naturality := fun V W f => by
         refine (Category.id_comp _).trans ?_
         have e1 := groupHomology.chainsMap_id_comp
-          (layerUniversalNormsToNormImage (A := A) V.2)
-          (layerNormImageTowerIncl (A := A) (leOfHom f) W.2)
-        have e2 : layerUniversalNormsToNormImage (A := A) V.2
-              ≫ layerNormImageTowerIncl (A := A) (leOfHom f) W.2
-            = layerUniversalNormsToNormImage (A := A) W.2 := Rep.hom_ext (by ext x; rfl)
+          (layerUniversalNormsToNormImage (A := A) V.property)
+          (layerNormImageTowerIncl (A := A) (leOfHom f) W.property)
+        have e2 : layerUniversalNormsToNormImage (A := A) V.property
+              ≫ layerNormImageTowerIncl (A := A) (leOfHom f) W.property
+            = layerUniversalNormsToNormImage (A := A) W.property := Rep.hom_ext (by ext x; rfl)
         have e3 := congrArg (fun t => HomologicalComplex.Hom.f t j) (e2 ▸ e1)
         exact e3.trans (HomologicalComplex.comp_f _ _ j) }
 
@@ -277,7 +277,7 @@ noncomputable def chainsTermConeIsLimit :
   fac s V := by
     refine ModuleCat.hom_ext (LinearMap.ext fun m => Finsupp.ext fun x => ?_)
     have hmap := groupHomology.chainsMap_id_f_hom_eq_mapRange (k := k)
-      (G := G ⧸ U.toSubgroup) j (layerUniversalNormsToNormImage (A := A) V.2)
+      (G := G ⧸ U.toSubgroup) j (layerUniversalNormsToNormImage (A := A) V.property)
     have hfacm := congrArg (fun t => ModuleCat.Hom.hom t m)
       ((coeffModuleIsLimit (A := A) U).fac (chainsTermCoordCone (A := A) U j s x) V)
     -- goal (by defeq): lapply x ((chainsTermCone.π V).hom (lift.hom m)) = lapply x (s.π.app V m)
@@ -298,12 +298,12 @@ noncomputable def chainsTermConeIsLimit :
         = (chainsTermCoordCone (A := A) U j s x).π.app V := by
       intro V
       have hmap := groupHomology.chainsMap_id_f_hom_eq_mapRange (k := k)
-        (G := G ⧸ U.toSubgroup) j (layerUniversalNormsToNormImage (A := A) V.2)
+        (G := G ⧸ U.toSubgroup) j (layerUniversalNormsToNormImage (A := A) V.property)
       refine ModuleCat.hom_ext (LinearMap.ext fun z => ?_)
       have hmVz := congrArg (fun t : s.pt ⟶ (chainsTermDiagram (A := A) U j).obj V =>
         (Finsupp.lapply (R := k) x) (ModuleCat.Hom.hom t z)) (hm V)
       -- goal (by defeq): incl_V (lapply x (m.hom z)) = lapply x (s.π.app V z)
-      change (layerUniversalNormsToNormImage (A := A) V.2).hom.toLinearMap
+      change (layerUniversalNormsToNormImage (A := A) V.property).hom.toLinearMap
           ((Finsupp.lapply (R := k) x) (m.hom z))
         = (Finsupp.lapply (R := k) x) ((s.π.app V).hom z)
       refine Eq.trans ?_ hmVz

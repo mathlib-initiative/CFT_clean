@@ -285,10 +285,11 @@ noncomputable def unSnakeZeroCoeffNatTrans (A' A A'' : Rep k G) (i : A' ⟶ A) (
     (unNormImageSurjProperty A A'' j).ι ⋙
         unSnakeTargetDiagram A' A A'' i j hij hexact hmono ⟶
       (unNormImageSurjProperty A A'' j).ι ⋙ unSnakeTargetADiagram A where
-  app V := snakeTargetInducedMapA A' A A'' i j hij hexact hmono V.obj V.2
+  app V := snakeTargetInducedMapA A' A A'' i j hij hexact hmono V.obj V.property
   naturality X Y f := by
     have h : X.obj ≤ Y.obj := leOfHom ((unNormImageSurjProperty A A'' j).ι.map f)
-    exact snakeTargetInducedMapA_naturality A' A A'' i j hij hexact hmono hA' h X.2 Y.2
+    exact snakeTargetInducedMapA_naturality A' A A'' i j hij hexact hmono hA' h X.property
+        Y.property
 
 /-! ## Deliverable (3)/(c): per-object exactness of the terminal deg-`0` snake SC -/
 
@@ -371,7 +372,7 @@ theorem unSnakeZeroResExact (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶ A'')
         ((unSnakeδFactoredNatTrans A' A A'' i j hij hexact hmono).app V)
         ((unSnakeZeroCoeffNatTrans A' A A'' i j hij hexact hmono hA').app V)
         (unSnakeδFactored_U_comp_snakeTargetInducedMap i j hij hexact hmono
-          V.obj V.2)).Exact :=
-  unSnakeZeroResExactRaw A' A A'' i j hij hexact hmono V.obj V.2
+          V.obj V.property)).Exact :=
+  unSnakeZeroResExactRaw A' A A'' i j hij hexact hmono V.obj V.property
 
 end ClassFieldTheory

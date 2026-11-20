@@ -494,7 +494,7 @@ theorem exists_kappaComponent_preimage (hlim : S.IsFunctorLimit) (n : ℕ)
     ∃ (i : S.I) (x : (contCochainComplex (S.mod i)).X n),
       (S.kappaComponent i).f n x = y := by
   classical
-  obtain ⟨U, hcst, hfix⟩ := y.2
+  obtain ⟨U, hcst, hfix⟩ := y.property
   have : (U : Subgroup G).Normal := U.isNormal'
   have hQfin : Finite (G ⧸ (U : Subgroup G)) :=
     Subgroup.quotient_finite_of_isOpen (U : Subgroup G) U.isOpen

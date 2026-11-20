@@ -696,7 +696,7 @@ monoidal, so it carries the same underlying `k`-linear map). -/
 @[implicit_reducible]
 noncomputable def resCupPairing (H : Subgroup G) (C : Rep k G) (φ : A ⊗ B ⟶ C) :
     Rep.res H.subtype A ⊗ Rep.res H.subtype B ⟶ Rep.res H.subtype C :=
-  Rep.ofHom ⟨φ.hom.toLinearMap, fun h => φ.hom.2 (H.subtype h)⟩
+  Rep.ofHom ⟨φ.hom.toLinearMap, fun h => φ.hom.isIntertwining' (H.subtype h)⟩
 
 variable [TopologicalSpace k] [DiscreteTopology k]
 
@@ -4042,7 +4042,7 @@ private lemma cupHat_layer_peel_divisible_neg_strict
                     (groupCohomology.dualSC SA C).X₃ (groupCohomology.dualSC SA C).f
                       (groupCohomology.dualSC SA C).g
                     (groupCohomology.dualSC SA C).zero (hSD.exact)
-                    ((Rep.mono_iff_injective _).1 hSD.mono_f) U.obj U.2 m
+                    ((Rep.mono_iff_injective _).1 hSD.mono_f) U.obj U.property m
                 ≫ (tateCohomologyFunctor (m + 1)).map
                     ((flexibleFamilyResidual (groupCohomology.dualSC SA C).X₁
                       (groupCohomology.dualSC SA C).X₂
@@ -4149,7 +4149,7 @@ private lemma cupHat_layer_peel_divisible_neg_endpoint
                           (groupCohomology.dualSC SA C).X₃ (groupCohomology.dualSC SA C).f
                             (groupCohomology.dualSC SA C).g
                           (groupCohomology.dualSC SA C).zero (hSD.exact)
-                          ((Rep.mono_iff_injective _).1 hSD.mono_f) U.obj U.2).hom
+                          ((Rep.mono_iff_injective _).1 hSD.mono_f) U.obj U.property).hom
                       (((univNormFamily (groupCohomology.dualSC SA C).X₃).flexibilityLimitπ (-1)
                             (le_refl (-1)) U.obj).hom
                         ((tateδZeroSnakeSourceIso (groupCohomology.dualSC SA C).X₃ hLCd₃).hom
@@ -4186,7 +4186,7 @@ private lemma cupHat_layer_peel_divisible_neg_endpoint
                 (groupCohomology.dualSC SA C).X₃ (groupCohomology.dualSC SA C).f
                   (groupCohomology.dualSC SA C).g
                 (groupCohomology.dualSC SA C).zero (hSD.exact)
-                ((Rep.mono_iff_injective _).1 hSD.mono_f) U.obj U.2
+                ((Rep.mono_iff_injective _).1 hSD.mono_f) U.obj U.property
             ≫ residualToLayerTate (groupCohomology.dualSC SA C).X₁ (groupCohomology.dualSC SA C).X₂
                 (groupCohomology.dualSC SA C).X₃ (groupCohomology.dualSC SA C).f
                   (groupCohomology.dualSC SA C).g
@@ -4389,8 +4389,8 @@ private lemma exists_common_layer_repr_divisible_neg
   let φ : W ⟶ Opposite.op V := (homOfLE hV0).op
   refine ⟨V, ((finiteLayerSystem SA.X₃ (q - 1).toNat).map φ).hom α_W, hVUA,
     hsurj V hVS, ?_, ?_, ?_, ?_⟩
-  · exact fun x g => (hA₁.mono hVUAsub) x g g.2
-  · exact fun x g => (hA₂.mono hVUAsub) x g g.2
+  · exact fun x g => (hA₁.mono hVUAsub) x g g.property
+  · exact fun x g => (hA₂.mono hVUAsub) x g g.property
   · exact layerShortExact SA hSA UA hA₁ hA₂ hA₃ V hVUAsub
   · -- `α = tateProfiniteι SA.X₃ (q-1) V α_V`, via `colimit.w` + `eqToHom` cancel.
     have hαV0 : α = (tateProfiniteι SA.X₃ (q - 1) (by omega) W.unop).hom α_W := by
@@ -4558,7 +4558,7 @@ private lemma cupHat_endpoint_first_factor_reconcile
                 (groupCohomology.dualSC SA C).X₃ (groupCohomology.dualSC SA C).f
                   (groupCohomology.dualSC SA C).g
                 (groupCohomology.dualSC SA C).zero (hSD.exact)
-                ((Rep.mono_iff_injective _).1 hSD.mono_f) U.obj U.2).hom
+                ((Rep.mono_iff_injective _).1 hSD.mono_f) U.obj U.property).hom
             (((univNormFamily (groupCohomology.dualSC SA C).X₃).flexibilityLimitπ (-1)
                   (le_refl (-1)) U.obj).hom
               ((tateδZeroSnakeSourceIso (groupCohomology.dualSC SA C).X₃ hLCd₃).hom ahat))))
@@ -4567,7 +4567,7 @@ private lemma cupHat_endpoint_first_factor_reconcile
               (groupCohomology.dualSC SA C).f (groupCohomology.dualSC SA C).g
                 (groupCohomology.dualSC SA C).zero
               (hSD.exact)
-              ((Rep.mono_iff_injective _).1 hSD.mono_f) U.obj U.2 (-1)
+              ((Rep.mono_iff_injective _).1 hSD.mono_f) U.obj U.property (-1)
             ≫ (tateCohomologyFunctor ((-1 : ℤ) + 1)).map
                 ((flexibleFamilyResidual (groupCohomology.dualSC SA C).X₁ (groupCohomology.dualSC SA
                   C).X₂
@@ -4598,7 +4598,7 @@ private lemma cupHat_endpoint_first_factor_reconcile
             (groupCohomology.dualSC SA C).X₃
               (groupCohomology.dualSC SA C).f (groupCohomology.dualSC SA C).g
               (groupCohomology.dualSC SA C).zero (hSD.exact)
-              ((Rep.mono_iff_injective _).1 hSD.mono_f) U.obj U.2
+              ((Rep.mono_iff_injective _).1 hSD.mono_f) U.obj U.property
           ≫ residualToLayerTate (groupCohomology.dualSC SA C).X₁ (groupCohomology.dualSC SA C).X₂
             (groupCohomology.dualSC SA C).X₃
               (groupCohomology.dualSC SA C).f (groupCohomology.dualSC SA C).g
@@ -4612,7 +4612,7 @@ private lemma cupHat_endpoint_first_factor_reconcile
             (groupCohomology.dualSC SA C).X₃
               (groupCohomology.dualSC SA C).f (groupCohomology.dualSC SA C).g
               (groupCohomology.dualSC SA C).zero (hSD.exact)
-              ((Rep.mono_iff_injective _).1 hSD.mono_f) U.obj U.2 (-1)
+              ((Rep.mono_iff_injective _).1 hSD.mono_f) U.obj U.property (-1)
           ≫ (tateCohomologyFunctor ((-1 : ℤ) + 1)).map
               ((flexibleFamilyResidual (groupCohomology.dualSC SA C).X₁ (groupCohomology.dualSC SA
                 C).X₂

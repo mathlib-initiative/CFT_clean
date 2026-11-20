@@ -115,7 +115,7 @@ theorem tateδLESNeg_comp_π (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶ A'')
         ≫ (unUnivNormFamily A'').flexibilityLimitπ n hn
             ((unNormImageSurjProperty A A'' j).ι.obj V)
         ≫ unSurjColumnδFlex' A' A A'' i j hij hexact hmono
-            ((unNormImageSurjProperty A A'' j).ι.obj V) V.2 n
+            ((unNormImageSurjProperty A A'' j).ι.obj V) V.property n
         ≫ (tateCohomologyFunctor (n + 1)).map
             ((flexibleFamilyResidual A' A A'' i j hij hexact hmono).inclusion
               ((unNormImageSurjProperty A A'' j).ι.obj V)) := by
@@ -151,7 +151,7 @@ theorem tateδLESNeg_comp_π (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶ A'')
           ≫ tateProfiniteπ A' (n + 1) (by omega) ((unNormImageSurjProperty A A'' j).ι.obj V)
         = (unUnivNormFamily A'').flexibilityLimitπ n hn ((unNormImageSurjProperty A A'' j).ι.obj V)
           ≫ unSurjColumnδFlex' A' A A'' i j hij hexact hmono
-              ((unNormImageSurjProperty A A'' j).ι.obj V) V.2 n
+              ((unNormImageSurjProperty A A'' j).ι.obj V) V.property n
           ≫ (tateCohomologyFunctor (n + 1)).map
               ((flexibleFamilyResidual A' A A'' i j hij hexact hmono).inclusion
                 ((unNormImageSurjProperty A A'' j).ι.obj V)) := by

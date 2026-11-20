@@ -90,7 +90,7 @@ theorem corNorm_naturality {A B : Rep k G} (φ : A ⟶ B) :
   apply Subtype.ext
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply]
   -- Both sides, forgetting invariants, are `Σ_c ρ(c̄)⁻¹` applied to `φ a` resp. `φ` of the sum.
-  change corNormRaw B H (φ.hom a.1) = φ.hom (corNormRaw A H a.1)
+  change corNormRaw B H (φ.hom a.val) = φ.hom (corNormRaw A H a.val)
   simp only [corNormRaw, LinearMap.sum_apply, map_sum]
   refine Finset.sum_congr rfl fun q _ => ?_
   exact (Rep.hom_comm_apply φ (corRep H q)⁻¹ _).symm

@@ -132,12 +132,12 @@ theorem exists_primaryRetraction (htor : IsAddTorsion Z) {p : ℕ} (hp : p.Prime
   have hcompl := isCompl_primaryComponent_primeToP htor hp
   set proj := Submodule.projectionOnto (AddCommGroup.primaryComponent Z p).toIntSubmodule
     (primeToP Z p).toIntSubmodule hcompl with hproj
-  refine ⟨AddMonoidHom.mk' (fun z => ⟨(proj z : Z), mem_toIntSubmodule.1 (proj z).2⟩)
+  refine ⟨AddMonoidHom.mk' (fun z => ⟨(proj z : Z), mem_toIntSubmodule.1 (proj z).property⟩)
     (fun a b => ?_), fun y => ?_⟩
   · refine Subtype.ext ?_
     simp only [map_add, AddMemClass.coe_add]
   · have hy : (y : Z) ∈ (AddCommGroup.primaryComponent Z p).toIntSubmodule :=
-      mem_toIntSubmodule.2 y.2
+      mem_toIntSubmodule.2 y.property
     refine Subtype.ext ?_
     simp only [AddMonoidHom.mk'_apply]
     rw [Submodule.projectionOnto_apply_of_mem_left _ hy]

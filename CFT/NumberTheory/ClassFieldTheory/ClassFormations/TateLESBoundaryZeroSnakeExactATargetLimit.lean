@@ -106,7 +106,7 @@ omit [TotallyDisconnectedSpace G] in
 @[simp]
 theorem unSnakeTargetALimitSubEval_apply (A : Rep k G) (U : OpenNormalSubgroup G)
     (x : ↥(unSnakeTargetALimitSub A)) :
-    unSnakeTargetALimitSubEval A U x = x.1 U := rfl
+    unSnakeTargetALimitSubEval A U x = x.val U := rfl
 
 /-- The explicit cone over `unSnakeTargetADiagram A` with cone point
 `ModuleCat.of k ↥(unSnakeTargetALimitSub A)`; the leg at `U` is evaluation at `U`. -/
@@ -121,7 +121,7 @@ noncomputable def unSnakeTargetALimitCone (A : Rep k G) :
         apply ModuleCat.hom_ext
         apply LinearMap.ext
         intro x
-        exact (x.2 V U (leOfHom φ)).symm }
+        exact (x.property V U (leOfHom φ)).symm }
 
 /-- The cone `unSnakeTargetALimitCone` is a limit cone. -/
 -- blueprint.tex cf:tate-les-lc(i) (limit-cone universality of the A-side snake target)
@@ -183,7 +183,7 @@ omit [TotallyDisconnectedSpace G] in
 @[simp]
 theorem unSnakeTargetADiagLinear_apply (A : Rep k G) (c : invariants A.ρ)
     (U : OpenNormalSubgroup G) :
-    (unSnakeTargetADiagLinear A c).1 U
+    (unSnakeTargetADiagLinear A c).val U
       = (cokernel.π (ModuleCat.ofHom (unLayerNorm A U))).hom c := rfl
 
 /-! ## Layer comparison for the A-side (the clean `\UN`-leg) -/
@@ -247,7 +247,7 @@ theorem unSnakeTargetADiagLinear_ker (A : Rep k G) (hA : IsLevelCompact A) :
   · intro hker U
     -- `rw`, not `simp only … at`: `unSnakeTargetADiagLinear_apply` is `rfl`, and `simp … at`
     -- would change `hzero`'s type by a bare defeq (a seam on `unSnakeTargetADiagLinear`).
-    have hzero : (unSnakeTargetADiagLinear A c).1 U = 0 := by
+    have hzero : (unSnakeTargetADiagLinear A c).val U = 0 := by
       rw [hker, ZeroMemClass.coe_zero, Pi.zero_apply]
     rw [unSnakeTargetADiagLinear_apply] at hzero
     obtain ⟨x, hx⟩ := LinearMap.mem_range.1 ((cokernelπ_hom_apply_eq_zero_iff
@@ -301,7 +301,7 @@ theorem unLayerNorm_range_isClosed (A : Rep k G) (hlc : IsLevelCompact A)
     simp only [SetLike.mem_coe, LinearMap.mem_range, Set.mem_image]
     constructor
     · rintro ⟨x, rfl⟩
-      refine ⟨(x : Rep.quotientToInvariants A U.toSubgroup), x.2, ?_⟩
+      refine ⟨(x : Rep.quotientToInvariants A U.toSubgroup), x.property, ?_⟩
       apply Subtype.ext
       rw [hΦ_val, unLayerNorm_coe]
     · rintro ⟨a, ha, rfl⟩
@@ -320,14 +320,14 @@ because `cokernel.π` is epi.  A-side mirror of
 `unSnakeTargetDiag_component_surjective`. -/
 -- blueprint.tex cf:tate-les-lc(i) (A-side per-level `[·]_U` onto)
 theorem unSnakeTargetADiag_component_surjective (A : Rep k G) (U : OpenNormalSubgroup G) :
-    Function.Surjective (fun c => (unSnakeTargetADiagLinear A c).1 U) := by
+    Function.Surjective (fun c => (unSnakeTargetADiagLinear A c).val U) := by
   intro z
   have hsurj : Function.Surjective
       (cokernel.π (ModuleCat.ofHom (unLayerNorm A U))).hom :=
     (ModuleCat.epi_iff_surjective _).1 inferInstance
   obtain ⟨c, hc⟩ := hsurj z
   refine ⟨c, ?_⟩
-  change (unSnakeTargetADiagLinear A c).1 U = z
+  change (unSnakeTargetADiagLinear A c).val U = z
   rw [unSnakeTargetADiagLinear_apply]
   exact hc
 
@@ -338,7 +338,7 @@ A-side mirror of `unSnakeTargetDiag_component_eq_iff`. -/
 -- blueprint.tex cf:tate-les-lc(i) (A-side `[c]_U = [c']_U ↔ c - c' ∈ range(N_{G/U})`)
 theorem unSnakeTargetADiag_component_eq_iff (A : Rep k G) (U : OpenNormalSubgroup G)
     (c c' : invariants A.ρ) :
-    (unSnakeTargetADiagLinear A c).1 U = (unSnakeTargetADiagLinear A c').1 U
+    (unSnakeTargetADiagLinear A c).val U = (unSnakeTargetADiagLinear A c').val U
       ↔ c - c' ∈ LinearMap.range (unLayerNorm A U) := by
   rw [unSnakeTargetADiagLinear_apply, unSnakeTargetADiagLinear_apply, ← sub_eq_zero, ← map_sub,
     cokernelπ_hom_apply_eq_zero_iff, ModuleCat.hom_ofHom]
@@ -368,21 +368,21 @@ theorem unSnakeTargetADiagLinear_surjective (A : Rep k G) (hlc : IsLevelCompact 
   have : Nonempty (OpenNormalSubgroup G) := ⟨topOpenNormal⟩
   intro y
   set S : OpenNormalSubgroup G → Set (invariants A.ρ) :=
-    fun U => {c | (unSnakeTargetADiagLinear A c).1 U = y.1 U} with hS
+    fun U => {c | (unSnakeTargetADiagLinear A c).val U = y.val U} with hS
   have hanti : ∀ {V U : OpenNormalSubgroup G}, V ≤ U → S V ⊆ S U := by
     intro V U h c hc
     simp only [hS, Set.mem_ofPred_eq] at hc ⊢
-    rw [← (mem_unSnakeTargetALimitSub A).1 (unSnakeTargetADiagLinear A c).2 V U h, hc,
-      (mem_unSnakeTargetALimitSub A).1 y.2 V U h]
+    rw [← (mem_unSnakeTargetALimitSub A).1 (unSnakeTargetADiagLinear A c).property V U h, hc,
+      (mem_unSnakeTargetALimitSub A).1 y.property V U h]
   have hdir : Directed (· ⊇ ·) S :=
     fun U₁ U₂ => ⟨U₁ ⊓ U₂, hanti inf_le_left, hanti inf_le_right⟩
   have hne : ∀ U, (S U).Nonempty := by
     intro U
-    obtain ⟨c, hc⟩ := unSnakeTargetADiag_component_surjective A U (y.1 U)
+    obtain ⟨c, hc⟩ := unSnakeTargetADiag_component_surjective A U (y.val U)
     exact ⟨c, hc⟩
   have hcl : ∀ U, IsClosed (S U) := by
     intro U
-    obtain ⟨c₀, hc₀⟩ := unSnakeTargetADiag_component_surjective A U (y.1 U)
+    obtain ⟨c₀, hc₀⟩ := unSnakeTargetADiag_component_surjective A U (y.val U)
     have hSeq : S U =
         (· + c₀) '' (SetLike.coe (LinearMap.range (unLayerNorm A U))) := by
       ext c

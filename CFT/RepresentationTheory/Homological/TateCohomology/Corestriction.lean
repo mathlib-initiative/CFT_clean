@@ -664,7 +664,7 @@ theorem corNormRaw_mem_invariants (a : (Rep.res H.subtype A).ρ.invariants) :
   rw [Representation.mem_invariants]
   intro τ
   -- `H`-invariance of `a`, transported from the restricted representation to `A.ρ`.
-  have hinv : ∀ h : G, h ∈ H → A.ρ h (a : A) = (a : A) := fun h hh => a.2 ⟨h, hh⟩
+  have hinv : ∀ h : G, h ∈ H → A.ρ h (a : A) = (a : A) := fun h hh => a.property ⟨h, hh⟩
   -- The reindexing bijection of the right cosets `H \ G`: right multiplication by `τ⁻¹`.
   have hfwd : ∀ x y : G, (QuotientGroup.rightRel H) x y →
       (QuotientGroup.rightRel H) (x * τ⁻¹) (y * τ⁻¹) := by
@@ -1440,7 +1440,7 @@ theorem corResProdCosetH_advance (q : Quotient (QuotientGroup.rightRel F)) (σ0 
           * (corRep H (corResProdCosetH hFH q) * σ0) by
         rw [corResProdSection]; group]
   exact mk_rightRel_left_mul _
-    (corRep (F.subgroupOf H) (corResProdCosetF hFH q)).2 _
+    (corRep (F.subgroupOf H) (corResProdCosetF hFH q)).property _
 
 -- blueprint.tex foundations:cor (transitivity: inner running coset advances like `corRep (F∩H)`)
 omit [Fintype (G ⧸ H)] [Fintype (↥H ⧸ F.subgroupOf H)] [Fintype (G ⧸ F)] in
@@ -1548,7 +1548,7 @@ noncomputable def corResProdCosetEquiv :
     set s : G := H.subtype (corRep (F.subgroupOf H) d) * corRep H c with hs
     have hmkHs : Quotient.mk (QuotientGroup.rightRel H) s = c := by
       rw [hs, mk_rightRel_left_mul (H.subtype (corRep (F.subgroupOf H) d))
-          (corRep (F.subgroupOf H) d).2 (corRep H c), corRep_spec]
+          (corRep (F.subgroupOf H) d).property (corRep H c), corRep_spec]
     have hH : corResProdCosetH hFH (Quotient.mk (QuotientGroup.rightRel F) s) = c := by
       rw [corResProdCosetH_mk]; exact hmkHs
     have hFval : corResProdCosetF hFH (Quotient.mk (QuotientGroup.rightRel F) s)

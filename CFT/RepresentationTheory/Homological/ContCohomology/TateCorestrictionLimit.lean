@@ -451,7 +451,7 @@ theorem corInvariants_deflation_square_zero :
   set xv : B.V := (x : B.V) with hxv
   have hxinv : ∀ g : Q, g ∈ K → B.ρ g xv = xv := by
     intro g hg
-    have := (Representation.mem_invariants _ _).1 x.2 ⟨g, hg⟩
+    have := (Representation.mem_invariants _ _).1 x.property ⟨g, hg⟩
     simpa [hxv, Rep.coe_res_obj_ρ'] using this
   -- The composite invariants element `w` on the LHS, with underlying vector `xv`.
   set w := compatibleInvariantsMap (corLayerEquiv K N).symm

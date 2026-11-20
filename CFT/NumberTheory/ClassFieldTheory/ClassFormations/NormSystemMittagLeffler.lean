@@ -241,7 +241,7 @@ noncomputable def normKerTowerSectionsEquiv (hlc : IsLevelCompact A) :
           rw [LinearMap.toAddMonoidHom_coe]
           exact hc
         · intro p
-          exact (show normKer A (OrderDual.ofDual p) from s.val (OrderDual.ofDual p)).2⟩
+          exact (show normKer A (OrderDual.ofDual p) from s.val (OrderDual.ofDual p)).property⟩
   invFun x :=
     ⟨fun U => (show normKer A U from
         ⟨x.val (OrderDual.toDual U), x.property.2 (OrderDual.toDual U)⟩),

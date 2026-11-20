@@ -220,7 +220,7 @@ noncomputable def unSurjColumn (A A'' : Rep k G) (j : A ⟶ A'')
       apply LinearMap.ext
       intro x
       -- `x : A'(U) = ker`, so `N_U(j) x = 0`.
-      have hx : unNormImageMap A A'' j U x.1 = 0 := mem_unResidualA'.mp x.2
+      have hx : unNormImageMap A A'' j U x.val = 0 := mem_unResidualA'.mp x.property
       exact hx)
 
 @[simp]

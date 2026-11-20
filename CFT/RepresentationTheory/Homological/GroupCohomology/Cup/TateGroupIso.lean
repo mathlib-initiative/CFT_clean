@@ -92,7 +92,7 @@ noncomputable def relabelTatePairing (e : H₁ ≃* H₂) {A B C : Rep k H₂}
     apply TensorProduct.ext'
     intro a b
     have key := congrArg (fun L : (A ⊗ B : Rep k H₂) →ₗ[k] C => L (a ⊗ₜ[k] b))
-      (φ.hom.2 (e h))
+      (φ.hom.isIntertwining' (e h))
     simp only [LinearMap.coe_comp, Function.comp_apply] at key
     have hL : (((Rep.resFunctor.{u} e.toMonoidHom).obj A
             ⊗ (Rep.resFunctor.{u} e.toMonoidHom).obj B).ρ h) (a ⊗ₜ[k] b)
@@ -284,8 +284,8 @@ module coincide. -/
 lemma relabelH0_H0Iso_hom_coe (e : H₁ ≃* H₂) (X : Rep k H₂)
     (x : groupCohomology.H0 X) :
     (((groupCohomology.H0Iso ((Rep.resFunctor.{u} e.toMonoidHom).obj X)).hom
-        (TateCohomology.relabelH0 e X x)).1 : X.V)
-      = (((groupCohomology.H0Iso X).hom x).1 : X.V) := by
+        (TateCohomology.relabelH0 e X x)).val : X.V)
+      = (((groupCohomology.H0Iso X).hom x).val : X.V) := by
   have h := groupCohomology.map_H0Iso_hom_f_apply (f := e.toMonoidHom)
     (φ := 𝟙 ((Rep.resFunctor.{u} e.toMonoidHom).obj X)) x
   simp only [groupCohomology.shortComplexH0_f] at h

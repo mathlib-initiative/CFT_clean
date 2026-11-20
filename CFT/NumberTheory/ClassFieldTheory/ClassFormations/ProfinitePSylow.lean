@@ -80,7 +80,7 @@ Stated intrinsically for any `AddCommGroup`; the profinite hypotheses are not
 needed for the definition, only for the "`= p`-Sylow / closed" interpretation. -/
 -- blueprint.tex dual:abstract / cf:tate-les-lc (the `X(p)` = p-Sylow legend)
 def abelianProfinitePSylow (p : ℕ) (X : Type*) [AddCommGroup X] : AddSubgroup X :=
-  ⨅ m : {m : ℕ // 0 < m ∧ ¬ p ∣ m}, (nsmulAddMonoidHom (α := X) m.1).range
+  ⨅ m : {m : ℕ // 0 < m ∧ ¬ p ∣ m}, (nsmulAddMonoidHom (α := X) m.val).range
 
 -- A transparent one-line wrapper (an `⨅` of the ranges of the known maps
 -- `nsmulAddMonoidHom m`); `mem_abelianProfinitePSylow` below is its API lemma.  Tagged
@@ -99,7 +99,7 @@ theorem mem_abelianProfinitePSylow {p : ℕ} {X : Type*} [AddCommGroup X] {x : X
     obtain ⟨y, hy⟩ := h ⟨m, hm, hp⟩
     exact ⟨y, by simpa using hy⟩
   · intro h m
-    obtain ⟨y, hy⟩ := h m.1 m.2.1 m.2.2
+    obtain ⟨y, hy⟩ := h m.val m.property.1 m.property.2
     exact ⟨y, by simpa using hy⟩
 
 /-- An additive-group homomorphism sends the `p`-Sylow subgroup into the
@@ -244,7 +244,7 @@ def primaryComponentMap {X Y : Type*} [AddCommGroup X] [AddCommGroup Y]
     (f : X →+ Y) (p : ℕ) :
     AddCommGroup.primaryComponent X p →+ AddCommGroup.primaryComponent Y p :=
   (f.comp (AddCommGroup.primaryComponent X p).subtype).codRestrict
-    _ (fun x => map_mem_primaryComponent f p x.2)
+    _ (fun x => map_mem_primaryComponent f p x.property)
 
 -- A transparent wrapper: the codRestriction of the known composite
 -- `f ∘ (primaryComponent X p).subtype` along `map_mem_primaryComponent`.  Tagged
@@ -291,7 +291,7 @@ theorem exact_primaryComponentMap {X Y Z : Type*}
     obtain ⟨x, hx⟩ := (hfg (b : Y)).mp hgy
     -- `x` has finite additive order `n`; split it into `p`-part and prime-to-`p` part.
     obtain ⟨n, hn, hnx⟩ := (isOfFinAddOrder_iff_nsmul_eq_zero).mp (hX x)
-    obtain ⟨a', hay⟩ := (AddCommGroup.mem_primaryComponent).mp b.2
+    obtain ⟨a', hay⟩ := (AddCommGroup.mem_primaryComponent).mp b.property
     set N : ℕ := n * p ^ a' with hNdef
     have hN0 : N ≠ 0 := Nat.mul_ne_zero hn.ne' (pow_ne_zero _ hp.pos.ne')
     have hNx : N • x = 0 := by
@@ -440,12 +440,12 @@ theorem bijective_nsmul_pSylow (hp' : p.Prime) (hN : 0 < N) (hp : ¬ p ∣ N)
     have hzero : N • ((x : H) - (y : H)) = 0 := by
       rw [smul_sub, this, sub_self]
     have hmem : (x : H) - (y : H) ∈ abelianProfinitePSylow p H :=
-      (abelianProfinitePSylow p H).sub_mem x.2 y.2
+      (abelianProfinitePSylow p H).sub_mem x.property y.property
     have := nsmul_pSylow_eq_zero hp' hN hp hann hmem hzero
     have : (x : H) = (y : H) := by rw [sub_eq_zero] at this; exact this
     exact Subtype.ext this
   · intro x
-    obtain ⟨z, hz, hzx⟩ := exists_nsmul_pSylow hp' hN hp hann x.2
+    obtain ⟨z, hz, hzx⟩ := exists_nsmul_pSylow hp' hN hp hann x.property
     refine ⟨⟨z, hz⟩, ?_⟩
     apply Subtype.ext
     simpa using hzx
@@ -496,34 +496,34 @@ theorem exists_mem_abelianProfinitePSylow_of_isClosed (hp : p.Prime)
   -- The directed family of closed sets `Pₙ = C ∩ (n•T)`, indexed by positive
   -- integers coprime to `p`.
   set t : {n : ℕ // 0 < n ∧ ¬ p ∣ n} → Set T := fun n =>
-    C ∩ Set.range (fun z : T => n.1 • z) with ht
+    C ∩ Set.range (fun z : T => n.val • z) with ht
   have hcont : ∀ n : ℕ, Continuous (fun z : T => n • z) := fun n =>
     continuous_const_smul n
   -- each `Pₙ` is closed …
   have htcl : ∀ n, IsClosed (t n) := by
     intro n
     refine hC.inter ?_
-    have hcpt : IsCompact (Set.range (fun z : T => n.1 • z)) := by
-      rw [← Set.image_univ]; exact isCompact_univ.image (hcont n.1)
+    have hcpt : IsCompact (Set.range (fun z : T => n.val • z)) := by
+      rw [← Set.image_univ]; exact isCompact_univ.image (hcont n.val)
     exact hcpt.isClosed
   -- … hence compact (closed in a compact space) …
   have htc : ∀ n, IsCompact (t n) := fun n => (htcl n).isCompact
   -- … the index type is nonempty (take `n = 1`) …
   have hne : Nonempty {n : ℕ // 0 < n ∧ ¬ p ∣ n} := ⟨⟨1, one_pos, hp.not_dvd_one⟩⟩
   -- … each `Pₙ` is nonempty by hypothesis …
-  have htn : ∀ n, (t n).Nonempty := fun n => hCn n.1 n.2.1 n.2.2
+  have htn : ∀ n, (t n).Nonempty := fun n => hCn n.val n.property.1 n.property.2
   -- … and the family is directed under `⊇` (via `n = i·j`).
   have htd : Directed (· ⊇ ·) t := by
     intro i j
-    refine ⟨⟨i.1 * j.1, Nat.mul_pos i.2.1 j.2.1, ?_⟩, ?_, ?_⟩
-    · rw [hp.dvd_mul]; push Not; exact ⟨i.2.2, j.2.2⟩
+    refine ⟨⟨i.val * j.val, Nat.mul_pos i.property.1 j.property.1, ?_⟩, ?_, ?_⟩
+    · rw [hp.dvd_mul]; push Not; exact ⟨i.property.2, j.property.2⟩
     · rintro h ⟨hh1, w, hw⟩
-      refine ⟨hh1, j.1 • w, ?_⟩
-      change i.1 • (j.1 • w) = h
+      refine ⟨hh1, j.val • w, ?_⟩
+      change i.val • (j.val • w) = h
       rw [smul_smul]; exact hw
     · rintro h ⟨hh1, w, hw⟩
-      refine ⟨hh1, i.1 • w, ?_⟩
-      change j.1 • (i.1 • w) = h
+      refine ⟨hh1, i.val • w, ?_⟩
+      change j.val • (i.val • w) = h
       rw [smul_smul, Nat.mul_comm]; exact hw
   -- Cantor: the intersection is nonempty; a common point lies in every `n•T`.
   obtain ⟨h, hh⟩ :=
@@ -614,12 +614,12 @@ theorem isClosed_abelianProfinitePSylow (p : ℕ) :
   rw [AddMonoidHom.coe_range]
   -- Rewrite the coercion through the API lemma `nsmulAddMonoidHom_apply` rather than by `rfl`
   -- (PORT_STANDARD §0: no `have … := rfl` / `rw` defeq ladders).
-  have hfun : ⇑(nsmulAddMonoidHom (α := T) n.1) = fun y => n.1 • y :=
-    funext fun y => nsmulAddMonoidHom_apply n.1 y
+  have hfun : ⇑(nsmulAddMonoidHom (α := T) n.val) = fun y => n.val • y :=
+    funext fun y => nsmulAddMonoidHom_apply n.val y
   rw [hfun]
-  have hcpt : IsCompact (Set.range (fun y : T => n.1 • y)) := by
+  have hcpt : IsCompact (Set.range (fun y : T => n.val • y)) := by
     rw [← Set.image_univ]
-    exact isCompact_univ.image (continuous_const_smul n.1)
+    exact isCompact_univ.image (continuous_const_smul n.val)
   exact hcpt.isClosed
 
 /-- **The comap of the profinite `p`-Sylow along a continuous hom into a compact

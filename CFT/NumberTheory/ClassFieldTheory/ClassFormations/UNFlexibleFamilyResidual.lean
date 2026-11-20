@@ -99,7 +99,7 @@ theorem mem_unResidualFixed {A A'' : Rep k G} {j : A ⟶ A''}
     rw [unResidualFixed, Submodule.mem_map] at hz
     obtain ⟨c, hc, rfl⟩ := hz
     rw [mem_unResidualA'] at hc
-    refine ⟨c.2, ?_⟩
+    refine ⟨c.property, ?_⟩
     -- `unNormImageMap c = 0` unpacks (on underlying values) to `j.hom (c : A) = 0`
     have h1 :
         (fixedRepMap A A'' j U.toSubgroup).hom

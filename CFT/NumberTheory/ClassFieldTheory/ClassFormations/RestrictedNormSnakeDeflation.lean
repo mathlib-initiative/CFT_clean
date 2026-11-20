@@ -256,7 +256,7 @@ private lemma norm_normToInvariants_coe {H : Type u} [Group H] [Finite H]
   refine Fintype.sum_bijective
     (fun τ : P => (⟨g₀ * (τ : H), by
       show ((g₀ * (τ : H) : H) : H ⧸ P) = (g₀ : H ⧸ P)
-      rw [QuotientGroup.mk_mul, (QuotientGroup.eq_one_iff _).2 τ.2, mul_one]⟩ :
+      rw [QuotientGroup.mk_mul, (QuotientGroup.eq_one_iff _).2 τ.property, mul_one]⟩ :
         {h : H // (QuotientGroup.mk h : H ⧸ P) = QuotientGroup.mk g₀}))
     ?_ (fun τ => A'.ρ g₀ (A'.ρ (τ : H) x))
     (fun h => A'.ρ (h : H) x) (fun τ => ?_)
@@ -274,11 +274,11 @@ omit [Finite ↥(quotOfQuot V.toSubgroup U.toSubgroup)] [Finite (G ⧸ V.toSubgr
 /-- Underlying-vector value of the `subrepUD`-norm (specialisation of
 `norm_subrepresentation_coe`). -/
 lemma subrepUD_norm_coe (y : (subrepUD h SU hU).V) :
-    ((Representation.norm (subrepUD h SU hU).ρ y).1
+    ((Representation.norm (subrepUD h SU hU).ρ y).val
         : (Rep.quotientToInvariants (Rep.quotientToInvariants A V.toSubgroup)
             (quotOfQuot V.toSubgroup U.toSubgroup)).V)
       = Representation.norm (Rep.quotientToInvariants (Rep.quotientToInvariants A V.toSubgroup)
-          (quotOfQuot V.toSubgroup U.toSubgroup)).ρ y.1 :=
+          (quotOfQuot V.toSubgroup U.toSubgroup)).ρ y.val :=
   norm_subrepresentation_coe (Rep.quotientToInvariants (Rep.quotientToInvariants A V.toSubgroup)
       (quotOfQuot V.toSubgroup U.toSubgroup)) (SUdown h SU) (SUdown_invariant h SU hU) y
 
@@ -319,7 +319,7 @@ theorem restrictedH0CoeffNorm_mapsTo_normKer :
     -- `N_{G/V} x = Representation.norm (Rep.quotientToInvariants A V).ρ x`, and it vanishes because
     -- `z = ⟦x⟧` lies in the source norm kernel (`hz`).
     have hsrc : Representation.norm (Rep.quotientToInvariants A V.toSubgroup).ρ
-        (x.1 : (Rep.quotientToInvariants A V.toSubgroup).V) = 0 := by
+        (x.val : (Rep.quotientToInvariants A V.toSubgroup).V) = 0 := by
       have h2 : Representation.norm (Rep.subrepresentation (Rep.quotientToInvariants A
           V.toSubgroup) SV hV).ρ x
           = 0 := congrArg Subtype.val hz
@@ -329,11 +329,11 @@ theorem restrictedH0CoeffNorm_mapsTo_normKer :
     -- Identify the underlying `B^Q`-vector `y = restrictedCoeffNormLE ⟦x⟧` with the
     -- honest coefficient norm `normToInvariants B Q x` (both are `normEndo B Q x`).
     have hyeq : (((restrictedCoeffNormLE h SV SU hV hU hcompat).hom
-            (Representation.Coinvariants.mk _ x)).1
+            (Representation.Coinvariants.mk _ x)).val
           : (Rep.quotientToInvariants (Rep.quotientToInvariants A V.toSubgroup)
               (quotOfQuot V.toSubgroup U.toSubgroup)).V)
         = normToInvariants (Rep.quotientToInvariants A V.toSubgroup)
-            (quotOfQuot V.toSubgroup U.toSubgroup) (x.1 : (Rep.quotientToInvariants A
+            (quotOfQuot V.toSubgroup U.toSubgroup) (x.val : (Rep.quotientToInvariants A
                 V.toSubgroup).V) := by
       apply Subtype.ext
       rw [normToInvariants_coe, restrictedCoeffNormLE_coe]
@@ -352,7 +352,7 @@ theorem restrictedH0CoeffNorm_mapsTo_normKer :
     apply Subtype.ext
     rw [ZeroMemClass.coe_zero]
     exact (norm_normToInvariants_coe (Rep.quotientToInvariants A V.toSubgroup)
-      (quotOfQuot V.toSubgroup U.toSubgroup) (x.1 : (Rep.quotientToInvariants A
+      (quotOfQuot V.toSubgroup U.toSubgroup) (x.val : (Rep.quotientToInvariants A
           V.toSubgroup).V)).trans hsrc
 
 include hcompat in
@@ -536,11 +536,11 @@ lemma restrictedH0CoeffNorm_conjLeg_coe
           ((restrictedCoeffNormLE h SV SU hV hU hcompat).hom
             (Representation.Coinvariants.mk _ x)) : ↥SU)
         : (Rep.quotientToInvariants A U.toSubgroup).V) : A)
-      = ((layerNormTransition (A := A) h x.1 : (Rep.quotientToInvariants A U.toSubgroup).V) :
+      = ((layerNormTransition (A := A) h x.val : (Rep.quotientToInvariants A U.toSubgroup).V) :
           A) := by
   rw [restrictedInfTransCoeffIso_hom_hom_apply, restrictedInfTransCoeffLinearEquiv_coe]
   exact (congrArg Subtype.val (restrictedCoeffNormLE_coe h SV SU hV hU hcompat x)).trans
-    (normEndo_quotOfQuot_coe (A := A) h x.1)
+    (normEndo_quotOfQuot_coe (A := A) h x.val)
 
 /-!
 ### Presentation-level Ĥ⁻¹/Ĥ⁰ deflation leg compatibility (kernel-leg ↔ interior norm)
@@ -619,16 +619,16 @@ theorem restrictedH0CoeffNorm_normCoinvariantsToInvariants_coe
                     (Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) SV
                         hV).ρ x))).val.val.val
           : (Rep.quotientToInvariants A V.toSubgroup))
-        = (layerNorm A V x.1 : (Rep.quotientToInvariants A V.toSubgroup)) := by
+        = (layerNorm A V x.val : (Rep.quotientToInvariants A V.toSubgroup)) := by
   classical
   rw [restrictedH0CoeffNorm_apply_mk]
   -- underlying `B^Q`-vector `y = restrictedCoeffNormLE ⟦x⟧` is `normToInvariants B Q x`
   have hyeq : (((restrictedCoeffNormLE h SV SU hV hU hcompat).hom
-          (Representation.Coinvariants.mk _ x)).1
+          (Representation.Coinvariants.mk _ x)).val
         : (Rep.quotientToInvariants (Rep.quotientToInvariants A V.toSubgroup)
             (quotOfQuot V.toSubgroup U.toSubgroup)).V)
       = normToInvariants (Rep.quotientToInvariants A V.toSubgroup)
-          (quotOfQuot V.toSubgroup U.toSubgroup) (x.1 : (Rep.quotientToInvariants A
+          (quotOfQuot V.toSubgroup U.toSubgroup) (x.val : (Rep.quotientToInvariants A
               V.toSubgroup).V) := by
     apply Subtype.ext
     rw [normToInvariants_coe, restrictedCoeffNormLE_coe]
@@ -643,7 +643,7 @@ theorem restrictedH0CoeffNorm_normCoinvariantsToInvariants_coe
   refine (@norm_normToInvariants_coe k _ (G ⧸ V.toSubgroup) _
     _ (Rep.quotientToInvariants A V.toSubgroup)
     (quotOfQuot V.toSubgroup U.toSubgroup) _ _ _
-    (x.1 : (Rep.quotientToInvariants A V.toSubgroup).V)).trans ?_
+    (x.val : (Rep.quotientToInvariants A V.toSubgroup).V)).trans ?_
   rw [layerNorm]
 
 include hcompat in
@@ -673,7 +673,7 @@ theorem restrictedH0CoeffNorm_normCoinvariantsToInvariants_conj_coe
                         hV).ρ x))).val
             : ↥SU)
           : (Rep.quotientToInvariants A U.toSubgroup)) : A)
-        = ((layerNorm A V x.1 : (Rep.quotientToInvariants A V.toSubgroup)) : A) := by
+        = ((layerNorm A V x.val : (Rep.quotientToInvariants A V.toSubgroup)) : A) := by
   -- `restrictedInfTransCoeffLinearEquiv` is the identity on underlying `A`-vectors
   -- (`restrictedInfTransCoeffLinearEquiv_coe` + `infTransCoeffLinearEquiv`'s
   -- underlying map `x ↦ x.1.1`), so the conjugated leg has the same `A`-vector as
@@ -682,11 +682,11 @@ theorem restrictedH0CoeffNorm_normCoinvariantsToInvariants_conj_coe
   rw [restrictedH0CoeffNorm_apply_mk]
   -- underlying `B^Q`-vector `y = restrictedCoeffNormLE ⟦x⟧` is `normToInvariants B Q x`
   have hyeq : (((restrictedCoeffNormLE h SV SU hV hU hcompat).hom
-          (Representation.Coinvariants.mk _ x)).1
+          (Representation.Coinvariants.mk _ x)).val
         : (Rep.quotientToInvariants (Rep.quotientToInvariants A V.toSubgroup)
             (quotOfQuot V.toSubgroup U.toSubgroup)).V)
       = normToInvariants (Rep.quotientToInvariants A V.toSubgroup)
-          (quotOfQuot V.toSubgroup U.toSubgroup) (x.1 : (Rep.quotientToInvariants A
+          (quotOfQuot V.toSubgroup U.toSubgroup) (x.val : (Rep.quotientToInvariants A
               V.toSubgroup).V) := by
     apply Subtype.ext
     rw [normToInvariants_coe, restrictedCoeffNormLE_coe]
@@ -695,12 +695,12 @@ theorem restrictedH0CoeffNorm_normCoinvariantsToInvariants_conj_coe
         ((restrictedCoeffNormLE h SV SU hV hU hcompat).hom
           (Representation.Coinvariants.mk _ x))).val.val
         : (Rep.quotientToInvariants A V.toSubgroup))
-      = layerNorm A V x.1 := by
+      = layerNorm A V x.val := by
     rw [subrepUD_norm_coe, hyeq]
     refine (@norm_normToInvariants_coe k _ (G ⧸ V.toSubgroup) _
       _ (Rep.quotientToInvariants A V.toSubgroup)
       (quotOfQuot V.toSubgroup U.toSubgroup) _ _ _
-      (x.1 : (Rep.quotientToInvariants A V.toSubgroup).V)).trans ?_
+      (x.val : (Rep.quotientToInvariants A V.toSubgroup).V)).trans ?_
     rw [layerNorm]
   -- `restrictedInfTransCoeffLinearEquiv` / `infTransCoeffLinearEquiv` are identity on
   -- `A`-vectors, so the conjugated leg's `A`-vector is `Subtype.val` of `hkey`.
@@ -878,11 +878,11 @@ theorem restrictedH0CoeffNormNormKer_comp :
           ((restrictedCoeffNormLE hVU SV SU hV hU hcompatVU).hom
             (Representation.Coinvariants.mk _
                 x)) : ↥SU) : (Rep.quotientToInvariants A U.toSubgroup).V)
-        = layerNormTransition (A := A) hVU x.1 :=
+        = layerNormTransition (A := A) hVU x.val :=
       Subtype.ext (restrictedH0CoeffNorm_conjLeg_coe hVU SV SU hV hU hcompatVU x)
     -- LHS `A`-vector: `N_{W/U} (N_{U/V} x) = N_{W/V} x`.
     rw [restrictedH0CoeffNorm_conjLeg_coe hUW SU SW hU hW hcompatUW, ha1,
-      layerNormTransition_comp hVU hUW x.1]
+      layerNormTransition_comp hVU hUW x.val]
     -- RHS `A`-vector: `N_{W/V} x`.
     rw [restrictedH0CoeffNorm_conjLeg_coe (hVU.trans hUW) SV SW hV hW hcompatVW]
 
@@ -937,7 +937,7 @@ lemma restrictedInvToCoinv_hom_apply
     (restrictedInvToCoinv SV hV).hom t
       = Representation.Coinvariants.mk
           ((Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) SV hV).ρ.comp
-            (quotOfQuot V.toSubgroup U.toSubgroup).subtype) t.1 :=
+            (quotOfQuot V.toSubgroup U.toSubgroup).subtype) t.val :=
   rfl
 
 include hcompat in
@@ -968,8 +968,8 @@ lemma restrictedInvCoeffNormLE_coe
         : (Rep.quotientToInvariants (Rep.quotientToInvariants A V.toSubgroup)
             (quotOfQuot V.toSubgroup U.toSubgroup)).V) : Rep.quotientToInvariants A V.toSubgroup)
       = normEndo (Rep.quotientToInvariants A V.toSubgroup) (quotOfQuot V.toSubgroup U.toSubgroup)
-          (t.1 : Rep.quotientToInvariants A V.toSubgroup) :=
-  restrictedCoeffNormLE_coe h SV SU hV hU hcompat t.1
+          (t.val : Rep.quotientToInvariants A V.toSubgroup) :=
+  restrictedCoeffNormLE_coe h SV SU hV hU hcompat t.val
 
 include hcompat in
 /-- **The objectwise invariants deflation leg** `restrictedInvCoeffNorm`
@@ -1153,7 +1153,7 @@ lemma restrictedInvCoeffNormLE_naturality_f :
             (subrepUD h D.SU₂ D.hU₂) => φ.hom x) D.coeff_naturality_f
   refine Rep.hom_ext ?_
   ext t
-  exact (key t.1).symm
+  exact (key t.val).symm
 
 omit [Finite (G ⧸ V.toSubgroup)]
   [Finite ((G ⧸ V.toSubgroup) ⧸ quotOfQuot V.toSubgroup U.toSubgroup)] in
@@ -1176,7 +1176,7 @@ lemma restrictedInvCoeffNormLE_naturality_g :
             (subrepUD h D.SU₃ D.hU₃) => φ.hom x) D.coeff_naturality_g
   refine Rep.hom_ext ?_
   ext t
-  exact (key t.1).symm
+  exact (key t.val).symm
 
 /-- **The invariants identity-inclusion row** `restrictedInvInclRow`: the
 morphism of short complexes `(mk D.fV D.gV D.zeroV).map (·^{G/V})
@@ -1711,10 +1711,10 @@ The restricted analogue of the `e_cok` step inside the whole-layer
 `restrictedNormSnakeHomQ' D = normSnakeHom D.shortExactV Q (restrictedShortExactQ D)`
 is LITERALLY the whole-layer `normSnakeHom` at the finite group `G ⧸ V`, subgroup
 `Q := quotOfQuot V U`, this outer-leg transport is PURE REUSE of the whole-layer
-cokernel-preservation naturality `preserves_cokernel_iso_comp_cokernel_map`
+cokernel-preservation naturality `preservesCokernelIso_comp_cokernelMap`
 (`Mathlib .../Preserves/Shapes/Kernels.lean:283`), exactly as the whole-layer
 proof discharges its `e_cok`.  No new content is fabricated: the term below is the
-same `(preserves_cokernel_iso_comp_cokernel_map …).symm` the whole-layer `have
+same `(preservesCokernelIso_comp_cokernelMap …).symm` the whole-layer `have
 e_cok` uses, instantiated at `hT := D.shortExactV`, `P := Q`,
 `hT' := restrictedShortExactQ D`.
 
@@ -1742,21 +1742,21 @@ variable {k G : Type u} [CommRing k] [Group G] [TopologicalSpace G]
 set_option linter.defProp false in
 /-- **Restricted cokernel-side (`Ĥ⁰`, `f₃.τ₁`) outer-leg transport, `Q`-invariants
 picture.**  The `e_cok` analogue for `restrictedNormSnakeHomQ'`: PURE REUSE of the
-whole-layer `preserves_cokernel_iso_comp_cokernel_map` at `G ⧸ V`, subgroup
+whole-layer `preservesCokernelIso_comp_cokernelMap` at `G ⧸ V`, subgroup
 `Q := quotOfQuot V U`.  Type left INFERRED for the Fintype-instance reason noted
 above; the statement is the cokernel-side leg square in the honest `Q`-invariants
 presentation. -/
 -- blueprint.tex cf:flexibility / profinite-cohom:tate-les (cokernel-leg transport, Q-invariants
 -- picture)
 noncomputable def restrictedNormSnakeQ_e_cok (D : CompatibleRestrictedSES (A := A) h) :=
-  (Limits.preserves_cokernel_iso_comp_cokernel_map (G := ShortComplex.π₁)
-      (f := normVert (ShortComplex.mk D.fV D.gV D.zeroV))
-      (normVert ((ShortComplex.mk D.fV D.gV D.zeroV).map
+  (Limits.preservesCokernelIso_comp_cokernelMap (G := ShortComplex.π₁)
+      (f := normVert ((ShortComplex.mk D.fV D.gV D.zeroV).map
         (Rep.quotientToInvariantsFunctor (k := k)
           (quotOfQuot V.toSubgroup U.toSubgroup))))
-      (coinvDeflHom D.shortExactV (quotOfQuot V.toSubgroup U.toSubgroup)
-        (restrictedShortExactQ D))
+      (normVert (ShortComplex.mk D.fV D.gV D.zeroV))
       (invDeflHom D.shortExactV (quotOfQuot V.toSubgroup U.toSubgroup)
+        (restrictedShortExactQ D))
+      (coinvDeflHom D.shortExactV (quotOfQuot V.toSubgroup U.toSubgroup)
         (restrictedShortExactQ D))
       (coinvDeflHom_comp_normVert D.shortExactV (quotOfQuot V.toSubgroup U.toSubgroup)
         (restrictedShortExactQ D))).symm
@@ -1771,10 +1771,10 @@ The restricted analogue of the `e_ker` step inside the whole-layer
 `restrictedNormSnakeHomQ' D = normSnakeHom D.shortExactV Q (restrictedShortExactQ D)`
 is LITERALLY the whole-layer `normSnakeHom` at the finite group `G ⧸ V`, subgroup
 `Q := quotOfQuot V U`, this outer-leg transport is PURE REUSE of the whole-layer
-kernel-preservation naturality `kernel_map_comp_preserves_kernel_iso_inv`
+kernel-preservation naturality `kernelMap_comp_preservesKernelIso_inv`
 (`Mathlib .../Preserves/Shapes/Kernels.lean`), exactly as the whole-layer proof
 discharges its `e_ker`.  The term below is the same
-`kernel_map_comp_preserves_kernel_iso_inv …` the whole-layer `have e_ker` uses
+`kernelMap_comp_preservesKernelIso_inv …` the whole-layer `have e_ker` uses
 (NOT `.symm`, unlike the cokernel leg), instantiated at `hT := D.shortExactV`,
 `P := Q`, `hT' := restrictedShortExactQ D`.
 
@@ -1803,14 +1803,14 @@ variable {k G : Type u} [CommRing k] [Group G] [TopologicalSpace G]
 set_option linter.defProp false in
 /-- **Restricted kernel-side (`Ĥ⁻¹`, `f₀.τ₃`) outer-leg transport, `Q`-invariants
 picture.**  The `e_ker` analogue for `restrictedNormSnakeHomQ'`: PURE REUSE of the
-whole-layer `kernel_map_comp_preserves_kernel_iso_inv` at `G ⧸ V`, subgroup
+whole-layer `kernelMap_comp_preservesKernelIso_inv` at `G ⧸ V`, subgroup
 `Q := quotOfQuot V U`.  Type left INFERRED for the Fintype-instance reason noted
 above; the statement is the kernel-side leg square in the honest `Q`-invariants
 presentation. -/
 -- blueprint.tex cf:flexibility / profinite-cohom:tate-les (kernel-leg transport, Q-invariants
 -- picture)
 noncomputable def restrictedNormSnakeQ_e_ker (D : CompatibleRestrictedSES (A := A) h) :=
-  Limits.kernel_map_comp_preserves_kernel_iso_inv (G := ShortComplex.π₃)
+  Limits.kernelMap_comp_preservesKernelIso_inv (G := ShortComplex.π₃)
       (f := normVert (ShortComplex.mk D.fV D.gV D.zeroV))
       (normVert ((ShortComplex.mk D.fV D.gV D.zeroV).map
         (Rep.quotientToInvariantsFunctor (k := k)
@@ -2183,7 +2183,7 @@ theorem restrictedNormCokerLegTransport_a_eq (D : CompatibleRestrictedSES (A := 
 `normSESdelta_deflation_naturality`, `NormSnakeDeflation.lean:227`).  Stated over a
 general finite group `H` so that the divergent *concrete* `isDefEq` never runs:
 the whole-layer proof discharges this square by pure reuse of
-`preserves_cokernel_iso_comp_cokernel_map`, and instantiating this abstract lemma
+`preservesCokernelIso_comp_cokernelMap`, and instantiating this abstract lemma
 at the finite subquotient `G ⧸ V` substitutes rather than re-checks the defeq
 (technique 1/6, ELABORATION.md). -/
 -- blueprint.tex profinite-cohom:tate-les (e_cok cokernel-leg square, abstract finite group)
@@ -2197,10 +2197,10 @@ theorem normSnakeCokerLeg_e_cok {H : Type u} [Group H] [Finite H]
               (T.map (Rep.quotientToInvariantsFunctor (k := k) P)).X₁) (h0CoeffNorm T.X₁ P)
             (ModuleCat.ofHom (invariantsInclToFixed T.X₁ P))
             (normCoinvariantsToInvariants_comp_invariantsInclToFixed T.X₁ P).symm :=
-  (Limits.preserves_cokernel_iso_comp_cokernel_map (G := ShortComplex.π₁)
-      (f := normVert T)
-      (normVert (T.map (Rep.quotientToInvariantsFunctor (k := k) P)))
-      (coinvDeflHom hT P hT') (invDeflHom hT P hT')
+  (Limits.preservesCokernelIso_comp_cokernelMap (G := ShortComplex.π₁)
+      (f := normVert (T.map (Rep.quotientToInvariantsFunctor (k := k) P)))
+      (normVert T)
+      (invDeflHom hT P hT') (coinvDeflHom hT P hT')
       (coinvDeflHom_comp_normVert hT P hT')).symm
 
 /-- **Object bridge for the cokernel-side leg** (technique 1/3, ELABORATION.md).
@@ -2258,7 +2258,7 @@ The cokernel-side outer leg `f₃.τ₁` of the change-of-group snake morphism
 Proof route (per the task/prerequisite `…-3-3-1-2-3` notes): the first two LHS
 factors are exactly the abstract cokernel-leg `e_cok` square
 `normSnakeCokerLeg_e_cok` (a pure-reuse instance of
-`preserves_cokernel_iso_comp_cokernel_map`) at the finite subquotient
+`preservesCokernelIso_comp_cokernelMap`) at the finite subquotient
 `H := G ⧸ V`, `P := Q := quotOfQuot V U`, `hT' := restrictedShortExactQ D`;
 rewriting by it and reassociating turns the LHS into the whole-layer iso followed
 by `step-A cokernel.map ≫ restrictedNormCokerBridge_a D`, which is definitionally
@@ -2460,7 +2460,7 @@ theorem restrictedNormSnakeQ_kerObjEq (D : CompatibleRestrictedSES (A := A) h) :
 `normSESδ_deflation_naturality`, `NormSnakeDeflation.lean:234`).  Position-3 /
 kernel mirror of `normSnakeCokerLeg_e_cok`.  Stated over a general finite group
 `H` so that the divergent *concrete* `isDefEq` never runs: the whole-layer proof
-discharges this square by pure reuse of `kernel_map_comp_preserves_kernel_iso_inv`,
+discharges this square by pure reuse of `kernelMap_comp_preservesKernelIso_inv`,
 and instantiating this abstract lemma at the finite subquotient `G ⧸ V` substitutes
 rather than re-checks the defeq (technique 1/6, ELABORATION.md). -/
 -- blueprint.tex profinite-cohom:tate-les (e_ker kernel-leg square, abstract finite group)
@@ -2474,7 +2474,7 @@ theorem normSnakeKerLeg_e_ker {H : Type u} [Group H] [Finite H]
           (normCoinvariantsToInvariants_comp_invariantsInclToFixed T.X₃ P)
         ≫ (normSnakeL₀X₃Iso hT').inv
       = (normSnakeL₀X₃Iso hT).inv ≫ (normSnakeHom hT P hT').f₀.τ₃ :=
-  Limits.kernel_map_comp_preserves_kernel_iso_inv (G := ShortComplex.π₃)
+  Limits.kernelMap_comp_preservesKernelIso_inv (G := ShortComplex.π₃)
       (f := normVert T)
       (normVert (T.map (Rep.quotientToInvariantsFunctor (k := k) P)))
       (coinvDeflHom hT P hT') (invDeflHom hT P hT')
@@ -2482,7 +2482,7 @@ theorem normSnakeKerLeg_e_ker {H : Type u} [Group H] [Finite H]
 
 /-- **Abstract kernel-leg `e_ker` square, `hom`-form** (position-3 / kernel mirror
 of `normSnakeCokerLeg_e_cok`, which is natively `hom`-oriented).  Mathlib only
-provides the `inv`-oriented `kernel_map_comp_preserves_kernel_iso_inv`; this is its
+provides the `inv`-oriented `kernelMap_comp_preservesKernelIso_inv`; this is its
 `hom` transpose, obtained by cancelling the presentation-iso `hom ≫ inv` pairs on
 the *leg* side (target/source `L₀.X₃` objects, cheap defeq).  This orientation is
 what the deliverable `restrictedNormSnakeKerLeg_subrepU` consumes: keeping the
@@ -2517,7 +2517,7 @@ Proof route (exact mirror of the cokernel deliverable / prerequisite `…-1-3-2-
 notes): the first two LHS factors `f₀.τ₃ ≫ (restrictedNormSnakeQL₀X₃Iso D).hom` are
 exactly the LHS of the abstract kernel-leg `e_ker` square (hom-form)
 `normSnakeKerLeg_e_ker_hom` (a pure-reuse transpose of
-`kernel_map_comp_preserves_kernel_iso_inv`) at the finite subquotient
+`kernelMap_comp_preservesKernelIso_inv`) at the finite subquotient
 `H := G ⧸ V`, `P := Q := quotOfQuot V U`, `hT' := restrictedShortExactQ D`;
 rewriting by it and reassociating turns the LHS into the whole-layer iso followed
 by `step-A kernel.map ≫ restrictedNormKerBridge_a D`, which is definitionally

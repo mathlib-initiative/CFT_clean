@@ -118,7 +118,7 @@ noncomputable def restrictedNormTransition :
     (Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) SV hV).V →ₗ[k]
       (Rep.subrepresentation (Rep.quotientToInvariants A U.toSubgroup) SU hU).V :=
   ((layerNormTransition (A := A) h).comp SV.subtype).codRestrict SU
-    (fun x => hcompat (Submodule.mem_map_of_mem x.2))
+    (fun x => hcompat (Submodule.mem_map_of_mem x.property))
 
 attribute [implicit_reducible] restrictedNormTransition
 
@@ -259,7 +259,7 @@ noncomputable def restrictedCoeffNormKer :
           (((ContinuousCohomology.normKer
               (Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) SV hV)).subtype c))
             = 0 :=
-        LinearMap.mem_ker.1 c.2
+        LinearMap.mem_ker.1 c.property
       have hc' : Representation.norm (Rep.quotientToInvariants A V.toSubgroup).ρ
           (((ContinuousCohomology.normKer
               (Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) SV hV)).subtype c :

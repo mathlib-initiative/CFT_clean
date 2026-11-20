@@ -123,13 +123,13 @@ theorem wholeCoeffTopology_continuous_deflCoeff (hlc : IsLevelCompact A) :
   -- The conjugation hypothesis for the coset action maps `sigmaMap A (out τ)`.
   have hτ : ∀ τ : ↥(quotOfQuotONS V U).toSubgroup, ∀ v : G,
       v ∈ V.toOpenSubgroup →
-      ((τ.1 : G ⧸ V.toSubgroup).out)⁻¹ * v * ((τ.1 : G ⧸ V.toSubgroup).out)
+      ((τ.val : G ⧸ V.toSubgroup).out)⁻¹ * v * ((τ.val : G ⧸ V.toSubgroup).out)
         ∈ V.toOpenSubgroup :=
     fun _ v hv => (inferInstance : (V.toSubgroup).Normal).conj_mem' v hv _
   -- The finite sum of coset actions `N = ∑_{τ ∈ U/V} (out τ)·(-)` on `A^V`.
   have hΨcont : @Continuous _ _ tCoV tCoV
       (fun a : A' => ∑ τ : ↥(quotOfQuotONS V U).toSubgroup,
-        sigmaMap A ((τ.1 : G ⧸ V.toSubgroup).out) (hτ τ) a) := by
+        sigmaMap A ((τ.val : G ⧸ V.toSubgroup).out) (hτ τ) a) := by
     refine continuous_finsetSum Finset.univ (fun τ _ => ?_)
     exact hlc.continuous_sigmaMap V.toOpenSubgroup V.toOpenSubgroup _ (hτ τ)
   -- Peel the `layerEquiv`-induced intermediate layer topology on `(A^V)^{U/V}`.
@@ -145,14 +145,14 @@ theorem wholeCoeffTopology_continuous_deflCoeff (hlc : IsLevelCompact A) :
   rw [← Representation.IntertwiningMap.toLinearMap_apply, deflCoeff_hom_apply]
   rw [normEndo_apply]
   change ((∑ τ : ↥(quotOfQuotONS V U).toSubgroup,
-        sigmaMap A ((τ.1 : G ⧸ V.toSubgroup).out) (hτ τ) c) : invSub A V.toOpenSubgroup).1
+        sigmaMap A ((τ.val : G ⧸ V.toSubgroup).out) (hτ τ) c) : invSub A V.toOpenSubgroup).val
       = ((∑ τ : ↥(quotOfQuotONS V U).toSubgroup,
-          A'.ρ (τ.1) c) : A'.V).1
+          A'.ρ (τ.val) c) : A'.V).val
   rw [AddSubmonoidClass.coe_finsetSum, AddSubmonoidClass.coe_finsetSum]
   refine Finset.sum_congr rfl (fun τ _ => ?_)
   rw [sigmaMap_apply]
-  conv_rhs => rw [show (τ.1 : G ⧸ V.toSubgroup)
-      = QuotientGroup.mk ((τ.1 : G ⧸ V.toSubgroup).out) from (Quotient.out_eq _).symm]
+  conv_rhs => rw [show (τ.val : G ⧸ V.toSubgroup)
+      = QuotientGroup.mk ((τ.val : G ⧸ V.toSubgroup).out) from (Quotient.out_eq _).symm]
   rw [fixedRep_ρ_mk_coe]
 
 /-- **Term-level continuity of the degree-`(≤ -2)` deflation term map**

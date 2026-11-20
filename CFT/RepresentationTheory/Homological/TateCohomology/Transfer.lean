@@ -357,7 +357,7 @@ theorem corCosetSum_eq_comp_ver {M : Type*} [CommGroup M] (H : Subgroup G)
     exact h1
   set T : (H).LeftTransversal := ⟨Set.range (fun q => (corRep H (e.symm q))⁻¹),
     Subgroup.isComplement_range_left hf⟩ with hT
-  have hTval : T.2 = Subgroup.isComplement_range_left hf := rfl
+  have hTval : T.property = Subgroup.isComplement_range_left hf := rfl
   rw [Ver, Group.Abelianization.lift_apply_of, MonoidHom.transfer_def Group.Abelianization.of T]
   unfold Subgroup.leftTransversals.diff
   simp only []
@@ -369,10 +369,10 @@ theorem corCosetSum_eq_comp_ver {M : Type*} [CommGroup M] (H : Subgroup G)
     have hec : e c = (QuotientGroup.mk ((corRep H c)⁻¹) : G ⧸ H) := by
       conv_lhs => rw [← corRep_spec H c, he_mk]
     rw [hec, MulAction.Quotient.smul_coe, smul_eq_mul, ← mul_inv_rev, he_symm_mk, inv_inv]
-  have hα : (T.2.leftQuotientEquiv (e c) : G) = (corRep H c)⁻¹ := by
+  have hα : (T.property.leftQuotientEquiv (e c) : G) = (corRep H c)⁻¹ := by
     rw [hTval, Subgroup.IsComplement.leftQuotientEquiv_apply hf (e c)]
     simp only [Equiv.symm_apply_apply]
-  have hβ : ((x • T).2.leftQuotientEquiv (e c) : G)
+  have hβ : ((x • T).property.leftQuotientEquiv (e c) : G)
       = x * (corRep H (Quotient.mk _ (corRep H c * x)))⁻¹ := by
     rw [Subgroup.smul_apply_eq_smul_apply_inv_smul, hTval,
       Subgroup.IsComplement.leftQuotientEquiv_apply hf (x⁻¹ • e c), smul_eq_mul]
@@ -1133,7 +1133,7 @@ private theorem smul_quotient_of_mem (h₀ : H) (q : G ⧸ H) : (↑h₀ : G) �
   | _ x =>
     rw [MulAction.Quotient.smul_coe]
     refine QuotientGroup.eq.mpr ?_
-    have hconj := ‹H.Normal›.conj_mem ((↑h₀ : G)⁻¹) (H.inv_mem h₀.2) x⁻¹
+    have hconj := ‹H.Normal›.conj_mem ((↑h₀ : G)⁻¹) (H.inv_mem h₀.property) x⁻¹
     simpa [mul_inv_rev, mul_assoc] using hconj
 
 omit [Finite G] in
@@ -1163,13 +1163,14 @@ theorem transfer_comp_inclusion_eq_norm [H.FiniteIndex] :
   simp only []
   -- Compute the shifted transversal representative for an element of `H`.
   have hβ : ∀ q : G ⧸ H,
-      (((↑h : G) • T).2.leftQuotientEquiv q : G)
-        = (↑h : G) * (T.2.leftQuotientEquiv q : G) := by
+      (((↑h : G) • T).property.leftQuotientEquiv q : G)
+        = (↑h : G) * (T.property.leftQuotientEquiv q : G) := by
     intro q
     rw [Subgroup.smul_apply_eq_smul_apply_inv_smul, ← Subgroup.coe_inv,
         smul_quotient_of_mem, smul_eq_mul]
   -- Rewrite each transfer factor as `abConj c_q⁻¹ (of h)`.
-  trans (∏ q : G ⧸ H, abConj G H ((T.2.leftQuotientEquiv q : G)⁻¹) (Group.Abelianization.of h))
+  trans (∏ q : G ⧸ H, abConj G H ((T.property.leftQuotientEquiv q : G)⁻¹) (Group.Abelianization.of
+      h))
   · refine Finset.prod_congr (by ext a; simp) fun q _ => ?_
     rw [abConj_of]
     congr 1
@@ -1182,8 +1183,8 @@ theorem transfer_comp_inclusion_eq_norm [H.FiniteIndex] :
   refine Finset.prod_congr rfl fun q _ => ?_
   simp only [Equiv.inv_apply]
   refine abConj_of_coset G H ?_ h
-  have hcoe : ((T.2.leftQuotientEquiv q : G) : G ⧸ H) = q :=
-    T.2.quotientGroupMk_leftQuotientEquiv q
+  have hcoe : ((T.property.leftQuotientEquiv q : G) : G ⧸ H) = q :=
+    T.property.quotientGroupMk_leftQuotientEquiv q
   rw [QuotientGroup.mk_inv, hcoe]
   exact (QuotientGroup.out_eq' q⁻¹).symm
 

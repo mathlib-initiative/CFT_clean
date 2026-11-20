@@ -103,10 +103,10 @@ theorem restrictedNormTransition_ρ (g : G)
   apply Subtype.ext
   rw [restrictedNormTransition_coe]
   change layerNormTransition (A := A) h
-      ((Rep.quotientToInvariants A V.toSubgroup).ρ (QuotientGroup.mk g) (x.1 :
+      ((Rep.quotientToInvariants A V.toSubgroup).ρ (QuotientGroup.mk g) (x.val :
           Rep.quotientToInvariants A V.toSubgroup))
     = ((Rep.quotientToInvariants A U.toSubgroup).ρ (QuotientGroup.mk g)
-        ((restrictedNormTransition h SV SU hV hU hcompat x).1 : Rep.quotientToInvariants A
+        ((restrictedNormTransition h SV SU hV hU hcompat x).val : Rep.quotientToInvariants A
             U.toSubgroup))
   rw [restrictedNormTransition_coe, layerNormTransition_ρ]
 
@@ -132,8 +132,8 @@ noncomputable def restrictedInvariantsTransition :
 /-- **Underlying value of the residual invariants norm transition.** -/
 theorem restrictedInvariantsTransition_coe
     (x : (Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) SV hV).ρ.invariants) :
-    (restrictedInvariantsTransition h SV SU hV hU hcompat x).1
-      = restrictedNormTransition h SV SU hV hU hcompat x.1 :=
+    (restrictedInvariantsTransition h SV SU hV hU hcompat x).val
+      = restrictedNormTransition h SV SU hV hU hcompat x.val :=
   rfl
 
 end RestrictedInvariants
@@ -154,7 +154,7 @@ theorem restrictedInvariantsTransition_self :
   rw [restrictedInvariantsTransition_coe, LinearMap.id_apply]
   apply Subtype.ext
   rw [restrictedNormTransition_coe]
-  exact layerNormTransition_self x.1.1
+  exact layerNormTransition_self x.val.val
 
 end RestrictedInvariantsSelf
 
@@ -184,7 +184,7 @@ theorem restrictedInvariantsTransition_comp :
   apply Subtype.ext
   rw [restrictedNormTransition_coe, restrictedNormTransition_coe,
     restrictedNormTransition_coe]
-  exact layerNormTransition_comp hVU hUW x.1.1
+  exact layerNormTransition_comp hVU hUW x.val.val
 
 end RestrictedInvariantsComp
 
@@ -204,9 +204,9 @@ norm `N_{G/U} = layerNorm A U` (`norm_subrepresentation_coe`). -/
 theorem restrictedRep_norm_coe
     (y : (Rep.subrepresentation (Rep.quotientToInvariants A U.toSubgroup) SU hU).V) :
     ((Representation.norm (Rep.subrepresentation (Rep.quotientToInvariants A U.toSubgroup) SU hU).ρ
-        y).1
+        y).val
         : Rep.quotientToInvariants A U.toSubgroup)
-      = layerNorm A U y.1 :=
+      = layerNorm A U y.val :=
   norm_subrepresentation_coe (Rep.quotientToInvariants A U.toSubgroup) SU hU y
 
 /-- **Well-definedness of the degree-`0` modified deflation.**  `N_{U/V}` carries
@@ -227,22 +227,22 @@ theorem restrictedNormSubmodule_le_comap :
   set c : ℕ := Fintype.card (U.toSubgroup ⧸ V.toSubgroup.subgroupOf U.toSubgroup) with hc
   set m := restrictedNormTransition h SV SU hV hU hcompat w with hm
   refine ⟨c • m, ?_⟩
-  have hz_inv : ((layerNorm A V (w.1 : Rep.quotientToInvariants A V.toSubgroup) :
+  have hz_inv : ((layerNorm A V (w.val : Rep.quotientToInvariants A V.toSubgroup) :
       Rep.quotientToInvariants A V.toSubgroup) : A)
       ∈ Representation.invariants A.ρ := by
     rw [Representation.mem_invariants]
     intro g
     have hself := Representation.self_norm_apply (Rep.quotientToInvariants A V.toSubgroup).ρ
-      (QuotientGroup.mk g) (w.1 : Rep.quotientToInvariants A V.toSubgroup)
+      (QuotientGroup.mk g) (w.val : Rep.quotientToInvariants A V.toSubgroup)
     have hv := congrArg Subtype.val hself
     rw [fixedRep_ρ_mk_coe] at hv
     exact hv
   apply Subtype.ext
   change (ContinuousCohomology.tateNormToInvariants
-        (Rep.subrepresentation (Rep.quotientToInvariants A U.toSubgroup) SU hU) (c • m)).1
+        (Rep.subrepresentation (Rep.quotientToInvariants A U.toSubgroup) SU hU) (c • m)).val
     = (restrictedInvariantsTransition h SV SU hV hU hcompat
         (ContinuousCohomology.tateNormToInvariants
-          (Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) SV hV) w)).1
+          (Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) SV hV) w)).val
   rw [restrictedInvariantsTransition_coe]
   change (Representation.norm (Rep.subrepresentation (Rep.quotientToInvariants A U.toSubgroup) SU
       hU).ρ (c • m))
@@ -490,7 +490,7 @@ theorem restrictedTateZeroDeflation_naturality :
     simp only [LinearMap.comp_apply]
     rw [restrictedInvariantsTransition_coe, ContinuousCohomology.coeffInvariantsMap_coe,
       ContinuousCohomology.coeffInvariantsMap_coe, restrictedInvariantsTransition_coe]
-    exact (hφ w.1).symm
+    exact (hφ w.val).symm
   -- Cancel the epimorphism `tateZeroπ` of the shared source, then reduce both
   -- sides to `hinv` via `tateZeroπ_comp_tateCohomologyFunctor_map` and
   -- `tateZeroπ_comp_restrictedTateZeroDeflation`.

@@ -85,19 +85,19 @@ noncomputable def fixedInvariantsEquiv (A : Rep k G) (U : Subgroup G) [U.Normal]
   toFun y := ⟨y.val.val, by
     rw [Representation.mem_invariants]
     intro g
-    have h := congrArg (fun z => (z.val : A)) (y.2 (QuotientGroup.mk g))
+    have h := congrArg (fun z => (z.val : A)) (y.property (QuotientGroup.mk g))
     simpa using h⟩
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
   invFun z := ⟨⟨z.val, by
       rw [Representation.mem_invariants]
       intro s
-      exact z.2 s.val⟩, by
+      exact z.property s.val⟩, by
       rw [Representation.mem_invariants]
       intro g
       refine QuotientGroup.induction_on g fun g => ?_
       apply Subtype.ext
-      exact z.2 g⟩
+      exact z.property g⟩
   left_inv _ := rfl
   right_inv _ := rfl
 

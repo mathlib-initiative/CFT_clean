@@ -131,26 +131,26 @@ pull-back along `S.f` in step 3: `S.g (N_G c) = N_G (S.g c) = N_G x₃ = 0` sinc
 `N_G ā = 0`. -/
 lemma negSeamNorm_g_eq_zero
     (ā : LinearMap.ker (normCoinvariantsToInvariants S.X₃).hom) :
-    S.g.hom (negSeamNorm hS ā.1) = 0 := by
-  set x₃ := (Representation.Coinvariants.mk_surjective S.X₃.ρ ā.1).choose with hx₃
-  have hmk : Representation.Coinvariants.mk S.X₃.ρ x₃ = ā.1 :=
-    (Representation.Coinvariants.mk_surjective S.X₃.ρ ā.1).choose_spec
+    S.g.hom (negSeamNorm hS ā.val) = 0 := by
+  set x₃ := (Representation.Coinvariants.mk_surjective S.X₃.ρ ā.val).choose with hx₃
+  have hmk : Representation.Coinvariants.mk S.X₃.ρ x₃ = ā.val :=
+    (Representation.Coinvariants.mk_surjective S.X₃.ρ ā.val).choose_spec
   -- `N_G x₃ = 0`, read off from `ā ∈ ker N_G` since `(N_G (mk y)).1 = ρ.norm y`.
   have hzero : S.X₃.ρ.norm x₃ = 0 := by
-    have h : (normCoinvariantsToInvariants S.X₃).hom ā.1 = 0 :=
-      LinearMap.mem_ker.1 ā.2
-    have h2 : ((normCoinvariantsToInvariants S.X₃).hom ā.1).1 = 0 := by rw [h]; rfl
+    have h : (normCoinvariantsToInvariants S.X₃).hom ā.val = 0 :=
+      LinearMap.mem_ker.1 ā.property
+    have h2 : ((normCoinvariantsToInvariants S.X₃).hom ā.val).val = 0 := by rw [h]; rfl
     rw [← hmk] at h2
     exact h2
   -- The section lifts `x₃`, and `S.g` commutes with the norm.
-  have hg : S.g.hom (negSeamLift hS ā.1) = x₃ := by
+  have hg : S.g.hom (negSeamLift hS ā.val) = x₃ := by
     rw [negSeamLift]
     exact negSeamSection_spec hS x₃
-  have hnat : S.g.hom (S.X₂.ρ.norm (negSeamLift hS ā.1))
-      = S.X₃.ρ.norm (S.g.hom (negSeamLift hS ā.1)) := repHom_norm_apply S.g _
-  calc S.g.hom (negSeamNorm hS ā.1)
-      = S.g.hom (S.X₂.ρ.norm (negSeamLift hS ā.1)) := by rw [negSeamNorm]
-    _ = S.X₃.ρ.norm (S.g.hom (negSeamLift hS ā.1)) := hnat
+  have hnat : S.g.hom (S.X₂.ρ.norm (negSeamLift hS ā.val))
+      = S.X₃.ρ.norm (S.g.hom (negSeamLift hS ā.val)) := repHom_norm_apply S.g _
+  calc S.g.hom (negSeamNorm hS ā.val)
+      = S.g.hom (S.X₂.ρ.norm (negSeamLift hS ā.val)) := by rw [negSeamNorm]
+    _ = S.X₃.ρ.norm (S.g.hom (negSeamLift hS ā.val)) := hnat
     _ = S.X₃.ρ.norm x₃ := by rw [hg]
     _ = 0 := hzero
 
@@ -164,7 +164,7 @@ noncomputable def negSeamPullback
 @[simp]
 lemma negSeamPullback_spec
     (ā : LinearMap.ker (normCoinvariantsToInvariants S.X₃).hom) :
-    S.f.hom (negSeamPullback hS ā) = negSeamNorm hS ā.1 :=
+    S.f.hom (negSeamPullback hS ā) = negSeamNorm hS ā.val :=
   (negSeam_exact hS (negSeamNorm_g_eq_zero hS ā)).choose_spec
 
 /-- The pull-back `a` is `G`-invariant: `S.f` is an injective `G`-hom and
@@ -289,11 +289,11 @@ noncomputable def negSeamBottomMap :
     -- The difference of the pull-backs is a norm (core diagram chase).
     obtain ⟨w, hw⟩ := negSeam_pullback_diff_mem_norm_range hS
       (d₁ := negSeamPullback hS (x + y) - negSeamPullback hS x - negSeamPullback hS y)
-      (c := negSeamLift hS (x + y).1 - negSeamLift hS x.1 - negSeamLift hS y.1)
+      (c := negSeamLift hS (x + y).val - negSeamLift hS x.val - negSeamLift hS y.val)
       (by simp only [map_sub, negSeamPullback_spec, negSeamNorm])
       (by
         simp only [map_sub, negSeamLift_g_mk]
-        change (x + y).1 - x.1 - y.1 = 0
+        change (x + y).val - x.val - y.val = 0
         rw [AddSubmonoid.coe_add]; abel)
     have hmem : (negSeamPullback hS (x + y) - negSeamPullback hS x
         - negSeamPullback hS y) ∈ S.X₁.ρ.invariants :=
@@ -315,11 +315,11 @@ noncomputable def negSeamBottomMap :
     intro r x
     obtain ⟨w, hw⟩ := negSeam_pullback_diff_mem_norm_range hS
       (d₁ := negSeamPullback hS (r • x) - r • negSeamPullback hS x)
-      (c := negSeamLift hS (r • x).1 - r • negSeamLift hS x.1)
+      (c := negSeamLift hS (r • x).val - r • negSeamLift hS x.val)
       (by simp only [map_sub, map_smul, negSeamPullback_spec, negSeamNorm])
       (by
         simp only [map_sub, map_smul, negSeamLift_g_mk]
-        change (r • x).1 - r • x.1 = 0
+        change (r • x).val - r • x.val = 0
         rw [SetLike.val_smul]; abel)
     have hmem : (negSeamPullback hS (r • x) - r • negSeamPullback hS x)
         ∈ S.X₁.ρ.invariants :=
@@ -783,11 +783,11 @@ theorem tateCohomologyNegOneIso_comp_tateNegSeamBottom
   -- The two pull-backs differ by a norm.
   obtain ⟨w, hw⟩ := negSeam_pullback_diff_mem_norm_range hS
     (d₁ := negSeamPullback hS ā - a₁val)
-    (c := negSeamLift hS ā.1 - c₂)
+    (c := negSeamLift hS ā.val - c₂)
     (by
       rw [map_sub, negSeamPullback_spec hS ā, ha₁spec, negSeamNorm, map_sub])
     (by
-      have hc₂mk : Representation.Coinvariants.mk S.X₃.ρ (S.g.hom c₂) = ā.1 := by
+      have hc₂mk : Representation.Coinvariants.mk S.X₃.ρ (S.g.hom c₂) = ā.val := by
         rw [hgc₂, hā]; rfl
       rw [map_sub, map_sub, negSeamLift_g_mk, hc₂mk, sub_self])
   have hmem : (negSeamPullback hS ā - a₁val) ∈ S.X₁.ρ.invariants :=

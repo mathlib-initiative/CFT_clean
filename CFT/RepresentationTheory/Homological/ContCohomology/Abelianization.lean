@@ -504,11 +504,11 @@ theorem dense_of_forall_exists_val_eq (S : Set (ProfiniteGrp.limit (abelianizedD
   rintro U ⟨s, hsO, hsv⟩ ⟨⟨spc, hspc⟩, uDefaultSpec⟩
   simp_rw [← hsv, Set.mem_preimage] at uDefaultSpec
   rcases (isOpen_pi_iff.mp hsO) _ uDefaultSpec with ⟨J, fJ, hJ1, hJ2⟩
-  let M := iInf (fun (j : J) => j.1.1.1)
-  have hM : M.Normal := Subgroup.normal_iInf_normal fun j => j.1.isNormal'
+  let M := iInf (fun (j : J) => j.val.toOpenSubgroup.toSubgroup)
+  have hM : M.Normal := Subgroup.normal_iInf_normal fun j => j.val.isNormal'
   have hMOpen : IsOpen (M : Set G) := by
     rw [Subgroup.coe_iInf]
-    exact isOpen_iInter_of_finite fun i => i.1.1.isOpen'
+    exact isOpen_iInter_of_finite fun i => i.val.toOpenSubgroup.isOpen'
   let m : OpenNormalSubgroup G := { M with isOpen' := hMOpen }
   obtain ⟨t, htS, hvm⟩ := hS m (spc m)
   refine ⟨t, ?_, htS⟩
@@ -516,7 +516,7 @@ theorem dense_of_forall_exists_val_eq (S : Set (ProfiniteGrp.limit (abelianizedD
   apply hJ2
   intro a a_in_J
   -- The morphism `m ⟶ a` witnessing `M ≤ a`.
-  let M_to_Na : m ⟶ a := (iInf_le (fun (j : J) => j.1.1.1) ⟨a, a_in_J⟩).hom
+  let M_to_Na : m ⟶ a := (iInf_le (fun (j : J) => j.val.toOpenSubgroup.toSubgroup) ⟨a, a_in_J⟩).hom
   rw [← (t.property M_to_Na), hvm]
   exact Set.mem_of_eq_of_mem (hspc M_to_Na) (hJ1 a a_in_J).2
 

@@ -233,7 +233,7 @@ theorem uSideContCochainDomainCocone_coeffDescent
   -- by `U ∩ H`; discreteness of `A` gives one deeper `V ≤ U` fixing all of them.
   obtain ⟨V, hV_le_U, hmemV⟩ := exists_le_forall_mem_invariants (A := A)
     (ι := Fin n → (↥H ⧸ (U.unop : Subgroup G).subgroupOf H)) H hA U.unop
-    (fun σ => (w.val σ).1) (fun σ => (w.val σ).2)
+    (fun σ => (w.val σ).val) (fun σ => (w.val σ).property)
   have hVU_sub : (V : Subgroup G) ≤ (U.unop : Subgroup G) := fun x hx => hV_le_U hx
   have hVN : (V : Subgroup G).Normal := V.isNormal'
   have hVHN : ((V : Subgroup G).subgroupOf H).Normal := V.isNormal'.subgroupOf H
@@ -247,7 +247,7 @@ theorem uSideContCochainDomainCocone_coeffDescent
       (by simpa using Subgroup.subgroupOf_mono H hVU_sub) with hproj
   -- The `A^V`-valued layer cochain `z`.
   refine ⟨Opposite.op V, (homOfLE hVU_sub).op,
-    ⟨fun g => ⟨(w.val (fun t => project (g t))).1, hmemV _⟩, ?_⟩, ?_⟩
+    ⟨fun g => ⟨(w.val (fun t => project (g t))).val, hmemV _⟩, ?_⟩, ?_⟩
   · -- continuity is automatic over the finite discrete layer group
     rw [contCochainSubmodule_eq_top]
     exact Submodule.mem_top

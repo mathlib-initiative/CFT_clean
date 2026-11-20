@@ -76,10 +76,10 @@ noncomputable def normImageToFixed (A : Rep k G) (U : OpenNormalSubgroup G) :
     normImage A U →ₗ[k] Rep.quotientToInvariants A U.toSubgroup :=
   ((normImage A U).subtype).codRestrict (invariants (A.ρ.comp U.toSubgroup.subtype))
     (fun c => by
-      have h := c.2
+      have h := c.property
       obtain ⟨x, _, hval⟩ := Submodule.mem_map.mp h
       rw [Submodule.coe_subtype, ← hval]
-      exact x.2)
+      exact x.property)
 
 @[simp]
 theorem normImageToFixed_coe (A : Rep k G) (U : OpenNormalSubgroup G)
@@ -102,7 +102,7 @@ value back inside `C^U`. -/
 theorem normImageToFixed_mem_range (A : Rep k G) (U : OpenNormalSubgroup G)
     (c : normImage A U) :
     normImageToFixed A U c ∈ LinearMap.range (layerNorm A U) := by
-  obtain ⟨y, hy, hval⟩ := Submodule.mem_map.mp c.2
+  obtain ⟨y, hy, hval⟩ := Submodule.mem_map.mp c.property
   have hcy : normImageToFixed A U c = y :=
     Subtype.ext (by rw [normImageToFixed_coe]; exact hval.symm)
   rw [hcy]; exact hy
@@ -173,7 +173,7 @@ theorem mem_residualFixed {A A'' : Rep k G} {j : A ⟶ A''} {U : OpenNormalSubgr
     obtain ⟨c, hc, rfl⟩ := hz
     rw [mem_residualA'] at hc
     refine ⟨?_, ?_⟩
-    · rw [normImageToFixed_coe]; exact c.2
+    · rw [normImageToFixed_coe]; exact c.property
     · rw [normImageToFixed_coe]; exact hc
   · rintro ⟨hmem, hj⟩
     rw [residualFixed, Submodule.mem_map]

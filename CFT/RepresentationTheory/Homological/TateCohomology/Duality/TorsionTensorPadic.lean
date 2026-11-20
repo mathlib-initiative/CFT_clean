@@ -224,7 +224,7 @@ theorem torsionTensorPadicInv_injective (_hX : IsAddTorsion X) (p : ℕ)
   -- `hy : (1 : ℤ_[p]) ⊗ₜ (y : X) = 0`.
   set yX := (y : X) with hyX
   -- `yX` has finite `p`-power additive order `b`.
-  obtain ⟨k, hk⟩ := (AddCommGroup.mem_primaryComponent).mp y.2
+  obtain ⟨k, hk⟩ := (AddCommGroup.mem_primaryComponent).mp y.property
   set b := addOrderOf yX with hb
   have hbdvd : b ∣ p ^ k := addOrderOf_dvd_of_nsmul_eq_zero hk
   -- The cyclic module `ℤ ⧸ (b) →ₛ X`, `1 ↦ yX`, is injective.

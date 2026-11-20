@@ -154,22 +154,22 @@ theorem isContinuousFixedMap_pre {X Y : Rep ℤ G} (C : Rep ℤ G)
   -- Pointwise value identity: `(∑ᵢ cᵢ · η i) f = ι (coord j f)`.
   apply Subtype.ext
   rw [AddSubmonoidClass.coe_finsetSum]
-  change (∑ i, (c i • η i f).1 : C) = (ι (homRepEv X C hX V _ j) : C)
+  change (∑ i, (c i • η i f).val : C) = (ι (homRepEv X C hX V _ j) : C)
   rw [hι]
   simp only [sigmaMap_apply, map_one, one_apply_eq_self]
   -- The precomposition value formula (defeq through `fixedRepMap_val`); its LHS
   -- `homApply X C (((pre h).app C).hom f.1) bⱼ` is defeq to the goal RHS
   -- `homRepApply X C ((fixedRepMap …).val) bⱼ`, so we never restate the map.
-  have hstep := pre_app_homApply C h f.1 (homRepGen X j)
+  have hstep := pre_app_homApply C h f.val (homRepGen X j)
   -- Transform the LHS `ℤ`-combination into `homApply Y C f (h bⱼ)` (= `hstep`'s RHS).
-  rw [show (∑ i, (c i • η i f).1 : C)
-      = ContinuousCohomology.homApply Y C f.1 (h.hom (homRepGen X j)) from by
+  rw [show (∑ i, (c i • η i f).val : C)
+      = ContinuousCohomology.homApply Y C f.val (h.hom (homRepGen X j)) from by
     rw [← hc,
-      show ContinuousCohomology.homApply Y C f.1 (∑ i, c i • homRepGen Y i)
-          = ∑ i, c i • ContinuousCohomology.homApply Y C f.1 (homRepGen Y i) from by
+      show ContinuousCohomology.homApply Y C f.val (∑ i, c i • homRepGen Y i)
+          = ∑ i, c i • ContinuousCohomology.homApply Y C f.val (homRepGen Y i) from by
         simp only [ContinuousCohomology.homApply, map_sum, map_zsmul]]
     refine Finset.sum_congr rfl (fun i _ => ?_)
-    rw [show ((c i • η i f).1 : C) = c i • ((η i f).1 : C) from
+    rw [show ((c i • η i f).val : C) = c i • ((η i f).val : C) from
       map_zsmul (invSub C W'').subtype (c i) (η i f)]
     rw [hη]
     simp only [sigmaMap_apply, map_one, one_apply_eq_self]

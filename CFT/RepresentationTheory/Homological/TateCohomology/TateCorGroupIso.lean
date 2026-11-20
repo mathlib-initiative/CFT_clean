@@ -140,46 +140,47 @@ noncomputable def coindRelabelEquiv :
       (Rep.coind (H₂.comap e.toMonoidHom).subtype
         (Rep.res (H₂.comap e.toMonoidHom).subtype A)).ρ :=
   Representation.Equiv.mk
-    { toFun := fun x => ⟨fun g₁ => φ.hom.hom (x.1 (e g₁)), by
+    { toFun := fun x => ⟨fun g₁ => φ.hom.hom (x.val (e g₁)), by
         intro s g₁
-        have hmem : (e (s : G₁)) ∈ H₂ := Subgroup.mem_comap.mp s.2
-        have hx := (Representation.mem_coindV H₂.subtype (Rep.res H₂.subtype B).ρ x.1).1 x.2
+        have hmem : (e (s : G₁)) ∈ H₂ := Subgroup.mem_comap.mp s.property
+        have hx := (Representation.mem_coindV H₂.subtype (Rep.res H₂.subtype B).ρ x.val).1
+            x.property
           ⟨e (s : G₁), hmem⟩ (e g₁)
-        have hφ := Rep.hom_comm_apply φ.hom (s : G₁) (x.1 (e g₁))
+        have hφ := Rep.hom_comm_apply φ.hom (s : G₁) (x.val (e g₁))
         simp only [MonoidHom.comp_apply, Subgroup.coe_subtype,
           MulEquiv.coe_toMonoidHom] at hx hφ ⊢
         rw [map_mul, hx]
         exact hφ⟩
-      invFun := fun y => ⟨fun g₂ => φ.inv.hom (y.1 (e.symm g₂)), by
+      invFun := fun y => ⟨fun g₂ => φ.inv.hom (y.val (e.symm g₂)), by
         intro t g₂
         have hmem : (e.symm (t : G₂)) ∈ H₂.comap e.toMonoidHom := by
           rw [Subgroup.mem_comap]; simp
         have hy := (Representation.mem_coindV (H₂.comap e.toMonoidHom).subtype
-          (Rep.res (H₂.comap e.toMonoidHom).subtype A).ρ y.1).1 y.2
+          (Rep.res (H₂.comap e.toMonoidHom).subtype A).ρ y.val).1 y.property
           ⟨e.symm (t : G₂), hmem⟩ (e.symm g₂)
-        have hφ := Rep.hom_comm_apply φ.inv (e.symm (t : G₂)) (y.1 (e.symm g₂))
+        have hφ := Rep.hom_comm_apply φ.inv (e.symm (t : G₂)) (y.val (e.symm g₂))
         simp only [MonoidHom.comp_apply, Subgroup.coe_subtype,
           MulEquiv.coe_toMonoidHom, MulEquiv.apply_symm_apply] at hy hφ ⊢
         rw [map_mul, hy]
         exact hφ⟩
       map_add' := fun x y => by
         refine Subtype.ext (funext fun g₁ => ?_)
-        exact map_add φ.hom.hom (x.1 (e g₁)) (y.1 (e g₁))
+        exact map_add φ.hom.hom (x.val (e g₁)) (y.val (e g₁))
       map_smul' := fun c x => by
         refine Subtype.ext (funext fun g₁ => ?_)
-        exact map_smul φ.hom.hom c (x.1 (e g₁))
+        exact map_smul φ.hom.hom c (x.val (e g₁))
       left_inv := fun x => by
         refine Subtype.ext (funext fun g₂ => ?_)
         simp only [MulEquiv.apply_symm_apply]
-        exact Rep.inv_hom_apply (e := φ) (x := x.1 g₂)
+        exact Rep.inv_hom_apply (e := φ) (x := x.val g₂)
       right_inv := fun y => by
         refine Subtype.ext (funext fun g₁ => ?_)
         simp only [MulEquiv.symm_apply_apply]
-        exact Rep.hom_inv_apply (e := φ) (x := y.1 g₁) }
+        exact Rep.hom_inv_apply (e := φ) (x := y.val g₁) }
     (by
       intro g₁
       refine LinearMap.ext fun x => Subtype.ext (funext fun g₁' => ?_)
-      change φ.hom.hom (x.1 (e g₁' * e g₁)) = φ.hom.hom (x.1 (e (g₁' * g₁)))
+      change φ.hom.hom (x.val (e g₁' * e g₁)) = φ.hom.hom (x.val (e (g₁' * g₁)))
       rw [map_mul])
 
 /-- **The coind-level relabeling coefficient isomorphism**, packaged as an iso in
@@ -199,7 +200,7 @@ attribute [implicit_reducible] coindRelabelIso
 omit [Finite G₁] [Finite G₂] in
 @[simp] lemma coindRelabelIso_hom_apply
     (x : (Rep.coind H₂.subtype (Rep.res H₂.subtype B)).V) (g₁ : G₁) :
-    ((coindRelabelIso e φ H₂).hom.hom x).1 g₁ = φ.hom.hom (x.1 (e g₁)) := rfl
+    ((coindRelabelIso e φ H₂).hom.hom x).val g₁ = φ.hom.hom (x.val (e g₁)) := rfl
 
 /-- **The genuinely new content: the coset-sum trace commutes with relabeling.**
 The forward relabeling coefficient map `coindRelabelIso` intertwines the finite
@@ -220,7 +221,7 @@ lemma coindResTrace_comp_coindRelabelIso [Finite ↥H₂]
   -- Underlying coset-sum value of `coindResTrace` on a coinduced element.
   have htraceA : ∀ w : (Rep.coind H₁.subtype (Rep.res H₁.subtype A)).V,
       (coindResTrace A H₁).hom.toLinearMap w
-        = ∑ q : Quotient (QuotientGroup.rightRel H₁), A.ρ (q.out)⁻¹ (w.1 q.out) := by
+        = ∑ q : Quotient (QuotientGroup.rightRel H₁), A.ρ (q.out)⁻¹ (w.val q.out) := by
     intro w
     change (∑ q : Quotient (QuotientGroup.rightRel H₁),
         A.ρ (q.out)⁻¹ ∘ₗ LinearMap.proj (R := k) q.out ∘ₗ
@@ -228,7 +229,7 @@ lemma coindResTrace_comp_coindRelabelIso [Finite ↥H₂]
     rw [LinearMap.sum_apply]; rfl
   have htraceB : ∀ w : (Rep.coind H₂.subtype (Rep.res H₂.subtype B)).V,
       (coindResTrace B H₂).hom.toLinearMap w
-        = ∑ p : Quotient (QuotientGroup.rightRel H₂), B.ρ (p.out)⁻¹ (w.1 p.out) := by
+        = ∑ p : Quotient (QuotientGroup.rightRel H₂), B.ρ (p.out)⁻¹ (w.val p.out) := by
     intro w
     change (∑ p : Quotient (QuotientGroup.rightRel H₂),
         B.ρ (p.out)⁻¹ ∘ₗ LinearMap.proj (R := k) p.out ∘ₗ
@@ -266,7 +267,7 @@ lemma coindResTrace_comp_coindRelabelIso [Finite ↥H₂]
   -- Reindex the RHS sum along `δ`.
   rw [← Equiv.sum_comp δ
     (fun p : Quotient (QuotientGroup.rightRel H₂) =>
-      φ.hom.hom (B.ρ (p.out)⁻¹ (x.1 p.out)))]
+      φ.hom.hom (B.ρ (p.out)⁻¹ (x.val p.out)))]
   refine Finset.sum_congr rfl (fun q _ => ?_)
   -- Relate `(δ q).out` to the chosen representative `e q.out` up to `H₂`.
   have hmk : Quotient.mk (QuotientGroup.rightRel H₂) ((δ q).out)
@@ -277,13 +278,13 @@ lemma coindResTrace_comp_coindRelabelIso [Finite ↥H₂]
   have hfac : (hh : G₂)⁻¹ * (e q.out) = (δ q).out := by
     simp only [hhh]; group
   -- Move the `H₂`-twist across `x` using its `H₂`-equivariance.
-  have hxeq : x.1 ((δ q).out) = B.ρ ((hh : G₂)⁻¹) (x.1 (e q.out)) := by
-    have := (Representation.mem_coindV H₂.subtype (Rep.res H₂.subtype B).ρ x.1).1 x.2
+  have hxeq : x.val ((δ q).out) = B.ρ ((hh : G₂)⁻¹) (x.val (e q.out)) := by
+    have := (Representation.mem_coindV H₂.subtype (Rep.res H₂.subtype B).ρ x.val).1 x.property
       (hh⁻¹) (e q.out)
     rw [← hfac]
     simpa [Rep.coe_res_obj_ρ'] using this
   -- The φ-intertwining moves `B.ρ (e ·)` to `A.ρ ·`.
-  have hφ := Rep.hom_comm_apply φ.hom ((q.out)⁻¹) (x.1 (e q.out))
+  have hφ := Rep.hom_comm_apply φ.hom ((q.out)⁻¹) (x.val (e q.out))
   simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom] at hφ
   rw [hxeq, ← mul_apply_eq_comp, ← map_mul]
   have hcoe : ((δ q).out)⁻¹ * (hh : G₂)⁻¹ = (e q.out)⁻¹ := by

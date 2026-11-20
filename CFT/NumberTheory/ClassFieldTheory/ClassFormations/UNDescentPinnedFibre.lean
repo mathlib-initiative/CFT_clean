@@ -120,7 +120,7 @@ theorem pinnedFibreSet_nonempty (W : OpenNormalSubgroup G) (wW : normKer A W)
   obtain ⟨b, hb⟩ := (mem_layerUniversalNorms.mp hwWUN) ⟨U ⊓ W, hV₀W⟩
   -- `hb : layerNormTransition hV₀W b = wW`
   have hwk : layerNorm A W (wW : Rep.quotientToInvariants A W.toSubgroup) = 0 :=
-    LinearMap.mem_ker.mp wW.2
+    LinearMap.mem_ker.mp wW.property
   -- `y := N_{U/V₀}(b)` lies in the norm kernel
   have hyker : layerNormTransition (A := A) hV₀U b ∈ normKer A U := by
     rw [normKer, LinearMap.mem_ker]
@@ -220,18 +220,18 @@ noncomputable def pinnedFibreFunctor (hlc : IsLevelCompact A) (W : OpenNormalSub
       flexFactorTopology hlc U
     TopCat.ofHom
       { toFun := fun y =>
-          ⟨normKerTransition (A := A) (leOfHom f) y.1, pinnedFibreMap_mem (leOfHom f) y.2⟩
+          ⟨normKerTransition (A := A) (leOfHom f) y.val, pinnedFibreMap_mem (leOfHom f) y.property⟩
         continuous_toFun := by
           have hfin : Continuous (fun y : ↥(pinnedFibreSet W wW V) =>
-              ((normKerTransition (A := A) (leOfHom f) y.1 : normKer A U)
+              ((normKerTransition (A := A) (leOfHom f) y.val : normKer A U)
                 : Rep.quotientToInvariants A U.toSubgroup)) := by
             have hcomp : (fun y : ↥(pinnedFibreSet W wW V) =>
-                  ((normKerTransition (A := A) (leOfHom f) y.1 : normKer A U)
+                  ((normKerTransition (A := A) (leOfHom f) y.val : normKer A U)
                     : Rep.quotientToInvariants A U.toSubgroup))
                 = (fun a : Rep.quotientToInvariants A V.toSubgroup =>
                     layerNormTransition (A := A) (leOfHom f) a)
                   ∘ (fun y : ↥(pinnedFibreSet W wW V) =>
-                      (y.1 : Rep.quotientToInvariants A V.toSubgroup)) := by
+                      (y.val : Rep.quotientToInvariants A V.toSubgroup)) := by
               funext y; rw [Function.comp_apply, normKerTransition_coe]
             rw [hcomp]
             exact (continuous_layerNormTransition hlc (leOfHom f)).comp
@@ -241,13 +241,13 @@ noncomputable def pinnedFibreFunctor (hlc : IsLevelCompact A) (W : OpenNormalSub
     apply TopCat.ext
     intro y
     exact Subtype.ext (Subtype.ext
-      (layerNormTransition_self (A := A) (y.1 : Rep.quotientToInvariants A U.toSubgroup)))
+      (layerNormTransition_self (A := A) (y.val : Rep.quotientToInvariants A U.toSubgroup)))
   map_comp {V₁ V₂ V₃} f g := by
     apply TopCat.ext
     intro y
     exact Subtype.ext (Subtype.ext
       (layerNormTransition_comp (leOfHom f) (leOfHom g)
-        (y.1 : Rep.quotientToInvariants A V₁.toSubgroup)).symm)
+        (y.val : Rep.quotientToInvariants A V₁.toSubgroup)).symm)
 
 /-! ## Per-object König inputs -/
 
@@ -315,7 +315,7 @@ theorem exists_negOneLimit_pinned_of_layerUniversalNorms
   -- reindex the section to a family over the dual index
   set x : ∀ i : (OpenNormalSubgroup G)ᵒᵈ,
       Rep.quotientToInvariants A (OrderDual.ofDual i).toSubgroup :=
-    fun i => ((s (OrderDual.ofDual i)).1 : normKer A (OrderDual.ofDual i)) with hx
+    fun i => ((s (OrderDual.ofDual i)).val : normKer A (OrderDual.ofDual i)) with hx
   -- coherence: `x` lies in the norm inverse limit
   have hlim : x ∈ layerNormLimit A := by
     rw [mem_layerNormLimit]
@@ -323,20 +323,20 @@ theorem exists_negOneLimit_pinned_of_layerUniversalNorms
     have hVU : (OrderDual.ofDual j : OpenNormalSubgroup G) ≤ OrderDual.ofDual i :=
       OrderDual.ofDual_le_ofDual.mpr h
     have hcoh := hs (homOfLE hVU)
-    have key : (normKerTransition (A := A) hVU (s (OrderDual.ofDual j)).1
+    have key : (normKerTransition (A := A) hVU (s (OrderDual.ofDual j)).val
         : normKer A (OrderDual.ofDual i))
-        = (s (OrderDual.ofDual i)).1 :=
-      congrArg (fun w => (w.1 : normKer A (OrderDual.ofDual i))) hcoh
+        = (s (OrderDual.ofDual i)).val :=
+      congrArg (fun w => (w.val : normKer A (OrderDual.ofDual i))) hcoh
     rw [hx]
     rw [← normKerTransition_coe (A := A) hVU]
     exact congrArg (fun w : normKer A (OrderDual.ofDual i) =>
       (w : Rep.quotientToInvariants A (OrderDual.ofDual i).toSubgroup)) key
   -- each component lies in the norm kernel
   have hker : ∀ U : (OpenNormalSubgroup G)ᵒᵈ, x U ∈ normKer A (OrderDual.ofDual U) :=
-    fun U => (s (OrderDual.ofDual U)).1.2
+    fun U => (s (OrderDual.ofDual U)).val.property
   refine ⟨⟨x, hlim, hker⟩, ?_⟩
   -- pin at `W`: the section value at `W` is exactly `wW` by self-join injectivity
-  have hsW := (s W).2
+  have hsW := (s W).property
   rw [mem_pinnedFibreSet] at hsW
   exact layerNormTransition_sup_left_injective W hsW
 

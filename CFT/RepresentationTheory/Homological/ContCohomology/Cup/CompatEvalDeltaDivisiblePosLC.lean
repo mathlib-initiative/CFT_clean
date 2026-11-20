@@ -164,8 +164,8 @@ private lemma exists_common_layer_divisiblePos_lc
   have hVUA : V ≤ UA := hVle
   have hVUAsub : (V : Subgroup G) ≤ (UA : Subgroup G) := hVUA
   refine ⟨V, hVUA, hsurj V hVS, ?_, ?_, ?_⟩
-  · exact fun x g => (hA₁.mono hVUAsub) x g g.2
-  · exact fun x g => (hA₂.mono hVUAsub) x g g.2
+  · exact fun x g => (hA₁.mono hVUAsub) x g g.property
+  · exact fun x g => (hA₂.mono hVUAsub) x g g.property
   · exact layerShortExact SA hSA UA hA₁ hA₂ hA₃ V hVUAsub
 
 /-- **First-cup layer peel (`cupHat`), POSITIVE-lc branch (`1 ≤ m`).**

@@ -105,7 +105,7 @@ theorem noMinimalOpenNormal_subtype [NoMinimalOpenNormal G] (U : OpenSubgroup G)
   -- pick `x ∈ V` with `x ≠ 1`
   obtain ⟨y, hy⟩ := exists_ne (1 : ↥(V : Subgroup ↥(U : Subgroup G)))
   set x : ↥(U : Subgroup G) := (y : ↥(U : Subgroup G)) with hx
-  have hxV : x ∈ (V : Subgroup ↥(U : Subgroup G)) := y.2
+  have hxV : x ∈ (V : Subgroup ↥(U : Subgroup G)) := y.property
   have hx1 : x ≠ 1 := fun h => hy (Subtype.ext h)
   -- an open normal subgroup `M` of `↥U` avoiding `x` (profinite basis of `1`)
   obtain ⟨M, hM⟩ := ProfiniteGrp.exist_openNormalSubgroup_sub_open_nhds_of_one

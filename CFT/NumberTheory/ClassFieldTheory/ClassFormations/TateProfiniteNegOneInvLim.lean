@@ -76,7 +76,7 @@ noncomputable def tateNegOneLimitSubEval (U : (OpenNormalSubgroup G)ᵒᵈ) :
 omit [TotallyDisconnectedSpace G] in
 @[simp]
 theorem tateNegOneLimitSubEval_apply (U : (OpenNormalSubgroup G)ᵒᵈ)
-    (x : ↥(tateNegOneLimitSub A)) : tateNegOneLimitSubEval A U x = x.1 U := rfl
+    (x : ↥(tateNegOneLimitSub A)) : tateNegOneLimitSubEval A U x = x.val U := rfl
 
 /-! ## The inverse-limit presentation cone -/
 
@@ -106,19 +106,19 @@ noncomputable def tateNegOneLimitCone :
         -- transition compatibility via the per-layer naturality lemma
         have hnat : (profiniteLayerTateNegOneIso A U).hom
               ((tateProfiniteTransition A hVU (-1) (by norm_num : (-1 : ℤ) ≤ 0))
-                ((profiniteLayerTateNegOneIso A V).inv (x.1 (OrderDual.toDual V))))
-            = tateNegOneTransition (A := A) h (x.1 (OrderDual.toDual V)) :=
-          congrArg (fun m => m (x.1 (OrderDual.toDual V)))
+                ((profiniteLayerTateNegOneIso A V).inv (x.val (OrderDual.toDual V))))
+            = tateNegOneTransition (A := A) h (x.val (OrderDual.toDual V)) :=
+          congrArg (fun m => m (x.val (OrderDual.toDual V)))
             (profiniteLayerTateNegOneIso_naturality A hVU h)
         -- coherence of the family: `tateNegOneTransition h (x_V) = x_U`
-        have hcoh := (mem_AddInvLim.mp x.2)
+        have hcoh := (mem_AddInvLim.mp x.property)
           (show OrderDual.toDual U ≤ OrderDual.toDual V from
             OrderDual.toDual_le_toDual.mpr h)
         rw [LinearMap.toAddMonoidHom_coe] at hcoh
         -- `hcoh : tateNegOneTransition h (x_V) = x_U`
-        change (profiniteLayerTateNegOneIso A U).inv (x.1 (OrderDual.toDual U))
+        change (profiniteLayerTateNegOneIso A U).inv (x.val (OrderDual.toDual U))
             = (tateProfiniteTransition A hVU (-1) (by norm_num : (-1 : ℤ) ≤ 0))
-              ((profiniteLayerTateNegOneIso A V).inv (x.1 (OrderDual.toDual V)))
+              ((profiniteLayerTateNegOneIso A V).inv (x.val (OrderDual.toDual V)))
         have h2 := congrArg (fun z => (profiniteLayerTateNegOneIso A U).inv z) hnat
         rw [(profiniteLayerTateNegOneIso A U).hom_inv_id_apply] at h2
         rw [← hcoh]
@@ -203,12 +203,12 @@ noncomputable def tateNegOneLimitConeIsLimit : IsLimit (tateNegOneLimitCone A) w
     intro x
     apply Subtype.ext
     funext U
-    have h1 : (profiniteLayerTateNegOneIso A (OrderDual.ofDual U)).inv ((m x).1 U)
+    have h1 : (profiniteLayerTateNegOneIso A (OrderDual.ofDual U)).inv ((m x).val U)
         = (s.π.app (OrderDual.ofDual U)) x :=
       congrArg (fun mm => mm x) (hm (OrderDual.ofDual U))
     have h2 := congrArg (fun z => (profiniteLayerTateNegOneIso A (OrderDual.ofDual U)).hom z) h1
     rw [(profiniteLayerTateNegOneIso A (OrderDual.ofDual U)).inv_hom_id_apply] at h2
-    change (m x).1 U = tateNegOneSectionFun A s x U
+    change (m x).val U = tateNegOneSectionFun A s x U
     rw [tateNegOneSectionFun, ← h2]
 
 /-- **The general-`k` inverse-limit presentation of `Θ⁻¹(G,A)`.**  The

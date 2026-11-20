@@ -67,27 +67,27 @@ module `Wmod = Coind_K^Q(Res_K B)`, the underlying `B.V`-value at `g : Q` of the
 property of `w` with `N ≤ K`. -/
 -- blueprint.tex profinite-cohom:functor-limit (c) (coefficient norm on coinduced module)
 theorem normEndo_coind_apply (hNK : N ≤ K) (w : (Wmod B K).V) (g : Q) :
-    (normEndo (Wmod B K) N w).1 g = normEndo B N (w.1 g) := by
+    (normEndo (Wmod B K) N w).val g = normEndo B N (w.val g) := by
   classical
   -- Expand both norms as `N`-indexed finite sums, evaluated on the underlying vectors.
-  have hL : (normEndo (Wmod B K) N w).1 g = ∑ τ : N, w.1 (g * (τ : Q)) := by
+  have hL : (normEndo (Wmod B K) N w).val g = ∑ τ : N, w.val (g * (τ : Q)) := by
     rw [normEndo_apply, AddSubmonoidClass.coe_finsetSum, Finset.sum_apply]
     rfl
-  have hR : normEndo B N (w.1 g) = ∑ τ : N, B.ρ (τ : Q) (w.1 g) := by
+  have hR : normEndo B N (w.val g) = ∑ τ : N, B.ρ (τ : Q) (w.val g) := by
     rw [normEndo_apply]
   rw [hL, hR]
   -- Reindex the left sum by conjugation `τ ↦ g τ g⁻¹` (a bijection of `N`).
   refine Fintype.sum_bijective
-    (fun τ : N => (⟨g * (τ : Q) * g⁻¹, by simpa using ‹N.Normal›.conj_mem τ τ.2 g⟩ : N))
+    (fun τ : N => (⟨g * (τ : Q) * g⁻¹, by simpa using ‹N.Normal›.conj_mem τ τ.property g⟩ : N))
     ?_ _ _ fun τ => ?_
   · refine (Equiv.mk _
-      (fun σ : N => (⟨g⁻¹ * (σ : Q) * g, by simpa using ‹N.Normal›.conj_mem σ σ.2 g⁻¹⟩ : N))
+      (fun σ : N => (⟨g⁻¹ * (σ : Q) * g, by simpa using ‹N.Normal›.conj_mem σ σ.property g⁻¹⟩ : N))
       ?_ ?_).bijective
     · intro τ; ext; simp [mul_assoc]
     · intro σ; ext; simp [mul_assoc]
   · -- `w.1 (g * τ) = B.ρ (g τ g⁻¹) (w.1 g)` from the coinduction property of `w`.
-    have hmem : g * (τ : Q) * g⁻¹ ∈ K := hNK (by simpa using ‹N.Normal›.conj_mem τ τ.2 g)
-    have hcoind := (Representation.mem_coindV K.subtype (Rep.res K.subtype B).ρ w.1).1 w.2
+    have hmem : g * (τ : Q) * g⁻¹ ∈ K := hNK (by simpa using ‹N.Normal›.conj_mem τ τ.property g)
+    have hcoind := (Representation.mem_coindV K.subtype (Rep.res K.subtype B).ρ w.val).1 w.property
       ⟨g * (τ : Q) * g⁻¹, hmem⟩ g
     simp only [Subgroup.coe_subtype] at hcoind
     rw [show g * (τ : Q) * g⁻¹ * g = g * (τ : Q) by group] at hcoind
@@ -107,7 +107,7 @@ is the coinduced function `indToCoindAux D g a`. -/
 private lemma indToCoind_val_indVMk
     {H : Type u} [Group H] {S : Subgroup H}
     [DecidableRel (QuotientGroup.rightRel S)] (D : Rep.{u} k S) (g h : H) (a : D.V) :
-    ((Rep.indToCoind D) (Representation.IndV.mk S.subtype D.ρ g a)).1 h
+    ((Rep.indToCoind D) (Representation.IndV.mk S.subtype D.ρ g a)).val h
       = Rep.indToCoindAux D g a h := by
   simp only [Rep.indToCoind, Representation.IndV.mk, LinearMap.coe_comp, Function.comp_apply,
     TensorProduct.mk_apply, Representation.Coinvariants.lift_mk, TensorProduct.lift.tmul,
@@ -120,7 +120,7 @@ private lemma indCoindIso_hom_val_indVMk
     {H : Type u} [Group H] {S : Subgroup H}
     [DecidableRel (QuotientGroup.rightRel S)] [S.FiniteIndex] (D : Rep.{u} k S)
     (g h : H) (a : D.V) :
-    ((Rep.indCoindIso D).hom.hom (Representation.IndV.mk S.subtype D.ρ g a)).1 h
+    ((Rep.indCoindIso D).hom.hom (Representation.IndV.mk S.subtype D.ρ g a)).val h
       = Rep.indToCoindAux D g a h := by
   rw [show ((Rep.indCoindIso D).hom.hom (Representation.IndV.mk S.subtype D.ρ g a))
         = Rep.indToCoind D (Representation.IndV.mk S.subtype D.ρ g a) from
@@ -152,8 +152,8 @@ coinvariants analogue of the invariants readoff `coindFixedIso_hom … = ⟨x g,
 composite defining `coindCoinvIso`, cf. `coindCoinvIso_hom`). -/
 theorem coindCoinvIso_hom_apply (hNK : N ≤ K) (w : (Wmod B K).V) (g : Q) :
     ((coindCoinvIso B K N hNK).hom.hom.toLinearMap
-        (Coinvariants.mk ((Wmod B K).ρ.comp N.subtype) w)).1 (QuotientGroup.mk g)
-      = Coinvariants.mk (B.ρ.comp N.subtype) (w.1 g) := by
+        (Coinvariants.mk ((Wmod B K).ρ.comp N.subtype) w)).val (QuotientGroup.mk g)
+      = Coinvariants.mk (B.ρ.comp N.subtype) (w.val g) := by
   -- Length (≈64 lines, rule 6 > 40): necessary — the four-factor Ind-route composite
   -- defining `coindCoinvIso` is folded to a nested application and read off on a coset
   -- sum, where only the coset of `g` survives.  A general lemma would be an element
@@ -200,17 +200,17 @@ theorem coindCoinvIso_hom_apply (hNK : N ≤ K) (w : (Wmod B K).V) (g : Q) :
   rw [Finset.sum_eq_single (Quotient.mk (QuotientGroup.rightRel K) g)]
   · -- Main term: the diagonal `indToCoindAux` self value, then the coefficient readoff.
     simp only [Quotient.liftOn_mk]
-    rw [quotientToCoinvariantsIndCorLayerIso_hom_mk B N K g (w.1 g)]
+    rw [quotientToCoinvariantsIndCorLayerIso_hom_mk B N K g (w.val g)]
     rw [indCoindIso_hom_val_indVMk (corLayerCoinvCoeff B N K) (QuotientGroup.mk' N g)
         (QuotientGroup.mk' N g) _]
     rw [Rep.indToCoindAux_self, corLayerCoinvCoeffIso_hom_hom_apply]
-    exact corLayerCoinvForward_mk hNK (w.1 g)
+    exact corLayerCoinvForward_mk hNK (w.val g)
   · -- Off-diagonal cosets vanish.
     intro q _ hne
     induction q using Quotient.inductionOn with
     | _ b0 =>
       simp only [Quotient.liftOn_mk]
-      rw [quotientToCoinvariantsIndCorLayerIso_hom_mk B N K b0 (w.1 b0)]
+      rw [quotientToCoinvariantsIndCorLayerIso_hom_mk B N K b0 (w.val b0)]
       have hnr : ¬ (QuotientGroup.rightRel (corLayerSubgroup K N)).r
           (QuotientGroup.mk' N g) (QuotientGroup.mk' N b0) := by
         rw [QuotientGroup.rightRel_apply, ← map_inv, ← map_mul, mk'_mem_corLayer K N hNK]

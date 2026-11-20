@@ -93,14 +93,14 @@ the underlying `Rep.quotientToInvariants A U`-value `d_U.1.1` of the residual co
 -- blueprint.tex cf:universal-norms-lc (degree-0, residual-lift well-def fibre)
 noncomputable def normWitnessTarget (d : F.residualInvariantsLimit)
     (U : OpenNormalSubgroup G) : Rep.quotientToInvariants A U.toSubgroup :=
-  ((d.val (OrderDual.toDual U)).1.1 : Rep.quotientToInvariants A U.toSubgroup)
+  ((d.val (OrderDual.toDual U)).val.val : Rep.quotientToInvariants A U.toSubgroup)
 
 /-- The `A`-value of the norm-witness target is the `A`-value of the residual component
 `d_U = d.val U`, read at its own (order-dual round-trip) index. -/
 -- blueprint.tex cf:universal-norms-lc (degree-0, residual-lift well-def fibre)
 theorem normWitnessTarget_coe (d : F.residualInvariantsLimit) (U : OpenNormalSubgroup G) :
     ((F.normWitnessTarget d U : Rep.quotientToInvariants A U.toSubgroup) : A)
-      = (((d.val (OrderDual.toDual U)).1.1 :
+      = (((d.val (OrderDual.toDual U)).val.val :
           Rep.quotientToInvariants A (OrderDual.ofDual (OrderDual.toDual U)).toSubgroup) : A) :=
   rfl
 
@@ -270,13 +270,13 @@ theorem normWitnessFibreMap_mem {V U : OpenNormalSubgroup G} (h : V ≤ U)
     have hv := congrArg Subtype.val hself
     rw [fixedRep_ρ_mk_coe] at hv
     exact hv
-  have hinvd : (((d.val (OrderDual.toDual V)).1.1 :
+  have hinvd : (((d.val (OrderDual.toDual V)).val.val :
       Rep.quotientToInvariants A (OrderDual.ofDual (OrderDual.toDual V)).toSubgroup) : A)
       ∈ Representation.invariants A.ρ := by
     rw [← hwA]; exact hinv
   -- limit coherence `N_{U/V}(d_V) = d_U`, at the components' own indices, on `A`-values
-  have hcoh := congrArg (fun x => ((x.1.1 : Rep.quotientToInvariants A _) : A))
-    ((F.mem_residualInvariantsLimit).mp d.2 (OrderDual.toDual_le_toDual.mpr h))
+  have hcoh := congrArg (fun x => ((x.val.val : Rep.quotientToInvariants A _) : A))
+    ((F.mem_residualInvariantsLimit).mp d.property (OrderDual.toDual_le_toDual.mpr h))
   simp only [F.residualInvariantsTransition_coe, F.residualNormTransitionMap_coe,
     layerNormTransition_coe_of_invariant A _ _ hinvd, ← hwA] at hcoh
   -- the deck index read at either spelling of the indices
@@ -331,11 +331,11 @@ noncomputable def normWitnessFibreFunctor (d : F.residualInvariantsLimit) :
         hlc.topology U.toOpenSubgroup
     TopCat.ofHom
       { toFun := fun w =>
-          ⟨normWitnessFibreMap (A := A) (leOfHom f) w.1,
-            F.normWitnessFibreMap_mem (leOfHom f) d w.2⟩
+          ⟨normWitnessFibreMap (A := A) (leOfHom f) w.val,
+            F.normWitnessFibreMap_mem (leOfHom f) d w.property⟩
         continuous_toFun := by
           have hfin : Continuous (fun w : ↥(F.normWitnessSet d V) =>
-              normWitnessFibreMap (A := A) (leOfHom f) w.1) :=
+              normWitnessFibreMap (A := A) (leOfHom f) w.val) :=
             (continuous_normWitnessFibreMap hlc (leOfHom f)).comp
               continuous_induced_dom
           exact hfin.subtype_mk _ }
@@ -343,7 +343,7 @@ noncomputable def normWitnessFibreFunctor (d : F.residualInvariantsLimit) :
     apply TopCat.ext
     intro w
     refine Subtype.ext ?_
-    change normWitnessFibreMap (A := A) (le_refl U) w.1 = w.1
+    change normWitnessFibreMap (A := A) (le_refl U) w.val = w.val
     have hss : Subsingleton (U.toSubgroup ⧸ U.toSubgroup.subgroupOf U.toSubgroup) :=
       Subgroup.subgroupOf_self U.toSubgroup ▸ QuotientGroup.subsingleton_quotient_top
     have : Unique (U.toSubgroup ⧸ U.toSubgroup.subgroupOf U.toSubgroup) :=
@@ -354,9 +354,9 @@ noncomputable def normWitnessFibreFunctor (d : F.residualInvariantsLimit) :
     apply TopCat.ext
     intro w
     refine Subtype.ext ?_
-    change normWitnessFibreMap (A := A) ((leOfHom f).trans (leOfHom g)) w.1
+    change normWitnessFibreMap (A := A) ((leOfHom f).trans (leOfHom g)) w.val
       = normWitnessFibreMap (A := A) (leOfHom g)
-          (normWitnessFibreMap (A := A) (leOfHom f) w.1)
+          (normWitnessFibreMap (A := A) (leOfHom f) w.val)
     -- deck-index tower law via `Subgroup.relIndex`
     have hcard : ∀ (X Y : OpenNormalSubgroup G),
         Fintype.card (Y.toSubgroup ⧸ X.toSubgroup.subgroupOf Y.toSubgroup)
@@ -459,21 +459,21 @@ theorem residualDenomLimit_of_residualToFullTateZero_eq_zero
   intro i
   -- work at layer `U = ofDual i`; `w = w_U` is the ambient witness there
   set U : OpenNormalSubgroup G := OrderDual.ofDual i with hU
-  set w : Rep.quotientToInvariants A U.toSubgroup := (s U).1 with hw
+  set w : Rep.quotientToInvariants A U.toSubgroup := (s U).val with hw
   -- the fibre condition: `N_{G/U} w = d_U` (as ambient values)
   have hwmem : layerNorm A U w = F.normWitnessTarget d U :=
-    (F.mem_normWitnessSet).mp (s U).2
+    (F.mem_normWitnessSet).mp (s U).property
   -- coherence forces `w` into the per-layer universal norms `N_U A`
   have huniv : w ∈ layerUniversalNorms A U := by
     rw [mem_layerUniversalNorms]
     intro V
     -- section coherence for the morphism `V.1 ⟶ U`
-    have hcoh := hs (homOfLE V.2)
-    have hval : normWitnessFibreMap (A := A) V.2 (s V.1).1 = w :=
-      congrArg (fun z : ↥(F.normWitnessSet d U) => z.1) hcoh
+    have hcoh := hs (homOfLE V.property)
+    have hval : normWitnessFibreMap (A := A) V.property (s V.val).val = w :=
+      congrArg (fun z : ↥(F.normWitnessSet d U) => z.val) hcoh
     rw [LinearMap.mem_range]
-    refine ⟨(Fintype.card (U.toSubgroup ⧸ V.1.toSubgroup.subgroupOf U.toSubgroup))
-      • (s V.1).1, ?_⟩
+    refine ⟨(Fintype.card (U.toSubgroup ⧸ V.val.toSubgroup.subgroupOf U.toSubgroup))
+      • (s V.val).val, ?_⟩
     rw [map_nsmul]
     exact hval
   -- hence `w ∈ A(U)` by the flexibility hypothesis `N_U A ⊆ A(U)`

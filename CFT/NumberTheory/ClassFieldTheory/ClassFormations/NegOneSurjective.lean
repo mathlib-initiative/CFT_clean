@@ -62,7 +62,7 @@ theorem negOneFibreSection_mem_layerNormLimit (hlc : IsLevelCompact A) {z : tate
     {s : ∀ V, (negOneFibreFunctor hlc z ⋙ forget TopCat).obj V}
     (hs : s ∈ (negOneFibreFunctor hlc z ⋙ forget TopCat).sections) :
     (fun i : (OpenNormalSubgroup G)ᵒᵈ =>
-      (((s (OrderDual.ofDual i)).1 : normKer A (OrderDual.ofDual i)) :
+      (((s (OrderDual.ofDual i)).val : normKer A (OrderDual.ofDual i)) :
         Rep.quotientToInvariants A (OrderDual.ofDual i).toSubgroup)) ∈ layerNormLimit A := by
   rw [layerNormLimit, mem_AddInvLim]
   intro i j h
@@ -70,14 +70,14 @@ theorem negOneFibreSection_mem_layerNormLimit (hlc : IsLevelCompact A) {z : tate
     OrderDual.ofDual_le_ofDual.mpr h
   have hcoh := hs (homOfLE hVU)
   -- `(s (ofDual i)).1 = normKerTransition hVU (s (ofDual j)).1` (defeq through `F.map`)
-  have key : (normKerTransition (A := A) hVU (s (OrderDual.ofDual j)).1
+  have key : (normKerTransition (A := A) hVU (s (OrderDual.ofDual j)).val
       : normKer A (OrderDual.ofDual i))
-      = (s (OrderDual.ofDual i)).1 :=
-    congrArg (fun w => (w.1 : normKer A (OrderDual.ofDual i))) hcoh
+      = (s (OrderDual.ofDual i)).val :=
+    congrArg (fun w => (w.val : normKer A (OrderDual.ofDual i))) hcoh
   -- take underlying `C^U`-values; rewrite the transition through `normKerTransition_coe`
   change layerNormTransition (A := A) hVU
-      ((s (OrderDual.ofDual j)).1 : Rep.quotientToInvariants A (OrderDual.ofDual j).toSubgroup)
-    = ((s (OrderDual.ofDual i)).1 : Rep.quotientToInvariants A (OrderDual.ofDual i).toSubgroup)
+      ((s (OrderDual.ofDual j)).val : Rep.quotientToInvariants A (OrderDual.ofDual j).toSubgroup)
+    = ((s (OrderDual.ofDual i)).val : Rep.quotientToInvariants A (OrderDual.ofDual i).toSubgroup)
   rw [← normKerTransition_coe (A := A) hVU]
   exact congrArg (fun w : normKer A (OrderDual.ofDual i) =>
     (w : Rep.quotientToInvariants A (OrderDual.ofDual i).toSubgroup)) key
@@ -107,22 +107,22 @@ theorem tateNegOneDiag_surjective (hlc : IsLevelCompact A) :
   -- underlying `C^U`-value of the norm-kernel element `(s U).1`
   set x : ∀ i : (OpenNormalSubgroup G)ᵒᵈ,
       Rep.quotientToInvariants A (OrderDual.ofDual i).toSubgroup :=
-    fun i => ((s (OrderDual.ofDual i)).1 : normKer A (OrderDual.ofDual i)) with hx
+    fun i => ((s (OrderDual.ofDual i)).val : normKer A (OrderDual.ofDual i)) with hx
   -- coherence: `x` lies in the norm inverse limit `layerNormLimit A`
   have hlim : x ∈ layerNormLimit A := negOneFibreSection_mem_layerNormLimit hlc hs
   -- each component lies in the norm kernel `{}_{N_{G/U}}C^U`
   have hker : ∀ U : (OpenNormalSubgroup G)ᵒᵈ, x U ∈ normKer A (OrderDual.ofDual U) :=
-    fun U => (s (OrderDual.ofDual U)).1.2
+    fun U => (s (OrderDual.ofDual U)).val.property
   refine ⟨⟨x, hlim, hker⟩, ?_⟩
   -- the image family agrees with `z` component-wise: `mk (s U).1 = z_U`
   apply Subtype.ext
   funext U
   rw [tateNegOneDiag_val_apply]
-  have hmem := (s (OrderDual.ofDual U)).2
+  have hmem := (s (OrderDual.ofDual U)).property
   rw [mem_negOneFibreSet] at hmem
   -- `⟨x U, hker U⟩ = (s (ofDual U)).1` as elements of `normKer A (ofDual U)`
   have hcoe : (⟨x U, hker U⟩ : normKer A (OrderDual.ofDual U))
-      = (s (OrderDual.ofDual U)).1 := by
+      = (s (OrderDual.ofDual U)).val := by
     apply Subtype.ext; rfl
   rw [hcoe, hmem]
   rfl

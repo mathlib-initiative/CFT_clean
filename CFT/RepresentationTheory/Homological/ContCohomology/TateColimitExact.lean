@@ -61,9 +61,9 @@ elements have a common lower bound (their meet, which stays `≤ U₀`). -/
 instance trivializingSubtype_isCodirected (U₀ : OpenNormalSubgroup G) :
     IsCodirectedOrder {V : OpenNormalSubgroup G // V ≤ U₀} where
   directed a b :=
-    ⟨⟨a.1 ⊓ b.1, le_trans inf_le_left a.2⟩,
-      show a.1 ⊓ b.1 ≤ a.1 from inf_le_left,
-      show a.1 ⊓ b.1 ≤ b.1 from inf_le_right⟩
+    ⟨⟨a.val ⊓ b.val, le_trans inf_le_left a.property⟩,
+      show a.val ⊓ b.val ≤ a.val from inf_le_left,
+      show a.val ⊓ b.val ≤ b.val from inf_le_right⟩
 
 /-- Consequently `{V ≤ U₀}` is cofiltered, and its opposite `{V ≤ U₀}ᵒᵖ` — the
 shape of the inflation colimit — is **filtered**. -/
@@ -92,7 +92,8 @@ noncomputable def finiteLayerMiddleShortComplex (S : ShortComplex (Rep ℤ G))
   g := finiteLayerConnectingNatTrans S hS U₀ h₁ h₂ h₃ i hi
   zero := by
     refine NatTrans.ext (funext fun V => ?_)
-    exact (groupCohomology.mapShortComplex₃ (layerShortExact S hS U₀ h₁ h₂ h₃ V.unop.1 V.unop.2)
+    exact (groupCohomology.mapShortComplex₃ (layerShortExact S hS U₀ h₁ h₂ h₃ V.unop.val
+        V.unop.property)
       (i := i.toNat) (j := (i + 1).toNat) (by omega)).zero
 
 -- Transparent wrapper: `ShortComplex.mk` of a whiskered coefficient natural transformation and
@@ -112,7 +113,7 @@ theorem finiteLayerMiddleShortComplex_map_evaluation
     (V : ({V : OpenNormalSubgroup G // V ≤ U₀})ᵒᵖ) :
     (finiteLayerMiddleShortComplex S hS U₀ h₁ h₂ h₃ i hi).map
         ((evaluation _ (ModuleCat ℤ)).obj V) =
-      groupCohomology.mapShortComplex₃ (layerShortExact S hS U₀ h₁ h₂ h₃ V.unop.1 V.unop.2)
+      groupCohomology.mapShortComplex₃ (layerShortExact S hS U₀ h₁ h₂ h₃ V.unop.val V.unop.property)
         (i := i.toNat) (j := (i + 1).toNat) (by omega) :=
   rfl
 
@@ -129,7 +130,7 @@ theorem finiteLayerMiddleShortComplex_exact_evaluation
         ((evaluation _ (ModuleCat ℤ)).obj V)).Exact := by
   rw [finiteLayerMiddleShortComplex_map_evaluation]
   exact groupCohomology.mapShortComplex₃_exact
-    (layerShortExact S hS U₀ h₁ h₂ h₃ V.unop.1 V.unop.2) (by omega)
+    (layerShortExact S hS U₀ h₁ h₂ h₃ V.unop.val V.unop.property) (by omega)
 
 /-- **Exactness of the middle-spot short complex of functors.** Homology in the
 functor category `{V ≤ U₀}ᵒᵖ ⥤ ModuleCat ℤ` is computed pointwise, so exactness
@@ -194,7 +195,7 @@ noncomputable def finiteLayerMiddleShortComplex₂ (S : ShortComplex (Rep ℤ G)
     have _ := hS; have _ := h₁; have _ := h₂; have _ := h₃
     refine NatTrans.ext (funext fun V => ?_)
     exact (groupCohomology.mapShortComplex₂
-      (S.map (Rep.quotientToInvariantsFunctor (k := ℤ) (V.unop.1 : Subgroup G))) n).zero
+      (S.map (Rep.quotientToInvariantsFunctor (k := ℤ) (V.unop.val : Subgroup G))) n).zero
 
 -- Transparent wrapper: `ShortComplex.mk` of two whiskered coefficient natural transformations
 -- (the zero field is a proof); tagged so that its consumers typecheck without a
@@ -213,7 +214,7 @@ theorem finiteLayerMiddleShortComplex₂_map_evaluation
     (finiteLayerMiddleShortComplex₂ S hS U₀ h₁ h₂ h₃ n).map
         ((evaluation _ (ModuleCat ℤ)).obj V) =
       groupCohomology.mapShortComplex₂
-        (S.map (Rep.quotientToInvariantsFunctor (k := ℤ) (V.unop.1 : Subgroup G))) n :=
+        (S.map (Rep.quotientToInvariantsFunctor (k := ℤ) (V.unop.val : Subgroup G))) n :=
   rfl
 
 /-- **Pointwise (layerwise) exactness of the middle spot.** Each `V`-component is
@@ -229,7 +230,7 @@ theorem finiteLayerMiddleShortComplex₂_exact_evaluation
         ((evaluation _ (ModuleCat ℤ)).obj V)).Exact := by
   rw [finiteLayerMiddleShortComplex₂_map_evaluation]
   exact groupCohomology.mapShortComplex₂_exact
-    (layerShortExact S hS U₀ h₁ h₂ h₃ V.unop.1 V.unop.2) n
+    (layerShortExact S hS U₀ h₁ h₂ h₃ V.unop.val V.unop.property) n
 
 /-- **Exactness of the middle-spot short complex of functors.** Homology in the
 functor category is computed pointwise, so exactness follows from the layerwise
@@ -291,7 +292,8 @@ noncomputable def tateConnectingLayerShortComplex (S : ShortComplex (Rep ℤ G))
     (finiteLayerSystemNatTrans S.X₁ S.X₂ S.f (i + 1).toNat)
   zero := by
     refine NatTrans.ext (funext fun V => ?_)
-    exact (groupCohomology.mapShortComplex₁ (layerShortExact S hS U₀ h₁ h₂ h₃ V.unop.1 V.unop.2)
+    exact (groupCohomology.mapShortComplex₁ (layerShortExact S hS U₀ h₁ h₂ h₃ V.unop.val
+        V.unop.property)
       (i := i.toNat) (j := (i + 1).toNat) (by omega)).zero
 
 -- Transparent wrapper: `ShortComplex.mk` of `finiteLayerConnectingNatTrans` and a whiskered
@@ -314,7 +316,7 @@ theorem tateConnectingLayerShortComplex_map_evaluation
     (V : ({V : OpenNormalSubgroup G // V ≤ U₀})ᵒᵖ) :
     (tateConnectingLayerShortComplex S hS U₀ h₁ h₂ h₃ i hi).map
         ((evaluation _ (ModuleCat ℤ)).obj V) =
-      groupCohomology.mapShortComplex₁ (layerShortExact S hS U₀ h₁ h₂ h₃ V.unop.1 V.unop.2)
+      groupCohomology.mapShortComplex₁ (layerShortExact S hS U₀ h₁ h₂ h₃ V.unop.val V.unop.property)
         (i := i.toNat) (j := (i + 1).toNat) (by omega) :=
   rfl
 
@@ -332,7 +334,7 @@ theorem tateConnectingLayerShortComplex_exact_evaluation
         ((evaluation _ (ModuleCat ℤ)).obj V)).Exact := by
   rw [tateConnectingLayerShortComplex_map_evaluation]
   exact groupCohomology.mapShortComplex₁_exact
-    (layerShortExact S hS U₀ h₁ h₂ h₃ V.unop.1 V.unop.2) (by omega)
+    (layerShortExact S hS U₀ h₁ h₂ h₃ V.unop.val V.unop.property) (by omega)
 
 /-- **Exactness of the connecting-spot short complex of functors.** Homology in
 the functor category is computed pointwise, so exactness follows from the

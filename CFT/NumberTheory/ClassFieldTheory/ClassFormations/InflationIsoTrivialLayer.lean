@@ -104,7 +104,7 @@ theorem isTrivial_res_fixedRep_quotOfQuot (A : Rep.{u, u, u} k G)
     (Rep.res (TateCohomology.quotOfQuot V U₀).subtype
       (Rep.quotientToInvariants A V)).ρ.IsTrivial := by
   refine ⟨fun g => ?_⟩
-  obtain ⟨u, hu, hval⟩ := g.2
+  obtain ⟨u, hu, hval⟩ := g.property
   refine LinearMap.ext fun x => ?_
   -- `g.val = mk' V u` with `u ∈ U₀`; the `G⧸V`-action of `mk' V u` on `A^V` is
   -- `A.ρ u` restricted to the invariants, which is the identity since `A.ρ u = 1`.

@@ -145,7 +145,7 @@ theorem homologyMap_normShortComplex_comp_presentation {G' : Type u} [Group G'] 
     (f : normKer A →ₗ[k] normKer B)
     (hf : (Representation.Coinvariants.ker A.ρ).comap (normKer A).subtype ≤
       Submodule.comap f ((Representation.Coinvariants.ker B.ρ).comap (normKer B).subtype))
-    (hψ : ∀ x : normKer A, ψ.τ₂.hom x.1 = (f x).1) :
+    (hψ : ∀ x : normKer A, ψ.τ₂.hom x.val = (f x).val) :
     ShortComplex.homologyMap ψ ≫ (normShortComplex B).moduleCatHomologyIso.hom ≫
         (modifiedHomologyZeroIsoNormShortComplexH B).inv =
       (normShortComplex A).moduleCatHomologyIso.hom ≫

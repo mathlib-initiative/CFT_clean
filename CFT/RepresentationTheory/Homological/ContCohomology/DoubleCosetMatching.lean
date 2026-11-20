@@ -162,7 +162,7 @@ theorem canonMid_eq_normEndo (c : rightCosets (corLayerSubgroup K U)) (x : A.V) 
   refine (Fintype.sum_bijective
     (fun τ : ↥(U.subgroupOf K) =>
       (⟨⟨((τ : ↥K) : G) * (uout : G),
-          U.mul_mem (Subgroup.mem_subgroupOf.mp τ.2) uout.2⟩,
+          U.mul_mem (Subgroup.mem_subgroupOf.mp τ.property) uout.property⟩,
         by
           -- fiber membership: `(τ·u.out) · u.out⁻¹ = τ ∈ K∩U`, so same right coset
           refine (huoutmk ▸ Quotient.sound (QuotientGroup.rightRel_apply.mpr ?_))
@@ -171,7 +171,7 @@ theorem canonMid_eq_normEndo (c : rightCosets (corLayerSubgroup K U)) (x : A.V) 
             group
           simp only [Subgroup.coe_mul, Subgroup.coe_inv]
           rw [hval]
-          exact K.inv_mem (τ : ↥K).2⟩ :
+          exact K.inv_mem (τ : ↥K).property⟩ :
         {s : ↥U // Quotient.mk (QuotientGroup.rightRel (K.subgroupOf U)) s = u}))
     ?_
     (fun τ : ↥(U.subgroupOf K) => A.ρ (((τ : ↥K) : G) * (uout : G) * w) x)
@@ -181,7 +181,7 @@ theorem canonMid_eq_normEndo (c : rightCosets (corLayerSubgroup K U)) (x : A.V) 
   · constructor
     · intro τ₁ τ₂ h
       have hv : ((τ₁ : ↥K) : G) * (uout : G) = ((τ₂ : ↥K) : G) * (uout : G) := by
-        have h1 := congrArg (fun z => ((z.1 : ↥U) : G)) h
+        have h1 := congrArg (fun z => ((z.val : ↥U) : G)) h
         simpa using h1
       have : ((τ₁ : ↥K) : G) = ((τ₂ : ↥K) : G) := mul_right_cancel hv
       exact Subtype.ext (Subtype.ext this)
@@ -195,7 +195,7 @@ theorem canonMid_eq_normEndo (c : rightCosets (corLayerSubgroup K U)) (x : A.V) 
         simpa [mul_inv_rev] using this
       have htK : ((s * uout⁻¹ : ↥U) : G) ∈ K := Subgroup.mem_subgroupOf.mp ht
       refine ⟨⟨⟨((s * uout⁻¹ : ↥U) : G), htK⟩, ?_⟩, ?_⟩
-      · exact Subgroup.mem_subgroupOf.mpr (by simpa using (s * uout⁻¹).2)
+      · exact Subgroup.mem_subgroupOf.mpr (by simpa using (s * uout⁻¹).property)
       · apply Subtype.ext; apply Subtype.ext
         simp [Subgroup.coe_mul, mul_assoc]
   · intro τ
@@ -232,7 +232,7 @@ theorem lhs_sub_canonMid_mem_augIC (c : rightCosets (corLayerSubgroup K U)) (x :
       invariants ((Rep.res K.subtype A).ρ.comp (U.subgroupOf K).subtype) := by
     rw [Representation.mem_invariants]
     intro s
-    have hmemU : (((s : ↥K)) : G) ∈ U := Subgroup.mem_subgroupOf.mp s.2
+    have hmemU : (((s : ↥K)) : G) ∈ U := Subgroup.mem_subgroupOf.mp s.property
     exact (Representation.mem_invariants _ _).1 (normEndo_mem_invariants A U v) ⟨_, hmemU⟩
   -- Absorb the `K`-multiple discrepancy as an `augIC` generator `ρ kk (N_U v) - N_U v`.
   have hgen : A.ρ kk (normEndo A U v) - normEndo A U v ∈ augIC A K U :=

@@ -118,7 +118,7 @@ noncomputable def unNormQuotLimitSubEval (V : (OpenNormalSubgroup G)ᵒᵈ) :
 omit [TotallyDisconnectedSpace G] in
 @[simp]
 theorem unNormQuotLimitSubEval_apply (V : (OpenNormalSubgroup G)ᵒᵈ)
-    (x : ↥(unNormQuotLimitSub B)) : unNormQuotLimitSubEval B V x = x.1 V := rfl
+    (x : ↥(unNormQuotLimitSub B)) : unNormQuotLimitSubEval B V x = x.val V := rfl
 
 /-- **The direct limit cone for `unNormQuotDiagram B`** over `OpenNormalSubgroup G`,
 with vertex `unNormQuotLimitSub B` and legs the coherent-family evaluations.
@@ -136,7 +136,7 @@ noncomputable def unNormQuotLimitCone : Cone (unNormQuotDiagram B) where
         apply ModuleCat.hom_ext
         apply LinearMap.ext
         intro x
-        have hcoh := (mem_AddInvLim.mp x.2)
+        have hcoh := (mem_AddInvLim.mp x.property)
           (OrderDual.toDual_le_toDual.mpr (leOfHom f))
         rw [LinearMap.toAddMonoidHom_coe] at hcoh
         simp only [Functor.const_obj_obj, Functor.const_obj_map, unNormQuotDiagram,
@@ -189,7 +189,7 @@ theorem unNormQuotFullLimitIso_inv_π (U : OpenNormalSubgroup G)
     (z : ↥(unNormQuotLimitSub B)) :
     (limit.π (unNormQuotDiagram B) U).hom
         ((unNormQuotFullLimitIso B).inv.hom z)
-      = z.1 (OrderDual.toDual U) := by
+      = z.val (OrderDual.toDual U) := by
   have h := congrArg (fun m => ModuleCat.Hom.hom m z)
     (limit.isoLimitCone_inv_π ⟨unNormQuotLimitCone B, unNormQuotLimitConeIsLimit B⟩ U)
   simp only [ModuleCat.hom_comp, unNormQuotLimitCone] at h
@@ -340,7 +340,7 @@ theorem unNormQuotDiag_surjective (hlc : IsLevelCompact B) :
   intro y
   obtain ⟨c, hc⟩ := exists_forall_mk_eq_of_isClosed (unNormDenom B) (unNormDenom_isClosed B hlc)
     (fun U => y.val (OrderDual.toDual U)) fun {V U} h c hc => by
-      have hcoh := (mem_AddInvLim.mp ((mem_unNormQuotLimitSub B).mp y.2))
+      have hcoh := (mem_AddInvLim.mp ((mem_unNormQuotLimitSub B).mp y.property))
         (OrderDual.toDual_le_toDual.mpr h)
       rw [← hc, LinearMap.toAddMonoidHom_coe] at hcoh
       exact (unNormTateTransition_mk B _ c).symm.trans hcoh

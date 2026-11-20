@@ -165,10 +165,10 @@ lemma shapiroCoeff_cosetSumCoeff_sub_mem (B : Rep k ↥H)
       apply Quotient.sound'
       rw [QuotientGroup.rightRel_apply]
       have : x * (H.subtype g * x)⁻¹ = (H.subtype g)⁻¹ := by group
-      rw [this]; exact H.inv_mem g.2
+      rw [this]; exact H.inv_mem g.property
     by_cases hx : (Quotient.mk'' x : rightCosets H) = q
     · rw [hqe, ite_eq_left hx, ite_eq_left hx]
-      exact w.2 g x
+      exact w.property g x
     · rw [hqe, ite_eq_right hx, ite_eq_right hx, map_zero]
   set e : rightCosets H → Representation.coindV H.subtype B.ρ :=
     fun q => (⟨fun x => if Quotient.mk'' x = q then (w : G → B.V) x else 0, hmem q⟩ :
@@ -209,7 +209,7 @@ lemma shapiroCoeff_cosetSumCoeff_sub_mem (B : Rep k ↥H)
         rwa [Quotient.out_eq'] at this
       rw [ite_eq_left hcos]
       have hev : (w : G → B.V) (x * q.out) = B.ρ ⟨x, hx⟩ ((w : G → B.V) q.out) := by
-        have := w.2 ⟨x, hx⟩ q.out
+        have := w.property ⟨x, hx⟩ q.out
         simpa using this
       rw [hev]
     · rw [dite_eq_right hx]

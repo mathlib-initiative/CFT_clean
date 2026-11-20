@@ -93,7 +93,7 @@ theorem exists_openNormal_fixed (hd : IsDiscrete A) [Module.Finite k A.V] :
   refine ⟨U0, fun a g => ?_⟩
   -- `g ∈ U0 ⊆ W` fixes every generator; the fixed locus is a submodule, so it is
   -- everything (`span s = ⊤`).
-  have hgW : (g : G) ∈ W := hU0 g.2
+  have hgW : (g : G) ∈ W := hU0 g.property
   have hfix : ∀ b ∈ (↑s : Set A.V), A.ρ (g : G) b = b := by
     intro b hb
     have := Set.mem_iInter₂.mp hgW b hb
@@ -140,7 +140,7 @@ theorem norm_mult_U0 (U0 V : OpenNormalSubgroup G)
   -- `a` is `V`-fixed because `U_0 ⊇ V` acts trivially on all of `A` (`hfix`).
   have haV : a ∈ invariants (A.ρ.comp (V : Subgroup G).subtype) := by
     intro v
-    exact hfix a ⟨(v : G), hVU v.2⟩
+    exact hfix a ⟨(v : G), hVU v.property⟩
   set ā : (Rep.quotientToInvariants A (V : Subgroup G)).V := ⟨a, haV⟩ with hā
   have hle : V ≤ U0 := hVU
   -- `N_{U_0/V} ā = [U_0 : V] • a` in the underlying module, since `U_0` fixes `a`.
@@ -204,7 +204,7 @@ theorem normFiltration_scaling (U0 V : OpenNormalSubgroup G)
             (((V : Subgroup G).subgroupOf (U0 : Subgroup G)).index : ℤ)) := by
   -- `V` fixes all of `A` because `V ≤ U_0` and `U_0` fixes `A`.
   have hfixV : ∀ (a : A.V) (g : (V : Subgroup G)), A.ρ g a = a :=
-    fun a g => hfix a ⟨(g : G), hVU g.2⟩
+    fun a g => hfix a ⟨(g : G), hVU g.property⟩
   apply le_antisymm
   · -- `B_V ⊆ [U_0:V] • B_{U_0}`.
     intro x hx
@@ -271,7 +271,7 @@ theorem norm_mult_le (U₁ V : OpenNormalSubgroup G)
           (∑ q : G ⧸ (U₁ : Subgroup G), A.ρ q.out a) := by
   have hle : V ≤ U₁ := hVU
   have haV : a ∈ invariants (A.ρ.comp (V : Subgroup G).subtype) := by
-    intro v; exact haU ⟨(v : G), hVU v.2⟩
+    intro v; exact haU ⟨(v : G), hVU v.property⟩
   set ā : (Rep.quotientToInvariants A (V : Subgroup G)).V := ⟨a, haV⟩ with hā
   -- `N_{U₁/V} ā = [U₁ : V] • a`, since each deck-group action fixes `a`.
   have hT : ((ClassFieldTheory.layerNormTransition (A := A) hle ā :
@@ -305,9 +305,9 @@ theorem normFiltration_relIndex_smul_mem (U₁ V : OpenNormalSubgroup G)
   obtain ⟨z, hz, rfl⟩ := hb
   rw [Submodule.mem_toAddSubgroup, normSubmodule, LinearMap.mem_range] at hz
   obtain ⟨yy, rfl⟩ := hz
-  have haU : (yy : A.V) ∈ invariants (A.ρ.comp (U₁ : Subgroup G).subtype) := yy.2
+  have haU : (yy : A.V) ∈ invariants (A.ρ.comp (U₁ : Subgroup G).subtype) := yy.property
   have haV : (yy : A.V) ∈ invariants (A.ρ.comp (V : Subgroup G).subtype) := by
-    intro v; exact haU ⟨(v : G), hVU v.2⟩
+    intro v; exact haU ⟨(v : G), hVU v.property⟩
   -- underlying coset-sum values of the two norm-filtration generators (`norm_fixedRep_coe`)
   have hcoeU : ((invariantsOfInvariantsAddHom A (U₁ : Subgroup G)
         (tateNormToInvariants (Rep.quotientToInvariants A (U₁ : Subgroup G)) yy) :

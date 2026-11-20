@@ -78,7 +78,7 @@ theorem layerHom_range_normal (U V : OpenNormalSubgroup G) :
     simp only [MonoidHom.mem_range, Subgroup.mem_map]
     constructor
     · rintro ⟨x, rfl⟩
-      exact ⟨(x : G), x.2, rfl⟩
+      exact ⟨(x : G), x.property, rfl⟩
     · rintro ⟨g, hg, rfl⟩
       exact ⟨⟨g, hg⟩, rfl⟩
   rw [hrange]
@@ -214,8 +214,8 @@ class. -/
 theorem uSideLayerInvariantsRightMap_apply_coe {V V' : LayerInfResIndexCat U}
     (h : (V'.obj.unop : Subgroup G) ≤ (V.obj.unop : Subgroup G))
     (x : uSideLayerInvariantsObj A U n V) :
-    ((uSideLayerInvariantsRightMap A U n h) x).1
-      = (layerRangeInflMap A (↑U : Subgroup G) h n).hom x.1 := by
+    ((uSideLayerInvariantsRightMap A U n h) x).val
+      = (layerRangeInflMap A (↑U : Subgroup G) h n).hom x.val := by
   simp only [uSideLayerInvariantsRightMap, ModuleCat.hom_ofHom]
   exact LinearMap.coe_restrict_apply _ x
 
@@ -229,8 +229,8 @@ theorem uSideLayerInvariantsRightMap_refl {V : LayerInfResIndexCat U} :
   have := layerHom_range_normal U V.obj.unop
   apply ModuleCat.hom_ext
   refine LinearMap.ext fun x => Subtype.ext ?_
-  change (layerRangeInflMap A (↑U : Subgroup G) (le_refl (V.obj.unop : Subgroup G)) n).hom x.1
-      = x.1
+  change (layerRangeInflMap A (↑U : Subgroup G) (le_refl (V.obj.unop : Subgroup G)) n).hom x.val
+      = x.val
   rw [layerRangeInflMap_refl]
   rfl
 
@@ -249,9 +249,9 @@ theorem uSideLayerInvariantsRightMap_comp {V V' W : LayerInfResIndexCat U}
   apply ModuleCat.hom_ext
   refine LinearMap.ext fun x => Subtype.ext ?_
   change (layerRangeInflMap A (↑U : Subgroup G) h₂ n).hom
-      ((layerRangeInflMap A (↑U : Subgroup G) h₁ n).hom x.1)
-      = (layerRangeInflMap A (↑U : Subgroup G) (h₂.trans h₁) n).hom x.1
-  have hraw := congrArg (fun m => (ModuleCat.Hom.hom m) x.1)
+      ((layerRangeInflMap A (↑U : Subgroup G) h₁ n).hom x.val)
+      = (layerRangeInflMap A (↑U : Subgroup G) (h₂.trans h₁) n).hom x.val
+  have hraw := congrArg (fun m => (ModuleCat.Hom.hom m) x.val)
     (layerRangeInflMap_comp A (↑U : Subgroup G) h₁ h₂ n)
   exact hraw
 
@@ -316,7 +316,7 @@ theorem layerHom_range_eq_layerImgQuot (V : OpenNormalSubgroup G) :
   simp only [MonoidHom.mem_range, layerImgQuot, Subgroup.mem_map]
   constructor
   · rintro ⟨x, rfl⟩
-    exact ⟨(x : G), x.2, rfl⟩
+    exact ⟨(x : G), x.property, rfl⟩
   · rintro ⟨g, hg, rfl⟩
     exact ⟨⟨g, hg⟩, rfl⟩
 
@@ -388,8 +388,8 @@ transport `eqToHom (grpCohRes_of_eq …)` on its representative. -/
 theorem eqToHom_conjQuotInvariants_val {W : Type u} [Group W] (B : Rep.{u, u, u} k W)
     {S S' : Subgroup W} [S.Normal] [S'.Normal] (h : S = S') (m : ℕ)
     (x : (TateCohomology.conjQuotientRepresentation B S m).invariants) :
-    (((eqToHom (conjQuotInvariantsObj_of_eq B h m)).hom) x).1
-      = ((eqToHom (grpCohRes_of_eq B h m)).hom) x.1 := by
+    (((eqToHom (conjQuotInvariantsObj_of_eq B h m)).hom) x).val
+      = ((eqToHom (grpCohRes_of_eq B h m)).hom) x.val := by
   subst h
   rfl
 
@@ -499,27 +499,27 @@ noncomputable def layerInfResRightUSideIso :
         = (layerInfResRightObjIso A U n P).hom ≫ uSideLayerInvariantsRightMap A U n h
     apply ModuleCat.hom_ext
     refine LinearMap.ext fun x => Subtype.ext ?_
-    have hL : (((layerInfResRightMap A n U h ≫ (layerInfResRightObjIso A U n Q).hom).hom) x).1
+    have hL : (((layerInfResRightMap A n U h ≫ (layerInfResRightObjIso A U n Q).hom).hom) x).val
         = ((eqToHom (grpCohRes_of_eq (Rep.quotientToInvariants A (Q.obj.unop : Subgroup G))
               (layerHom_range_eq_layerImgQuot U Q.obj.unop).symm n)).hom)
-            ((layerInfResRawInfl A U h n).hom x.1) := by
+            ((layerInfResRawInfl A U h n).hom x.val) := by
       rw [layerInfResRightObjIso_hom]
       simp only [ModuleCat.hom_comp, LinearMap.comp_apply]
       exact eqToHom_conjQuotInvariants_val (Rep.quotientToInvariants A (Q.obj.unop : Subgroup G))
         (layerHom_range_eq_layerImgQuot U Q.obj.unop).symm n
         ((layerInfResRightMap A n U h).hom x)
     have hR : ((((layerInfResRightObjIso A U n P).hom ≫
-          uSideLayerInvariantsRightMap A U n h).hom) x).1
+          uSideLayerInvariantsRightMap A U n h).hom) x).val
         = (layerRangeInflMap A (↑U : Subgroup G) h n).hom
             (((eqToHom (grpCohRes_of_eq (Rep.quotientToInvariants A (P.obj.unop : Subgroup G))
-              (layerHom_range_eq_layerImgQuot U P.obj.unop).symm n)).hom) x.1) := by
+              (layerHom_range_eq_layerImgQuot U P.obj.unop).symm n)).hom) x.val) := by
       rw [layerInfResRightObjIso_hom]
       simp only [ModuleCat.hom_comp, LinearMap.comp_apply]
       exact congrArg (fun z => (layerRangeInflMap A (↑U : Subgroup G) h n).hom z)
         (eqToHom_conjQuotInvariants_val (Rep.quotientToInvariants A (P.obj.unop : Subgroup G))
           (layerHom_range_eq_layerImgQuot U P.obj.unop).symm n x)
     rw [hL, hR]
-    exact congrArg (fun m => (ModuleCat.Hom.hom m) x.1)
+    exact congrArg (fun m => (ModuleCat.Hom.hom m) x.val)
       (layerRangeInflMap_eq_infResRaw_sq A U n h))
 
 end RightUSide

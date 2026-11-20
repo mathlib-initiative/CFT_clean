@@ -62,9 +62,9 @@ tactic sites are tracked as debt alongside them.
 
 | file | pinned to |
 | --- | --- |
-| `lean-toolchain` | `leanprover/lean4:v4.35.0-rc3` |
-| `lakefile.toml` | Mathlib `master`, `leanOptions` identical to source |
-| `lake-manifest.json` | Mathlib `8de4fb7272` and all transitive dependency revisions |
+| `lean-toolchain` | `leanprover/lean4:v4.36.0` |
+| `lakefile.toml` | Mathlib `master` (pinned by exact `rev`), `leanOptions` identical to source |
+| `lake-manifest.json` | Mathlib `6c9a0a07bb` (master 2026-11-19, the last `v4.36.0`-toolchain commit) and all transitive dependency revisions |
 
 ## Scope
 

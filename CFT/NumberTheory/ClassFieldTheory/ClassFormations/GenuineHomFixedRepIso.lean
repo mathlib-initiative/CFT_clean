@@ -84,8 +84,8 @@ lemma genuineHomFixedRepIso_hom_hom_apply_coe (A C : Rep k H) (U : Subgroup H)
     (x : (Rep.quotientToInvariants ((Rep.ihom A).obj C) U).V)
     (a : (Rep.quotientToInvariants A U).V) :
     ((show (Rep.quotientToInvariants A U).V →ₗ[k] (Rep.quotientToInvariants C U).V from
-        (genuineHomFixedRepIso A C U htriv).hom.hom x) a).1
-      = (show A.V →ₗ[k] C.V from x.1) a.1 := rfl
+        (genuineHomFixedRepIso A C U htriv).hom.hom x) a).val
+      = (show A.V →ₗ[k] C.V from x.val) a.val := rfl
 
 /-- **Underlying-vector action of `genuineHomFixedRepIso` (inverse).**  On the
 underlying `Hom(A,C)` output, the inverse sends `φ` (a `Hom(A^U,C^U)`) to the map
@@ -95,8 +95,8 @@ lemma genuineHomFixedRepIso_inv_hom_apply_coe (A C : Rep k H) (U : Subgroup H)
     [U.Normal] (htriv : ∀ (u : U) (a : A), A.ρ (u : H) a = a)
     (φ : ((Rep.ihom (Rep.quotientToInvariants A U)).obj (Rep.quotientToInvariants C U)).V)
     (b : A.V) :
-    (show A.V →ₗ[k] C.V from ((genuineHomFixedRepIso A C U htriv).inv.hom φ).1) b
+    (show A.V →ₗ[k] C.V from ((genuineHomFixedRepIso A C U htriv).inv.hom φ).val) b
       = ((show (Rep.quotientToInvariants A U).V →ₗ[k] (Rep.quotientToInvariants C U).V from φ)
-          (⟨b, fun s => htriv s b⟩ : (Rep.quotientToInvariants A U).V)).1 := rfl
+          (⟨b, fun s => htriv s b⟩ : (Rep.quotientToInvariants A U).V)).val := rfl
 
 end ClassFieldTheory

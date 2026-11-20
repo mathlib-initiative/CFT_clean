@@ -358,7 +358,7 @@ universal-norm element is `G`-invariant (`normImage_mem_invariants`). -/
 -- blueprint.tex cf:universal-norms-lc (`N_{G/U}C^U ⊆ C^G`)
 noncomputable def normImageInvIncl (A : Rep k G) (U : OpenNormalSubgroup G) :
     normImage A U →ₗ[k] invariants A.ρ where
-  toFun x := ⟨(x : A), normImage_mem_invariants A U x.2⟩
+  toFun x := ⟨(x : A), normImage_mem_invariants A U x.property⟩
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
 
@@ -377,7 +377,7 @@ theorem normImageInvIncl_range (A : Rep k G) (U : OpenNormalSubgroup G) :
   ext y
   simp only [Set.mem_range, SetLike.mem_coe, Submodule.mem_comap, Submodule.subtype_apply]
   constructor
-  · rintro ⟨x, rfl⟩; rw [normImageInvIncl_coe]; exact x.2
+  · rintro ⟨x, rfl⟩; rw [normImageInvIncl_coe]; exact x.property
   · intro hy; exact ⟨⟨(y : A), hy⟩, Subtype.ext (normImageInvIncl_coe A U _)⟩
 
 /-- **Coefficient topology on the trivial-rep norm-image layer** `normImage A U`:
@@ -523,7 +523,7 @@ theorem jhom_mem_invariants (j : A ⟶ A'') (x : invariants A.ρ) :
   rw [mem_invariants]
   intro g
   have hx : A.ρ g (x : A) = (x : A) := by
-    have hx2 := x.2
+    have hx2 := x.property
     rw [mem_invariants] at hx2
     exact hx2 g
   calc A''.ρ g (j.hom (x : A)) = j.hom (A.ρ g (x : A)) := (Rep.hom_comm_apply j g (x : A)).symm

@@ -839,7 +839,7 @@ tensor of the underlying vectors of `a` and `b`. -/
 theorem invariantsBilin_coe (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
     (a : A.ρ.invariants) (b : B.ρ.invariants) :
     ((invariantsBilin A B C φ a b : C.ρ.invariants) : C.V)
-      = φ.hom (a.1 ⊗ₜ[k] b.1) := rfl
+      = φ.hom (a.val ⊗ₜ[k] b.val) := rfl
 
 omit [Finite G] in
 /-- **Associativity of the degree-`0` invariants cup** (`cup:assoc-comm`, the

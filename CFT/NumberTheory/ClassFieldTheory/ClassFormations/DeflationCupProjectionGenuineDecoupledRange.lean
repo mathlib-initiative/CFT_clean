@@ -223,7 +223,7 @@ theorem genuineDeflation_tateNegClass (π : Γ' →* Γ) (hπ : Function.Surject
           ((xbar₀ : (Fin (m + 1) → Γ' ⧸ π.ker) → (Rep.quotientToInvariants B π.ker)) sbar : B)
             = ∑ τ : {τ : Fin (m + 1) → Γ' //
                   (fun i => QuotientGroup.mk' π.ker (τ i)) = sbar},
-                ((x₀ : (Fin (m + 1) → Γ') → B) τ.1 : B))
+                ((x₀ : (Fin (m + 1) → Γ') → B) τ.val : B))
       ∧ (∀ tbar : Fin (m + 1) → Γ,
           ((xbar : (Fin (m + 1) → Γ) → Bbar) tbar : Bbar)
             = χ.inv.hom ((xbar₀ : (Fin (m + 1) → Γ' ⧸ π.ker) → (Rep.quotientToInvariants B π.ker))
@@ -626,9 +626,9 @@ theorem deflCupGenuine'_negOne_cochain_eq (π : Γ' →* Γ) (hπ : Function.Sur
   -- The fibre `{τ' // π τ' = t}` reindexed by `ker π` via `u ↦ s t · u`.
   let et : (t : Γ) → π.ker ≃ {τ' : Γ' // π τ' = t} := fun t =>
     { toFun := fun u => ⟨s t * (u : Γ'), by
-        rw [map_mul, hs t, MonoidHom.mem_ker.1 u.2, mul_one]⟩
-      invFun := fun τ' => ⟨(s t)⁻¹ * τ'.1, by
-        rw [MonoidHom.mem_ker, map_mul, map_inv, hs t, τ'.2, inv_mul_cancel]⟩
+        rw [map_mul, hs t, MonoidHom.mem_ker.1 u.property, mul_one]⟩
+      invFun := fun τ' => ⟨(s t)⁻¹ * τ'.val, by
+        rw [MonoidHom.mem_ker, map_mul, map_inv, hs t, τ'.property, inv_mul_cancel]⟩
       left_inv := fun u => by ext; simp
       right_inv := fun τ' => by ext; simp }
   funext σ
@@ -683,16 +683,16 @@ theorem deflCupGenuine'_negOne_cochain_eq (π : Γ' →* Γ) (hπ : Function.Sur
     rw [← Fintype.sum_fiberwise π (fun τ' => φ'.hom (B.ρ τ' b ⊗ₜ[ℤ]
       A.ρ (π τ') (yc (Fin.cons (π τ')⁻¹ (fun i => π (σ i))))))]
     refine Finset.sum_congr rfl (fun t _ => ?_)
-    rw [← Equiv.sum_comp (et t) (fun i : {τ' : Γ' // π τ' = t} => φ'.hom (B.ρ i.1 b ⊗ₜ[ℤ]
-      A.ρ (π i.1) (yc (Fin.cons (π i.1)⁻¹ (fun i => π (σ i))))))]
+    rw [← Equiv.sum_comp (et t) (fun i : {τ' : Γ' // π τ' = t} => φ'.hom (B.ρ i.val b ⊗ₜ[ℤ]
+      A.ρ (π i.val) (yc (Fin.cons (π i.val)⁻¹ (fun i => π (σ i))))))]
     -- On each fibre element `s t · u` the `A`-slot is constant (`π (s t · u) = t`).
-    have hfib : ∀ u : π.ker, φ'.hom (B.ρ ((et t) u).1 b ⊗ₜ[ℤ]
-          A.ρ (π ((et t) u).1) (yc (Fin.cons (π ((et t) u).1)⁻¹ (fun i => π (σ i)))))
+    have hfib : ∀ u : π.ker, φ'.hom (B.ρ ((et t) u).val b ⊗ₜ[ℤ]
+          A.ρ (π ((et t) u).val) (yc (Fin.cons (π ((et t) u).val)⁻¹ (fun i => π (σ i)))))
         = φ'.hom (B.ρ (s t * (u : Γ')) b ⊗ₜ[ℤ]
           A.ρ t (yc (Fin.cons t⁻¹ (fun i => π (σ i))))) := by
       intro u
       have hpt : π (s t * (u : Γ')) = t := by
-        rw [map_mul, hs t, MonoidHom.mem_ker.1 u.2, mul_one]
+        rw [map_mul, hs t, MonoidHom.mem_ker.1 u.property, mul_one]
       simp only [et, Equiv.coe_fn_mk]; rw [hpt]
     rw [Finset.sum_congr rfl (fun u _ => hfib u)]
     rw [← map_sum, ← TensorProduct.sum_tmul, hnorm t]
@@ -837,7 +837,7 @@ theorem deflCupGenuine'_negSucc_cochain_eq (π : Γ' →* Γ) (hπ : Function.Su
           ((xbar₀ : (Fin (m + 1) → Γ' ⧸ π.ker) → (Rep.quotientToInvariants B π.ker)) sbar : B)
             = ∑ τ : {τ : Fin (m + 1) → Γ' //
                   (fun i => QuotientGroup.mk' π.ker (τ i)) = sbar},
-                ((x₀ : (Fin (m + 1) → Γ') → B) τ.1 : B))
+                ((x₀ : (Fin (m + 1) → Γ') → B) τ.val : B))
     (hval : ∀ tbar : Fin (m + 1) → Γ,
           ((xbar : (Fin (m + 1) → Γ) → Bbar) tbar : Bbar)
             = χ.inv.hom ((xbar₀ : (Fin (m + 1) → Γ' ⧸ π.ker) → (Rep.quotientToInvariants B π.ker))
@@ -906,22 +906,22 @@ theorem deflCupGenuine'_negSucc_cochain_eq (π : Γ' →* Γ) (hπ : Function.Su
     Fin.append (fun i => (kerQuotEquiv π hπ) (sbar i.rev)) (fun j => π (σ' j)) with hARG
   have harg : ∀ τ' : {τ' : Fin (m + 1) → Γ' //
         (fun i => QuotientGroup.mk' π.ker (τ' i)) = sbar},
-      (fun i => π ((@Fin.append (m + 1) (q' + 1) Γ' (fun k => (τ'.1) k.rev) σ') i))
+      (fun i => π ((@Fin.append (m + 1) (q' + 1) Γ' (fun k => (τ'.val) k.rev) σ') i))
         = ARG := by
     intro τ'; funext i
     rw [hARG]
     induction i using Fin.addCases with
     | left l =>
       simp only [Fin.append_left]
-      rw [← kerQuotEquiv_mk π hπ (τ'.1 l.rev), ← QuotientGroup.mk'_apply]
-      exact congrArg _ (congrFun τ'.2 l.rev)
+      rw [← kerQuotEquiv_mk π hπ (τ'.val l.rev), ← QuotientGroup.mk'_apply]
+      exact congrArg _ (congrFun τ'.property l.rev)
     | right r => simp only [Fin.append_right]
   -- RHS fibre: the `Ψ`-argument is the constant `Psi A … yc ARG`, so factor it out
   -- and collect the fibre sum of `x₀` into `↑(xbar₀ sbar)` via `hX₀`.
   have hconst : ∀ τ' : {τ' : Fin (m + 1) → Γ' //
         (fun i => QuotientGroup.mk' π.ker (τ' i)) = sbar},
       (groupCohomology.pull π (𝟙 (Rep.res π A)) ((m + 1) + q' + 1) (Psi A ((m + 1) + q') yc))
-          (@Fin.append (m + 1) (q' + 1) Γ' (fun k => (τ'.1) k.rev) σ')
+          (@Fin.append (m + 1) (q' + 1) Γ' (fun k => (τ'.val) k.rev) σ')
         = (Psi A ((m + 1) + q') yc) ARG := by
     intro τ'
     rw [groupCohomology.pull_apply]

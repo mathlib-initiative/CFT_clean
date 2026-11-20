@@ -112,10 +112,10 @@ membership conditions are definitionally equal, since
 noncomputable def contInvariantsEquiv (B : Rep.{u} k H) :
     ((forgetTopModuleCat k).obj ((TopRep.invariantsFunctor k H).obj (discreteModel B)))
       ≃ₗ[k] ↥(B.ρ.invariants) where
-  toFun x := ⟨x.1, fun g => x.2 g⟩
+  toFun x := ⟨x.val, fun g => x.property g⟩
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
-  invFun x := ⟨x.1, fun g => x.2 g⟩
+  invFun x := ⟨x.val, fun g => x.property g⟩
   left_inv _ := rfl
   right_inv _ := rfl
 

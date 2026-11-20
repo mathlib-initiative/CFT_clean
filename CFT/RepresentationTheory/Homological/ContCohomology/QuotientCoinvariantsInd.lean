@@ -66,7 +66,7 @@ noncomputable def quotientToCoinvariantsHomEquiv (A : Rep k G) (B : Rep k (G ⧸
     { toLinearMap := Coinvariants.lift (A.ρ.comp U.subtype) g.hom.toLinearMap (fun u => by
         ext x
         have h := hom_comm_apply g (u : G) x
-        have hu : ((u : G) : G ⧸ U) = 1 := (QuotientGroup.eq_one_iff _).2 u.2
+        have hu : ((u : G) : G ⧸ U) = 1 := (QuotientGroup.eq_one_iff _).2 u.property
         simpa [hu] using h)
       isIntertwining' := fun gbar => by
         refine QuotientGroup.induction_on gbar (fun s => ?_)

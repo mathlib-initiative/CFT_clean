@@ -77,11 +77,11 @@ Functoriality is the identity/composition laws
 noncomputable def residualNormImageTowerDiagram (F : FlexibleFamily A)
     (U : OpenNormalSubgroup G) :
     normImageHomIndex U ⥤ Rep k (G ⧸ U.toSubgroup) where
-  obj V := residualNormImageRep F V.2
-  map {_ W} f := residualNormImageTowerIncl F (leOfHom f) W.2
-  map_id V := residualNormImageTowerIncl_self F V.2
+  obj V := residualNormImageRep F V.property
+  map {_ W} f := residualNormImageTowerIncl F (leOfHom f) W.property
+  map_id V := residualNormImageTowerIncl_self F V.property
   map_comp {_ _ V₃} f g :=
-    (residualNormImageTowerIncl_comp F (leOfHom f) (leOfHom g) V₃.2).symm
+    (residualNormImageTowerIncl_comp F (leOfHom f) (leOfHom g) V₃.property).symm
 
 omit [TotallyDisconnectedSpace G] in
 /-- Definitional unfolding of the residual tower diagram's transition map. -/
@@ -89,7 +89,7 @@ omit [TotallyDisconnectedSpace G] in
 theorem residualNormImageTowerDiagram_map (F : FlexibleFamily A)
     (U : OpenNormalSubgroup G) {V W : normImageHomIndex U} (f : V ⟶ W) :
     (residualNormImageTowerDiagram F U).map f
-      = residualNormImageTowerIncl F (leOfHom f) W.2 :=
+      = residualNormImageTowerIncl F (leOfHom f) W.property :=
   rfl
 
 /-! ## The universal-norms cone -/
@@ -108,10 +108,10 @@ noncomputable def residualNormImageTowerCone (F : FlexibleFamily A)
     Limits.Cone (residualNormImageTowerDiagram F U) where
   pt := layerUniversalNormsRep A U
   π :=
-    { app := fun V => residualUniversalNormsToNormImage F hlc V.2
+    { app := fun V => residualUniversalNormsToNormImage F hlc V.property
       naturality := fun V W f => by
         refine (Category.id_comp _).trans ?_
-        exact (residualUniversalNormsToNormImage_comp_towerIncl F hlc (leOfHom f) W.2).symm }
+        exact (residualUniversalNormsToNormImage_comp_towerIncl F hlc (leOfHom f) W.property).symm }
 
 /-! ## `UN_U A` is the limit -/
 
@@ -132,7 +132,7 @@ noncomputable def residualNormImageTowerConeIsLimit (F : FlexibleFamily A)
     -- `w2 := s.π.app (topIdx U) ≫ (N_{U/U} A(U) ↪ A(U)) ≫ (A(U) ↪ A^U)`,
     -- landing in `A^U`, then corestrict to `UN_U A = layerUniversalNorms A U`.
     let w2 : s.pt ⟶ Rep.quotientToInvariants A U.toSubgroup :=
-      s.π.app (topIdx U) ≫ residualNormImageSubtype F (topIdx U).2 ≫ F.inclusion U
+      s.π.app (topIdx U) ≫ residualNormImageSubtype F (topIdx U).property ≫ F.inclusion U
     -- The `A^U`-value of `w2` at `x` is the double-`.val` of every leg `s.π.app V x`,
     -- which lands in `N_{U/V} A(V)`, so its underlying `A^U`-value is a genuine
     -- `layerNormTransition`-norm from `A^V`; hence `w2.hom x ∈ ⋂_V N_{U/V} A^V
@@ -153,9 +153,9 @@ noncomputable def residualNormImageTowerConeIsLimit (F : FlexibleFamily A)
       have hwv : w2.hom x = (((s.π.app V).hom x).val : (F.residualRep U).V).val := hval.symm
       rw [hwv]
       -- `((s.π.app V).hom x).val ∈ range (residualNormTransitionMap V.2)`.
-      obtain ⟨c, hc⟩ := ((s.π.app V).hom x).2
+      obtain ⟨c, hc⟩ := ((s.π.app V).hom x).property
       refine ⟨(c : (F.residualRep V).V).val, ?_⟩
-      rw [← F.residualNormTransitionMap_coe V.2 c, hc]
+      rw [← F.residualNormTransitionMap_coe V.property c, hc]
     Rep.ofHom
       { toLinearMap := LinearMap.codRestrict (layerUniversalNorms A U) w2.hom.toLinearMap hmem
         isIntertwining' := fun g => by

@@ -259,8 +259,8 @@ theorem shiftLeftMoveBLHSStep_infl_naturality (U : OpenNormalSubgroup G)
             (TateCohomology.shiftUpHom (Rep.quotientToInvariants B V))
           ≫ TateCohomology.indChange (QuotientGroup.map V' V (MonoidHom.id G) (by simpa using h))
               (Rep.quotientToInvariants B V)
-          ≫ TateCohomology.indMap (fixedIncl h)).hom x.1 τ
-      = (fixedIncl h ≫ TateCohomology.shiftUpHom (Rep.quotientToInvariants B V')).hom x.1 τ
+          ≫ TateCohomology.indMap (fixedIncl h)).hom x.val τ
+      = (fixedIncl h ≫ TateCohomology.shiftUpHom (Rep.quotientToInvariants B V')).hom x.val τ
     rw [resFunctor_shiftUpHom_comp_indChange_indMap_fixedIncl]
   · -- **h₂₃** (MIDDLE→RIGHT square of the map of SESs): `(res f) X.g ≫ φ₃ = φ₂ ≫ Y.g`.
     -- Reduces, on the underlying vector of an invariant `x` (where `quotInvariantsChange` is the
@@ -277,12 +277,12 @@ theorem shiftLeftMoveBLHSStep_infl_naturality (U : OpenNormalSubgroup G)
     -- (unfolding only Mathlib's `Rep.quotientToInvariantsFunctor`, which has no `_map` API).
     change ((Rep.resFunctor (QuotientGroup.map V' V (MonoidHom.id G) (by simpa using h))).map
             (cokernel.π (TateCohomology.shiftUpHom (Rep.quotientToInvariants B V)))
-          ≫ layerInfResShiftCoeffIncl B h).hom x.1
+          ≫ layerInfResShiftCoeffIncl B h).hom x.val
       = ((TateCohomology.indChange
             (QuotientGroup.map V' V (MonoidHom.id G) (by simpa using h))
             (Rep.quotientToInvariants B V)
           ≫ TateCohomology.indMap (fixedIncl h))
-        ≫ cokernel.π (TateCohomology.shiftUpHom (Rep.quotientToInvariants B V'))).hom x.1
+        ≫ cokernel.π (TateCohomology.shiftUpHom (Rep.quotientToInvariants B V'))).hom x.val
     rw [resFunctor_cokernelπ_comp_layerInfResShiftCoeffIncl]
 /-- **The reduced form of the per-layer component `contShiftUpFiniteShiftLeftIso`.**
 Cancelling the `moveA ≫ moveA.symm` pair inside `shiftLeftMoveBLHS` (via

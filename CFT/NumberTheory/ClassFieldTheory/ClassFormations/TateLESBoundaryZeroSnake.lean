@@ -308,7 +308,7 @@ theorem unSnakeTargetLimitSubEval_apply (A' A A'' : Rep k G) (i : A' ⟶ A) (j :
     (hexact : Function.Exact i.hom.toLinearMap j.hom.toLinearMap)
     (hmono : Function.Injective i.hom.toLinearMap) (U : OpenNormalSubgroup G)
     (x : ↥(unSnakeTargetLimitSub A' A A'' i j hij hexact hmono)) :
-    unSnakeTargetLimitSubEval A' A A'' i j hij hexact hmono U x = x.1 U := rfl
+    unSnakeTargetLimitSubEval A' A A'' i j hij hexact hmono U x = x.val U := rfl
 
 /-- The explicit cone over `unSnakeTargetDiagram …` with cone point
 `ModuleCat.of k ↥(unSnakeTargetLimitSub …)`: the leg at `U` is evaluation at `U`.
@@ -327,7 +327,7 @@ noncomputable def unSnakeTargetLimitCone (A' A A'' : Rep k G) (i : A' ⟶ A) (j 
         apply ModuleCat.hom_ext
         apply LinearMap.ext
         intro x
-        exact (x.2 V U (leOfHom φ)).symm }
+        exact (x.property V U (leOfHom φ)).symm }
 
 -- `@[implicit_reducible]`: a transparent wrapper (`Cone.mk` of the known point
 -- `ModuleCat.of k ↥(unSnakeTargetLimitSub …)` and evaluation legs, like a `ShortComplex.mk` of
@@ -511,7 +511,7 @@ theorem unSnakeTargetDiagLinear_apply (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A
     (hexact : Function.Exact i.hom.toLinearMap j.hom.toLinearMap)
     (hmono : Function.Injective i.hom.toLinearMap) (c : invariants A'.ρ)
     (U : OpenNormalSubgroup G) :
-    (unSnakeTargetDiagLinear A' A A'' i j hij hexact hmono c).1 U
+    (unSnakeTargetDiagLinear A' A A'' i j hij hexact hmono c).val U
       = (cokernel.π (ModuleCat.ofHom
           (unResidualNorm A' A A'' i j hij hexact hmono U))).hom c := rfl
 
@@ -572,29 +572,29 @@ theorem exists_mem_layerUniversalNorms_layerNorm_eq
   -- `c` viewed as a `U`-fixed element of `(A')^U`
   set cU : Rep.quotientToInvariants A' U.toSubgroup :=
     ⟨(c : invariants A'.ρ), (mem_invariants (A'.ρ.comp U.toSubgroup.subtype) _).mpr
-      (fun u => ((mem_invariants A'.ρ _).mp c.2) u.val)⟩ with hcU
+      (fun u => ((mem_invariants A'.ρ _).mp c.property) u.val)⟩ with hcU
   -- fibre family over the cofinal system `V ≤ U`
   set S : {V : OpenNormalSubgroup G // V ≤ U} →
       Set (Rep.quotientToInvariants A' U.toSubgroup) :=
     fun V => {x' | layerNorm A' U x' = cU} ∩
-      (LinearMap.range (layerNormTransition (A := A') V.2) : Set _) with hS
+      (LinearMap.range (layerNormTransition (A := A') V.property) : Set _) with hS
   -- the norm-value fibre is closed (preimage of a point under the continuous norm)
   have hNormClosed :
       IsClosed {x' : Rep.quotientToInvariants A' U.toSubgroup | layerNorm A' U x' = cU} :=
     isClosed_eq (layerNorm_continuous hA' U) continuous_const
   -- each `N_{U/V}(A'^V)` is closed (compact image of the compact layer `A'^V`)
   have hRangeClosed : ∀ V : {V : OpenNormalSubgroup G // V ≤ U},
-      IsClosed (LinearMap.range (layerNormTransition (A := A') V.2)
+      IsClosed (LinearMap.range (layerNormTransition (A := A') V.property)
         : Set (Rep.quotientToInvariants A' U.toSubgroup)) := by
     intro V
-    let tV : TopologicalSpace (Rep.quotientToInvariants A' V.1.toSubgroup) :=
-      hA'.topology V.1.toOpenSubgroup
-    have : @CompactSpace _ tV := hA'.compactSpace V.1.toOpenSubgroup
-    have hcont : @Continuous _ _ tV tU (layerNormTransition (A := A') V.2) :=
-      continuous_layerNormTransition hA' V.2
-    have hr : (LinearMap.range (layerNormTransition (A := A') V.2)
+    let tV : TopologicalSpace (Rep.quotientToInvariants A' V.val.toSubgroup) :=
+      hA'.topology V.val.toOpenSubgroup
+    have : @CompactSpace _ tV := hA'.compactSpace V.val.toOpenSubgroup
+    have hcont : @Continuous _ _ tV tU (layerNormTransition (A := A') V.property) :=
+      continuous_layerNormTransition hA' V.property
+    have hr : (LinearMap.range (layerNormTransition (A := A') V.property)
           : Set (Rep.quotientToInvariants A' U.toSubgroup))
-        = Set.range (layerNormTransition (A := A') V.2) := by
+        = Set.range (layerNormTransition (A := A') V.property) := by
       ext x; simp [LinearMap.mem_range]
     rw [hr]
     exact (@isCompact_range _ _ tV tU _ _ hcont).isClosed
@@ -602,25 +602,25 @@ theorem exists_mem_layerUniversalNorms_layerNorm_eq
   -- nonempty: from norm-membership at `V`, take `x' := N_{U/V}(w)`
   have hne : ∀ V, (S V).Nonempty := by
     intro V
-    have hV := h V.1
+    have hV := h V.val
     rw [normImage, Submodule.mem_map] at hV
     obtain ⟨z, hzrange, hzc⟩ := hV
     rw [LinearMap.mem_range] at hzrange
     obtain ⟨w, rfl⟩ := hzrange
-    refine ⟨layerNormTransition (A := A') V.2 w, ?_, LinearMap.mem_range_self _ _⟩
-    change layerNorm A' U (layerNormTransition (A := A') V.2 w) = cU
+    refine ⟨layerNormTransition (A := A') V.property w, ?_, LinearMap.mem_range_self _ _⟩
+    change layerNorm A' U (layerNormTransition (A := A') V.property w) = cU
     apply Subtype.ext
-    rw [hcU, layerNorm_comp_normTransition V.2 w]
+    rw [hcU, layerNorm_comp_normTransition V.property w]
     exact hzc
   -- antitone in `V`, hence directed by `⊇`
-  have hanti : ∀ {V W : {V : OpenNormalSubgroup G // V ≤ U}}, V.1 ≤ W.1 → S V ⊆ S W := by
+  have hanti : ∀ {V W : {V : OpenNormalSubgroup G // V ≤ U}}, V.val ≤ W.val → S V ⊆ S W := by
     intro V W hVW x' hx'
     refine ⟨hx'.1, ?_⟩
     obtain ⟨b, hb⟩ := hx'.2
     exact ⟨layerNormTransition (A := A') hVW b, by
-      rw [layerNormTransition_comp hVW W.2 b]; exact hb⟩
+      rw [layerNormTransition_comp hVW W.property b]; exact hb⟩
   have hdir : Directed (· ⊇ ·) S := fun V W =>
-    ⟨⟨V.1 ⊓ W.1, le_trans inf_le_left V.2⟩, hanti inf_le_left, hanti inf_le_right⟩
+    ⟨⟨V.val ⊓ W.val, le_trans inf_le_left V.property⟩, hanti inf_le_left, hanti inf_le_right⟩
   obtain ⟨x', hx'⟩ := IsCompact.nonempty_iInter_of_directed_nonempty_isCompact_isClosed
     S hdir hne (fun V => (hScl V).isCompact) hScl
   refine ⟨x', ?_, ?_⟩
@@ -715,7 +715,7 @@ theorem unSnakeTargetDiagLinear_ker (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A �
     intro hker U
     -- `rw`, not `simp only`: `unSnakeTargetDiagLinear_apply` is `rfl`, and `simp … at` would
     -- change `hzero`'s type by a bare defeq (a seam on `unSnakeTargetDiagLinear`).
-    have hzero : (unSnakeTargetDiagLinear A' A A'' i j hij hexact hmono c).1 U = 0 := by
+    have hzero : (unSnakeTargetDiagLinear A' A A'' i j hij hexact hmono c).val U = 0 := by
       rw [hker, ZeroMemClass.coe_zero, Pi.zero_apply]
     rw [unSnakeTargetDiagLinear_apply] at hzero
     obtain ⟨x, hx⟩ := LinearMap.mem_range.1 ((cokernelπ_hom_apply_eq_zero_iff
@@ -822,7 +822,7 @@ theorem unResidualPreimageFixed_range_isClosed (A' A A'' : Rep k G) (i : A' ⟶ 
           = (((x : layerUniversalNorms A U) : Rep.quotientToInvariants A U.toSubgroup) : A)
         rw [unResidualPreimage_spec, unResidualToA_apply]
       rw [hval, unResidualFixed, Submodule.mem_map]
-      exact ⟨(x : layerUniversalNorms A U), x.2, rfl⟩
+      exact ⟨(x : layerUniversalNorms A U), x.property, rfl⟩
     · intro x' hx'
       rw [unResidualSub, Submodule.mem_comap, unResidualFixed, Submodule.mem_map] at hx'
       obtain ⟨c, hc, hcx'⟩ := hx'
@@ -969,14 +969,14 @@ theorem unSnakeTargetDiag_component_surjective (A' A A'' : Rep k G) (i : A' ⟶ 
     (hexact : Function.Exact i.hom.toLinearMap j.hom.toLinearMap)
     (hmono : Function.Injective i.hom.toLinearMap) (U : OpenNormalSubgroup G) :
     Function.Surjective
-      (fun c => (unSnakeTargetDiagLinear A' A A'' i j hij hexact hmono c).1 U) := by
+      (fun c => (unSnakeTargetDiagLinear A' A A'' i j hij hexact hmono c).val U) := by
   intro z
   have hsurj : Function.Surjective (cokernel.π (ModuleCat.ofHom
       (unResidualNorm A' A A'' i j hij hexact hmono U))).hom :=
     (ModuleCat.epi_iff_surjective _).1 inferInstance
   obtain ⟨c, hc⟩ := hsurj z
   refine ⟨c, ?_⟩
-  change (unSnakeTargetDiagLinear A' A A'' i j hij hexact hmono c).1 U = z
+  change (unSnakeTargetDiagLinear A' A A'' i j hij hexact hmono c).val U = z
   rw [unSnakeTargetDiagLinear_apply]
   exact hc
 
@@ -994,8 +994,8 @@ theorem unSnakeTargetDiag_component_eq_iff (A' A A'' : Rep k G) (i : A' ⟶ A)
     (hexact : Function.Exact i.hom.toLinearMap j.hom.toLinearMap)
     (hmono : Function.Injective i.hom.toLinearMap) (U : OpenNormalSubgroup G)
     (c c' : invariants A'.ρ) :
-    (unSnakeTargetDiagLinear A' A A'' i j hij hexact hmono c).1 U
-        = (unSnakeTargetDiagLinear A' A A'' i j hij hexact hmono c').1 U
+    (unSnakeTargetDiagLinear A' A A'' i j hij hexact hmono c).val U
+        = (unSnakeTargetDiagLinear A' A A'' i j hij hexact hmono c').val U
       ↔ c - c' ∈ LinearMap.range (unResidualNorm A' A A'' i j hij hexact hmono U) := by
   rw [unSnakeTargetDiagLinear_apply, unSnakeTargetDiagLinear_apply, ← sub_eq_zero, ← map_sub,
     cokernelπ_hom_apply_eq_zero_iff, ModuleCat.hom_ofHom]
@@ -1036,15 +1036,15 @@ theorem unSnakeTargetDiagLinear_surjective (A' A A'' : Rep k G) (i : A' ⟶ A) (
   intro y
   -- the fibre of the diagonal over `y.1 U`, a subset of `(A')^G` (phrased via `[·]_U`)
   set S : OpenNormalSubgroup G → Set (invariants A'.ρ) :=
-    fun U => {c | (unSnakeTargetDiagLinear A' A A'' i j hij hexact hmono c).1 U = y.1 U}
+    fun U => {c | (unSnakeTargetDiagLinear A' A A'' i j hij hexact hmono c).val U = y.val U}
       with hS
   -- antitone in `U`: coherence of both `diag c` and `y` gives `S V ⊆ S U` for `V ≤ U`
   have hanti : ∀ {V U : OpenNormalSubgroup G}, V ≤ U → S V ⊆ S U := by
     intro V U h c hc
     simp only [hS, Set.mem_ofPred_eq] at hc ⊢
     rw [← (mem_unSnakeTargetLimitSub A' A A'' i j hij hexact hmono).1
-      (unSnakeTargetDiagLinear A' A A'' i j hij hexact hmono c).2 V U h, hc,
-      (mem_unSnakeTargetLimitSub A' A A'' i j hij hexact hmono).1 y.2 V U h]
+      (unSnakeTargetDiagLinear A' A A'' i j hij hexact hmono c).property V U h, hc,
+      (mem_unSnakeTargetLimitSub A' A A'' i j hij hexact hmono).1 y.property V U h]
   -- the family is downward directed via the cofiltered meet `U₁ ⊓ U₂`
   have hdir : Directed (· ⊇ ·) S :=
     fun U₁ U₂ => ⟨U₁ ⊓ U₂, hanti inf_le_left, hanti inf_le_right⟩
@@ -1052,13 +1052,13 @@ theorem unSnakeTargetDiagLinear_surjective (A' A A'' : Rep k G) (i : A' ⟶ A) (
   have hne : ∀ U, (S U).Nonempty := by
     intro U
     obtain ⟨c, hc⟩ := unSnakeTargetDiag_component_surjective
-      A' A A'' i j hij hexact hmono U (y.1 U)
+      A' A A'' i j hij hexact hmono U (y.val U)
     exact ⟨c, hc⟩
   -- each fibre is a coset of the closed denominator `range(unResidualNorm … U)`
   have hcl : ∀ U, IsClosed (S U) := by
     intro U
     obtain ⟨c₀, hc₀⟩ := unSnakeTargetDiag_component_surjective
-      A' A A'' i j hij hexact hmono U (y.1 U)
+      A' A A'' i j hij hexact hmono U (y.val U)
     have hSeq : S U =
         (· + c₀) '' (SetLike.coe (LinearMap.range
           (unResidualNorm A' A A'' i j hij hexact hmono U))) := by
@@ -1294,10 +1294,10 @@ noncomputable def unSnakeδNatTrans (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A �
     (unNormImageSurjProperty A A'' j).ι ⋙ unSnakeSourceDiagram A'' ⟶
       (unNormImageSurjProperty A A'' j).ι ⋙
         unSnakeTargetDiagram A' A A'' i j hij hexact hmono where
-  app U := unSnakeδ_U A' A A'' i j hij hexact hmono U.obj U.2
+  app U := unSnakeδ_U A' A A'' i j hij hexact hmono U.obj U.property
   naturality X Y f := by
     have h : X.obj ≤ Y.obj := leOfHom ((unNormImageSurjProperty A A'' j).ι.map f)
-    exact (unSnakeδ_naturality A' A A'' i j hij hexact hmono h X.2 Y.2).symm
+    exact (unSnakeδ_naturality A' A A'' i j hij hexact hmono h X.property Y.property).symm
 
 /-- **`varprojlim_U δ_U`**: the cofiltered limit of the terminal snake connecting
 maps, as a map `unSnakeSourceLimit A'' ⟶ unSnakeTargetLimit …`
@@ -1699,12 +1699,12 @@ theorem unSnakeSourceTransition_comp_unSnakeQ (A'' : Rep k G)
   apply Subtype.ext
   -- LHS coinvariants class equals the norm-transition of the RHS class.
   have hcoinv : (kerUnLayerNormToTate A'' U
-        ((unSnakeSourceIsoKer A'' U).hom.hom ((unSnakeSourceTransition A'' h).hom x))).1
+        ((unSnakeSourceIsoKer A'' U).hom.hom ((unSnakeSourceTransition A'' h).hom x))).val
       = Representation.Coinvariants.mk ((univNormFamily A'').residualRep U).ρ
           (restrictedNormTransition h ((univNormFamily A'').sub V) ((univNormFamily A'').sub U)
             ((univNormFamily A'').sub_le_comap V) ((univNormFamily A'').sub_le_comap U)
             ((univNormFamily A'').transition_le h)
-            (((unSnakeSourceIsoKer A'' V).hom.hom x).1
+            (((unSnakeSourceIsoKer A'' V).hom.hom x).val
               : ((univNormFamily A'').residualRep V))) := by
     rw [kerUnLayerNormToTate_apply_coe]
     refine congrArg (Representation.Coinvariants.mk ((univNormFamily A'').residualRep U).ρ) ?_
@@ -1774,10 +1774,10 @@ noncomputable def unSnakeδFactoredNatTrans (A' A A'' : Rep k G) (i : A' ⟶ A) 
         (univNormFamily A'').flexibilityDiagram (-1) (le_refl (-1)) ⟶
       (unNormImageSurjProperty A A'' j).ι ⋙
         unSnakeTargetDiagram A' A A'' i j hij hexact hmono where
-  app U := unSnakeδFactored_U A' A A'' i j hij hexact hmono U.obj U.2
+  app U := unSnakeδFactored_U A' A A'' i j hij hexact hmono U.obj U.property
   naturality X Y f := by
     have h : X.obj ≤ Y.obj := leOfHom ((unNormImageSurjProperty A A'' j).ι.map f)
-    exact (unSnakeδFactored_naturality A' A A'' i j hij hexact hmono h X.2 Y.2).symm
+    exact (unSnakeδFactored_naturality A' A A'' i j hij hexact hmono h X.property Y.property).symm
 
 /-- **`varprojlim_U δ̄_U` — the FACTORED terminal-snake connecting map at the limit
 level** (blueprint `cf:tate-les-lc`(i), blueprint.tex ~7455–7470).  Its domain is
@@ -1953,10 +1953,10 @@ noncomputable def unSnakeSourceGMapNatTrans (A' A A'' : Rep k G) (i : A' ⟶ A) 
     (hmono : Function.Injective i.hom.toLinearMap) :
     (unNormImageSurjProperty A A'' j).ι ⋙ unSnakeSourceDiagram A ⟶
       (unNormImageSurjProperty A A'' j).ι ⋙ unSnakeSourceDiagram A'' where
-  app U := unSnakeSourceGMap A' A A'' i j hij hexact hmono U.obj U.2
+  app U := unSnakeSourceGMap A' A A'' i j hij hexact hmono U.obj U.property
   naturality X Y f := by
     have h : X.obj ≤ Y.obj := leOfHom ((unNormImageSurjProperty A A'' j).ι.map f)
-    exact unSnakeSourceGMap_naturality A' A A'' i j hij hexact hmono h X.2 Y.2
+    exact unSnakeSourceGMap_naturality A' A A'' i j hij hexact hmono h X.property Y.property
 
 /-- **`varprojlim_U N_U(j)|_{ker N}` — the honest-kernel source `j`-map at the limit.**
 The map `unSnakeSourceLimit A ⟶ unSnakeSourceLimit A''`, assembled as the `limMap`
@@ -2003,7 +2003,7 @@ theorem unSnakeSourceGMapLimit_comp_unSnakeδLimit_zero (A' A A'' : Rep k G) (i 
         ≫ unSnakeδNatTrans A' A A'' i j hij hexact hmono = 0 := by
     ext U : 2
     simp only [NatTrans.comp_app, zero_app]
-    exact unSnakeSourceGMap_comp_unSnakeδ_U A' A A'' i j hij hexact hmono U.obj U.2
+    exact unSnakeSourceGMap_comp_unSnakeδ_U A' A A'' i j hij hexact hmono U.obj U.property
   rw [unSnakeSourceGMapLimit, unSnakeδLimit]
   simp only [Category.assoc, Iso.hom_inv_id_assoc]
   rw [← Category.assoc (limMap (unSnakeSourceGMapNatTrans A' A A'' i j hij hexact hmono))

@@ -80,7 +80,7 @@ private theorem map_mk'_self_acts_trivially (N : Subgroup G) [N.Normal]
     (u : ↥(N.map (QuotientGroup.mk' N))) (a : Rep.quotientToInvariants (Rep.trivial ℤ G ℤ) N) :
     (Rep.quotientToInvariants (Rep.trivial ℤ G ℤ) N).ρ (u : G ⧸ N) a = a := by
   have hu : (u : G ⧸ N) ∈ (⊥ : Subgroup (G ⧸ N)) := by
-    rw [← QuotientGroup.map_mk'_self N]; exact u.2
+    rw [← QuotientGroup.map_mk'_self N]; exact u.property
   rw [Subgroup.mem_bot.mp hu]; simp
 
 open scoped Classical in

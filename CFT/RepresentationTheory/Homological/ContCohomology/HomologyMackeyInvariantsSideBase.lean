@@ -69,7 +69,7 @@ theorem normSumCorLayer_mem_invariants (x : A.V) :
       invariants ((Rep.res K.subtype A).ρ.comp (U.subgroupOf K).subtype) := by
   rw [Representation.mem_invariants]
   intro s
-  have hu : ((s : ↥K) : G) ∈ U := Subgroup.mem_subgroupOf.mp s.2
+  have hu : ((s : ↥K) : G) ∈ U := Subgroup.mem_subgroupOf.mp s.property
   change A.ρ ((s : ↥K) : G) (normSumCorLayer A K U x) = normSumCorLayer A K U x
   rw [normSumCorLayer, map_sum]
   refine Finset.sum_congr rfl fun c _ => ?_

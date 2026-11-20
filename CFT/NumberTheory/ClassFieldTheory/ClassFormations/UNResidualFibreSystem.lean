@@ -102,7 +102,7 @@ theorem flexTateZeroTargetComp_coherent (z : F.flexTateZeroLimit)
     {V U : OpenNormalSubgroup G} (h : V ≤ U) :
     (F.tateZeroSubTransition h).hom (F.flexTateZeroTargetComp z V)
       = F.flexTateZeroTargetComp z U := by
-  exact (F.mem_flexTateZeroLimit.mp z.2) (OrderDual.toDual_le_toDual.mpr h)
+  exact (F.mem_flexTateZeroLimit.mp z.property) (OrderDual.toDual_le_toDual.mpr h)
 
 /-- **The transition on quotient classes**: `tateZeroSubTransition h` sends the
 class of `y` to the class of `residualInvariantsTransition h y` (it is
@@ -220,11 +220,11 @@ noncomputable def flexTateZeroFibreFunctor (z : F.flexTateZeroLimit) :
       unFlexResidualInvariantsTopology F hlc U
     TopCat.ofHom
       { toFun := fun y =>
-          ⟨F.residualInvariantsTransition (leOfHom f) y.1,
-            F.flexTateZeroFibreMap_mem (leOfHom f) y.2⟩
+          ⟨F.residualInvariantsTransition (leOfHom f) y.val,
+            F.flexTateZeroFibreMap_mem (leOfHom f) y.property⟩
         continuous_toFun := by
           have hfin : Continuous (fun y : ↥(F.flexTateZeroFibreSet z V) =>
-              (F.residualInvariantsTransition (leOfHom f) y.1 :
+              (F.residualInvariantsTransition (leOfHom f) y.val :
                 (F.residualRep U).ρ.invariants)) :=
             (continuous_unResidualInvariantsTransition F hlc (leOfHom f)).comp
               continuous_induced_dom
@@ -233,13 +233,13 @@ noncomputable def flexTateZeroFibreFunctor (z : F.flexTateZeroLimit) :
     apply TopCat.ext
     intro y
     refine Subtype.ext ?_
-    exact LinearMap.congr_fun (F.residualInvariantsTransition_self U) y.1
+    exact LinearMap.congr_fun (F.residualInvariantsTransition_self U) y.val
   map_comp {V₁ V₂ V₃} f g := by
     apply TopCat.ext
     intro y
     refine Subtype.ext ?_
     exact (LinearMap.congr_fun
-      (F.residualInvariantsTransition_comp (leOfHom f) (leOfHom g)) y.1).symm
+      (F.residualInvariantsTransition_comp (leOfHom f) (leOfHom g)) y.val).symm
 
 /-! ## Per-object König inputs -/
 

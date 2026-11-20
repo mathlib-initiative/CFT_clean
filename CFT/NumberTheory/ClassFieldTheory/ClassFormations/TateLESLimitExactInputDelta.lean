@@ -89,10 +89,11 @@ noncomputable def unTateδLeg (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶ A''
     (hmono : Function.Injective i.hom.toLinearMap) (n : ℤ) (hn : n ≤ -1)
     (hn1 : n + 1 ≤ -1) :
     unTateMiddleF₃ A A'' j n hn ⟶ unTateMiddleF₁ A' A A'' i j hij (n + 1) hn1 where
-  app V := unSurjColumnδFlex' A' A A'' i j hij hexact hmono V.obj V.2 n
+  app V := unSurjColumnδFlex' A' A A'' i j hij hexact hmono V.obj V.property n
   naturality X Y f := by
     have h : X.obj ≤ Y.obj := leOfHom ((unNormImageSurjProperty A A'' j).ι.map f)
-    exact unSurjColumnδFlex'_naturality A' A A'' i j hij hexact hmono h X.2 Y.2 n hn hn1
+    exact unSurjColumnδFlex'_naturality A' A A'' i j hij hexact hmono h X.property Y.property n hn
+        hn1
 
 -- A transparent wrapper: the `NatTrans` literal whose layer is the (tagged) retyped
 -- boundary leg `unSurjColumnδFlex'`; naturality is a proof.  Tagged post hoc so the
@@ -109,7 +110,7 @@ theorem unTateδLeg_app (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶ A'')
     (hn1 : n + 1 ≤ -1)
     (V : (unNormImageSurjProperty A A'' j).FullSubcategory) :
     (unTateδLeg A' A A'' i j hij hexact hmono n hn hn1).app V
-      = unSurjColumnδFlex' A' A A'' i j hij hexact hmono V.obj V.2 n :=
+      = unSurjColumnδFlex' A' A A'' i j hij hexact hmono V.obj V.property n :=
   rfl
 
 /-! ## δ-SEGMENT at the `A'` node (exact by `tate_exact₁`) -/
@@ -182,7 +183,7 @@ theorem unTateRes_comp_zero (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶ A'')
         ≫ unTateMiddleι A' A A'' i j hij hexact hmono (n + 1) hn1 = 0 := by
   refine NatTrans.ext (funext fun V => ?_)
   rw [NatTrans.comp_app, Limits.zero_app, unTateδLeg_app, unTateMiddleι_app]
-  exact unTateRes_leg_zero A' A A'' i j hij hexact hmono n V.obj V.2
+  exact unTateRes_leg_zero A' A A'' i j hij hexact hmono n V.obj V.property
 
 omit [TotallyDisconnectedSpace G] in
 /-- **Per-object exactness of the `A'`-node δ segment.**  For every object `V` of
@@ -203,7 +204,7 @@ theorem unTateResExact (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶ A'')
         have h := unTateRes_comp_zero A' A A'' i j hij hexact hmono n hn hn1
         have hV := NatTrans.congr_app h V
         simpa using hV)).Exact :=
-  unTateRes_leg_exact A' A A'' i j hij hexact hmono n V.obj V.2
+  unTateRes_leg_exact A' A A'' i j hij hexact hmono n V.obj V.property
 
 /-! ## δ-SEGMENT at the `A''` node (exact by `tate_exact₃`) -/
 
@@ -274,7 +275,7 @@ theorem unTateQuot_comp_zero (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶ A'')
         ≫ unTateδLeg A' A A'' i j hij hexact hmono n hn hn1 = 0 := by
   refine NatTrans.ext (funext fun V => ?_)
   rw [NatTrans.comp_app, Limits.zero_app, unTateMiddlej_app, unTateδLeg_app]
-  exact unTateQuot_leg_zero A' A A'' i j hij hexact hmono n V.obj V.2
+  exact unTateQuot_leg_zero A' A A'' i j hij hexact hmono n V.obj V.property
 
 omit [TotallyDisconnectedSpace G] in
 /-- **Per-object exactness of the `A''`-node δ segment.**  For every object `V` of
@@ -295,6 +296,6 @@ theorem unTateQuotExact (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶ A'')
         have h := unTateQuot_comp_zero A' A A'' i j hij hexact hmono n hn hn1
         have hV := NatTrans.congr_app h V
         simpa using hV)).Exact :=
-  unTateQuot_leg_exact A' A A'' i j hij hexact hmono n V.obj V.2
+  unTateQuot_leg_exact A' A A'' i j hij hexact hmono n V.obj V.property
 
 end ClassFieldTheory

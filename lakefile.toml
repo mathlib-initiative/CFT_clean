@@ -12,7 +12,7 @@ maxSynthPendingDepth = 3
 [[require]]
 name = "mathlib"
 scope = "leanprover-community"
-rev = "1b009c293393414af1f12aee6defaf6768e335ba" # master HEAD 2026-11-17 (v4.36.0; NOW includes #45277 @fc6d5b3689 Algebra/Homology set_option removal + #46115 CategoryTheory/Triangulated set_option removal + #46107 HasProducts-as-class). Prev pin 0bc832 (2026-11-16) did NOT actually contain #45277 despite its comment.
+rev = "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9" # master 2026-11-19T16:25Z = the bors merge of #46114, the LAST v4.36.0-toolchain master commit (its direct child #46167 bumps the toolchain to v4.37.0-rc1). 36 commits past the previous pin 58187470c of 2026-11-18.
 
 [[require]]
 name = "aftk"

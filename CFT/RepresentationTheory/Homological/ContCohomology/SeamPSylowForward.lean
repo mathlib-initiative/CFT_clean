@@ -123,7 +123,7 @@ theorem tateProfiniteZeroPSylow_padic_bridge_map_naturality
       = tateProfiniteZeroPSylow_padic_bridge S.X₃ hd₃ p hG
           ⟨(tateProfiniteMap S.X₂ S.X₃ S.g 0).hom (w : ↥(tateProfinite S.X₂ 0)),
             map_mem_abelianProfinitePSylow
-              (tateProfiniteMap S.X₂ S.X₃ S.g 0).hom.toAddMonoidHom p w.2⟩ := by
+              (tateProfiniteMap S.X₂ S.X₃ S.g 0).hom.toAddMonoidHom p w.property⟩ := by
   -- The naturality is exactly the fully-proved `AddMonoidHom` square
   -- `tateProfiniteZeroPSylow_padic_bridge_naturality` applied to `w`: its LHS
   -- `bridge₃ (pSylowRestrict g w) = bridge₃ ⟨g w, _⟩` and RHS `g(p) (bridge₂ w)`
@@ -197,7 +197,7 @@ theorem tateProfiniteδSeam_pSylow_ker_le_range_of_pDivisible
   -- Step D: transport the lift back through the source (`S.X₂`) bridge.
   set w : ↥(abelianProfinitePSylow p ↥(tateProfinite S.X₂ 0)) :=
     (tateProfiniteZeroPSylow_padic_bridge S.X₂ hd₂ p hG).symm z with hw
-  refine ⟨(w : ↥(tateProfinite S.X₂ 0)), w.2, ?_⟩
+  refine ⟨(w : ↥(tateProfinite S.X₂ 0)), w.property, ?_⟩
   -- `g`-naturality of the bridge, at `w`.
   have hnat := tateProfiniteZeroPSylow_padic_bridge_map_naturality S hd₂ hd₃ p hG w
   have hbw : tateProfiniteZeroPSylow_padic_bridge S.X₂ hd₂ p hG w = z := by
@@ -208,7 +208,7 @@ theorem tateProfiniteδSeam_pSylow_ker_le_range_of_pDivisible
       = tateProfiniteZeroPSylow_padic_bridge S.X₃ hd₃ p hG
           ⟨(tateProfiniteMap S.X₂ S.X₃ S.g 0).hom (w : ↥(tateProfinite S.X₂ 0)),
             map_mem_abelianProfinitePSylow
-              (tateProfiniteMap S.X₂ S.X₃ S.g 0).hom.toAddMonoidHom p w.2⟩ :=
+              (tateProfiniteMap S.X₂ S.X₃ S.g 0).hom.toAddMonoidHom p w.property⟩ :=
     hz.symm.trans hnat
   have hyeq := (tateProfiniteZeroPSylow_padic_bridge S.X₃ hd₃ p hG).injective hbeq
   have := congrArg Subtype.val hyeq
@@ -361,7 +361,7 @@ theorem tateProfiniteδSeam_pSylow_ker_le_range_of_finiteSylow
   set b' := primaryComponentMap (tateProfiniteLayerZeroIso S.X₂ L).hom.hom.toAddMonoidHom p b
     with hb'def
   set w := (tateProfiniteZeroPSylow_stab_bridge S.X₂ hd₂ p L hLstab).symm b' with hwdef
-  refine ⟨(w : ↥(tateProfinite S.X₂ 0)), w.2, ?_⟩
+  refine ⟨(w : ↥(tateProfinite S.X₂ 0)), w.property, ?_⟩
   -- `g`-transport square at `w`.
   have hgsq := tateProfiniteZeroPSylow_stab_bridge_map_naturality S hd₂ hd₃ p L hLstab w
   have hb2 : tateProfiniteZeroPSylow_stab_bridge S.X₂ hd₂ p L hLstab w = b' :=
@@ -374,12 +374,12 @@ theorem tateProfiniteδSeam_pSylow_ker_le_range_of_finiteSylow
       = tateProfiniteZeroPSylow_stab_bridge S.X₃ hd₃ p L hLstab y := by
     apply Subtype.ext
     refine (invLimLayerMap_normFiltration_apply S L
-      ((tateProfiniteLayerZeroIso S.X₂ L).hom.hom b.1)).trans ?_
+      ((tateProfiniteLayerZeroIso S.X₂ L).hom.hom b.val)).trans ?_
     -- `li₂.inv ∘ li₂.hom = id`, then `mapf (↑b) = li₃.inv (↑stab₃ y)` by the exactness lift `hb`.
     exact (congrArg (tateProfiniteLayerZeroIso S.X₃ L).hom.hom
       ((congrArg ((_root_.tateCohomologyFunctor 0).map
           (fixedRepMap S.X₂ S.X₃ S.g (L : Subgroup G))).hom
-        ((tateProfiniteLayerZeroIso S.X₂ L).hom_inv_id_apply b.1)).trans
+        ((tateProfiniteLayerZeroIso S.X₂ L).hom_inv_id_apply b.val)).trans
         (congrArg Subtype.val hb))).trans
       ((tateProfiniteLayerZeroIso S.X₃ L).inv_hom_id_apply _)
   -- Conclude: `stab₃ ⟨g(↑w),_⟩ = stab₃ y`, cancel the injective bridge.

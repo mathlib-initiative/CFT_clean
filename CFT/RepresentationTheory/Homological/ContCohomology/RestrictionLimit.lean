@@ -89,7 +89,7 @@ also `(H ∩ U)`-invariant, i.e. `A^U ⊆ A^{H∩U}` inside `A`. -/
 theorem invariants_le_res {U : Subgroup G} :
     invariants (A.ρ.comp U.subtype) ≤
       invariants ((Rep.res H.subtype A).ρ.comp (U.subgroupOf H).subtype) :=
-  fun _ hx g => hx ⟨H.subtype g.1, g.2⟩
+  fun _ hx g => hx ⟨H.subtype g.val, g.property⟩
 
 /-- The `H/(H∩U)`-equivariant coefficient inclusion `A^U ↪ A^{H∩U}` used as the
 coefficient morphism of the finite-layer restriction. Its source is the
@@ -153,7 +153,7 @@ theorem restrictionQuotientMap_range (U : Subgroup G) [U.Normal] :
   constructor
   · rintro ⟨x, rfl⟩
     induction x using QuotientGroup.induction_on with
-    | H h => exact ⟨(h : G), h.2, rfl⟩
+    | H h => exact ⟨(h : G), h.property, rfl⟩
   · rintro ⟨g, hg, rfl⟩
     exact ⟨QuotientGroup.mk (⟨g, hg⟩ : H), rfl⟩
 
@@ -341,8 +341,8 @@ theorem coeffTraceLinAux_mem
     rw [← MulAction.Quotient.mk_smul_out (H := H.subgroupOf W) (b := u) (q := w), smul_eq_mul]
   -- The `H ∩ W`-factor `h` fixes `a`, since `a` is `(H ∩ W)`-invariant.
   have hfix : A.ρ (((h : W) : G)) (a : A) = (a : A) := by
-    have hmemH : ((h : W) : G) ∈ H := (Subgroup.mem_subgroupOf).1 h.2
-    have := (Representation.mem_invariants _ _).1 a.2
+    have hmemH : ((h : W) : G) ∈ H := (Subgroup.mem_subgroupOf).1 h.property
+    have := (Representation.mem_invariants _ _).1 a.property
       (⟨⟨((h : W) : G), hmemH⟩, by
         simp [Subgroup.mem_subgroupOf]⟩ : (W.subgroupOf H))
     simpa [Rep.res, MonoidHom.comp_apply] using this
@@ -371,7 +371,8 @@ def conjCosetPerm (h : H) : (W ⧸ H.subgroupOf W) ≃ (W ⧸ H.subgroupOf W) :=
     rw [QuotientGroup.leftRel_apply, QuotientGroup.leftRel_apply, MulEquiv.toEquiv_eq_coe,
       MulEquiv.coe_toEquiv, ← map_inv, ← map_mul, Subgroup.mem_subgroupOf,
       Subgroup.mem_subgroupOf, MulAut.conjNormal_apply, inv_inv, Subgroup.coe_subtype,
-      Subgroup.mul_mem_cancel_right H h.2, Subgroup.mul_mem_cancel_left H (H.inv_mem h.2)]
+      Subgroup.mul_mem_cancel_right H h.property, Subgroup.mul_mem_cancel_left H (H.inv_mem
+          h.property)]
 
 omit [Finite (W ⧸ H.subgroupOf W)] in
 /-- `conjCosetPerm h ⟦w⟧ = ⟦h⁻¹ w h⟧`. -/
@@ -447,8 +448,8 @@ noncomputable def coeffTraceRes :
     obtain ⟨c, hc⟩ := QuotientGroup.mk_out_eq_mul (H.subgroupOf W) (φ (Quotient.out w))
     -- `c ∈ N` fixes `a` (as `a` is `(H∩W)`-invariant).
     have hcfix : A.ρ ((c : W) : G) (a : A) = (a : A) := by
-      have hmemH : ((c : W) : G) ∈ H := (Subgroup.mem_subgroupOf).1 c.2
-      have := (Representation.mem_invariants _ _).1 a.2
+      have hmemH : ((c : W) : G) ∈ H := (Subgroup.mem_subgroupOf).1 c.property
+      have := (Representation.mem_invariants _ _).1 a.property
         (⟨⟨((c : W) : G), hmemH⟩, by
           simp [Subgroup.mem_subgroupOf]⟩ : (W.subgroupOf H))
       simpa [Rep.res, MonoidHom.comp_apply] using this
@@ -478,7 +479,7 @@ theorem coeffTraceRes_comp_fixedInclRes :
   have hfix : ∀ w : W ⧸ H.subgroupOf W,
       A.ρ ((Quotient.out w : W) : G) (x : A) = (x : A) := by
     intro w
-    have := (Representation.mem_invariants _ _).1 x.2 (Quotient.out w : W)
+    have := (Representation.mem_invariants _ _).1 x.property (Quotient.out w : W)
     simpa [MonoidHom.comp_apply] using this
   -- LHS: the trace sum over the transversal; RHS: `m • (x : A)`.
   simp only [Rep.hom_comp, Rep.nsmul_hom, Rep.hom_id,

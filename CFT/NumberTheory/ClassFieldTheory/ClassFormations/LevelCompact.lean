@@ -86,9 +86,9 @@ def sigmaMap (A : Rep k G) {U V : OpenSubgroup G} (σ : G)
   toFun a := ⟨A.ρ σ (a : A), by
     intro v
     change A.ρ (v : G) (A.ρ σ (a : A)) = A.ρ σ (a : A)
-    have hu : σ⁻¹ * (v : G) * σ ∈ U := hσ v v.2
+    have hu : σ⁻¹ * (v : G) * σ ∈ U := hσ v v.property
     have hfix : A.ρ (σ⁻¹ * (v : G) * σ) (a : A) = (a : A) :=
-      a.2 (⟨σ⁻¹ * (v : G) * σ, hu⟩ : U)
+      a.property (⟨σ⁻¹ * (v : G) * σ, hu⟩ : U)
     have e : (v : G) * σ = σ * (σ⁻¹ * (v : G) * σ) := by group
     calc A.ρ (v : G) (A.ρ σ (a : A))
         = A.ρ ((v : G) * σ) (a : A) := by rw [map_mul, mul_apply_eq_comp]

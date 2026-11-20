@@ -295,7 +295,7 @@ theorem exists_tateNegOneClass (A : Rep k G)
     have h2 := H0Iso_inv_tateH0Norm_apply A (((Rep.coinvariantsMk k G).app A).hom a)
     -- `tateH0Norm (k0.1) = 0` because `k0 ∈ ker (tateH0Norm A)`.
     have hker : (TateCohomology.tateH0Norm A).hom (k0 : groupHomology.H0 A) = 0 := by
-      have := k0.2
+      have := k0.property
       rwa [LinearMap.mem_ker] at this
     rw [hk1, hker] at h2
     -- `(groupCohomology.H0Iso A).inv` is injective (an iso), so the norm is `0`.
@@ -581,10 +581,10 @@ private def cosetFiberEquiv (g₀ : G) :
     U ≃ {i : G // (QuotientGroup.mk' U) i = (g₀ : G ⧸ U)} where
   toFun u := ⟨g₀ * (u : G), by
     rw [map_mul, QuotientGroup.mk'_apply, QuotientGroup.mk'_apply,
-      (QuotientGroup.eq_one_iff (u : G)).2 u.2, mul_one]⟩
-  invFun i := ⟨g₀⁻¹ * i.1, by
-    have h : (i.1 : G ⧸ U) = (g₀ : G ⧸ U) := by
-      rw [← QuotientGroup.mk'_apply, i.2]
+      (QuotientGroup.eq_one_iff (u : G)).2 u.property, mul_one]⟩
+  invFun i := ⟨g₀⁻¹ * i.val, by
+    have h : (i.val : G ⧸ U) = (g₀ : G ⧸ U) := by
+      rw [← QuotientGroup.mk'_apply, i.property]
     simpa [mul_inv_rev] using U.inv_mem (QuotientGroup.eq.1 h)⟩
   left_inv u := by ext; simp
   right_inv i := by ext; simp
@@ -634,11 +634,12 @@ theorem infCochain_tateNegOneCupCochain (m : ℕ) (a : A)
       y (Fin.cons ((g₀ : G ⧸ U))⁻¹ (fun i => (QuotientGroup.mk' U) (σ i))) with hw
     -- On every element of the fibre the pulled-back `y`-argument is this tuple.
     have hfib : ∀ i : {i : G // (QuotientGroup.mk' U) i = (g₀ : G ⧸ U)},
-        (y fun i_1 => (QuotientGroup.mk' U) ((Fin.cons (i.1)⁻¹ σ : Fin (m + 2) → G) i_1)) = w := by
+        (y fun i_1 => (QuotientGroup.mk' U) ((Fin.cons (i.val)⁻¹ σ : Fin (m + 2) → G) i_1)) = w :=
+            by
       intro i
       rw [hw]; congr 1; funext j
       refine Fin.cases ?_ (fun t => ?_) j
-      · simp only [Fin.cons_zero, map_inv, i.2]
+      · simp only [Fin.cons_zero, map_inv, i.property]
       · simp only [Fin.cons_succ]
     simp only [hfib]
     -- Reindex the fibre `{i // mk' i = ⟦g₀⟧}` by `U` via `u ↦ g₀·u`.
@@ -660,7 +661,7 @@ theorem infCochain_tateNegOneCupCochain (m : ℕ) (a : A)
       intro x
       rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp]
       congr 1
-      exact congrArg (B.ρ g₀) (w.2 x)
+      exact congrArg (B.ρ g₀) (w.property x)
     rw [normEndo_apply, Finset.sum_congr rfl (fun x _ => hRHS x),
       ← TensorProduct.sum_tmul, ← map_sum]
 
@@ -700,7 +701,7 @@ theorem infCochain_tateNegCupCochain (j q : ℕ)
     (xbar : (Fin j → G ⧸ U) → (Rep.quotientToInvariants A U))
     (hX : ∀ tbar : Fin j → G ⧸ U,
         ((xbar tbar : (Rep.quotientToInvariants A U)) : A)
-          = ∑ τ : {τ : Fin j → G // (fun i => QuotientGroup.mk' U (τ i)) = tbar}, x τ.1)
+          = ∑ τ : {τ : Fin j → G // (fun i => QuotientGroup.mk' U (τ i)) = tbar}, x τ.val)
     (y : (Fin (j + (q + 1)) → G ⧸ U) → (Rep.quotientToInvariants B U)) :
     infCochain (A ⊗ B : Rep k G) U (q + 1)
         (tateNegCupCochain (Rep.quotientToInvariants A U) (Rep.quotientToInvariants B U)
@@ -718,12 +719,12 @@ theorem infCochain_tateNegCupCochain (j q : ℕ)
     Fin.append (fun i => tbar i.rev) (fun i => QuotientGroup.mk' U (σ i)) with hARG
   have harg : ∀ τ : {τ : Fin j → G // (fun i => QuotientGroup.mk' U (τ i)) = tbar},
       (fun i => QuotientGroup.mk' U
-          ((Fin.append (fun k => (τ.1) k.rev) σ : Fin (j + (q + 1)) → G) i)) = ARG := by
+          ((Fin.append (fun k => (τ.val) k.rev) σ : Fin (j + (q + 1)) → G) i)) = ARG := by
     intro τ
     funext i
     rw [hARG]
     induction i using Fin.addCases with
-    | left l => simp only [Fin.append_left]; exact congrArg (fun f => f l.rev) τ.2
+    | left l => simp only [Fin.append_left]; exact congrArg (fun f => f l.rev) τ.property
     | right r => simp only [Fin.append_right]
   simp only [harg]
   -- `𝟙.hom` is the identity, so strip it; then the constant `B`-slot factors out.
@@ -764,7 +765,7 @@ theorem deflation_tateNegClass_fiberwise (N : ℕ) [NeZero N]
             (((xbar : (Fin (N + 1) → G ⧸ U) → (Rep.quotientToInvariants A U)) tbar :
                 (Rep.quotientToInvariants A U)) : A)
               = ∑ τ : {τ : Fin (N + 1) → G // (fun i => QuotientGroup.mk' U (τ i)) = tbar},
-                  (x : (Fin (N + 1) → G) → A) τ.1 :=
+                  (x : (Fin (N + 1) → G) → A) τ.val :=
   ⟨deflFiberSumFun A U N x, isCompleteResolutionCocycle_deflFiberSumFun A U N x hx,
     deflation_tateNegClass_deflFiberSumFun A U N x hx hi,
     fun tbar => deflFiberSumFun_apply A U N x tbar⟩
@@ -798,7 +799,7 @@ theorem deflation_tateNegClass_fiberwise' [DecidableEq G] [DecidableEq (G ⧸ U)
             (((xbar : (Fin (N + 1) → G ⧸ U) → (Rep.quotientToInvariants A U)) tbar :
                 (Rep.quotientToInvariants A U)) : A)
               = ∑ τ : {τ : Fin (N + 1) → G // (fun i => QuotientGroup.mk' U (τ i)) = tbar},
-                  (x : (Fin (N + 1) → G) → A) τ.1 :=
+                  (x : (Fin (N + 1) → G) → A) τ.val :=
   ⟨deflFiberSumFun A U N x, isCompleteResolutionCocycle_deflFiberSumFun A U N x hx,
     deflation_tateNegClass_deflFiberSumFun A U N x hx hi,
     fun tbar => deflFiberSumFun_apply A U N x tbar⟩

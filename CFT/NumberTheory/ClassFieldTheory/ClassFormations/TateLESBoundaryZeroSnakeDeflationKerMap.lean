@@ -91,7 +91,7 @@ private lemma modHomIso_tateIsoKerNorm_mk
           LinearMap.mem_ker.mpr (by
             apply Subtype.ext
             change Representation.norm A.ρ (c : A.V) = 0
-            exact LinearMap.mem_ker.1 c.2)⟩ := by
+            exact LinearMap.mem_ker.1 c.property)⟩ := by
   apply Subtype.ext
   have hsub := tateCohomologyNegOneIsoKerNorm_hom_subtype A
   have happ := congrArg (fun m => m.hom

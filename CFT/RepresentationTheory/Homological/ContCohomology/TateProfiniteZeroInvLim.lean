@@ -96,10 +96,10 @@ subgroup `V ≤ G`, as a `k`-linear equivalence. Both sides are the submodule of
 -- blueprint.tex profinite-cohom:topology (ii) ((A^V)^{G/V} = A^G) -/
 noncomputable def invariantsOfInvariantsEquiv :
     (Rep.quotientToInvariants A V).ρ.invariants ≃ₗ[k] A.ρ.invariants where
-  toFun y := ⟨(y.1 : A.V),
-    (mem_invariants_quotientToInvariants A V y.1).1 y.2⟩
-  invFun x := ⟨⟨(x : A.V), fun v => x.2 v⟩,
-    (mem_invariants_quotientToInvariants A V _).2 (fun g => x.2 g)⟩
+  toFun y := ⟨(y.val : A.V),
+    (mem_invariants_quotientToInvariants A V y.val).1 y.property⟩
+  invFun x := ⟨⟨(x : A.V), fun v => x.property v⟩,
+    (mem_invariants_quotientToInvariants A V _).2 (fun g => x.property g)⟩
   left_inv y := by apply Subtype.ext; apply Subtype.ext; rfl
   right_inv x := by apply Subtype.ext; rfl
   map_add' _ _ := by apply Subtype.ext; rfl
@@ -108,7 +108,7 @@ noncomputable def invariantsOfInvariantsEquiv :
 @[simp]
 theorem invariantsOfInvariantsEquiv_apply_coe
     (y : (Rep.quotientToInvariants A V).ρ.invariants) :
-    ((invariantsOfInvariantsEquiv A V y : A.ρ.invariants) : A.V) = (y.1 : A.V) :=
+    ((invariantsOfInvariantsEquiv A V y : A.ρ.invariants) : A.V) = (y.val : A.V) :=
   rfl
 
 @[simp]
@@ -123,8 +123,8 @@ transport additive subgroups without invoking the `k`-module structure). -/
 @[implicit_reducible]
 noncomputable def invariantsOfInvariantsAddHom :
     (Rep.quotientToInvariants A V).ρ.invariants →+ A.ρ.invariants where
-  toFun y := ⟨(y.1 : A.V),
-    (mem_invariants_quotientToInvariants A V y.1).1 y.2⟩
+  toFun y := ⟨(y.val : A.V),
+    (mem_invariants_quotientToInvariants A V y.val).1 y.property⟩
   map_zero' := by apply Subtype.ext; rfl
   map_add' _ _ := by apply Subtype.ext; rfl
 
@@ -136,8 +136,8 @@ transport quotients without invoking the `k`-module structure, which for
 noncomputable def invariantsOfInvariantsAddEquiv :
     (Rep.quotientToInvariants A V).ρ.invariants ≃+ A.ρ.invariants where
   toFun := invariantsOfInvariantsAddHom A V
-  invFun x := ⟨⟨(x : A.V), fun v => x.2 v⟩,
-    (mem_invariants_quotientToInvariants A V _).2 (fun g => x.2 g)⟩
+  invFun x := ⟨⟨(x : A.V), fun v => x.property v⟩,
+    (mem_invariants_quotientToInvariants A V _).2 (fun g => x.property g)⟩
   left_inv y := by apply Subtype.ext; apply Subtype.ext; rfl
   right_inv x := by apply Subtype.ext; rfl
   map_add' _ _ := by apply Subtype.ext; rfl
@@ -423,7 +423,7 @@ omit [TotallyDisconnectedSpace G] in
 @[simp]
 theorem invLimEval_apply (V : OpenNormalSubgroup G)
     (t : ↥(invLim (normFiltration A))) :
-    invLimEval A V t = t.1 V := rfl
+    invLimEval A V t = t.val V := rfl
 
 /-- The `V`-component of the layer-transported section of a cone `s` over the
 degree-`0` deflation diagram: `secFun s x V = (layerIso V) ((s.π.app V) x)`. -/
@@ -479,9 +479,9 @@ noncomputable def invLimCone :
         have hVU : (V : Subgroup G) ≤ (U : Subgroup G) := fun _ hx => (leOfHom f) hx
         have hmem : QuotientAddGroup.map (normFiltration A V) (normFiltration A U)
             (AddMonoidHom.id _)
-            (by rw [AddSubgroup.comap_id]; exact normFiltration_mono A hVU) (t.1 V) = t.1 U :=
-          t.2 V U (normFiltration_mono A hVU)
-        have hc := layerZero_compat_apply A hVU (t.1 V)
+            (by rw [AddSubgroup.comap_id]; exact normFiltration_mono A hVU) (t.val V) = t.val U :=
+          t.property V U (normFiltration_mono A hVU)
+        have hc := layerZero_compat_apply A hVU (t.val V)
         rw [normFiltrationQuotientMap_apply, hmem] at hc
         -- hc : (layerIso U).hom (transition ((layerIso V).inv (t V))) = t U
         have hc' := congrArg (fun z => (tateProfiniteLayerZeroIso A U).inv z) hc
@@ -535,7 +535,7 @@ noncomputable def invLimIsLimit :
     intro x
     apply Subtype.ext
     funext V
-    have hV : (tateProfiniteLayerZeroIso A V).inv ((m x).1 V) = (s.π.app V) x :=
+    have hV : (tateProfiniteLayerZeroIso A V).inv ((m x).val V) = (s.π.app V) x :=
       congrArg (fun mm => mm x) (hm V)
     have hV' := congrArg (fun z => (tateProfiniteLayerZeroIso A V).hom z) hV
     rw [(tateProfiniteLayerZeroIso A V).inv_hom_id_apply] at hV'
@@ -897,7 +897,7 @@ omit [TotallyDisconnectedSpace G] in
 @[simp]
 theorem invLimEvalGen_apply (V : OpenNormalSubgroup G)
     (t : ↥(invLim (normFiltration A))) :
-    invLimEvalGen A V t = t.1 V := rfl
+    invLimEvalGen A V t = t.val V := rfl
 
 /-- The `V`-component of the layer-transported section of a cone `s` over
 `tateProfiniteDiagram A 0 ⋙ Gk`. -/
@@ -955,9 +955,9 @@ noncomputable def invLimConeGen :
         have hVU : (V : Subgroup G) ≤ (U : Subgroup G) := fun _ hx => (leOfHom f) hx
         have hmem : QuotientAddGroup.map (normFiltration A V) (normFiltration A U)
             (AddMonoidHom.id _)
-            (by rw [AddSubgroup.comap_id]; exact normFiltration_mono A hVU) (t.1 V) = t.1 U :=
-          t.2 V U (normFiltration_mono A hVU)
-        have hc := layerZeroGen_compat_apply A hVU (t.1 V)
+            (by rw [AddSubgroup.comap_id]; exact normFiltration_mono A hVU) (t.val V) = t.val U :=
+          t.property V U (normFiltration_mono A hVU)
+        have hc := layerZeroGen_compat_apply A hVU (t.val V)
         rw [hmem] at hc
         have hc' := congrArg (fun z => (tateProfiniteLayerZeroIsoAddGen A U).inv z) hc
         rw [(tateProfiniteLayerZeroIsoAddGen A U).hom_inv_id_apply] at hc'
@@ -1019,7 +1019,7 @@ noncomputable def invLimConeGenIsLimit :
     refine DFunLike.ext _ _ (fun x => ?_)
     apply Subtype.ext
     funext V
-    have hV : (tateProfiniteLayerZeroIsoAddGen A V).inv ((m x).1 V) = (s.π.app V) x :=
+    have hV : (tateProfiniteLayerZeroIsoAddGen A V).inv ((m x).val V) = (s.π.app V) x :=
       congrArg (fun mm => mm x) (hm V)
     have hV' := congrArg (fun z => (tateProfiniteLayerZeroIsoAddGen A V).hom z) hV
     rw [(tateProfiniteLayerZeroIsoAddGen A V).inv_hom_id_apply] at hV'

@@ -76,7 +76,7 @@ theorem topIdx_le_subgroup (U : OpenNormalSubgroup G) :
 omit [IsTopologicalGroup G] [CompactSpace G] in
 /-- Every index element `V` is `≤` the top `topIdx U = U`. -/
 theorem le_topIdx {U : OpenNormalSubgroup G} (V : normImageHomIndex U) : V ≤ topIdx U :=
-  V.2
+  V.property
 
 /-! ## Composition of the inclusions with the ambient `A^U`-inclusion -/
 
@@ -117,11 +117,11 @@ one level below homology.  The diagram needs no compactness hypotheses. -/
 @[implicit_reducible]
 noncomputable def normImageTowerDiagram (U : OpenNormalSubgroup G) :
     normImageHomIndex U ⥤ Rep k (G ⧸ U.toSubgroup) where
-  obj V := layerNormImageRep (A := A) V.2
-  map {_ W} f := layerNormImageTowerIncl (A := A) (leOfHom f) W.2
-  map_id V := layerNormImageTowerIncl_self (A := A) V.2
+  obj V := layerNormImageRep (A := A) V.property
+  map {_ W} f := layerNormImageTowerIncl (A := A) (leOfHom f) W.property
+  map_id V := layerNormImageTowerIncl_self (A := A) V.property
   map_comp {_ _ V₃} f g :=
-    (layerNormImageTowerIncl_comp (A := A) (leOfHom f) (leOfHom g) V₃.2).symm
+    (layerNormImageTowerIncl_comp (A := A) (leOfHom f) (leOfHom g) V₃.property).symm
 
 /-- Definitional unfolding of the tower diagram's transition map (a `rfl`-lemma,
 to rewrite `F.map f` without unfolding the whole functor). -/
@@ -129,7 +129,7 @@ to rewrite `F.map f` without unfolding the whole functor). -/
 theorem normImageTowerDiagram_map (U : OpenNormalSubgroup G)
     {V W : normImageHomIndex U} (f : V ⟶ W) :
     (normImageTowerDiagram (A := A) U).map f
-      = layerNormImageTowerIncl (A := A) (leOfHom f) W.2 :=
+      = layerNormImageTowerIncl (A := A) (leOfHom f) W.property :=
   rfl
 
 /-! ## The universal-norms cone -/
@@ -144,10 +144,10 @@ noncomputable def normImageTowerCone (U : OpenNormalSubgroup G) :
     Limits.Cone (normImageTowerDiagram (A := A) U) where
   pt := layerUniversalNormsRep A U
   π :=
-    { app := fun V => layerUniversalNormsToNormImage (A := A) V.2
+    { app := fun V => layerUniversalNormsToNormImage (A := A) V.property
       naturality := fun V W f => by
         refine (Category.id_comp _).trans ?_
-        exact (layerUniversalNormsToNormImage_comp_towerIncl (A := A) (leOfHom f) W.2).symm }
+        exact (layerUniversalNormsToNormImage_comp_towerIncl (A := A) (leOfHom f) W.property).symm }
 
 /-! ## `UN_U A` is the limit -/
 
@@ -182,7 +182,7 @@ noncomputable def normImageTowerConeIsLimit (U : OpenNormalSubgroup G) :
         (s.w (homOfLE (le_topIdx V)))
       have hwv : w.hom x = ((s.π.app V).hom x).val := hval.symm
       rw [hwv]
-      exact ((s.π.app V).hom x).2
+      exact ((s.π.app V).hom x).property
     Rep.ofHom
       { toLinearMap := LinearMap.codRestrict (layerUniversalNorms A U) w.hom.toLinearMap hmem
         isIntertwining' := fun g => by

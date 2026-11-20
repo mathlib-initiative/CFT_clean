@@ -69,14 +69,14 @@ representatives, so this is the underlying `A`-vector reading of `y`'s
 lemma recDomain_fwd_mem (h : U ≤ K)
     (y : ((Rep.quotientToInvariants A U).quotientToInvariants
           (K.map (QuotientGroup.mk' U))).ρ.invariants) :
-    (layerQuotientInvariantsLinearEquiv A h y.1 : (Rep.quotientToInvariants A K).V) ∈
+    (layerQuotientInvariantsLinearEquiv A h y.val : (Rep.quotientToInvariants A K).V) ∈
       (Rep.quotientToInvariants A K).ρ.invariants := by
   intro g'
   induction g' using QuotientGroup.induction_on with
   | _ g =>
     apply Subtype.ext
-    have hy := congrArg (fun z => (z.1.1 : A))
-      (y.2 (QuotientGroup.mk (QuotientGroup.mk' U g)))
+    have hy := congrArg (fun z => (z.val.val : A))
+      (y.property (QuotientGroup.mk (QuotientGroup.mk' U g)))
     simp only [Rep.quotientToInvariants, QuotientGroup.mk'_apply,
       Representation.ofQuotient_coe_apply, Representation.subrepresentation_apply,
       LinearMap.coe_restrict_apply] at hy ⊢
@@ -88,7 +88,7 @@ its underlying `A`-vector, viewed in `((A^U)^Δ)`, is fixed by all of `Γ/Δ`. -
 -- blueprint.tex cf:rec (domain-transport backward membership `(A^K)^{G/K} → ((A^U)^Δ)^{Γ/Δ}`)
 lemma recDomain_bwd_mem (h : U ≤ K)
     (z : (Rep.quotientToInvariants A K).ρ.invariants) :
-    ((layerQuotientInvariantsLinearEquiv A h).symm z.1 :
+    ((layerQuotientInvariantsLinearEquiv A h).symm z.val :
         ((Rep.quotientToInvariants A U).quotientToInvariants (K.map (QuotientGroup.mk' U))).V) ∈
       ((Rep.quotientToInvariants A U).quotientToInvariants
         (K.map (QuotientGroup.mk' U))).ρ.invariants := by
@@ -99,7 +99,7 @@ lemma recDomain_bwd_mem (h : U ≤ K)
     | _ g =>
       apply Subtype.ext
       apply Subtype.ext
-      have hz := congrArg (fun w => (w.1 : A)) (z.2 (QuotientGroup.mk g))
+      have hz := congrArg (fun w => (w.val : A)) (z.property (QuotientGroup.mk g))
       simp only [Rep.quotientToInvariants, Representation.ofQuotient_coe_apply,
         Representation.subrepresentation_apply, LinearMap.coe_restrict_apply] at hz ⊢
       rw [layerQuotientInvariantsLinearEquiv_symm_coe]
@@ -113,23 +113,23 @@ noncomputable def recDomainInvEquiv (h : U ≤ K) :
     ((Rep.quotientToInvariants A U).quotientToInvariants
         (K.map (QuotientGroup.mk' U))).ρ.invariants ≃ₗ[k]
       (Rep.quotientToInvariants A K).ρ.invariants where
-  toFun y := ⟨layerQuotientInvariantsLinearEquiv A h y.1, recDomain_fwd_mem A h y⟩
+  toFun y := ⟨layerQuotientInvariantsLinearEquiv A h y.val, recDomain_fwd_mem A h y⟩
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
-  invFun z := ⟨(layerQuotientInvariantsLinearEquiv A h).symm z.1, recDomain_bwd_mem A h z⟩
+  invFun z := ⟨(layerQuotientInvariantsLinearEquiv A h).symm z.val, recDomain_bwd_mem A h z⟩
   left_inv y := by
     apply Subtype.ext
-    exact (layerQuotientInvariantsLinearEquiv A h).left_inv y.1
+    exact (layerQuotientInvariantsLinearEquiv A h).left_inv y.val
   right_inv z := by
     apply Subtype.ext
-    exact (layerQuotientInvariantsLinearEquiv A h).right_inv z.1
+    exact (layerQuotientInvariantsLinearEquiv A h).right_inv z.val
 
 @[simp]
 lemma recDomainInvEquiv_coe (h : U ≤ K)
     (y : ((Rep.quotientToInvariants A U).quotientToInvariants
           (K.map (QuotientGroup.mk' U))).ρ.invariants) :
     ((recDomainInvEquiv A h y : (Rep.quotientToInvariants A K).ρ.invariants) : A) =
-      (y.1.1.1 : A) :=
+      (y.val.val.val : A) :=
   rfl
 
 /-- **The degree-`0` domain transport** `H⁰(Γ/Δ, B^Δ) ≅ H⁰(G/K, C^K)`, transported
@@ -154,7 +154,7 @@ attribute [implicit_reducible] recDomainTransport
 -- blueprint.tex cf:rec (domain identification `H⁰(C^U) ≅ C^G`, underlying-vector computation)
 lemma cohH0FixedIsoInvariants_inv_H0Iso_coe (x : A.ρ.invariants) :
     (((groupCohomology.H0Iso (Rep.quotientToInvariants A U)).hom.hom
-        ((cohH0FixedIsoInvariants A U).inv.hom x)).1.1 : A) = (x.1 : A) := by
+        ((cohH0FixedIsoInvariants A U).inv.hom x)).val.val : A) = (x.val : A) := by
   simp only [cohH0FixedIsoInvariants, Iso.trans_inv, ModuleCat.hom_comp, LinearMap.comp_apply,
     LinearEquiv.toModuleIso_inv, ModuleCat.hom_ofHom, LinearEquiv.coe_coe]
   rw [ModuleCat.hom_inv_apply, fixedInvariantsEquiv_symm_apply_coe_coe]
@@ -166,10 +166,10 @@ lemma recDomainTransport_hom_coe (h : U ≤ K)
     (w : groupCohomology.H0
       ((Rep.quotientToInvariants A U).quotientToInvariants (K.map (QuotientGroup.mk' U)))) :
     (((groupCohomology.H0Iso (Rep.quotientToInvariants A K)).hom.hom
-        ((recDomainTransport A h).hom.hom w)).1.1 : A)
+        ((recDomainTransport A h).hom.hom w)).val.val : A)
       = (((groupCohomology.H0Iso
           ((Rep.quotientToInvariants A U).quotientToInvariants
-            (K.map (QuotientGroup.mk' U)))).hom.hom w).1.1.1 : A) := by
+            (K.map (QuotientGroup.mk' U)))).hom.hom w).val.val.val : A) := by
   simp only [recDomainTransport, Iso.trans_hom, Iso.symm_hom, ModuleCat.hom_comp,
     LinearMap.comp_apply, LinearEquiv.toModuleIso_hom, ModuleCat.hom_ofHom, LinearEquiv.coe_coe]
   rw [ModuleCat.hom_inv_apply, recDomainInvEquiv_coe]

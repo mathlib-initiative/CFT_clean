@@ -107,7 +107,7 @@ theorem exists_residual_limit_lift_over_class (F : FlexibleFamily A)
     ∃ ℓ : (Limits.limit (residualNormImageHomologyDiagram F U n) : ModuleCat.{u} k),
       ∀ V : normImageHomIndex U,
         (groupHomology.map (MonoidHom.id (G ⧸ U.toSubgroup))
-            (residualNormImageSubtype F V.2) n).hom
+            (residualNormImageSubtype F V.property) n).hom
           ((Limits.limit.π (residualNormImageHomologyDiagram F U n) V).hom ℓ) = x := by
   -- The proof is the general Kőnig lift `exists_limMap_eq_of_compact_fibres` applied to the
   -- natural transformation `φ` from the residual diagram to the constant diagram at
@@ -116,12 +116,13 @@ theorem exists_residual_limit_lift_over_class (F : FlexibleFamily A)
   let Q := (Functor.const (normImageHomIndex U)).obj M
   let φ : residualNormImageHomologyDiagram F U n ⟶ Q :=
     { app := fun V => groupHomology.map (MonoidHom.id (G ⧸ U.toSubgroup))
-        (residualNormImageSubtype F V.2) n
+        (residualNormImageSubtype F V.property) n
       naturality := fun V W f => by
         -- `map towerIncl ≫ map incl_W = map incl_V`.
         have hcompRep :
-            residualNormImageTowerIncl F (leOfHom f) W.2 ≫ residualNormImageSubtype F W.2
-              = residualNormImageSubtype F V.2 :=
+            residualNormImageTowerIncl F (leOfHom f) W.property ≫ residualNormImageSubtype F
+                W.property
+              = residualNormImageSubtype F V.property :=
           Rep.hom_ext (by ext z; rfl)
         rw [residualNormImageHomologyDiagram_map, ← groupHomology.map_id_comp, hcompRep]
         exact (Category.comp_id _).symm }
@@ -134,7 +135,7 @@ theorem exists_residual_limit_lift_over_class (F : FlexibleFamily A)
   -- The residual norm-image compact-Hausdorff carrier topologies.
   let top : ∀ V : normImageHomIndex U,
       TopologicalSpace ((residualNormImageHomologyDiagram F U n).obj V) := fun V =>
-    residualNormImageHomologyCarrierTopology hlc F V.2 n
+    residualNormImageHomologyCarrierTopology hlc F V.property n
   -- Each fibre is compact: the preimage of the closed point `{x}` of the Hausdorff residual
   -- base carrier under the continuous inclusion map, inside the compact carrier.
   have hcompact : ∀ V : normImageHomIndex U,
@@ -146,16 +147,17 @@ theorem exists_residual_limit_lift_over_class (F : FlexibleFamily A)
       let : TopologicalSpace M := residualHomologyCarrierTopology hlc F U n
       exact isClosed_singleton
     have : @CompactSpace _ (top V) :=
-      residualNormImageHomologyCarrierTopology_compactSpace hlc F V.2 n hcl
+      residualNormImageHomologyCarrierTopology_compactSpace hlc F V.property n hcl
     have hpre : {y | φ.app V y = limit.π Q V x'} = (φ.app V).hom ⁻¹' {x} :=
       Set.ext fun z => by rw [Set.mem_ofPred_eq, hx']; rfl
     rw [hpre]
     exact (@IsClosed.preimage _ _ (top V) (residualHomologyCarrierTopology hlc F U n) _
-      (residualNormImageSubtype_homology_continuous hlc F V.2 n) {x} hsingleton).isCompact
+      (residualNormImageSubtype_homology_continuous hlc F V.property n) {x} hsingleton).isCompact
   obtain ⟨ℓ, hℓ⟩ := exists_limMap_eq_of_compact_fibres φ top
-    (fun V => residualNormImageHomologyCarrierTopology_t2Space hlc F V.2 n hcl)
-    (fun {V W} f => residualNormImageTowerIncl_homology_continuous hlc F (leOfHom f) W.2 n)
-    x' hcompact (fun V => by obtain ⟨z, hz⟩ := hx V.1 V.2; exact ⟨z, hz.trans (hx' V).symm⟩)
+    (fun V => residualNormImageHomologyCarrierTopology_t2Space hlc F V.property n hcl)
+    (fun {V W} f => residualNormImageTowerIncl_homology_continuous hlc F (leOfHom f) W.property n)
+    x' hcompact (fun V => by obtain ⟨z, hz⟩ := hx V.val V.property; exact ⟨z, hz.trans (hx'
+        V).symm⟩)
   refine ⟨ℓ, fun V => ?_⟩
   have h := congrArg (limit.π Q V) hℓ
   rw [limMap_π_apply, hx'] at h

@@ -84,7 +84,7 @@ def resFreeIndexEquiv : G ≃ Quotient (QuotientGroup.rightRel H) × H where
         Quotient.sound (QuotientGroup.rightRel_apply.mpr (by
           have hcalc : (rep q) * ((h : G) * rep q)⁻¹ = (h : G)⁻¹ := by
             rw [mul_inv_rev, ← mul_assoc, mul_inv_cancel, one_mul]
-          rw [hcalc]; exact H.inv_mem h.2))
+          rw [hcalc]; exact H.inv_mem h.property))
       rw [hrel, hrep q]
     refine Prod.ext hq ?_
     apply Subtype.ext
@@ -175,7 +175,7 @@ lemma resFreeLinearEquiv_comm (h : H) :
     Quotient.sound (QuotientGroup.rightRel_apply.mpr (by
       have hcalc : g * ((h : G) * g)⁻¹ = (h : G)⁻¹ := by
         rw [mul_inv_rev, ← mul_assoc, mul_inv_cancel, one_mul]
-      rw [hcalc]; exact H.inv_mem h.2))
+      rw [hcalc]; exact H.inv_mem h.property))
   have hx : (⟨(h : G) * g * (rep (Quotient.mk _ ((h : G) * g)))⁻¹,
           resFree_mem H rep hrep ((h : G) * g)⟩ : H)
       = h * ⟨g * (rep (Quotient.mk _ g))⁻¹, resFree_mem H rep hrep g⟩ := by

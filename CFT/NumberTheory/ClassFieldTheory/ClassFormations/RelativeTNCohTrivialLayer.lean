@@ -125,8 +125,8 @@ theorem isZero_groupCohomology_res_subgroupOf_of
   -- `groupCohomologyIsoOfCompatiblePair` for this iso and the identity coefficient iso
   -- transports the ambient vanishing `hX (N ⊓ H) i hi` to the goal.
   let e : ↥(N.subgroupOf H) ≃* ↥(N ⊓ H) :=
-    { toFun := fun g => ⟨((g.1 : ↥H) : Γ), g.2, g.1.2⟩
-      invFun := fun g => ⟨⟨(g.1 : Γ), g.2.2⟩, g.2.1⟩
+    { toFun := fun g => ⟨((g.val : ↥H) : Γ), g.property, g.val.property⟩
+      invFun := fun g => ⟨⟨(g.val : Γ), g.property.2⟩, g.property.1⟩
       left_inv := fun _ => rfl
       right_inv := fun _ => rfl
       map_mul' := fun _ _ => rfl }
@@ -161,7 +161,7 @@ theorem N_le_comap_mk' (N : Subgroup Γ) [N.Normal] (Hbar : Subgroup (Γ ⧸ N))
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — the layer surjection `↥H ↠ ↥Hbar`
 def hbarPreimageHom (N : Subgroup Γ) [N.Normal] (Hbar : Subgroup (Γ ⧸ N)) :
     (Hbar.comap (QuotientGroup.mk' N)) →* Hbar where
-  toFun x := ⟨QuotientGroup.mk' N x.1, Subgroup.mem_comap.mp x.2⟩
+  toFun x := ⟨QuotientGroup.mk' N x.val, Subgroup.mem_comap.mp x.property⟩
   map_one' := by ext; simp
   map_mul' x y := by ext; simp
 
@@ -169,7 +169,7 @@ omit [Finite Γ] in
 /-- `hbarPreimageHom` on underlying cosets is `mk' N`; the API its consumers rewrite with. -/
 theorem hbarPreimageHom_apply_coe (N : Subgroup Γ) [N.Normal] (Hbar : Subgroup (Γ ⧸ N))
     (x : Hbar.comap (QuotientGroup.mk' N)) :
-    ((hbarPreimageHom N Hbar x : Hbar) : Γ ⧸ N) = QuotientGroup.mk' N x.1 :=
+    ((hbarPreimageHom N Hbar x : Hbar) : Γ ⧸ N) = QuotientGroup.mk' N x.val :=
   rfl
 
 omit [Finite Γ] in
@@ -235,17 +235,17 @@ noncomputable def resInvLinearEquiv {k : Type} [CommRing k]
     invariants ((Rep.res (Hbar.comap (QuotientGroup.mk' N)).subtype X).ρ.comp
         (N.subgroupOf (Hbar.comap (QuotientGroup.mk' N))).subtype) ≃ₗ[k]
       invariants (X.ρ.comp N.subtype) where
-  toFun x := ⟨x.1, by
+  toFun x := ⟨x.val, by
     intro n
-    have hnH : (n : Γ) ∈ Hbar.comap (QuotientGroup.mk' N) := N_le_comap_mk' N Hbar n.2
-    exact x.2 ⟨⟨(n : Γ), hnH⟩, Subgroup.mem_subgroupOf.mpr n.2⟩⟩
+    have hnH : (n : Γ) ∈ Hbar.comap (QuotientGroup.mk' N) := N_le_comap_mk' N Hbar n.property
+    exact x.property ⟨⟨(n : Γ), hnH⟩, Subgroup.mem_subgroupOf.mpr n.property⟩⟩
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
-  invFun y := ⟨y.1, by
+  invFun y := ⟨y.val, by
     intro m
-    have hmN : ((m.1 : Hbar.comap (QuotientGroup.mk' N)) : Γ) ∈ N :=
-      Subgroup.mem_subgroupOf.mp m.2
-    exact y.2 ⟨((m.1 : Hbar.comap (QuotientGroup.mk' N)) : Γ), hmN⟩⟩
+    have hmN : ((m.val : Hbar.comap (QuotientGroup.mk' N)) : Γ) ∈ N :=
+      Subgroup.mem_subgroupOf.mp m.property
+    exact y.property ⟨((m.val : Hbar.comap (QuotientGroup.mk' N)) : Γ), hmN⟩⟩
   left_inv _ := rfl
   right_inv _ := rfl
 
@@ -257,7 +257,7 @@ theorem resInvLinearEquiv_apply_coe {k : Type} [CommRing k]
     (Hbar : Subgroup (Γ ⧸ N))
     (x : invariants ((Rep.res (Hbar.comap (QuotientGroup.mk' N)).subtype X).ρ.comp
         (N.subgroupOf (Hbar.comap (QuotientGroup.mk' N))).subtype)) :
-    ((resInvLinearEquiv N X Hbar x : invariants (X.ρ.comp N.subtype)) : X) = x.1 :=
+    ((resInvLinearEquiv N X Hbar x : invariants (X.ρ.comp N.subtype)) : X) = x.val :=
   rfl
 
 open Rep Representation in

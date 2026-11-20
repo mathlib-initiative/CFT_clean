@@ -716,7 +716,7 @@ theorem mixedLayerRes_apex_square
     (Rep.quotientToInvariants A (V : Subgroup G))
     (Rep.res (layerImage Gₚ.toSubgroup V).subtype (Rep.quotientToInvariants A (V : Subgroup G)))
     (layerImage Gₚ.toSubgroup V).subtype
-    continuous_subtype_val
+    continuous_subtypeVal
     (continuousCoeffRes (Rep.quotientToInvariants A (V : Subgroup G)) (layerImage Gₚ.toSubgroup V))
     (𝟙 _)
     (fun _ => rfl) n

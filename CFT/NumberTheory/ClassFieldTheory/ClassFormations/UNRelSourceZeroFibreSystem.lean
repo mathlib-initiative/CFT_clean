@@ -107,7 +107,7 @@ variable {k G : Type u} [CommRing k] [Group G] [TopologicalSpace G]
 /-- The **level-compact subspace topology** on the layer universal norms
 `\UN_V(A') = layerUniversalNorms A' V`, induced from the compact Hausdorff layer
 `A'^V` (`flexFactorTopology hlcA' V`).  It is `@[reducible]`-defeq to the subtype
-topology, so `continuous_subtype_val` and the subtype `T2Space`/`CompactSpace`
+topology, so `continuous_subtypeVal` and the subtype `T2Space`/`CompactSpace`
 machinery apply directly. -/
 -- blueprint.tex cf:tate-les-lc-surj (level-compact topology on `\UN_V(A')`)
 @[reducible] noncomputable def unLayerTopology {A' : Rep k G} (hlcA' : IsLevelCompact A')
@@ -163,14 +163,14 @@ theorem continuous_unLayerTransition {A' : Rep k G} (hlcA' : IsLevelCompact A')
   let tU : TopologicalSpace (Rep.quotientToInvariants A' U.toSubgroup) := flexFactorTopology hlcA' U
   let tLV : TopologicalSpace ↥(layerUniversalNorms A' V) := unLayerTopology hlcA' V
   let tLU : TopologicalSpace ↥(layerUniversalNorms A' U) := unLayerTopology hlcA' U
-  exact ((continuous_layerNormTransition hlcA' h).comp continuous_subtype_val).subtype_mk _
+  exact ((continuous_layerNormTransition hlcA' h).comp continuous_subtypeVal).subtype_mk _
 
 /-- **Closedness (hence compactness) of the source degree-`0` fibre** inside the
 compact layer `\UN_V(A')`.  Via `unLayerNorm_coe` the fibre equation reads
 `((layerNorm A' V d : A'^V) : A') = (a' : A')` on underlying `A'^V`-values, so the
 fibre is the preimage, under the continuous whole-group norm
 `d ↦ layerNorm A' V (d : A'^V)` (`layerNorm_continuous` composed with
-`continuous_subtype_val`), of the norm-value set `{ e | (e : A') = a' }`.  That
+`continuous_subtypeVal`), of the norm-value set `{ e | (e : A') = a' }`.  That
 value set is a subsingleton (`Subtype.val` injective), hence closed in the
 Hausdorff (`hlcA'.t2Space`) layer `A'^V`. -/
 -- blueprint.tex cf:tate-les-lc-surj (degree-0 source fibre closed inside compact `\UN_V(A')`)
@@ -191,7 +191,7 @@ theorem sourceZeroFibreSet_isClosed {A' : Rep k G} (hlcA' : IsLevelCompact A')
   have hcont : @Continuous _ _ tLV tV
       (fun d : ↥(layerUniversalNorms A' V) =>
         layerNorm A' V (d : Rep.quotientToInvariants A' V.toSubgroup)) :=
-    (layerNorm_continuous hlcA' V).comp continuous_subtype_val
+    (layerNorm_continuous hlcA' V).comp continuous_subtypeVal
   have hpre := hsub.preimage hcont
   have hEq : sourceZeroFibreSet A' a' V
       = (fun d : ↥(layerUniversalNorms A' V) =>
@@ -231,22 +231,22 @@ noncomputable def sourceZeroFibreFunctor {A' : Rep k G} (hlcA' : IsLevelCompact 
     letI tLU : TopologicalSpace ↥(layerUniversalNorms A' U) := unLayerTopology hlcA' U
     TopCat.ofHom
       { toFun := fun d =>
-          ⟨unLayerTransition A' (leOfHom f) d.1,
-            sourceZeroFibreMap_mem (leOfHom f) d.2⟩
+          ⟨unLayerTransition A' (leOfHom f) d.val,
+            sourceZeroFibreMap_mem (leOfHom f) d.property⟩
         continuous_toFun :=
           ((continuous_unLayerTransition hlcA' (leOfHom f)).comp
-            continuous_subtype_val).subtype_mk _ }
+            continuous_subtypeVal).subtype_mk _ }
   map_id U := by
     apply TopCat.ext
     intro d
     exact Subtype.ext (Subtype.ext
-      (layerNormTransition_self (A := A') (d.1 : Rep.quotientToInvariants A' U.toSubgroup)))
+      (layerNormTransition_self (A := A') (d.val : Rep.quotientToInvariants A' U.toSubgroup)))
   map_comp {V₁ V₂ V₃} f g := by
     apply TopCat.ext
     intro d
     exact Subtype.ext (Subtype.ext
       (layerNormTransition_comp (leOfHom f) (leOfHom g)
-        (d.1 : Rep.quotientToInvariants A' V₁.toSubgroup)).symm)
+        (d.val : Rep.quotientToInvariants A' V₁.toSubgroup)).symm)
 
 /-! ## Per-object König inputs -/
 

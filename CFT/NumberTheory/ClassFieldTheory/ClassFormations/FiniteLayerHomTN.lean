@@ -100,15 +100,15 @@ noncomputable def homFixedRepIsoOfSubgroup {k : Type} [CommRing k] {H : Type} [G
     exact
       { toFun := fun x =>
           LinearMap.codRestrict (invariants (C.ρ.comp U.subtype))
-            (x.1 ∘ₗ (invariants (A.ρ.comp U.subtype)).subtype)
+            (x.val ∘ₗ (invariants (A.ρ.comp U.subtype)).subtype)
             (fun a s => by
               -- forward: `f` maps `A^U` into `C^U` (holds for every `U`)
-              have ha : A.ρ ((s : H))⁻¹ a.1 = a.1 :=
-                a.2 ⟨(s : H)⁻¹, U.inv_mem s.2⟩
+              have ha : A.ρ ((s : H))⁻¹ a.val = a.val :=
+                a.property ⟨(s : H)⁻¹, U.inv_mem s.property⟩
               have hxlin :
-                  C.ρ (s : H) ∘ₗ (x.1 : ↑A.V →ₗ[k] ↑C.V) ∘ₗ A.ρ ((s : H))⁻¹ =
-                    (x.1 : ↑A.V →ₗ[k] ↑C.V) := x.2 s
-              have hxa := LinearMap.congr_fun hxlin a.1
+                  C.ρ (s : H) ∘ₗ (x.val : ↑A.V →ₗ[k] ↑C.V) ∘ₗ A.ρ ((s : H))⁻¹ =
+                    (x.val : ↑A.V →ₗ[k] ↑C.V) := x.property s
+              have hxa := LinearMap.congr_fun hxlin a.val
               rw [LinearMap.comp_apply, LinearMap.comp_apply, ha] at hxa
               exact hxa)
         map_add' := fun x y => by ext a; rfl
@@ -124,12 +124,12 @@ noncomputable def homFixedRepIsoOfSubgroup {k : Type} [CommRing k] {H : Type} [G
                   (fun a s => htriv s a) with hF
               refine LinearMap.ext fun a => ?_
               have ha : A.ρ ((s : H))⁻¹ a = a :=
-                htriv ⟨(s : H)⁻¹, U.inv_mem s.2⟩ a
+                htriv ⟨(s : H)⁻¹, U.inv_mem s.property⟩ a
               change C.ρ (s : H) (F (A.ρ ((s : H))⁻¹ a)) = F a
               rw [ha]
               exact (φ (LinearMap.id.codRestrict
                 (invariants (A.ρ.comp U.subtype))
-                (fun a s => htriv s a) a)).2 s⟩
+                (fun a s => htriv s a) a)).property s⟩
         left_inv := fun x => Subtype.ext (LinearMap.ext fun a => rfl)
         right_inv := fun φ => LinearMap.ext fun a => rfl }
   · -- `H ⧸ U`-equivariance of the identification
@@ -175,8 +175,8 @@ lemma homFixedRepIso_hom_hom_apply_coe {k : Type} [CommRing k] (A C : Rep k G)
     (a : (Rep.quotientToInvariants A (U : Subgroup G)).V) :
     ((show (Rep.quotientToInvariants A (U : Subgroup G)).V →ₗ[k]
           (Rep.quotientToInvariants C (U : Subgroup G)).V from
-        (homFixedRepIso A C U htriv).hom.hom x) a).1
-      = (show A.V →ₗ[k] C.V from x.1) a.1 := rfl
+        (homFixedRepIso A C U htriv).hom.hom x) a).val
+      = (show A.V →ₗ[k] C.V from x.val) a.val := rfl
 
 omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
 /-- **Underlying-vector action of `homFixedRepIso` (inverse).**  On the underlying
@@ -188,10 +188,10 @@ lemma homFixedRepIso_inv_hom_apply_coe {k : Type} [CommRing k] (A C : Rep k G)
     (φ : ((Rep.ihom (Rep.quotientToInvariants A (U : Subgroup G))).obj
       (Rep.quotientToInvariants C (U : Subgroup G))).V)
     (b : A.V) :
-    (show A.V →ₗ[k] C.V from ((homFixedRepIso A C U htriv).inv.hom φ).1) b
+    (show A.V →ₗ[k] C.V from ((homFixedRepIso A C U htriv).inv.hom φ).val) b
       = ((show (Rep.quotientToInvariants A (U : Subgroup G)).V →ₗ[k]
             (Rep.quotientToInvariants C (U : Subgroup G)).V from φ)
-          (⟨b, fun s => htriv s b⟩ : (Rep.quotientToInvariants A (U : Subgroup G)).V)).1 := rfl
+          (⟨b, fun s => htriv s b⟩ : (Rep.quotientToInvariants A (U : Subgroup G)).V)).val := rfl
 
 /-- **The invariants of a finitely generated `Rep ℤ` are finitely generated.**  `A^U` is a
 submodule of the f.g. `ℤ`-module `A`, hence f.g. over the Noetherian ring `ℤ`.  The `Module ℤ`

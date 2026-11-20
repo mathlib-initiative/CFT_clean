@@ -155,7 +155,7 @@ theorem thetaOnePrimaryMap_bijective_of_resolution {A F R : Rep ℤ G} [Module.F
     dualSC_shortExact_of_pDivisible SA hSEA C p hp hCp hApp
   have hUN' := @ContinuousCohomology.unSurjHyp_dualSC_of_divisible G _ _ _ _ SA C
       i1 i2 i3 i4 ((Rep.mono_iff_injective _).1 hSEA.mono_f) hdiv U₀
-      (fun m g => hfixF m g.1 g.2) (fun m g => hfixR m g.1 g.2)
+      (fun m g => hfixF m g.val g.property) (fun m g => hfixR m g.val g.property)
   have hSD' : groupCohomology.DualLeftExact SA C :=
     groupCohomology.dualLeftExact_of_shortExact_source hSEA C
   -- **Upper row** (`cf:tate-les-lc`(iii)): the level-compact Tate LES of the dual

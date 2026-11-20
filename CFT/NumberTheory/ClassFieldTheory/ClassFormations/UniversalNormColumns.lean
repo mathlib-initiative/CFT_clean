@@ -94,7 +94,7 @@ noncomputable def subQuotSESModule {M : Type u} [AddCommGroup M] [Module k M]
       refine ModuleCat.hom_ext (LinearMap.ext fun x => ?_)
       simp only [ModuleCat.hom_comp, LinearMap.coe_comp, Function.comp_apply,
         ModuleCat.hom_ofHom, ModuleCat.hom_zero, LinearMap.zero_apply]
-      exact (Submodule.Quotient.mk_eq_zero S).2 x.2)
+      exact (Submodule.Quotient.mk_eq_zero S).2 x.property)
 
 /-- The tautological module sequence `0 → S → M → M ⧸ S → 0` is short exact:
 `S.subtype` is injective, `S.mkQ` is surjective, and they are exact in the middle
@@ -252,12 +252,12 @@ theorem augInNormKer_le_comap (A : Rep k G) (U : OpenNormalSubgroup G)
     (g : G ⧸ U.toSubgroup) :
     augInNormKer A U ≤ (augInNormKer A U).comap ((normKerRep A U).ρ g) := by
   intro x hx
-  have hx1 : (x.1 : Rep.quotientToInvariants A U.toSubgroup) ∈ augSub A U := hx
-  change ((normKerRep A U).ρ g x).1 ∈ augSub A U
+  have hx1 : (x.val : Rep.quotientToInvariants A U.toSubgroup) ∈ augSub A U := hx
+  change ((normKerRep A U).ρ g x).val ∈ augSub A U
   -- `((normKerRep A U).ρ g x).1 = (Rep.quotientToInvariants A U.toSubgroup).ρ g x.1`
   -- definitionally
-  have e : ((normKerRep A U).ρ g x).1
-      = (Rep.quotientToInvariants A U.toSubgroup).ρ g x.1 := rfl
+  have e : ((normKerRep A U).ρ g x).val
+      = (Rep.quotientToInvariants A U.toSubgroup).ρ g x.val := rfl
   rw [e]
   exact augSub_le_comap A U g hx1
 
@@ -280,7 +280,7 @@ noncomputable def negOneColumn (A : Rep k G) (U : OpenNormalSubgroup G) :
     (Rep.mkQ (normKerRep A U) (augInNormKer A U) (augInNormKer_le_comap A U))
     (by
       ext x
-      exact (Submodule.Quotient.mk_eq_zero _).2 x.2)
+      exact (Submodule.Quotient.mk_eq_zero _).2 x.property)
 
 /-- The middle term of the degree-`(-1)` column is the norm kernel `ₙC^U`. -/
 @[simp]
@@ -386,7 +386,7 @@ theorem fixedRepMap_exact (A B C : Rep k G) (i : A ⟶ B) (j : B ⟶ C)
       apply hmono
       change i.hom (A.ρ (g : G) a') = i.hom a'
       rw [Rep.hom_comm_apply i (g : G) a']
-      exact ha' ▸ (z : Rep.quotientToInvariants B U.toSubgroup).2 g
+      exact ha' ▸ (z : Rep.quotientToInvariants B U.toSubgroup).property g
     refine ⟨⟨a', hinv⟩, ?_⟩
     apply Subtype.ext
     rw [fixedRepMap_val]
@@ -482,15 +482,15 @@ noncomputable def normKerRepMap (A B : Rep k G) (f : A ⟶ B) (U : OpenNormalSub
     { toLinearMap := LinearMap.restrict (fixedRepMap A B f U.toSubgroup).hom.toLinearMap
         (fun _ hx => fixedRepMap_mem_normKer A B f U hx)
       isIntertwining' := fun g => LinearMap.ext fun v =>
-        Subtype.ext (Rep.hom_comm_apply (fixedRepMap A B f U.toSubgroup) g v.1) }
+        Subtype.ext (Rep.hom_comm_apply (fixedRepMap A B f U.toSubgroup) g v.val) }
 
 omit [TotallyDisconnectedSpace G] in
 /-- `normKerRepMap` carries `I_{G/U}C^U` (inside `ₙC^U`) into `I_{G/U}D^U`. -/
 theorem normKerRepMap_mem_augInNormKer (A B : Rep k G) (f : A ⟶ B)
     (U : OpenNormalSubgroup G) {x : normKerRep A U} (hx : x ∈ augInNormKer A U) :
     (normKerRepMap A B f U).hom x ∈ augInNormKer B U := by
-  have hx1 : (x.1 : Rep.quotientToInvariants A U.toSubgroup) ∈ augSub A U := hx
-  change (((normKerRepMap A B f U).hom x).1 : Rep.quotientToInvariants B U.toSubgroup) ∈
+  have hx1 : (x.val : Rep.quotientToInvariants A U.toSubgroup) ∈ augSub A U := hx
+  change (((normKerRepMap A B f U).hom x).val : Rep.quotientToInvariants B U.toSubgroup) ∈
     augSub B U
   exact fixedRepMap_mem_augSub A B f U hx1
 
@@ -506,7 +506,7 @@ noncomputable def negOneColumnMap (A B : Rep k G) (f : A ⟶ B)
     { toLinearMap := LinearMap.restrict (normKerRepMap A B f U).hom.toLinearMap
         (fun _ hx => normKerRepMap_mem_augInNormKer A B f U hx)
       isIntertwining' := fun g => LinearMap.ext fun v =>
-        Subtype.ext (Rep.hom_comm_apply (normKerRepMap A B f U) g v.1) }
+        Subtype.ext (Rep.hom_comm_apply (normKerRepMap A B f U) g v.val) }
   τ₂ := normKerRepMap A B f U
   τ₃ := Rep.ofHom
     { toLinearMap := Submodule.mapQ (augInNormKer A U) (augInNormKer B U)

@@ -166,12 +166,12 @@ noncomputable def homReducedCoeffStep (A C : Rep ℤ G)
   letI : (WU : Subgroup G).Normal := WU.isNormal'
   letI : (WK : Subgroup G).Normal := WK.isNormal'
   (Rep.resFunctor (homReducedBase WU WK hWUK)).map
-      (ClassFieldTheory.homFixedRepIso A C WU (fun u a => hfixU a (u : G) u.2)).inv ≫
+      (ClassFieldTheory.homFixedRepIso A C WU (fun u a => hfixU a (u : G) u.property)).inv ≫
     quotInvariantsChange (MonoidHom.id G) (WK : Subgroup G) (WU : Subgroup G)
         (le_of_le_of_eq hWUK (Subgroup.comap_id (WU : Subgroup G)).symm)
         ((Rep.ihom A).obj C) ≫
       (ClassFieldTheory.homFixedRepIso A C WK
-        (fun u a => hfixU a (u : G) (hWUK u.2))).hom
+        (fun u a => hfixU a (u : G) (hWUK u.property))).hom
 
 /-- **Reduced coefficient morphism** `Res q̄ (Hom(A^{W_U},C^{W_U})^{N_U}) ⟶
 Hom(A^{W_K},C^{W_K})^{N_K}` over `Γ_K/N_K`.
@@ -241,10 +241,10 @@ lemma homReducedCoeffMap_hom_apply_coe (A C : Rep ℤ G) (U K WU WK : OpenNormal
       Subgroup.Normal.map (U).isNormal' _ (QuotientGroup.mk'_surjective _)
     letI : ((K : Subgroup G).map (QuotientGroup.mk' (WK : Subgroup G))).Normal :=
       Subgroup.Normal.map (K).isNormal' _ (QuotientGroup.mk'_surjective _)
-    (((homReducedCoeffMap A C U K WU WK hUK hWUK hfixU).hom x).1 :
+    (((homReducedCoeffMap A C U K WU WK hUK hWUK hfixU).hom x).val :
         (Rep.ihom (Rep.quotientToInvariants A (WK : Subgroup G))).obj
           (Rep.quotientToInvariants C (WK : Subgroup G)))
-      = (homReducedCoeffStep A C WU WK hWUK hfixU).hom x.1 :=
+      = (homReducedCoeffStep A C WU WK hWUK hfixU).hom x.val :=
   rfl
 
 /-- **Ordinary group-cohomology reduced-target inflation** in degree `n`:

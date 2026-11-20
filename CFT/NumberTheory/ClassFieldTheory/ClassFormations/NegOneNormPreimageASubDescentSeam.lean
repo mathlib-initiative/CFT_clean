@@ -127,7 +127,7 @@ theorem preimFibreSet_nonempty_of_descent {A' A A'' : Rep.{u} k G}
   obtain ⟨w₀, hw₀⟩ := hmem
   -- `w₀` is `W`-fixed: `i(σ·w₀) = σ·i(w₀) = σ·z = z = i(w₀)`, cancel by `hmono`.
   have hzfix : ∀ v : W.toSubgroup, A.ρ (v : G) (z : A) = (z : A) := fun v =>
-    (mem_invariants (A.ρ.comp W.toSubgroup.subtype) (z : A)).mp z.2 v
+    (mem_invariants (A.ρ.comp W.toSubgroup.subtype) (z : A)).mp z.property v
   have hw₀fix : w₀ ∈ invariants (A'.ρ.comp W.toSubgroup.subtype) := by
     rw [mem_invariants]
     intro v

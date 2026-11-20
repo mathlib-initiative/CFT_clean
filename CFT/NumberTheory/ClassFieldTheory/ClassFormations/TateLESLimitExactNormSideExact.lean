@@ -89,7 +89,7 @@ noncomputable def layerNormLimitMap (A B : Rep k G) (f : A ⟶ B) :
       intro i j h
       apply Subtype.ext
       have hcoh : (layerNormTransition (OrderDual.ofDual_le_ofDual.mpr h)) (x.val j)
-          = x.val i := x.2 h
+          = x.val i := x.property h
       -- `hcoh : N_{U/V}(x_j) = x_i`
       rw [← hcoh, LinearMap.toAddMonoidHom_coe]
       exact (fixedRepMap_layerNormTransition A B f

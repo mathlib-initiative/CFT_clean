@@ -132,7 +132,7 @@ theorem homApply_ρ_fixed (M C : Rep ℤ G) {W : Subgroup G} [W.Normal]
   have hfix : (homRep M C).ρ w φ.val = φ.val := by
     -- `(ρ.comp W.subtype) ⟨w, hw⟩ φ = ρ w φ` is `rfl`; `simpa` no longer sees through the
     -- `Subgroup.subtype` coercion at `implicit` transparency, so hand it to `exact`
-    exact (Representation.mem_invariants _ _).mp φ.2 ⟨w, hw⟩
+    exact (Representation.mem_invariants _ _).mp φ.property ⟨w, hw⟩
   have hkey := congrArg (fun f => homApply M C f m) hfix
   rw [homApply_rho] at hkey
   rw [hWfix m ⟨w⁻¹, W.inv_mem hw⟩] at hkey
@@ -250,7 +250,7 @@ theorem mem_layerUniversalNorms_homRep_iff_mpr
     refine hext _ _ (fun i => ?_)
     rw [MonoidHom.comp_apply, Subgroup.coe_subtype, homApply_rho,
       hUfix (b i) ⟨v⁻¹, hVU (V.toSubgroup.inv_mem hv)⟩, hψ₀ i]
-    exact (Representation.mem_invariants _ _).mp (c i).2 ⟨v, hv⟩
+    exact (Representation.mem_invariants _ _).mp (c i).property ⟨v, hv⟩
   refine ⟨⟨ψ₀, hψfix⟩, Subtype.ext (hext _ _ fun i => ?_)⟩
   rw [homApply_layerNormTransition M C hVU hUfix ⟨ψ₀, hψfix⟩ (b i) (c i) (hψ₀ i).symm,
     hc i]
@@ -292,7 +292,7 @@ theorem mem_layerUniversalNorms_homRep_iff
       rw [mem_layerUniversalNorms]
       rintro ⟨V, hVU⟩
       have hVfix : ∀ (m : ↑M) (g : (V.toSubgroup : Subgroup G)), M.ρ g m = m :=
-        fun m g => hUfix m ⟨g, hVU g.2⟩
+        fun m g => hUfix m ⟨g, hVU g.property⟩
       obtain ⟨ψ, hψ⟩ := (mem_layerUniversalNorms.mp hφ) ⟨V, hVU⟩
       refine ⟨⟨homApply M C ψ.val m, ?_⟩, ?_⟩
       · rw [Representation.mem_invariants]

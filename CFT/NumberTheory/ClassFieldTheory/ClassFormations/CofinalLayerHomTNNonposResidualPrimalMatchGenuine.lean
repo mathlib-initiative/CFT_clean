@@ -255,10 +255,10 @@ lemma residualNonposHomCollapseCoeffIsoGenuine_hom_hom_apply_coe
               ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G)))).V →ₗ[ℤ]
             (Rep.quotientToInvariants (Rep.quotientToInvariants C (W : Subgroup G))
               ((W : Subgroup G).map (QuotientGroup.mk' (W : Subgroup G)))).V
-          from (residualNonposHomCollapseCoeffIsoGenuine A C V W hVW hfixA).hom.hom x1) a).1).1
+          from (residualNonposHomCollapseCoeffIsoGenuine A C V W hVW hfixA).hom.hom x1) a).val).val
       = ((show (Rep.quotientToInvariants A (W : Subgroup G)).V →ₗ[ℤ] (Rep.quotientToInvariants C
           (W : Subgroup G)).V from x1)
-            ⟨a.1.1, fun s => a.1.2 ⟨(s : G), hVW s.2⟩⟩).1 := by
+            ⟨a.val.val, fun s => a.val.property ⟨(s : G), hVW s.property⟩⟩).val := by
   simp only [residualNonposHomCollapseCoeffIsoGenuine, residualNonposHomCoeffReconGenuine,
     Iso.trans_hom, Rep.hom_comp,
     Representation.IntertwiningMap.comp_apply]
@@ -296,18 +296,18 @@ noncomputable def layerCompatIsoOfCompat {k : Type} [CommRing k]
   -- `fixedRepCompat_memFwd`/`memBwd`), and the equivariance descends from `φ`'s via
   -- `hcompat` — mirroring `layerCompatIsoOfTrivial` but with `φ`-derived invariance.
   Rep.mkIso <| Representation.Equiv.mk
-    { toFun := fun x => ⟨φ.hom.hom x.1, by
+    { toFun := fun x => ⟨φ.hom.hom x.val, by
         subst hS; exact ContinuousCohomology.fixedRepCompat_memFwd e S₂ φ x⟩
-      invFun := fun y => ⟨φ.inv.hom y.1, by
+      invFun := fun y => ⟨φ.inv.hom y.val, by
         subst hS; exact ContinuousCohomology.fixedRepCompat_memBwd e S₂ φ y⟩
-      map_add' := fun x y => Subtype.ext (map_add φ.hom.hom x.1 y.1)
-      map_smul' := fun c x => Subtype.ext (map_smul φ.hom.hom c x.1)
+      map_add' := fun x y => Subtype.ext (map_add φ.hom.hom x.val y.val)
+      map_smul' := fun c x => Subtype.ext (map_smul φ.hom.hom c x.val)
       left_inv := fun x => Subtype.ext (by
-        have h := ConcreteCategory.congr_hom φ.hom_inv_id x.1
+        have h := ConcreteCategory.congr_hom φ.hom_inv_id x.val
         simpa only [Rep.hom_comp, Rep.hom_id, Representation.IntertwiningMap.comp_apply,
           Representation.IntertwiningMap.id_apply] using h)
       right_inv := fun y => Subtype.ext (by
-        have h := ConcreteCategory.congr_hom φ.inv_hom_id y.1
+        have h := ConcreteCategory.congr_hom φ.inv_hom_id y.val
         simpa only [Rep.hom_comp, Rep.hom_id, Representation.IntertwiningMap.comp_apply,
           Representation.IntertwiningMap.id_apply] using h) }
     (by
@@ -315,11 +315,12 @@ noncomputable def layerCompatIsoOfCompat {k : Type} [CommRing k]
       refine QuotientGroup.induction_on g fun z => ?_
       refine LinearMap.ext fun x => ?_
       apply Subtype.ext
-      have hc := Rep.hom_comm_apply φ.hom z x.1
-      change φ.hom.hom ((Rep.quotientToInvariants B S₂).ρ (eQ.toMonoidHom (QuotientGroup.mk z)) x).1
-          = D.ρ z (φ.hom.hom x.1)
+      have hc := Rep.hom_comm_apply φ.hom z x.val
+      change φ.hom.hom ((Rep.quotientToInvariants B S₂).ρ (eQ.toMonoidHom (QuotientGroup.mk z))
+          x).val
+          = D.ρ z (φ.hom.hom x.val)
       rw [show eQ.toMonoidHom (QuotientGroup.mk z) = QuotientGroup.mk (e z) from hcompat z]
-      change φ.hom.hom (B.ρ (e z) x.1) = _
+      change φ.hom.hom (B.ρ (e z) x.val) = _
       rw [← hc]
       rfl)
 
@@ -333,7 +334,7 @@ lemma layerCompatIsoOfCompat_hom_hom_apply_coe {k : Type} [CommRing k]
     (eQ : (H₁ ⧸ S₁) ≃* (H₂ ⧸ S₂))
     (hcompat : ∀ z : H₁, eQ (QuotientGroup.mk z) = QuotientGroup.mk (e z))
     (hS : S₁ = S₂.comap e.toMonoidHom) (x : (Rep.quotientToInvariants B S₂).V) :
-    ((layerCompatIsoOfCompat e φ S₂ S₁ eQ hcompat hS).hom.hom x).1 = φ.hom.hom x.1 := rfl
+    ((layerCompatIsoOfCompat e φ S₂ S₁ eQ hcompat hS).hom.hom x).val = φ.hom.hom x.val := rfl
 
 /-- **GENUINE nonpos Hom-side residual layer coefficient iso** (`φQ` input to the
 general deflation transport lemma, honest-C^W variant): the genuine analogue of
@@ -449,7 +450,7 @@ theorem cofinalNonposHomSideLayerResidualPrimalMatchPOSTGenuine (i : ℤ) (hi : 
                 (V : Subgroup G))
             (fun u a => by
               have h := fixedRep_apply_eq_one_of_fixedBy A (W := (V : Subgroup G))
-                (V := (V : Subgroup G)) hfixA (u : G ⧸ (V : Subgroup G)) u.2
+                (V := (V : Subgroup G)) hfixA (u : G ⧸ (V : Subgroup G)) u.property
               rw [h]; rfl) i).hom
       = (TateCohomology.tateCohomologyIsoOfCompatiblePair (residualNonposHomQuotEquiv V W hVW)
             (residualNonposHomLayerCompatIsoGenuine A C V W hVW hfixA) i).hom
@@ -494,7 +495,7 @@ theorem cofinalNonposHomSideLayerResidualPrimalMatchPOSTGenuine (i : ℤ) (hi : 
         isNormal' := inferInstance }
       (fun u a => by
         have h := fixedRep_apply_eq_one_of_fixedBy A (W := (V : Subgroup G))
-          (V := (V : Subgroup G)) hfixA (u : G ⧸ (V : Subgroup G)) u.2
+          (V := (V : Subgroup G)) hfixA (u : G ⧸ (V : Subgroup G)) u.property
         rw [h]; rfl) with hφEL_def
   have hφEL :
         cofinalLayerCoeffRepIso ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G)))
@@ -502,7 +503,7 @@ theorem cofinalNonposHomSideLayerResidualPrimalMatchPOSTGenuine (i : ℤ) (hi : 
                 (V : Subgroup G))
             (fun u a => by
               have h := fixedRep_apply_eq_one_of_fixedBy A (W := (V : Subgroup G))
-                (V := (V : Subgroup G)) hfixA (u : G ⧸ (V : Subgroup G)) u.2
+                (V := (V : Subgroup G)) hfixA (u : G ⧸ (V : Subgroup G)) u.property
               rw [h]; rfl) i
           = TateCohomology.tateCohomologyIsoOfCompatiblePair (MulEquiv.refl _) φEL i := by
     rw [hφEL_def]
@@ -581,7 +582,7 @@ theorem cofinalNonposHomSideLayerResidualPrimalMatchPOSTGenuine (i : ℤ) (hi : 
     -- `W`-fixed vector `a.1.1`; the residual `ihom`-collapse coefficient iso's action is
     -- exactly `residualNonposHomCollapseCoeffIso_hom_hom_apply_coe` (child `-2-3-1-1`).
     refine Eq.trans ?_
-      (residualNonposHomCollapseCoeffIsoGenuine_hom_hom_apply_coe A C V W hVW hfixA x.1 a).symm
+      (residualNonposHomCollapseCoeffIsoGenuine_hom_hom_apply_coe A C V W hVW hfixA x.val a).symm
     rfl
 
 omit [TotallyDisconnectedSpace G] in
@@ -634,7 +635,7 @@ theorem cofinalNonposHomSideLayerResidualPrimalMatchPREGenuine (i : ℤ)
               (W : Subgroup G))
           (fun u a => by
             have h := fixedRep_apply_eq_one_of_fixedBy A (W := (W : Subgroup G))
-              (V := (W : Subgroup G)) (hfixA.mono hVW) (u : G ⧸ (W : Subgroup G)) u.2
+              (V := (W : Subgroup G)) (hfixA.mono hVW) (u : G ⧸ (W : Subgroup G)) u.property
             rw [h]; rfl) i).inv
         ≫ (homLayerCoeffReductionCohomologyIso A C W W (hfixA.mono hVW) (le_refl _) i).inv
         ≫ (TateCohomology.tateCohomologyIsoOfCompatiblePair (MulEquiv.refl _)
@@ -716,7 +717,7 @@ theorem cofinalNonposHomSideLayerResidualPrimalMatchPREGenuine (i : ℤ)
         isNormal' := inferInstance }
       (fun u a => by
         have h := fixedRep_apply_eq_one_of_fixedBy A (W := (W : Subgroup G))
-          (V := (W : Subgroup G)) (hfixA.mono hVW) (u : G ⧸ (W : Subgroup G)) u.2
+          (V := (W : Subgroup G)) (hfixA.mono hVW) (u : G ⧸ (W : Subgroup G)) u.property
         rw [h]; rfl)) with hgW
   have heL :
       cofinalLayerCoeffRepIso ((W : Subgroup G).map (QuotientGroup.mk' (W : Subgroup G)))
@@ -724,7 +725,7 @@ theorem cofinalNonposHomSideLayerResidualPrimalMatchPREGenuine (i : ℤ)
               (W : Subgroup G))
           (fun u a => by
             have h := fixedRep_apply_eq_one_of_fixedBy A (W := (W : Subgroup G))
-              (V := (W : Subgroup G)) (hfixA.mono hVW) (u : G ⧸ (W : Subgroup G)) u.2
+              (V := (W : Subgroup G)) (hfixA.mono hVW) (u : G ⧸ (W : Subgroup G)) u.property
             rw [h]; rfl) i
         = (_root_.tateCohomologyFunctor i).mapIso gW := rfl
   rw [heL]
@@ -820,7 +821,7 @@ theorem cofinalNonposHomSideLayerResidualPrimalMatchGenuine (i : ℤ) (hi : i �
               (W : Subgroup G))
           (fun u a => by
             have h := fixedRep_apply_eq_one_of_fixedBy A (W := (W : Subgroup G))
-              (V := (W : Subgroup G)) (hfixA.mono hVW) (u : G ⧸ (W : Subgroup G)) u.2
+              (V := (W : Subgroup G)) (hfixA.mono hVW) (u : G ⧸ (W : Subgroup G)) u.property
             rw [h]; rfl) i).inv
         ≫ (homLayerCoeffReductionCohomologyIso A C W W (hfixA.mono hVW) (le_refl _) i).inv
         ≫ tateProfiniteTransition ((Rep.ihom A).obj C) hVW i hi
@@ -830,7 +831,7 @@ theorem cofinalNonposHomSideLayerResidualPrimalMatchGenuine (i : ℤ) (hi : i �
               (V : Subgroup G))
           (fun u a => by
             have h := fixedRep_apply_eq_one_of_fixedBy A (W := (V : Subgroup G))
-              (V := (V : Subgroup G)) hfixA (u : G ⧸ (V : Subgroup G)) u.2
+              (V := (V : Subgroup G)) hfixA (u : G ⧸ (V : Subgroup G)) u.property
             rw [h]; rfl) i).hom
       = ((_root_.tateCohomologyFunctor i).mapIso
             (residualNonposHomCoeffReconGenuine A C V W hVW hfixA)).hom

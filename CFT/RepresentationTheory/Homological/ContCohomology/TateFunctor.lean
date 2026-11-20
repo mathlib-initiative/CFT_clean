@@ -115,7 +115,7 @@ omit [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G]
 arbitrary normal subgroup `U`; `ClassFieldTheory.fixedRepMap_val` is the open-normal form). -/
 theorem fixedRepMap_hom_apply_coe (A B : Rep k G) (f : A ⟶ B) (U : Subgroup G) [U.Normal]
     (y : Rep.quotientToInvariants A U) :
-    ((fixedRepMap A B f U).hom y).1 = f.hom y.1 :=
+    ((fixedRepMap A B f U).hom y).val = f.hom y.val :=
   rfl
 
 omit [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G]

@@ -310,10 +310,10 @@ theorem invLimEquivOfCofinal_apply_coe {B : Type*} [AddCommGroup B] {K L : Type*
   obtain ⟨m, hm1, hm2⟩ := hdirC (hDC l).choose k
   obtain ⟨b, hb⟩ := QuotientAddGroup.mk_surjective ((x : ∀ k, B ⧸ C_ k) m)
   have hx1 : (x : ∀ k, B ⧸ C_ k) (hDC l).choose = QuotientAddGroup.mk b := by
-    have hc := (mem_invLim_iff C_ x.1).1 x.2 m (hDC l).choose hm1
+    have hc := (mem_invLim_iff C_ x.val).1 x.property m (hDC l).choose hm1
     rw [← hb, qm_mk] at hc; exact hc.symm
   have hxk : (x : ∀ k, B ⧸ C_ k) k = QuotientAddGroup.mk b := by
-    have hc := (mem_invLim_iff C_ x.1).1 x.2 m k hm2
+    have hc := (mem_invLim_iff C_ x.val).1 x.property m k hm2
     rw [← hb, qm_mk] at hc; exact hc.symm
   rw [hx1, hxk, qm_mk, qm_mk]
 
@@ -589,16 +589,16 @@ noncomputable def adicCompletionEquivInvLim {B : Type*} [AddCommGroup B]
     have hlk : l ≤ k := le_max_left l m
     have hmk : m ≤ k := le_max_right l m
     have el : x.val l = AdicCompletion.transitionMap (Ideal.span {(p : ℤ)}) B hlk (x.val k) :=
-      (x.2 hlk).symm
+      (x.property hlk).symm
     have em : x.val m = AdicCompletion.transitionMap (Ideal.span {(p : ℤ)}) B hmk (x.val k) :=
-      (x.2 hmk).symm
+      (x.property hmk).symm
     -- The component `x.val k` lives in the `Submodule` quotient `B ⧸ P k`, not in
     -- `B ⧸ (P k).toAddSubgroup`, so fuse with the restated `qm_qm_submodule` (`rw [qm_qm]`
     -- cannot instantiate its argument: "Did not find an occurrence of the pattern").
     rw [el, em, sq hlk, sq hmk, qm_qm_submodule, qm_qm_submodule, qm_qm_submodule]
   · -- backward image lies in `AdicCompletion`.
     intro a b hab
-    rw [sq' hab, (mem_invLim_iff Q _).1 y.2 b a (hQle hab)]
+    rw [sq' hab, (mem_invLim_iff Q _).1 y.property b a (hQle hab)]
   · -- left inverse.
     intro x
     apply Subtype.ext; funext n
@@ -783,7 +783,8 @@ theorem exists_primaryProj (G : Type*) [AddCommGroup G] [Finite G]
     apply Subtype.ext
     rw [key, ← natCast_zsmul (n := d), smul_smul]
     have h1 : u * (d : ℤ) = 1 - v * ((p ^ a : ℕ) : ℤ) := by push_cast at huv ⊢; linarith
-    rw [h1, sub_smul, one_smul, mul_smul, natCast_zsmul, hann (x : G) x.2, smul_zero, sub_zero]
+    rw [h1, sub_smul, one_smul, mul_smul, natCast_zsmul, hann (x : G) x.property, smul_zero,
+        sub_zero]
   refine ⟨π, hret, ?_⟩
   -- deliverable (3): the kernel (prime-to-`p` part) is `p`-divisible
   intro n k hk
@@ -943,14 +944,14 @@ noncomputable def invLim_congr {C B : Type*} [AddCommGroup C] [AddCommGroup B]
     intro l m hD hB y
     apply (e m).injective
     rw [(e m).apply_symm_apply, ← hcomm hD hB, (e l).apply_symm_apply]
-  refine ⟨⟨fun x => ⟨fun n => e n (x.1 n), ?_⟩,
-      fun y => ⟨fun n => (e n).symm (y.1 n), ?_⟩, ?_, ?_⟩, ?_⟩
+  refine ⟨⟨fun x => ⟨fun n => e n (x.val n), ?_⟩,
+      fun y => ⟨fun n => (e n).symm (y.val n), ?_⟩, ?_, ?_⟩, ?_⟩
   · rw [mem_invLim_iff]; intro l m hB
     have hD : D_ l ≤ D_ m := hle.2 hB
-    rw [hcomm hD hB, (mem_invLim_iff D_ _).1 x.2 l m hD]
+    rw [hcomm hD hB, (mem_invLim_iff D_ _).1 x.property l m hD]
   · rw [mem_invLim_iff]; intro l m hD
     have hB : B_ l ≤ B_ m := hle.1 hD
-    rw [hcomm' hD hB, (mem_invLim_iff B_ _).1 y.2 l m hB]
+    rw [hcomm' hD hB, (mem_invLim_iff B_ _).1 y.property l m hB]
   · intro x; apply Subtype.ext; funext n; exact (e n).symm_apply_apply _
   · intro y; apply Subtype.ext; funext n; exact (e n).apply_symm_apply _
   · intro x y; apply Subtype.ext; funext n; exact map_add (e n) _ _
@@ -1036,7 +1037,7 @@ theorem padicSubmodule_toAddSubgroup_eq {B : Type*} [AddCommGroup B] (n : ℕ) :
 transition map `qm` applied to the `n`-th adic-completion component. -/
 theorem adicCompletionEquivInvLim_coe {B : Type*} [AddCommGroup B]
     (z : AdicCompletion (Ideal.span {(p : ℤ)}) B) (n : ℕ) :
-    ((adicCompletionEquivInvLim p z).1 n)
+    ((adicCompletionEquivInvLim p z).val n)
       = qm (le_of_eq (padicSubmodule_toAddSubgroup_eq p n)) (z.val n) := rfl
 
 /-- **Base-change naturality of `adicCompletionEquivInvLim`.** The component
@@ -1044,10 +1045,10 @@ formula plus `AdicCompletion.map_val_apply` reduce the square to a coset
 computation on representatives. -/
 theorem adicCompletionEquivInvLim_map_coe {X Y : Type*} [AddCommGroup X] [AddCommGroup Y]
     (φ : X →ₗ[ℤ] Y) (w : AdicCompletion (Ideal.span {(p : ℤ)}) X) (n : ℕ) :
-    ((adicCompletionEquivInvLim p (AdicCompletion.map (Ideal.span {(p : ℤ)}) φ w)).1 n)
+    ((adicCompletionEquivInvLim p (AdicCompletion.map (Ideal.span {(p : ℤ)}) φ w)).val n)
       = QuotientAddGroup.map (padicRange p X n) (padicRange p Y n) φ.toAddMonoidHom
           (padicRange_le_comap p φ.toAddMonoidHom n)
-          ((adicCompletionEquivInvLim p w).1 n) := by
+          ((adicCompletionEquivInvLim p w).val n) := by
   rw [adicCompletionEquivInvLim_coe, adicCompletionEquivInvLim_coe,
     AdicCompletion.map_val_apply]
   induction w.val n using Submodule.Quotient.induction_on with
@@ -1080,21 +1081,21 @@ abelian groups (both in `Type`), the `p`-adic bridge intertwines `φ ⊗ id_{ℤ
 with the componentwise induced map `QuotientAddGroup.map φ`. -/
 theorem tensorPadic_equiv_invLim_padic_naturality {X Y : Type} [AddCommGroup X] [AddCommGroup Y]
     [Module.Finite ℤ X] [Module.Finite ℤ Y] (φ : X →ₗ[ℤ] Y) (x : X ⊗[ℤ] ℤ_[p]) (n : ℕ) :
-    ((tensorPadic_equiv_invLim_padic p (LinearMap.rTensor ℤ_[p] φ x)).1 n)
+    ((tensorPadic_equiv_invLim_padic p (LinearMap.rTensor ℤ_[p] φ x)).val n)
       = QuotientAddGroup.map (padicRange p X n) (padicRange p Y n) φ.toAddMonoidHom
           (padicRange_le_comap p φ.toAddMonoidHom n)
-          ((tensorPadic_equiv_invLim_padic p x).1 n) := by
+          ((tensorPadic_equiv_invLim_padic p x).val n) := by
   change ((adicCompletionEquivInvLim p
       (AdicCompletion.ofTensorProductEquivOfFiniteNoetherian (Ideal.span {(p : ℤ)}) Y
         (TensorProduct.congr (padicIntAddEquivAdicCompletion p).toIntLinearEquiv
           (LinearEquiv.refl ℤ Y)
-          (TensorProduct.comm ℤ Y ℤ_[p] (LinearMap.rTensor ℤ_[p] φ x))))).1 n)
+          (TensorProduct.comm ℤ Y ℤ_[p] (LinearMap.rTensor ℤ_[p] φ x))))).val n)
     = QuotientAddGroup.map (padicRange p X n) (padicRange p Y n) φ.toAddMonoidHom
         (padicRange_le_comap p φ.toAddMonoidHom n)
         ((adicCompletionEquivInvLim p
           (AdicCompletion.ofTensorProductEquivOfFiniteNoetherian (Ideal.span {(p : ℤ)}) X
             (TensorProduct.congr (padicIntAddEquivAdicCompletion p).toIntLinearEquiv
-              (LinearEquiv.refl ℤ X) (TensorProduct.comm ℤ X ℤ_[p] x)))).1 n)
+              (LinearEquiv.refl ℤ X) (TensorProduct.comm ℤ X ℤ_[p] x)))).val n)
   rw [padicChain_naturality]
   exact adicCompletionEquivInvLim_map_coe p φ _ n
 
@@ -1104,7 +1105,8 @@ theorem invLim_congr_coe {C B : Type*} [AddCommGroup C] [AddCommGroup B]
     {Λ : Type*} {D_ : Λ → AddSubgroup C} {B_ : Λ → AddSubgroup B} (φ : C ≃+ B)
     (hmap : ∀ n, (D_ n).map (φ : C →+ B) = B_ n)
     (x : ↥(invLim D_)) (n : Λ) :
-    ((invLim_congr φ hmap x).1 n) = QuotientAddGroup.congr (D_ n) (B_ n) φ (hmap n) (x.1 n) := rfl
+    ((invLim_congr φ hmap x).val n) = QuotientAddGroup.congr (D_ n) (B_ n) φ (hmap n) (x.val n) :=
+        rfl
 
 omit [Fact (Nat.Prime p)] in
 /-- The `Shrink` transport of the `p`-adic filtration: the `Type 0` shrinking
@@ -1126,12 +1128,12 @@ theorem tensorPadic_equiv_invLim_padic'_coe {B : Type*} [AddCommGroup B] [Module
     (w : B ⊗[ℤ] ℤ_[p]) (n : ℕ) :
     haveI : Small.{0} B := Module.Finite.small ℤ B
     haveI : Module.Finite ℤ (Shrink.{0} B) := Module.Finite.shrink
-    ((tensorPadic_equiv_invLim_padic' p w).1 n)
+    ((tensorPadic_equiv_invLim_padic' p w).val n)
       = QuotientAddGroup.congr (padicRange p (Shrink.{0} B) n) (padicRange p B n)
           (Shrink.linearEquiv ℤ B).toAddEquiv (shrink_padicRange_map p B n)
           ((tensorPadic_equiv_invLim_padic p (B := Shrink.{0} B)
             (TensorProduct.congr (Shrink.linearEquiv ℤ B).symm
-              (LinearEquiv.refl ℤ ℤ_[p]) w)).1 n) :=
+              (LinearEquiv.refl ℤ ℤ_[p]) w)).val n) :=
   rfl
 
 /-- Commuting the `Shrink`-transport `congr` past base change: `congr eY⁻¹ ⊗ id`
@@ -1163,14 +1165,14 @@ private theorem tensorPadic_equiv_invLim_padic_naturality_shrink {X Y : Type*}
     haveI : Module.Finite ℤ (Shrink.{0} Y) := Module.Finite.shrink
     ((tensorPadic_equiv_invLim_padic p (B := Shrink.{0} Y) (LinearMap.rTensor ℤ_[p]
         ((Shrink.linearEquiv ℤ Y).symm.toLinearMap ∘ₗ φ ∘ₗ (Shrink.linearEquiv ℤ X).toLinearMap)
-        (TensorProduct.congr (Shrink.linearEquiv ℤ X).symm (LinearEquiv.refl ℤ ℤ_[p]) x))).1 n)
+        (TensorProduct.congr (Shrink.linearEquiv ℤ X).symm (LinearEquiv.refl ℤ ℤ_[p]) x))).val n)
       = QuotientAddGroup.map (padicRange p (Shrink.{0} X) n) (padicRange p (Shrink.{0} Y) n)
           ((Shrink.linearEquiv ℤ Y).symm.toLinearMap ∘ₗ φ ∘ₗ
             (Shrink.linearEquiv ℤ X).toLinearMap).toAddMonoidHom
           (padicRange_le_comap p _ n)
           ((tensorPadic_equiv_invLim_padic p (B := Shrink.{0} X)
             (TensorProduct.congr (Shrink.linearEquiv ℤ X).symm
-              (LinearEquiv.refl ℤ ℤ_[p]) x)).1 n) := by
+              (LinearEquiv.refl ℤ ℤ_[p]) x)).val n) := by
   have : Module.Finite ℤ (Shrink.{0} X) := Module.Finite.shrink
   have : Module.Finite ℤ (Shrink.{0} Y) := Module.Finite.shrink
   exact tensorPadic_equiv_invLim_padic_naturality p _ _ n
@@ -1194,10 +1196,10 @@ the reusable core consumed by the factor-3 square (and its packaged form). -/
 theorem tensorPadic_equiv_invLim_padic'_naturality_coe {X Y : Type*}
     [AddCommGroup X] [AddCommGroup Y] [Module.Finite ℤ X] [Module.Finite ℤ Y]
     (φ : X →ₗ[ℤ] Y) (x : X ⊗[ℤ] ℤ_[p]) (n : ℕ) :
-    ((tensorPadic_equiv_invLim_padic' p (LinearMap.rTensor ℤ_[p] φ x)).1 n)
+    ((tensorPadic_equiv_invLim_padic' p (LinearMap.rTensor ℤ_[p] φ x)).val n)
       = QuotientAddGroup.map (padicRange p X n) (padicRange p Y n) φ.toAddMonoidHom
           (padicRange_le_comap p φ.toAddMonoidHom n)
-          ((tensorPadic_equiv_invLim_padic' p x).1 n) := by
+          ((tensorPadic_equiv_invLim_padic' p x).val n) := by
   have : Small.{0} X := Module.Finite.small ℤ X
   have : Small.{0} Y := Module.Finite.small ℤ Y
   have : Module.Finite ℤ (Shrink.{0} X) := Module.Finite.shrink
@@ -1214,7 +1216,7 @@ theorem tensorPadic_equiv_invLim_padic'_naturality_coe {X Y : Type*}
   -- Remaining: a per-component coset identity relating the two `QuotientAddGroup`
   -- transports through `ψ = eY⁻¹ ∘ φ ∘ eX`.
   generalize (tensorPadic_equiv_invLim_padic p (B := Shrink.{0} X)
-    (TensorProduct.congr (Shrink.linearEquiv ℤ X).symm (LinearEquiv.refl ℤ ℤ_[p]) x)).1 n = s
+    (TensorProduct.congr (Shrink.linearEquiv ℤ X).symm (LinearEquiv.refl ℤ ℤ_[p]) x)).val n = s
   obtain ⟨u, rfl⟩ := QuotientAddGroup.mk_surjective s
   have huv : (Shrink.linearEquiv ℤ Y) (ψ u) = φ ((Shrink.linearEquiv ℤ X) u) := by
     rw [hψ]
@@ -1266,7 +1268,7 @@ theorem primaryProj_natural {G H : Type*} [AddCommGroup G] [Finite G]
   have hzker : primaryProj G p z = 0 := by
     rw [hz, map_sub, hy, primaryProj_retraction, sub_self]
   -- claim (2): `f y` lies in the `p`-primary part of `H`, hence is fixed by `primaryProj`
-  have hymem : y ∈ AddCommGroup.primaryComponent G p := hy ▸ (primaryProj G p x).2
+  have hymem : y ∈ AddCommGroup.primaryComponent G p := hy ▸ (primaryProj G p x).property
   have hfy : f y ∈ AddCommGroup.primaryComponent H p := by
     rw [AddCommGroup.mem_primaryComponent_iff_addOrderOf] at hymem ⊢
     obtain ⟨k, hk⟩ := hymem
@@ -1284,7 +1286,7 @@ theorem primaryProj_natural {G H : Type*} [AddCommGroup G] [Finite G]
     have hfz : f z = (p : ℤ) ^ N • f w := by rw [← hwz, map_zsmul]
     have hsc : (p : ℤ) ^ N = ((p ^ N : ℕ) : ℤ) := by push_cast; ring
     rw [hfz, map_zsmul, AddSubgroup.coe_zsmul, hsc, natCast_zsmul]
-    exact hN _ (primaryProj H p (f w)).2
+    exact hN _ (primaryProj H p (f w)).property
   -- combine
   have key : f y + f z = f x := by rw [hz, ← map_add]; congr 1; abel
   rw [← key, map_add, AddSubgroup.coe_add, hclaim2, hclaim3, add_zero]
@@ -1393,56 +1395,56 @@ transition compatibility `kerPrimaryQuotEquiv_natural`.
 noncomputable def invLimPrimary_equiv_invLim_ker
     (hdir : ∀ l m, ∃ n, B_ n ≤ B_ l ∧ B_ n ≤ B_ m) :
     ↥(invLimPrimary B_ p) ≃+ ↥(invLim (kerPrimary B_ p)) where
-  toFun g := ⟨fun l => (kerPrimaryQuotEquiv B_ p l).symm (g.1 l), by
+  toFun g := ⟨fun l => (kerPrimaryQuotEquiv B_ p l).symm (g.val l), by
     -- Compatibility of `f a := (kerPrimaryQuotEquiv a).symm (g a)` along every
     -- `B_`-inclusion `a ≤ b`, transported from the `invLimPrimary` compatibility
     -- of `g` via `kerPrimaryQuotEquiv_natural`.
     have compat : ∀ {a b : Λ} (hab : B_ a ≤ B_ b),
-        qm (kerPrimary_mono B_ p hab) ((kerPrimaryQuotEquiv B_ p a).symm (g.1 a))
-          = (kerPrimaryQuotEquiv B_ p b).symm (g.1 b) := by
+        qm (kerPrimary_mono B_ p hab) ((kerPrimaryQuotEquiv B_ p a).symm (g.val a))
+          = (kerPrimaryQuotEquiv B_ p b).symm (g.val b) := by
       intro a b hab
       apply (kerPrimaryQuotEquiv B_ p b).injective
       rw [AddEquiv.apply_symm_apply]
       apply Subtype.ext
       have hnat := kerPrimaryQuotEquiv_natural B_ p hab
-        ((kerPrimaryQuotEquiv B_ p a).symm (g.1 a))
+        ((kerPrimaryQuotEquiv B_ p a).symm (g.val a))
       rw [AddEquiv.apply_symm_apply] at hnat
       rw [hnat]
-      exact g.2 a b hab
+      exact g.property a b hab
     intro l m h
     -- `h : kerPrimary l ≤ kerPrimary m`; factor through a common `B_`-refinement `n`.
     obtain ⟨n, hnl, hnm⟩ := hdir l m
-    change qm h ((kerPrimaryQuotEquiv B_ p l).symm (g.1 l))
-        = (kerPrimaryQuotEquiv B_ p m).symm (g.1 m)
+    change qm h ((kerPrimaryQuotEquiv B_ p l).symm (g.val l))
+        = (kerPrimaryQuotEquiv B_ p m).symm (g.val m)
     calc
-      qm h ((kerPrimaryQuotEquiv B_ p l).symm (g.1 l))
+      qm h ((kerPrimaryQuotEquiv B_ p l).symm (g.val l))
           = qm h (qm (kerPrimary_mono B_ p hnl)
-              ((kerPrimaryQuotEquiv B_ p n).symm (g.1 n))) := by rw [compat hnl]
+              ((kerPrimaryQuotEquiv B_ p n).symm (g.val n))) := by rw [compat hnl]
       _ = qm (kerPrimary_mono B_ p hnm)
-              ((kerPrimaryQuotEquiv B_ p n).symm (g.1 n)) := by rw [qm_qm]
-      _ = (kerPrimaryQuotEquiv B_ p m).symm (g.1 m) := compat hnm⟩
-  invFun f := ⟨fun l => kerPrimaryQuotEquiv B_ p l (f.1 l), by
+              ((kerPrimaryQuotEquiv B_ p n).symm (g.val n)) := by rw [qm_qm]
+      _ = (kerPrimaryQuotEquiv B_ p m).symm (g.val m) := compat hnm⟩
+  invFun f := ⟨fun l => kerPrimaryQuotEquiv B_ p l (f.val l), by
     intro l m h
     -- `h : B_ l ≤ B_ m`; transport the `invLim (kerPrimary)` compatibility of `f`.
-    have hf := (mem_invLim_iff (kerPrimary B_ p) _).1 f.2 l m (kerPrimary_mono B_ p h)
-    have hnat := kerPrimaryQuotEquiv_natural B_ p h (f.1 l)
+    have hf := (mem_invLim_iff (kerPrimary B_ p) _).1 f.property l m (kerPrimary_mono B_ p h)
+    have hnat := kerPrimaryQuotEquiv_natural B_ p h (f.val l)
     rw [hf] at hnat
     exact hnat.symm⟩
   left_inv := by
     intro g
     apply Subtype.ext
     funext l
-    exact (kerPrimaryQuotEquiv B_ p l).apply_symm_apply (g.1 l)
+    exact (kerPrimaryQuotEquiv B_ p l).apply_symm_apply (g.val l)
   right_inv := by
     intro f
     apply Subtype.ext
     funext l
-    exact (kerPrimaryQuotEquiv B_ p l).symm_apply_apply (f.1 l)
+    exact (kerPrimaryQuotEquiv B_ p l).symm_apply_apply (f.val l)
   map_add' := by
     intro g₁ g₂
     apply Subtype.ext
     funext l
-    exact map_add (kerPrimaryQuotEquiv B_ p l).symm (g₁.1 l) (g₂.1 l)
+    exact map_add (kerPrimaryQuotEquiv B_ p l).symm (g₁.val l) (g₂.val l)
 
 omit [Fact p.Prime] in
 /-- The `p`-adic filtration `n ↦ range (pⁿ • ·)` is downward directed (it is antitone). -/
@@ -1473,7 +1475,7 @@ theorem smulRange_pow_le_kerPrimary (l : Λ) :
   apply Subtype.ext
   rw [AddSubgroup.coe_zsmul, ZeroMemClass.coe_zero,
     show ((p : ℤ) ^ N) = (((p ^ N : ℕ) : ℤ)) by push_cast; ring, natCast_zsmul]
-  exact hN _ (primaryProj (B ⧸ B_ l) p (QuotientAddGroup.mk' (B_ l) b)).2
+  exact hN _ (primaryProj (B ⧸ B_ l) p (QuotientAddGroup.mk' (B_ l) b)).property
 
 /-- **Cofinality B** (`profinite-cohom:norm-padic-cofinal`): if `B_` is cofinal below the
 `p`-adic filtration, every layer `range (p^N • ·)` contains some `p`-primary kernel `K_ l`

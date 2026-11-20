@@ -122,7 +122,7 @@ noncomputable def layerHomFwd
     (Φ : ↑(homRep (Rep.quotientToInvariants M V.toSubgroup) (layerUniversalNormsRep C V)))
     (m : ↑M) :
     homApply M C (layerHomFwd M C V hVfix Φ) m
-      = ((layerHomApplyMV M C V Φ (layerHomMk M V hVfix m)).1.1 : ↑C) := rfl
+      = ((layerHomApplyMV M C V Φ (layerHomMk M V hVfix m)).val.val : ↑C) := rfl
 
 /-- The image hom `layerHomFwd Φ` is `V`-fixed in `Hom(M,C)`: its values are
 `V`-invariant (they lie in `C^V`) and `V` fixes `M`. -/
@@ -138,7 +138,7 @@ theorem layerHomFwd_mem_invariants
   rw [homApply_rho, hVfix m ⟨v⁻¹, V.toSubgroup.inv_mem hv⟩]
   rw [layerHomFwd_apply]
   exact (Representation.mem_invariants _ _).mp
-    (layerHomApplyMV M C V Φ (layerHomMk M V hVfix m)).1.2 ⟨v, hv⟩
+    (layerHomApplyMV M C V Φ (layerHomMk M V hVfix m)).val.property ⟨v, hv⟩
 
 /-- The image hom `layerHomFwd Φ` lies in the universal norms of `Hom(M,C)`: its
 values lie in `N_V C`, so the `mpr` direction of
@@ -150,14 +150,14 @@ theorem layerHomFwd_mem_layerUniversalNorms
         Rep.quotientToInvariants (homRep M C) V.toSubgroup)
       ∈ layerUniversalNorms (homRep M C) V := by
   refine (mem_layerUniversalNorms_homRep_iff M C V hVfix _).mpr (fun m => ?_)
-  refine (valuedInLayerNorms_iff C V _).mpr ⟨(layerHomApplyMV M C V Φ (layerHomMk M V hVfix m)).1,
-    (layerHomApplyMV M C V Φ (layerHomMk M V hVfix m)).2, ?_⟩
+  refine (valuedInLayerNorms_iff C V _).mpr ⟨(layerHomApplyMV M C V Φ (layerHomMk M V hVfix m)).val,
+    (layerHomApplyMV M C V Φ (layerHomMk M V hVfix m)).property, ?_⟩
   rw [layerHomFwd_apply]
 
 /-- The underlying hom `M → C` of a universal-norm element `Ψ` of `Hom(M,C)^V`. -/
 noncomputable abbrev layerHomInvUnderlying
     (Ψ : ↑(layerUniversalNormsRep (homRep M C) V)) : ↑(homRep M C) :=
-  Ψ.1.1
+  Ψ.val.val
 
 include hVfix in
 /-- Each value `Ψ(m)` (for `m` `V`-fixed, i.e. `m : M^V`) is `V`-invariant. -/
@@ -168,7 +168,7 @@ theorem layerHomInv_val_mem_invariants
       ∈ Representation.invariants (C.ρ.comp V.toSubgroup.subtype) := by
   rw [Representation.mem_invariants]
   rintro ⟨w, hw⟩
-  exact homApply_ρ_fixed M C hVfix Ψ.1 (x : ↑M) w hw
+  exact homApply_ρ_fixed M C hVfix Ψ.val (x : ↑M) w hw
 
 /-- The `V`-fixed hom `M^V → C^V` underlying the preimage of `Ψ`: `x ↦ Ψ(x)`,
 corestricted to `C^V` since each value is `V`-invariant. -/
@@ -200,7 +200,7 @@ theorem layerHomInvFixed_mem_layerUniversalNorms
     layerHomInvFixed M C V hVfix Ψ x ∈ layerUniversalNorms C V := by
   obtain ⟨y, hy_mem, hy_eq⟩ :=
     (valuedInLayerNorms_iff C V _).mp
-      ((mem_layerUniversalNorms_homRep_iff M C V hVfix Ψ.1).mp Ψ.2 (x : ↑M))
+      ((mem_layerUniversalNorms_homRep_iff M C V hVfix Ψ.val).mp Ψ.property (x : ↑M))
   have hxy : layerHomInvFixed M C V hVfix Ψ x = y := by
     apply Subtype.ext
     rw [layerHomInvFixed_apply_coe, ← hy_eq]
@@ -220,7 +220,7 @@ noncomputable def layerHomInv [Module.Finite ℤ M] [Module.Free ℤ M]
 @[simp] theorem layerHomInv_apply_coe [Module.Finite ℤ M] [Module.Free ℤ M]
     (Ψ : ↑(layerUniversalNormsRep (homRep M C) V))
     (x : ↑(Rep.quotientToInvariants M V.toSubgroup)) :
-    ((layerHomApplyMV M C V (layerHomInv M C V hVfix Ψ) x).1.1 : ↑C)
+    ((layerHomApplyMV M C V (layerHomInv M C V hVfix Ψ) x).val.val : ↑C)
       = homApply M C (layerHomInvUnderlying M C V Ψ) (x : ↑M) := rfl
 
 @[simp] theorem layerHomApplyMV_add
@@ -276,8 +276,8 @@ theorem layerHomInv_layerHomFwdRep [Module.Finite ℤ M] [Module.Free ℤ M]
     (fun x => ?_)
   apply Subtype.ext; apply Subtype.ext
   change ((layerHomApplyMV M C V
-      (layerHomInv M C V hVfix (layerHomFwdRep M C V hVfix Φ)) x)).1.1
-    = ((layerHomApplyMV M C V Φ x)).1.1
+      (layerHomInv M C V hVfix (layerHomFwdRep M C V hVfix Φ)) x)).val.val
+    = ((layerHomApplyMV M C V Φ x)).val.val
   rw [layerHomInv_apply_coe,
     show layerHomInvUnderlying M C V (layerHomFwdRep M C V hVfix Φ)
       = layerHomFwd M C V hVfix Φ from rfl, layerHomFwd_apply,
@@ -442,8 +442,8 @@ theorem layerHomFixedRepIso_compat_apply [Module.Finite ℤ M] [Module.Free ℤ 
     homApply M C
         (((layerUniversalNormsSubtype (homRep M C) V).hom
             ((layerHomFixedRepIso M C V hVfix).hom.hom φ)) :
-          ↑(Rep.quotientToInvariants (homRep M C) V.toSubgroup)).1 m
-      = ((layerHomApplyMV M C V φ (layerHomMk M V hVfix m)).1.1 : ↑C) := by
+          ↑(Rep.quotientToInvariants (homRep M C) V.toSubgroup)).val m
+      = ((layerHomApplyMV M C V φ (layerHomMk M V hVfix m)).val.val : ↑C) := by
   rw [layerHomFixedRepIso_hom_hom_apply]
   exact layerHomFwd_apply M C V hVfix φ m
 

@@ -224,13 +224,13 @@ theorem scLayer_continuous_tateδ
   -- === `q : P → source layer`, continuous surjection ========================
   set e : ↥(scCycles Sc3) → Sc3.homology :=
     fun z => (scHomologyEquiv Sc3).symm (Submodule.Quotient.mk z) with he_def
-  set q : ↥P → Sc3.homology := fun p => e p.1.1 with hq_def
+  set q : ↥P → Sc3.homology := fun p => e p.val.1 with hq_def
   have hmk3 : @Continuous _ _ tZ3 (scQuotTopology Sc3 tX₃) ⇑(scBoundaries Sc3).mkQ :=
     (scBoundaries Sc3).continuous_mkQ
   have he3 : @Continuous _ _ (scQuotTopology Sc3 tX₃) tLsrc ⇑(scHomologyEquiv Sc3).symm :=
     (Equiv.toHomeomorphOfIsInducing (scHomologyEquiv Sc3).toEquiv ⟨rfl⟩).symm.continuous
   have he_cont : @Continuous _ _ tZ3 tLsrc e := he3.comp hmk3
-  have hπ1_cont : @Continuous _ _ _ tZ3 (fun p : ↥P => p.1.1) :=
+  have hπ1_cont : @Continuous _ _ _ tZ3 (fun p : ↥P => p.val.1) :=
     (continuous_fst.comp continuous_induced_dom)
   have hq_cont : @Continuous _ _ _ tLsrc q := he_cont.comp hπ1_cont
   have hq_surj : Function.Surjective q := by
@@ -256,22 +256,22 @@ theorem scLayer_continuous_tateδ
       (@instTopologicalSpaceSubtype _ (fun y => y ∈ Set.range ⇑f1) i2') :=
     hf1_into.homeoOfEquivCompactToT2 with hhomeoF
   -- For `p : P`, `d x₂` lies in `range f1`.
-  have hmem : ∀ p : ↥P, (M.X₂.d i (i + 1)).hom p.1.2 ∈ Set.range ⇑f1 := by
+  have hmem : ∀ p : ↥P, (M.X₂.d i (i + 1)).hom p.val.2 ∈ Set.range ⇑f1 := by
     intro p
-    have hgx₂ := p.2
+    have hgx₂ := p.property
     rw [Set.mem_ofPred_eq] at hgx₂
-    refine snake_d_mem_range_f hS' i p.1.2 ?_
+    refine snake_d_mem_range_f hS' i p.val.2 ?_
     rw [hgx₂]
-    have hzcyc : Sc3.g.hom ((p.1.1 : ↥(scCycles Sc3)) : ↑Sc3.X₂) = 0 :=
-      LinearMap.mem_ker.mp p.1.1.2
+    have hzcyc : Sc3.g.hom ((p.val.1 : ↥(scCycles Sc3)) : ↑Sc3.X₂) = 0 :=
+      LinearMap.mem_ker.mp p.val.1.property
     -- `Sc3.g = M.X₃.d i (next i)`, and `next i = i+1`.
     rw [← hnext_i]; exact hzcyc
   set x₁ : ↥P → M.X₁.X (i + 1) :=
-    fun p => homeoF.symm ⟨(M.X₂.d i (i + 1)).hom p.1.2, hmem p⟩ with hx₁_def
-  have hx₁_spec : ∀ p : ↥P, f1 (x₁ p) = (M.X₂.d i (i + 1)).hom p.1.2 := by
+    fun p => homeoF.symm ⟨(M.X₂.d i (i + 1)).hom p.val.2, hmem p⟩ with hx₁_def
+  have hx₁_spec : ∀ p : ↥P, f1 (x₁ p) = (M.X₂.d i (i + 1)).hom p.val.2 := by
     intro p
     have happ := homeoF.apply_symm_apply
-      (⟨(M.X₂.d i (i + 1)).hom p.1.2, hmem p⟩ : ↥(Set.range ⇑f1))
+      (⟨(M.X₂.d i (i + 1)).hom p.val.2, hmem p⟩ : ↥(Set.range ⇑f1))
     have hval : (homeoF (x₁ p) : M.X₂.X (i + 1)) = f1 (x₁ p) := rfl
     rw [hx₁_def, ← hval, happ]
   -- `x₁ p` is a cocycle of `M.X₁` in degree `i+1`.
@@ -279,7 +279,7 @@ theorem scLayer_continuous_tateδ
     intro p
     change x₁ p ∈ LinearMap.ker (M.X₁.d (i + 1) ((ComplexShape.up ℤ).next (i + 1))).hom
     rw [hnext_i1, LinearMap.mem_ker]
-    exact snake_lift_d_eq_zero hS' i p.1.2 (x₁ p) (hx₁_spec p)
+    exact snake_lift_d_eq_zero hS' i p.val.2 (x₁ p) (hx₁_spec p)
   set Φ : ↥P → Sc1.homology :=
     fun p => (scHomologyEquiv Sc1).symm
       (Submodule.Quotient.mk (⟨x₁ p, hx₁cyc p⟩ : ↥(scCycles Sc1))) with hΦ_def
@@ -306,9 +306,9 @@ theorem scLayer_continuous_tateδ
   -- === `Φ = tateδ ∘ q` by the representative snake formula ===================
   have hΦq : ∀ p : ↥P, Φ p = (TateCohomology.δ hS i).hom (q p) := by
     intro p
-    have hx₂ := p.2
+    have hx₂ := p.property
     rw [Set.mem_ofPred_eq] at hx₂
-    have hrepr := tateδ_scHomologyEquiv_symm_mk hS i p.1.1 p.1.2 hx₂
+    have hrepr := tateδ_scHomologyEquiv_symm_mk hS i p.val.1 p.val.2 hx₂
       (x₁ p) (hx₁_spec p) (hx₁cyc p)
     rw [hΦ_def, hq_def, he_def]
     exact hrepr.symm

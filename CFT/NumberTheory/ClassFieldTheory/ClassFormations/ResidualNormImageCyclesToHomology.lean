@@ -76,7 +76,7 @@ homology.  Naturality against the tower transition maps is
 noncomputable def residualNormImageCyclesToHomology (F : FlexibleFamily A)
     (U : OpenNormalSubgroup G) (n : ℕ) [NeZero n] :
     residualCyclesDiagram F U n ⟶ residualNormImageHomologyDiagram F U n where
-  app V := groupHomology.π (residualNormImageRep F V.2) n
+  app V := groupHomology.π (residualNormImageRep F V.property) n
   naturality V W f := by
     rw [residualCyclesDiagram_map, residualNormImageHomologyDiagram_map]
     exact (HomologicalComplex.homologyπ_naturality _ n).symm
@@ -99,12 +99,13 @@ cancelled against the mono `iCycles`.  Residual analogue of
 noncomputable def residualChainsToCyclesDiagram (F : FlexibleFamily A)
     (U : OpenNormalSubgroup G) (n : ℕ) [NeZero n] :
     residualChainsTermDiagram F U (n + 1) ⟶ residualCyclesDiagram F U n where
-  app V := (groupHomology.inhomogeneousChains (residualNormImageRep F V.2)).toCycles (n + 1) n
+  app V := (groupHomology.inhomogeneousChains (residualNormImageRep F V.property)).toCycles (n + 1)
+      n
   naturality V W f := by
     rw [residualChainsTermDiagram_map, residualCyclesDiagram_map]
     dsimp only [residualChainsTermDiagram, residualCyclesDiagram]
     refine (cancel_mono
-      ((groupHomology.inhomogeneousChains (residualNormImageRep F W.2)).iCycles n)).1 ?_
+      ((groupHomology.inhomogeneousChains (residualNormImageRep F W.property)).iCycles n)).1 ?_
     unfold groupHomology.cyclesMap
     simp only [Category.assoc, HomologicalComplex.cyclesMap_i,
       HomologicalComplex.toCycles_i_assoc, HomologicalComplex.toCycles_i]
@@ -122,7 +123,7 @@ theorem residualChainsToCyclesDiagram_comp_residualNormImageCyclesToHomology
   apply NatTrans.ext
   funext V
   exact HomologicalComplex.toCycles_comp_homologyπ
-    (groupHomology.inhomogeneousChains (residualNormImageRep F V.2)) (n + 1) n
+    (groupHomology.inhomogeneousChains (residualNormImageRep F V.property)) (n + 1) n
 
 omit [TotallyDisconnectedSpace G] in
 /-- **Levelwise exactness** of the residual short complex `Cₙ₊₁ → Zₙ → Hₙ` at the
@@ -140,7 +141,7 @@ theorem residualChainsToCyclesDiagram_shortComplex_exact (F : FlexibleFamily A)
           residualChainsToCyclesDiagram_comp_residualNormImageCyclesToHomology,
           CategoryTheory.Limits.zero_app])).Exact := by
   apply ShortComplex.exact_of_g_is_cokernel
-  exact (groupHomology.inhomogeneousChains (residualNormImageRep F V.2)).homologyIsCokernel
+  exact (groupHomology.inhomogeneousChains (residualNormImageRep F V.property)).homologyIsCokernel
     (n + 1) n (by simp)
 
 omit [TotallyDisconnectedSpace G] in
@@ -153,7 +154,7 @@ theorem residualNormImageCyclesToHomology_app_surjective (F : FlexibleFamily A)
     (U : OpenNormalSubgroup G) (n : ℕ) [NeZero n] (V : normImageHomIndex U) :
     Function.Surjective ((residualNormImageCyclesToHomology F U n).app V) := by
   have h : Function.Surjective
-      ((groupHomology.inhomogeneousChains (residualNormImageRep F V.2)).homologyπ n).hom :=
+      ((groupHomology.inhomogeneousChains (residualNormImageRep F V.property)).homologyπ n).hom :=
     (ModuleCat.epi_iff_surjective _).1 inferInstance
   exact h
 

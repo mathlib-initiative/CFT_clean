@@ -83,7 +83,7 @@ term `(tateComplex (N_{U/V}A^V)).X (-(n+2))`; we reuse `normImageTermTopology`. 
 -- blueprint.tex cf:flexibility (varprojlim exactness on compact groups, i ≤ -2)
 @[reducible] noncomputable def normImageChainsTermTopology (V : normImageHomIndex U) :
     TopologicalSpace ((chainsTermDiagram (A := A) U (n + 1)).obj V) :=
-  normImageTermTopology hlc V.2 (-((n : ℤ) + 2))
+  normImageTermTopology hlc V.property (-((n : ℤ) + 2))
 
 /-- **`compact₁ V`**: the chain term `Cₙ₊₁` is compact (finite product of the
 compact norm-image coefficient module), via
@@ -92,14 +92,14 @@ compact norm-image coefficient module), via
 theorem normImageChainsTermTopology_compactSpace [TotallyDisconnectedSpace G]
     (V : normImageHomIndex U) :
     @CompactSpace _ (normImageChainsTermTopology hlc U n V) := by
-  exact normImageTermTopology_compactSpace hlc V.2 (-((n : ℤ) + 2))
+  exact normImageTermTopology_compactSpace hlc V.property (-((n : ℤ) + 2))
 
 /-- **`t2₁ V`**: the chain term `Cₙ₊₁` is Hausdorff, via
 `normImageTermTopology_t2Space`. -/
 -- blueprint.tex cf:universal-norms-lc
 theorem normImageChainsTermTopology_t2Space (V : normImageHomIndex U) :
     @T2Space _ (normImageChainsTermTopology hlc U n V) := by
-  exact normImageTermTopology_t2Space hlc V.2 (-((n : ℤ) + 2))
+  exact normImageTermTopology_t2Space hlc V.property (-((n : ℤ) + 2))
 
 /-! ## `top₂`: the subspace topology on `F₂.obj V = Zₙ = ker dₙ` -/
 
@@ -111,8 +111,8 @@ chain-term topology `normImageTermTopology hlc V.2 (-(n+1))`. -/
 @[reducible] noncomputable def normImageCyclesCarrierTopology (V : normImageHomIndex U) :
     TopologicalSpace ((cyclesDiagram (A := A) U n).obj V) :=
   TopologicalSpace.induced
-    (⇑((groupHomology.inhomogeneousChains (layerNormImageRep (A := A) V.2)).iCycles n))
-    (normImageTermTopology hlc V.2 (-((n : ℤ) + 1)))
+    (⇑((groupHomology.inhomogeneousChains (layerNormImageRep (A := A) V.property)).iCycles n))
+    (normImageTermTopology hlc V.property (-((n : ℤ) + 1)))
 
 /-- **`t2₂ V`**: the cycle term `Zₙ` is Hausdorff, being a subspace (via the
 injective kernel inclusion `iCycles n`) of the Hausdorff degree-`n` chain term
@@ -120,10 +120,10 @@ injective kernel inclusion `iCycles n`) of the Hausdorff degree-`n` chain term
 -- blueprint.tex cf:universal-norms-lc
 theorem normImageCyclesCarrierTopology_t2Space (V : normImageHomIndex U) :
     @T2Space _ (normImageCyclesCarrierTopology hlc U n V) := by
-  let tX := normImageTermTopology hlc V.2 (-((n : ℤ) + 1))
-  have hT2 : @T2Space _ tX := normImageTermTopology_t2Space hlc V.2 (-((n : ℤ) + 1))
+  let tX := normImageTermTopology hlc V.property (-((n : ℤ) + 1))
+  have hT2 : @T2Space _ tX := normImageTermTopology_t2Space hlc V.property (-((n : ℤ) + 1))
   have hinj : Function.Injective
-      ⇑((groupHomology.inhomogeneousChains (layerNormImageRep (A := A) V.2)).iCycles n) :=
+      ⇑((groupHomology.inhomogeneousChains (layerNormImageRep (A := A) V.property)).iCycles n) :=
     (ModuleCat.mono_iff_injective _).1 inferInstance
   exact @T2Space.of_injective_continuous _ _ (normImageCyclesCarrierTopology hlc U n V) tX hT2
     _ hinj (@continuous_induced_dom _ _ _ tX)
@@ -145,7 +145,7 @@ theorem normImageChainsTerm_continuous_map [TotallyDisconnectedSpace G]
       (normImageChainsTermTopology hlc U n W)
       ⇑((chainsTermDiagram (A := A) U (n + 1)).map f) := by
   rw [chainsTermDiagram_map]
-  exact normImageTerm_continuous_towerIncl hlc (leOfHom f) W.2 (-((n : ℤ) + 2))
+  exact normImageTerm_continuous_towerIncl hlc (leOfHom f) W.property (-((n : ℤ) + 2))
 
 /-! ## `cont_α`: continuity of the differential-into-cycles `α` -/
 
@@ -167,34 +167,37 @@ theorem normImageToCycles_continuous (V : normImageHomIndex U) :
   refine continuous_induced_rng.mpr ?_
   -- `iCycles n ∘ toCycles (n+1) n = (toCycles ≫ iCycles).hom = d (n+1) n`.
   have hcomp : ∀ x, ((groupHomology.inhomogeneousChains
-          (layerNormImageRep (A := A) V.2)).iCycles n)
-        (((groupHomology.inhomogeneousChains (layerNormImageRep (A := A) V.2)).toCycles
+          (layerNormImageRep (A := A) V.property)).iCycles n)
+        (((groupHomology.inhomogeneousChains (layerNormImageRep (A := A) V.property)).toCycles
           (n + 1) n) x)
-      = ((groupHomology.inhomogeneousChains (layerNormImageRep (A := A) V.2)).d (n + 1) n).hom
+      = ((groupHomology.inhomogeneousChains (layerNormImageRep (A := A) V.property)).d (n + 1)
+          n).hom
         x := by
     intro x
     have h := HomologicalComplex.toCycles_i
-      (groupHomology.inhomogeneousChains (layerNormImageRep (A := A) V.2)) (n + 1) n
+      (groupHomology.inhomogeneousChains (layerNormImageRep (A := A) V.property)) (n + 1) n
     have hx := congrArg (fun m : (groupHomology.inhomogeneousChains
-        (layerNormImageRep (A := A) V.2)).X (n + 1) ⟶
-        (groupHomology.inhomogeneousChains (layerNormImageRep (A := A) V.2)).X n =>
+        (layerNormImageRep (A := A) V.property)).X (n + 1) ⟶
+        (groupHomology.inhomogeneousChains (layerNormImageRep (A := A) V.property)).X n =>
       m.hom x) h
     simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at hx
     exact hx
   -- continuity of `d (n+1) n` from the chain-differential continuity, with the
   -- domain topology written as `top₁ V` (defeq to `normImageTermTopology (-(n+2))`).
   have hd : @Continuous ((chainsTermDiagram (A := A) U (n + 1)).obj V)
-      ((groupHomology.inhomogeneousChains (layerNormImageRep (A := A) V.2)).X n)
+      ((groupHomology.inhomogeneousChains (layerNormImageRep (A := A) V.property)).X n)
       (normImageChainsTermTopology hlc U n V)
-      (normImageTermTopology hlc V.2 (-((n : ℤ) + 1)))
-      ⇑((groupHomology.inhomogeneousChains (layerNormImageRep (A := A) V.2)).d (n + 1) n).hom := by
-    have hd0 := normImageTermTopology_continuous_chain_d hlc V.2 n
-    have hde : ((tateComplex (layerNormImageRep (A := A) V.2)).d (-((n : ℤ) + 2)) (-((n : ℤ) + 1)))
-        = (groupHomology.inhomogeneousChains (layerNormImageRep (A := A) V.2)).d (n + 1) n :=
-      tateComplex_d_neg (layerNormImageRep (A := A) V.2) n
+      (normImageTermTopology hlc V.property (-((n : ℤ) + 1)))
+      ⇑((groupHomology.inhomogeneousChains (layerNormImageRep (A := A) V.property)).d (n + 1) n).hom
+          := by
+    have hd0 := normImageTermTopology_continuous_chain_d hlc V.property n
+    have hde : ((tateComplex (layerNormImageRep (A := A) V.property)).d (-((n : ℤ) + 2)) (-((n : ℤ)
+        + 1)))
+        = (groupHomology.inhomogeneousChains (layerNormImageRep (A := A) V.property)).d (n + 1) n :=
+      tateComplex_d_neg (layerNormImageRep (A := A) V.property) n
     rw [hde] at hd0
     exact hd0
   exact @Continuous.congr _ _ (normImageChainsTermTopology hlc U n V)
-    (normImageTermTopology hlc V.2 (-((n : ℤ) + 1))) _ _ hd (fun x => (hcomp x).symm)
+    (normImageTermTopology hlc V.property (-((n : ℤ) + 1))) _ _ hd (fun x => (hcomp x).symm)
 
 end ClassFieldTheory

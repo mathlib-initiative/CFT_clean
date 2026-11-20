@@ -94,12 +94,12 @@ underlying vector is `m.1(w.1)` (via `tensorCoeff_hom_apply_tmul`, `fixedRepMap_
 theorem finiteLayerCupCoeffNegRight_coe (w : Rep.quotientToInvariants A (V : Subgroup G))
     (m : Rep.quotientToInvariants (homRep A C) (V : Subgroup G)) :
     ((finiteLayerCupCoeffNegRight A C V w m : Rep.quotientToInvariants C (V : Subgroup G)) : C)
-      = homRepApply A C m.1 w.1 := by
+      = homRepApply A C m.val w.val := by
   let : Module ℤ ↥(Rep.quotientToInvariants (homRep A C) (V : Subgroup G)) :=
     (Rep.quotientToInvariants (homRep A C) (V : Subgroup G)).hV2
   let : Module ℤ ↥(Rep.quotientToInvariants A (V : Subgroup G)) :=
     (Rep.quotientToInvariants A (V : Subgroup G)).hV2
-  change ((finiteLayerCupCoeffNeg A C V).hom (m ⊗ₜ[ℤ] w) : C) = homRepApply A C m.1 w.1
+  change ((finiteLayerCupCoeffNeg A C V).hom (m ⊗ₜ[ℤ] w) : C) = homRepApply A C m.val w.val
   rfl
 
 /-- **Continuity of the finite-layer evaluation coefficient pairing at a fixed
@@ -160,7 +160,7 @@ theorem finiteLayerCupCoeffNeg_apply_continuous
   -- against the submodule's own module (avoiding the `AddCommGroup.toIntModule` clash).
   let iC : Module ℤ (↑C : Type) := C.hV2
   -- Write `w` as a ℤ-combination of the generators `aᵢ` of `A` (canonical `zsmul`).
-  obtain ⟨c, hc⟩ := homRepGen_repr A w.1
+  obtain ⟨c, hc⟩ := homRepGen_repr A w.val
   -- The reduced map is the finite ℤ-sum of the continuous per-generator evaluations.
   have hsum : Continuous
       (fun m : invSub (homRep A C) U => ∑ i, c i • homRepEv A C hA U m i) := by
@@ -176,8 +176,8 @@ theorem finiteLayerCupCoeffNeg_apply_continuous
   -- fire over the *canonical* `ℤ`-action, sidestepping the `C.hV2` vs
   -- `AddCommGroup.toIntModule` `Module ℤ` diamond that `SetLike.val_smul`/`map_smul`
   -- would trigger.
-  let L : homRepLM A C := m.1
-  have happ : ∀ a : ↑A, homRepApply A C m.1 a = L a := fun _ => rfl
+  let L : homRepLM A C := m.val
+  have happ : ∀ a : ↑A, homRepApply A C m.val a = L a := fun _ => rfl
   rw [happ, ← Submodule.subtype_apply, map_sum, map_sum]
   refine Finset.sum_congr rfl (fun i _ => ?_)
   rw [map_zsmul, map_zsmul, Submodule.subtype_apply, homRepEv_apply_coe, happ]

@@ -111,7 +111,7 @@ noncomputable def flexTateZeroDiag :
       rw [LinearMap.toAddMonoidHom_coe, tateZeroSubTransition, ModuleCat.hom_ofHom,
         Submodule.mapQ_apply]
       congr 1
-      exact (mem_AddInvLim.mp x.2) h⟩
+      exact (mem_AddInvLim.mp x.property) h⟩
   map_zero' := by
     apply Subtype.ext; funext U
     simp only [ZeroMemClass.coe_zero, Pi.zero_apply]
@@ -171,10 +171,11 @@ Send a coherent residual-invariants family to the ambient `A`-value of its
 noncomputable def residualInvariantsLimitTop :
     F.residualInvariantsLimit →+ invariants A.ρ where
   toFun x :=
-    ⟨((x.val (OrderDual.toDual (topOpenNormal : OpenNormalSubgroup G))).1.1 : A), by
+    ⟨((x.val (OrderDual.toDual (topOpenNormal : OpenNormalSubgroup G))).val.val : A), by
       rw [Representation.mem_invariants]
       intro g
-      have hmem := (x.val (OrderDual.toDual (topOpenNormal : OpenNormalSubgroup G))).1.1.2
+      have hmem := (x.val (OrderDual.toDual (topOpenNormal : OpenNormalSubgroup
+          G))).val.val.property
       rw [Representation.mem_invariants] at hmem
       exact hmem ⟨g, Subgroup.mem_top g⟩⟩
   map_zero' := by apply Subtype.ext; rfl
@@ -191,21 +192,21 @@ compact-fibre content) is deferred to
 noncomputable def residualDenomLimitToUniversal :
     F.residualDenomLimit →+ universalNorms A where
   toFun x :=
-    ⟨((x.1.val (OrderDual.toDual (topOpenNormal : OpenNormalSubgroup G))).1.1 : A), by
+    ⟨((x.val.val (OrderDual.toDual (topOpenNormal : OpenNormalSubgroup G))).val.val : A), by
       rw [mem_universalNorms]
       intro V
       have hle : V ≤ (topOpenNormal : OpenNormalSubgroup G) := fun g _ => Subgroup.mem_top g
       set w : Rep.quotientToInvariants A V.toSubgroup :=
-        (x.1.val (OrderDual.toDual V)).1.1 with hw
-      have hcoh := (mem_AddInvLim.mp x.1.2)
+        (x.val.val (OrderDual.toDual V)).val.val with hw
+      have hcoh := (mem_AddInvLim.mp x.val.property)
         (i := OrderDual.toDual (topOpenNormal : OpenNormalSubgroup G))
         (j := OrderDual.toDual V) (OrderDual.toDual_le_toDual.mpr hle)
       rw [LinearMap.toAddMonoidHom_coe] at hcoh
-      have key : ((x.1.val (OrderDual.toDual (topOpenNormal : OpenNormalSubgroup G))).1.1 : A)
+      have key : ((x.val.val (OrderDual.toDual (topOpenNormal : OpenNormalSubgroup G))).val.val : A)
           = ((layerNorm A V w : Rep.quotientToInvariants A V.toSubgroup) : A) := by
         have hv := congrArg
           (fun z : (F.residualRep (topOpenNormal : OpenNormalSubgroup G)).ρ.invariants =>
-            ((z.1.1 : Rep.quotientToInvariants A
+            ((z.val.val : Rep.quotientToInvariants A
               (topOpenNormal : OpenNormalSubgroup G).toSubgroup) : A)) hcoh
         simp only at hv
         rw [← hv, F.residualInvariantsTransition_coe, F.residualNormTransitionMap_coe]

@@ -166,8 +166,8 @@ theorem layerCoeff_invariants_le (A : Rep k G) (U V W : OpenSubgroup G) (hVU : V
           ((W : Subgroup G).subgroupOf (V : Subgroup G)).subtype) := by
   intro a ha w
   have hwW : ((w : (V : Subgroup G)) : G) ∈ (W : Subgroup G) := by
-    have := w.2; rwa [Subgroup.mem_subgroupOf] at this
-  have hwU : ((w : (V : Subgroup G)) : G) ∈ (U : Subgroup G) := hVU (w : (V : Subgroup G)).2
+    have := w.property; rwa [Subgroup.mem_subgroupOf] at this
+  have hwU : ((w : (V : Subgroup G)) : G) ∈ (U : Subgroup G) := hVU (w : (V : Subgroup G)).property
   exact ha ⟨⟨((w : (V : Subgroup G)) : G), hwU⟩, by rwa [Subgroup.mem_subgroupOf]⟩
 
 /-- The coefficient morphism `C^W|_{V/W} ≅ C^W` underlying restriction: the
@@ -253,7 +253,7 @@ theorem layerCoeff_invariants_ge (A : Rep k G) (U V W : OpenSubgroup G)
           ((W : Subgroup G).subgroupOf (U : Subgroup G)).subtype) := by
   intro a ha w
   have hwW : ((w : (U : Subgroup G)) : G) ∈ (W : Subgroup G) := by
-    have := w.2; rwa [Subgroup.mem_subgroupOf] at this
+    have := w.property; rwa [Subgroup.mem_subgroupOf] at this
   have hwV : ((w : (U : Subgroup G)) : G) ∈ (V : Subgroup G) := hWV hwW
   exact ha ⟨⟨((w : (U : Subgroup G)) : G), hwV⟩, by rwa [Subgroup.mem_subgroupOf]⟩
 
@@ -342,7 +342,7 @@ theorem layerResHom_range_eq (U V W : OpenSubgroup G) (_hWV : W ≤ V) (hVU : V 
     induction y using QuotientGroup.induction_on with | H y =>
     refine ⟨Subgroup.inclusion (show (V : Subgroup G) ≤ (U : Subgroup G) from
         fun z hz => hVU hz) y, ?_, ?_⟩
-    · rw [Subgroup.mem_subgroupOf]; exact y.2
+    · rw [Subgroup.mem_subgroupOf]; exact y.property
     · rw [← hy]; rfl
   · rintro ⟨u, hu, hux⟩
     refine ⟨QuotientGroup.mk' _ ⟨(u : G), Subgroup.mem_subgroupOf.mp hu⟩, ?_⟩
@@ -518,7 +518,7 @@ map of the restriction square of `cf:axioms` axiom (II): `·[U:V]` with
 -- blueprint.tex cf:axioms (restriction-square map `·[U:V] : (1/[U:W])ℤ/ℤ → (1/[V:W])ℤ/ℤ`)
 def cyclicMul (a q : ℕ) (ha : a ≠ 0) (hq : q ≠ 0) :
     cyclicTarget (a * q) →+ cyclicTarget q where
-  toFun x := ⟨a • (x : QModZ), nsmul_mem_cyclicTarget ha hq x.2⟩
+  toFun x := ⟨a • (x : QModZ), nsmul_mem_cyclicTarget ha hq x.property⟩
   map_zero' := by ext; simp
   map_add' x y := by ext; simp [smul_add]
 
@@ -536,7 +536,7 @@ generator of `(1/q)ℤ/ℤ` (`nsmul_cyclicGen_mul`), hence hits every multiple. 
 theorem cyclicMul_surjective (a q : ℕ) (ha : a ≠ 0) (hq : q ≠ 0) :
     Function.Surjective (cyclicMul a q ha hq) := by
   intro s
-  obtain ⟨z, hz⟩ := (AddSubgroup.mem_zmultiples_iff).mp s.2
+  obtain ⟨z, hz⟩ := (AddSubgroup.mem_zmultiples_iff).mp s.property
   refine ⟨z • ⟨cyclicGen (a * q), AddSubgroup.mem_zmultiples _⟩, ?_⟩
   apply Subtype.ext
   rw [coe_cyclicMul]

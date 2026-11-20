@@ -579,7 +579,7 @@ noncomputable def resContIndIso (A : Rep k G) (_hA : IsDiscrete A)
     -- Uniform local constancy of `x` (compact `G`, discrete `A`).
     obtain ⟨u, huo, hV1, hVfix⟩ := exists_isOpen_one_mem_forall_mul_eq x
     refine ⟨{h' : H | ((h' : G) * (h₀ : G)⁻¹) ∈ u}, ?_, ?_, ?_⟩
-    · exact huo.preimage ((continuous_subtype_val.mul continuous_const))
+    · exact huo.preimage ((continuous_subtypeVal.mul continuous_const))
     · change ((h₀ : G) * (h₀ : G)⁻¹) ∈ u
       rw [mul_inv_cancel]; exact hV1
     · intro h' hh'

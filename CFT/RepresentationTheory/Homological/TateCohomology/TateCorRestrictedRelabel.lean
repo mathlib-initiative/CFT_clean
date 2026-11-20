@@ -67,7 +67,7 @@ pullback satisfies `e x ∈ H₂`, and `e.symm` provides the inverse. -/
 @[implicit_reducible]
 noncomputable def compatiblePairSubEquiv (e : G₁ ≃* G₂) (H₂ : Subgroup G₂) :
     ↥(H₂.comap e.toMonoidHom) ≃* ↥H₂ where
-  toFun x := ⟨e x, Subgroup.mem_comap.mp x.2⟩
+  toFun x := ⟨e x, Subgroup.mem_comap.mp x.property⟩
   invFun y := ⟨e.symm y, by
     rw [Subgroup.mem_comap]; simp⟩
   left_inv x := by ext; simp

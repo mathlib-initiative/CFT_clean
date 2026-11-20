@@ -126,7 +126,7 @@ noncomputable def flexTateZeroLimitSubEval (U : (OpenNormalSubgroup G)ᵒᵈ) :
 
 @[simp]
 theorem flexTateZeroLimitSubEval_apply (U : (OpenNormalSubgroup G)ᵒᵈ)
-    (x : ↥(F.flexTateZeroLimitSub)) : F.flexTateZeroLimitSubEval U x = x.1 U := rfl
+    (x : ↥(F.flexTateZeroLimitSub)) : F.flexTateZeroLimitSubEval U x = x.val U := rfl
 
 /-- The explicit cone over the degree-`0` flexibility inverse system
 `flexibilityDiagramZero` with cone point `ModuleCat.of k ↥(flexTateZeroLimitSub)`:
@@ -142,13 +142,13 @@ noncomputable def flexTateZeroLimitCone : Cone F.flexibilityDiagramZero where
         apply ModuleCat.hom_ext
         apply LinearMap.ext
         intro x
-        have hcoh := (mem_AddInvLim.mp x.2)
+        have hcoh := (mem_AddInvLim.mp x.property)
           (show OrderDual.toDual U ≤ OrderDual.toDual V from
             OrderDual.toDual_le_toDual.mpr h)
         rw [LinearMap.toAddMonoidHom_coe] at hcoh
         -- hcoh : (tateZeroSubTransition h).hom (x.1 (toDual V)) = x.1 (toDual U)
-        change x.1 (OrderDual.toDual U)
-            = (F.tateZeroSubTransition h).hom (x.1 (OrderDual.toDual V))
+        change x.val (OrderDual.toDual U)
+            = (F.tateZeroSubTransition h).hom (x.val (OrderDual.toDual V))
         exact hcoh.symm }
 
 /-- The cone `flexTateZeroLimitCone` is a limit cone. -/

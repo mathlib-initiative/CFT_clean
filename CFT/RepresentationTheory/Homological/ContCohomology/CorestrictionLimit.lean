@@ -247,7 +247,7 @@ of `A` is `U`-invariant, i.e. `A^{U∩H} ⊆ A^U` inside `A`. Together with
 theorem invariants_res_le {U : Subgroup G} (hUH : U ≤ H) :
     invariants ((Rep.res H.subtype A).ρ.comp (U.subgroupOf H).subtype) ≤
       invariants (A.ρ.comp U.subtype) :=
-  fun _ hx u => hx ⟨⟨u.1, hUH u.2⟩, u.2⟩
+  fun _ hx u => hx ⟨⟨u.val, hUH u.property⟩, u.property⟩
 
 variable {A H}
 

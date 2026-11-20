@@ -119,7 +119,7 @@ lemma cosetRep_smul (h : ↥H) (g : G) : cosetRep H ((h : G) * g) = h * cosetRep
     have : g * ((h : G) * g)⁻¹ = (h : G)⁻¹ := by
       rw [mul_inv_rev, ← mul_assoc, mul_inv_cancel, one_mul]
     rw [this]
-    exact H.inv_mem h.2
+    exact H.inv_mem h.property
   simp only [cosetRep_coe, Subgroup.coe_mul, hquot, mul_assoc]
 
 /-! ### The degreewise comparison maps and the chain map -/
@@ -349,7 +349,7 @@ lemma fNegMid_hom_single_not_mem (c : Fin 1 → G) (h : c 0 ∉ H) :
   simp only [MonoidAlgebra.coeff_single, MonoidAlgebra.coeff_zero, Finsupp.coe_zero,
     Pi.zero_apply]
   refine Finsupp.single_eq_of_ne fun hEq => ?_
-  exact h (by rw [← congrFun hEq 0]; exact (e 0).2)
+  exact h (by rw [← congrFun hEq 0]; exact (e 0).property)
 
 attribute [local instance] Fintype.ofFinite in
 /-- The **degree `-1` comparison component** `fNeg (-1) : P.complex.X (-1) ⟶ Q.complex.X (-1)` on

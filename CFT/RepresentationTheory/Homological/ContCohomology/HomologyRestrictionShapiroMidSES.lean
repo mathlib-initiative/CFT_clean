@@ -101,12 +101,12 @@ private lemma coinvariantsTensorFreeFinsupp_apply_gen (A : Rep.{u} k S) (α : Ty
         (Coinvariants.mk (A.ρ.tprod (Representation.free k S α))
           (TensorProduct.tmul k x (Finsupp.single i (MonoidAlgebra.single g r))))
       = TensorProduct.tmul k (r • A.ρ g⁻¹ x) (Finsupp.single i (1 : k)) := by
-  simp only [LinearEquiv.trans_apply, coinvariantsTensorFreeLEquiv, LinearEquiv.coe_ofLinearMap]
-  -- `coinvariantsTensorFreeLEquiv_apply` is Mathlib's `rfl` bridge between the `(A ⊗ free).ρ`
-  -- and the `A.ρ.tprod (free).ρ` presentation of the same coinvariants module; rewriting with it
-  -- backwards puts the goal in the form the `@[simp]` lemma below is stated in, so plain `rw`
-  -- suffices (the source needed `erw` here).
-  rw [← coinvariantsTensorFreeLEquiv_apply, coinvariantsTensorFreeToFinsupp_mk_tmul_single,
+  -- `tensor_ρ` is a `rfl` lemma, so `simp` also uses it to `dsimp` the implicit `DFunLike.coe`
+  -- type argument: this bridges the `(A ⊗ free).ρ` and `A.ρ.tprod (free).ρ` presentations of the
+  -- same coinvariants module, so `coinvariantsTensorFreeToFinsupp_mk_tmul_single` then fires
+  -- (the source needed `erw` here).
+  simp only [LinearEquiv.trans_apply, coinvariantsTensorFreeLEquiv, LinearEquiv.coe_ofLinearMap,
+    tensor_V, tensor_ρ, coinvariantsTensorFreeToFinsupp_mk_tmul_single,
     TensorProduct.finsuppScalarRight_symm_apply_single]
 
 -- Long proof (~36 tactic lines; PORT_STANDARD rule 7).  Is the length necessary?  Yes: the

@@ -266,9 +266,9 @@ theorem tateδUnbounded_seam_finiteLayer_repr
   -- Refine to the common layer `W = U ⊓ W₀ ≤ W₀` (still fixes `m`, still lifts `m''`).
   have hmW : m ∈ Representation.invariants
       (A.ρ.comp ((U ⊓ W₀ : OpenNormalSubgroup G) : Subgroup G).subtype) :=
-    fun g => hmU ⟨g.1, (inf_le_left : (U ⊓ W₀ : OpenNormalSubgroup G) ≤ U) g.2⟩
+    fun g => hmU ⟨g.val, (inf_le_left : (U ⊓ W₀ : OpenNormalSubgroup G) ≤ U) g.property⟩
   have hfix : ∀ g : G, A''.ρ g (j.hom m) = j.hom m := fun g => by
-    rw [hjm]; exact m''.2 g
+    rw [hjm]; exact m''.property g
   refine ⟨U ⊓ W₀, inf_le_right, m, hmW, hfix, m'', hjm.symm, rfl, ?_⟩
   -- The seam component `tateδUnbounded … 0`, recast along `0 + 1 = 1`, is `tateδ0Gen`.
   have hmap : tateδUnbounded i j hij hexact hmono hA' hA hA'' hi hj h hSE 0 ≫

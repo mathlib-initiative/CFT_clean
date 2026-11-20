@@ -101,7 +101,7 @@ theorem layerPPrimaryQMap_deflation_naturality [Module.Finite ℤ A.V]
   have hx := congrArg
     (fun m : (_root_.tateCohomologyFunctor i).obj (homRepLayerSES p hp A C V).X₁ ⟶
         (_root_.tateCohomologyFunctor i).obj (homRepLayerSES p hp A C U).X₂ =>
-        m.hom x.1) key
+        m.hom x.val) key
   exact hx
 
 end DeflationNaturality

@@ -149,7 +149,8 @@ theorem cofinalPosHomSlotReconcile {C : Rep ℤ G} (i : ℤ) (hi : 2 ≤ i)
                 (Rep.quotientToInvariants (homRep A C) (U : Subgroup G)) i by
             rw [Int.toNat_of_nonneg (by omega : (0 : ℤ) ≤ i)]) ≫
           (_root_.tateCohomologyFunctor i).map
-            (ClassFieldTheory.homFixedRepIso A C U (fun u a => hAU a u u.2)).hom).hom xU := by
+            (ClassFieldTheory.homFixedRepIso A C U (fun u a => hAU a u u.property)).hom).hom xU :=
+                by
   have : NeZero i.toNat := ⟨by omega⟩
   -- The degree-agnostic iso identity `R ≪≫ L = M ≪≫ P` of the nonpositive Hom-slot
   -- reconciliation, evaluated at the reduced class `W` of `xU`; the pos reduction

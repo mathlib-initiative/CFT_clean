@@ -79,7 +79,7 @@ the subspace inclusion `X^U ↪ X`, with the intertwining a `Prop` side goal; co
 def coeffInfl {V U : Subgroup G} [V.Normal] [U.Normal] (h : V ≤ U) :
     res (QuotientTopGroup.map V U (.id G) h) ((relInvariantsFunctor k U).obj X) ⟶
       (relInvariantsFunctor k V).obj X :=
-  ofHom ⟨(Submodule.subtypeL _).codRestrict _ fun x n hn => x.2 n (h hn),
+  ofHom ⟨(Submodule.subtypeL _).codRestrict _ fun x n hn => x.property n (h hn),
     fun g => QuotientGroup.induction_on g fun _ => rfl⟩
 
 /-- The coefficient inclusion `X^S ↪ X` of #41545, `inflιapp S X`, retyped over the coercion

@@ -185,7 +185,7 @@ theorem isDiscrete_restIndCoeff {A : Rep k G} (hA : IsDiscrete A) (H : Subgroup 
   change IsOpen {h : H | (restIndCoeff A H).ρ h f = f}
   rw [hset]
   refine hfin.isOpen_biInter (fun a _ => ?_)
-  exact continuous_subtype_val.isOpen_preimage _ (hA a)
+  exact continuous_subtypeVal.isOpen_preimage _ (hA a)
 
 end BModule
 
@@ -214,7 +214,7 @@ noncomputable def quotientProdEquiv' (hH : IsClosed (H : Set G)) :
     rintro ⟨h, q⟩
     have key : (QuotientGroup.mk ((h : G) * (contSection H hH q)⁻¹)⁻¹ : G ⧸ H) = q := by
       rw [mul_inv_rev, inv_inv]
-      exact (QuotientGroup.mk_mul_of_mem (contSection H hH q) (H.inv_mem h.2)).trans
+      exact (QuotientGroup.mk_mul_of_mem (contSection H hH q) (H.inv_mem h.property)).trans
         (contSection_mk H hH q)
     refine Prod.ext ?_ ?_
     · apply Subtype.ext
@@ -240,7 +240,7 @@ noncomputable def quotientProdHomeomorph' (hH : IsClosed (H : Set G)) :
   haveI : CompactSpace H := isCompact_iff_compactSpace.mp hH.isCompact
   refine Continuous.homeoOfEquivCompactToT2 (f := quotientProdEquiv' H hH) ?_
   change Continuous fun p : H × (G ⧸ H) => (p.1 : G) * (contSection H hH p.2)⁻¹
-  exact (continuous_subtype_val.comp continuous_fst).mul
+  exact (continuous_subtypeVal.comp continuous_fst).mul
     (((map_continuous (contSection H hH)).comp continuous_snd).inv)
 
 @[simp]

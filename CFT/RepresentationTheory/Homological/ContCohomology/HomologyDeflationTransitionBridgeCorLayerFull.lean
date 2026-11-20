@@ -405,9 +405,10 @@ private theorem normEndo_corLayerEquiv_reindex
     rw [← corLayerEquiv_map_layer H (V : Subgroup G) (U : Subgroup G) hVU]
     exact Subgroup.mem_map_of_mem _ hq
   refine Fintype.sum_bijective
-    (fun i => (⟨corLayerEquiv H (V : Subgroup G) i.1, hmem i.1 (Subgroup.mem_comap.mp i.2)⟩ :
+    (fun i => (⟨corLayerEquiv H (V : Subgroup G) i.val, hmem i.val (Subgroup.mem_comap.mp
+        i.property)⟩ :
         ↥((quotOfQuot (V : Subgroup G) (U : Subgroup G)).subgroupOf
-          (corLayerSubgroup H (V : Subgroup G))))) ?_ _ _ (fun i => hsum i.1)
+          (corLayerSubgroup H (V : Subgroup G))))) ?_ _ _ (fun i => hsum i.val)
   constructor
   · intro i i' hii
     exact Subtype.ext ((corLayerEquiv H (V : Subgroup G)).injective (Subtype.ext_iff.1 hii))

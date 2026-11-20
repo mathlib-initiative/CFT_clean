@@ -94,9 +94,9 @@ homeomorphism because conjugation `x ↦ σ x σ⁻¹` is continuous on `G`
 noncomputable def uSideConjContinuousMulEquiv (σ : G) :
     ↥(U : Subgroup G) ≃ₜ* ↥(U : Subgroup G) :=
   haveI : (U : Subgroup G).Normal := U.isNormal'
-  { toFun := fun u => ⟨σ * (u : G) * σ⁻¹, ‹(U : Subgroup G).Normal›.conj_mem u u.2 σ⟩
+  { toFun := fun u => ⟨σ * (u : G) * σ⁻¹, ‹(U : Subgroup G).Normal›.conj_mem u u.property σ⟩
     invFun := fun u => ⟨σ⁻¹ * (u : G) * σ, by
-      have := ‹(U : Subgroup G).Normal›.conj_mem u u.2 σ⁻¹
+      have := ‹(U : Subgroup G).Normal›.conj_mem u u.property σ⁻¹
       simpa using this⟩
     left_inv := fun u => by
       apply Subtype.ext
@@ -110,10 +110,10 @@ noncomputable def uSideConjContinuousMulEquiv (σ : G) :
         = (σ * (a : G) * σ⁻¹) * (σ * (b : G) * σ⁻¹); group
     continuous_toFun := by
       apply continuous_induced_rng.2
-      exact ((continuous_const.mul continuous_subtype_val).mul continuous_const)
+      exact ((continuous_const.mul continuous_subtypeVal).mul continuous_const)
     continuous_invFun := by
       apply continuous_induced_rng.2
-      exact ((continuous_const.mul continuous_subtype_val).mul continuous_const) }
+      exact ((continuous_const.mul continuous_subtypeVal).mul continuous_const) }
 
 omit [CompactSpace G] [TotallyDisconnectedSpace G] in
 @[simp]
@@ -213,7 +213,7 @@ theorem uSideConj_map_restrictionONS :
   · intro x hx
     simp only [restrictionONS_toSubgroup, Subgroup.mem_subgroupOf] at hx
     have hmemU : σ⁻¹ * ((x : ↥(U : Subgroup G)) : G) * σ ∈ (U : Subgroup G) := by
-      have := hU.conj_mem _ (x : ↥(U : Subgroup G)).2 σ⁻¹
+      have := hU.conj_mem _ (x : ↥(U : Subgroup G)).property σ⁻¹
       simpa [mul_assoc] using this
     rw [Subgroup.mem_map]
     refine ⟨⟨σ⁻¹ * ((x : ↥(U : Subgroup G)) : G) * σ, hmemU⟩, ?_, ?_⟩
@@ -297,8 +297,8 @@ theorem uSideConj_rho_mem_invariants (τ : G) {a : A.V} (ha : a ∈ descInvSub A
   rw [descInvSub, Representation.mem_invariants] at ha ⊢
   intro g
   set w : G := ((g : ↥(U : Subgroup G)) : G) with hw
-  have hwV : w ∈ (V.obj.unop : Subgroup G) := Subgroup.mem_subgroupOf.mp g.2
-  have hwU : w ∈ (U : Subgroup G) := (g : ↥(U : Subgroup G)).2
+  have hwV : w ∈ (V.obj.unop : Subgroup G) := Subgroup.mem_subgroupOf.mp g.property
+  have hwU : w ∈ (U : Subgroup G) := (g : ↥(U : Subgroup G)).property
   have hτwV : τ⁻¹ * w * τ ∈ (V.obj.unop : Subgroup G) := by
     have := hV.conj_mem w hwV τ⁻¹; simpa [mul_assoc] using this
   have hτwU : τ⁻¹ * w * τ ∈ (U : Subgroup G) := by
@@ -354,7 +354,7 @@ theorem uSideConj_rho_mem_relInvariants (τ : G) {a : A.V}
           exact (ContRepresentation.mem_relInvariants
             (discreteModel (Rep.res (U : Subgroup G).subtype A)).ρ
             (restrictionONS (↑U : Subgroup G) V.obj.unop : Subgroup ↥(U : Subgroup G))).1
-            ha w' w'.2))
+            ha w' w'.property))
       ⟨w, hw⟩
     rw [MonoidHom.comp_apply, Subgroup.subtype_apply] at h
     exact h
@@ -382,39 +382,39 @@ noncomputable def uSideQuotConjCoeffIso :
             (restrictionONS (↑U : Subgroup G) V.obj.unop : Subgroup ↥(U : Subgroup G))).obj
           (discreteModel (Rep.res (U : Subgroup G).subtype A))) where
   hom := ConcreteCategory.ofHom
-    ⟨{ toFun := fun x => ⟨A.ρ σ x.1, uSideConj_rho_mem_relInvariants A U V σ x.2⟩
-       map_add' := fun x y => Subtype.ext (map_add (A.ρ σ) x.1 y.1)
-       map_smul' := fun c x => Subtype.ext (map_smul (A.ρ σ) c x.1)
+    ⟨{ toFun := fun x => ⟨A.ρ σ x.val, uSideConj_rho_mem_relInvariants A U V σ x.property⟩
+       map_add' := fun x y => Subtype.ext (map_add (A.ρ σ) x.val y.val)
+       map_smul' := fun c x => Subtype.ext (map_smul (A.ρ σ) c x.val)
        cont := continuous_of_discreteTopology }, fun g => by
       induction g using QuotientGroup.induction_on with
       | _ u =>
       refine ContinuousLinearMap.ext fun x => Subtype.ext ?_
-      change A.ρ σ (A.ρ ((u : ↥(U : Subgroup G)) : G) x.1)
-        = A.ρ (σ * ((u : ↥(U : Subgroup G)) : G) * σ⁻¹) (A.ρ σ x.1)
+      change A.ρ σ (A.ρ ((u : ↥(U : Subgroup G)) : G) x.val)
+        = A.ρ (σ * ((u : ↥(U : Subgroup G)) : G) * σ⁻¹) (A.ρ σ x.val)
       rw [← mul_apply_eq_comp, ← map_mul, ← mul_apply_eq_comp, ← map_mul]
       congr 2
       group⟩
   inv := ConcreteCategory.ofHom
-    ⟨{ toFun := fun x => ⟨A.ρ σ⁻¹ x.1, uSideConj_rho_mem_relInvariants A U V σ⁻¹ x.2⟩
-       map_add' := fun x y => Subtype.ext (map_add (A.ρ σ⁻¹) x.1 y.1)
-       map_smul' := fun c x => Subtype.ext (map_smul (A.ρ σ⁻¹) c x.1)
+    ⟨{ toFun := fun x => ⟨A.ρ σ⁻¹ x.val, uSideConj_rho_mem_relInvariants A U V σ⁻¹ x.property⟩
+       map_add' := fun x y => Subtype.ext (map_add (A.ρ σ⁻¹) x.val y.val)
+       map_smul' := fun c x => Subtype.ext (map_smul (A.ρ σ⁻¹) c x.val)
        cont := continuous_of_discreteTopology }, fun g => by
       induction g using QuotientGroup.induction_on with
       | _ u =>
       refine ContinuousLinearMap.ext fun x => Subtype.ext ?_
-      change A.ρ σ⁻¹ (A.ρ (σ * ((u : ↥(U : Subgroup G)) : G) * σ⁻¹) x.1)
-        = A.ρ ((u : ↥(U : Subgroup G)) : G) (A.ρ σ⁻¹ x.1)
+      change A.ρ σ⁻¹ (A.ρ (σ * ((u : ↥(U : Subgroup G)) : G) * σ⁻¹) x.val)
+        = A.ρ ((u : ↥(U : Subgroup G)) : G) (A.ρ σ⁻¹ x.val)
       rw [← mul_apply_eq_comp, ← map_mul, ← mul_apply_eq_comp, ← map_mul]
       congr 2
       group⟩
   hom_inv_id := by
     refine TopRep.hom_ext (ContIntertwiningMap.ext (ContinuousLinearMap.ext fun x =>
       Subtype.ext ?_))
-    exact (repRhoLinearEquiv A σ).symm_apply_apply x.1
+    exact (repRhoLinearEquiv A σ).symm_apply_apply x.val
   inv_hom_id := by
     refine TopRep.hom_ext (ContIntertwiningMap.ext (ContinuousLinearMap.ext fun x =>
       Subtype.ext ?_))
-    exact (repRhoLinearEquiv A σ).apply_symm_apply x.1
+    exact (repRhoLinearEquiv A σ).apply_symm_apply x.val
 
 omit [CompactSpace G] [TotallyDisconnectedSpace G] in
 /-- The descent identity `uSideQuotConj_desc` for the bundled continuous homomorphisms
@@ -607,8 +607,8 @@ noncomputable def ordEbar :
     | _ u =>
     ext x
     simp only [LinearMap.comp_apply]
-    change A.ρ σ (A.ρ ((u : ↥(U : Subgroup G)) : G) x.1)
-      = A.ρ (σ * ((u : ↥(U : Subgroup G)) : G) * σ⁻¹) (A.ρ σ x.1)
+    change A.ρ σ (A.ρ ((u : ↥(U : Subgroup G)) : G) x.val)
+      = A.ρ (σ * ((u : ↥(U : Subgroup G)) : G) * σ⁻¹) (A.ρ σ x.val)
     rw [← mul_apply_eq_comp, ← map_mul, ← mul_apply_eq_comp, ← map_mul]
     congr 2
     group⟩

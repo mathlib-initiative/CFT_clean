@@ -180,7 +180,7 @@ theorem nonposHomHfixCFreeDeflCoreRecon (i : ℤ) (hi : i ≤ 0)
                 (Rep.quotientToInvariants C (V : Subgroup G))
             (fun u a => by
               have h := fixedRep_apply_eq_one_of_fixedBy A (W := (V : Subgroup G))
-                (V := (V : Subgroup G)) hfixA (u : G ⧸ (V : Subgroup G)) u.2
+                (V := (V : Subgroup G)) hfixA (u : G ⧸ (V : Subgroup G)) u.property
               rw [h]; rfl) i).hom := by
   let : (V : Subgroup G).Normal := V.isNormal'
   let : (W : Subgroup G).Normal := W.isNormal'
@@ -264,7 +264,7 @@ theorem nonposHomHfixCFreeDeflCoreRecon (i : ℤ) (hi : i ≤ 0)
     (Rep.quotientToInvariants A (V : Subgroup G)) (Rep.quotientToInvariants C (V : Subgroup G))
     (fun u a => by
       have h := fixedRep_apply_eq_one_of_fixedBy A (W := (V : Subgroup G))
-        (V := (V : Subgroup G)) hfixA (u : G ⧸ (V : Subgroup G)) u.2
+        (V := (V : Subgroup G)) hfixA (u : G ⧸ (V : Subgroup G)) u.property
       rw [h]; rfl) i with heLV
   set Cker := TateCohomology.tateCohomologyIsoOfCompatiblePair
     (kerQuotEquiv (cofinalNonposReducedQuot V W hVW)
@@ -367,7 +367,7 @@ theorem cofinalNonposHomSideLayerResidualPrimalMatchHfixCFree (i : ℤ) (hi : i 
                 (Rep.quotientToInvariants C (W : Subgroup G))
             (fun u a => by
               have h := fixedRep_apply_eq_one_of_fixedBy A (W := (W : Subgroup G))
-                (V := (W : Subgroup G)) (hfixA.mono hVW) (u : G ⧸ (W : Subgroup G)) u.2
+                (V := (W : Subgroup G)) (hfixA.mono hVW) (u : G ⧸ (W : Subgroup G)) u.property
               rw [h]; rfl) i).inv
         ≫ (homLayerCoeffReductionCohomologyIso A C W W (hfixA.mono hVW) (le_refl _) i).inv
         ≫ tateProfiniteTransition ((Rep.ihom A).obj C) hVW i hi
@@ -377,7 +377,7 @@ theorem cofinalNonposHomSideLayerResidualPrimalMatchHfixCFree (i : ℤ) (hi : i 
                 (Rep.quotientToInvariants C (V : Subgroup G))
             (fun u a => by
               have h := fixedRep_apply_eq_one_of_fixedBy A (W := (V : Subgroup G))
-                (V := (V : Subgroup G)) hfixA (u : G ⧸ (V : Subgroup G)) u.2
+                (V := (V : Subgroup G)) hfixA (u : G ⧸ (V : Subgroup G)) u.property
               rw [h]; rfl) i).hom := by
   let : (V : Subgroup G).Normal := V.isNormal'
   let : (W : Subgroup G).Normal := W.isNormal'

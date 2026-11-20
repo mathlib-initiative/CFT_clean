@@ -77,7 +77,7 @@ kernel thread `c ∈ negOneLimit A''`.  No augmentation slack — this is the
 def exactNegOneFibreSet (j : A ⟶ A'') (c : negOneLimit A'') (V : OpenNormalSubgroup G) :
     Set (normKer A V) :=
   {y | (fixedRepMap A A'' j V.toSubgroup).hom (y : Rep.quotientToInvariants A V.toSubgroup)
-        = (c.1 (OrderDual.toDual V) : Rep.quotientToInvariants A'' V.toSubgroup)}
+        = (c.val (OrderDual.toDual V) : Rep.quotientToInvariants A'' V.toSubgroup)}
 
 /-- Membership in the exact source fibre: the defining equation. The intended
 unfolding point of `exactNegOneFibreSet`. -/
@@ -85,7 +85,7 @@ theorem mem_exactNegOneFibreSet {j : A ⟶ A''} {c : negOneLimit A''}
     {V : OpenNormalSubgroup G} {y : normKer A V} :
     y ∈ exactNegOneFibreSet j c V ↔
       (fixedRepMap A A'' j V.toSubgroup).hom (y : Rep.quotientToInvariants A V.toSubgroup)
-        = (c.1 (OrderDual.toDual V) : Rep.quotientToInvariants A'' V.toSubgroup) :=
+        = (c.val (OrderDual.toDual V) : Rep.quotientToInvariants A'' V.toSubgroup) :=
   Iff.rfl
 
 /-- **Coherence of the honest kernel thread `c`**: for `V ≤ U`, the norm transition
@@ -94,9 +94,9 @@ the inverse-limit membership `c ∈ negOneLimit A''` (its `layerNormLimit` claus
 -- blueprint.tex cf:universal-norms (c coherent under the norm transition N_{U/V})
 theorem exactNegOneTargetComp_coherent (c : negOneLimit A'') {V U : OpenNormalSubgroup G}
     (h : V ≤ U) :
-    layerNormTransition (A := A'') h (c.1 (OrderDual.toDual V))
-      = c.1 (OrderDual.toDual U) :=
-  (mem_layerNormLimit A'').mp c.2.1 (OrderDual.toDual_le_toDual.mpr h)
+    layerNormTransition (A := A'') h (c.val (OrderDual.toDual V))
+      = c.val (OrderDual.toDual U) :=
+  (mem_layerNormLimit A'').mp c.property.1 (OrderDual.toDual_le_toDual.mpr h)
 
 /-- **Transition into the exact source fibre.** The norm transition `N_{U/V}`
 (`normKerTransition`, `V ≤ U`) takes `exactNegOneFibreSet j c V` into
@@ -134,8 +134,9 @@ theorem exactNegOneFibreSet_isClosed (hlcA : IsLevelCompact A) (hlcA'' : IsLevel
   have : @T2Space _ tA''V := hlcA''.t2Space V.toOpenSubgroup
   -- bind the target component at the clean layer type `(A'')^V` (its raw type
   -- carries `ofDual (toDual V)`, only defeq to `V`)
-  obtain ⟨cV, hcV⟩ : ∃ cV : A''.quotientToInvariants V.toSubgroup, cV = c.1 (OrderDual.toDual V) :=
-    ⟨c.1 (OrderDual.toDual V), rfl⟩
+  obtain ⟨cV, hcV⟩ : ∃ cV : A''.quotientToInvariants V.toSubgroup, cV = c.val (OrderDual.toDual V)
+      :=
+    ⟨c.val (OrderDual.toDual V), rfl⟩
   -- express the fibre as a preimage of the closed singleton `{c_V}`
   have hset : exactNegOneFibreSet j c V
       = (fun y : normKer A V =>
@@ -181,19 +182,19 @@ noncomputable def exactNegOneFibreFunctor (hlcA : IsLevelCompact A) (j : A ⟶ A
     letI tUc : TopologicalSpace (A.quotientToInvariants U.toSubgroup) := flexFactorTopology hlcA U
     TopCat.ofHom
       { toFun := fun y =>
-          ⟨normKerTransition (A := A) (leOfHom f) y.1,
-            exactNegOneFibreMap_mem (leOfHom f) y.2⟩
+          ⟨normKerTransition (A := A) (leOfHom f) y.val,
+            exactNegOneFibreMap_mem (leOfHom f) y.property⟩
         continuous_toFun := by
           have hfin : Continuous (fun y : ↥(exactNegOneFibreSet j c V) =>
-              ((normKerTransition (A := A) (leOfHom f) y.1 : normKer A U)
+              ((normKerTransition (A := A) (leOfHom f) y.val : normKer A U)
                 : Rep.quotientToInvariants A U.toSubgroup)) := by
             have hcomp : (fun y : ↥(exactNegOneFibreSet j c V) =>
-                  ((normKerTransition (A := A) (leOfHom f) y.1 : normKer A U)
+                  ((normKerTransition (A := A) (leOfHom f) y.val : normKer A U)
                     : Rep.quotientToInvariants A U.toSubgroup))
                 = (fun a : Rep.quotientToInvariants A V.toSubgroup =>
                     layerNormTransition (A := A) (leOfHom f) a)
                   ∘ (fun y : ↥(exactNegOneFibreSet j c V) =>
-                      (y.1 : A.quotientToInvariants V.toSubgroup)) := by
+                      (y.val : A.quotientToInvariants V.toSubgroup)) := by
               funext y; rw [Function.comp_apply, normKerTransition_coe]
             rw [hcomp]
             exact (continuous_layerNormTransition hlcA (leOfHom f)).comp
@@ -203,13 +204,13 @@ noncomputable def exactNegOneFibreFunctor (hlcA : IsLevelCompact A) (j : A ⟶ A
     apply TopCat.ext
     intro y
     exact Subtype.ext (Subtype.ext
-      (layerNormTransition_self (A := A) (y.1 : Rep.quotientToInvariants A U.toSubgroup)))
+      (layerNormTransition_self (A := A) (y.val : Rep.quotientToInvariants A U.toSubgroup)))
   map_comp {V₁ V₂ V₃} f g := by
     apply TopCat.ext
     intro y
     exact Subtype.ext (Subtype.ext
       (layerNormTransition_comp (leOfHom f) (leOfHom g)
-        (y.1 : Rep.quotientToInvariants A V₁.toSubgroup)).symm)
+        (y.val : Rep.quotientToInvariants A V₁.toSubgroup)).symm)
 
 /-! ## Per-object König inputs (compactness + Hausdorffness) -/
 
@@ -263,8 +264,9 @@ theorem exactNegOneFibreSet_isClosed_weakImage (hlcA : IsLevelCompact A)
   let tA''V : TopologicalSpace (Rep.quotientToInvariants A'' V.toSubgroup) := wd.topology V
   let tK : TopologicalSpace (normKer A V) := negOneKerTopology hlcA V
   have : @T2Space _ tA''V := wd.t2Space V
-  obtain ⟨cV, hcV⟩ : ∃ cV : A''.quotientToInvariants V.toSubgroup, cV = c.1 (OrderDual.toDual V) :=
-    ⟨c.1 (OrderDual.toDual V), rfl⟩
+  obtain ⟨cV, hcV⟩ : ∃ cV : A''.quotientToInvariants V.toSubgroup, cV = c.val (OrderDual.toDual V)
+      :=
+    ⟨c.val (OrderDual.toDual V), rfl⟩
   have hset : exactNegOneFibreSet j c V
       = (fun y : normKer A V =>
           (fixedRepMap A A'' j V.toSubgroup).hom (y : Rep.quotientToInvariants A V.toSubgroup))

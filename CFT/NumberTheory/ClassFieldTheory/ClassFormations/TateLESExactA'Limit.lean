@@ -168,7 +168,7 @@ theorem tateLESA'LimitExact (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶ A'')
         (leOfHom ((unNormImageSurjProperty A A'' j).ι.map f)))
     (fun V =>
       unSurjColumnδFlex'_continuous A' A A'' i j hij hexact hmono
-        hlcA' hlcA hlcA'' hi hj V.obj V.2 n)
+        hlcA' hlcA hlcA'' hi hj V.obj V.property n)
     (unTateRes_comp_zero A' A A'' i j hij hexact hmono n hn hn1)
     (fun V => unTateResExact A' A A'' i j hij hexact hmono n hn hn1 V)
 

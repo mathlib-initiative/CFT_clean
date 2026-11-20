@@ -89,20 +89,20 @@ Functoriality is `chainsMap_id`/`chainsMap_id_comp` and the residual tower laws
 noncomputable def residualChainsTermDiagram (F : FlexibleFamily A)
     (U : OpenNormalSubgroup G) (j : ℕ) :
     normImageHomIndex U ⥤ ModuleCat.{u} k where
-  obj V := (groupHomology.inhomogeneousChains (residualNormImageRep F V.2)).X j
+  obj V := (groupHomology.inhomogeneousChains (residualNormImageRep F V.property)).X j
   map {V W} f :=
     (groupHomology.chainsMap (MonoidHom.id (G ⧸ U.toSubgroup))
-      (residualNormImageTowerIncl F (leOfHom f) W.2)).f j
+      (residualNormImageTowerIncl F (leOfHom f) W.property)).f j
   map_id V := by
-    rw [show residualNormImageTowerIncl F (leOfHom (𝟙 V)) V.2
-          = 𝟙 (residualNormImageRep F V.2)
-        from residualNormImageTowerIncl_self F V.2]
+    rw [show residualNormImageTowerIncl F (leOfHom (𝟙 V)) V.property
+          = 𝟙 (residualNormImageRep F V.property)
+        from residualNormImageTowerIncl_self F V.property]
     rw [groupHomology.chainsMap_id, HomologicalComplex.id_f]
   map_comp {V₁ V₂ V₃} f g := by
-    rw [show residualNormImageTowerIncl F (leOfHom (f ≫ g)) V₃.2
-          = residualNormImageTowerIncl F (leOfHom f) V₂.2
-              ≫ residualNormImageTowerIncl F (leOfHom g) V₃.2
-        from (residualNormImageTowerIncl_comp F (leOfHom f) (leOfHom g) V₃.2).symm]
+    rw [show residualNormImageTowerIncl F (leOfHom (f ≫ g)) V₃.property
+          = residualNormImageTowerIncl F (leOfHom f) V₂.property
+              ≫ residualNormImageTowerIncl F (leOfHom g) V₃.property
+        from (residualNormImageTowerIncl_comp F (leOfHom f) (leOfHom g) V₃.property).symm]
     rw [groupHomology.chainsMap_id_comp, HomologicalComplex.comp_f]
 
 omit [TotallyDisconnectedSpace G] in
@@ -113,7 +113,7 @@ theorem residualChainsTermDiagram_map (F : FlexibleFamily A)
     {V W : normImageHomIndex U} (f : V ⟶ W) :
     (residualChainsTermDiagram F U j).map f
       = (groupHomology.chainsMap (MonoidHom.id (G ⧸ U.toSubgroup))
-          (residualNormImageTowerIncl F (leOfHom f) W.2)).f j :=
+          (residualNormImageTowerIncl F (leOfHom f) W.property)).f j :=
   rfl
 
 omit [TotallyDisconnectedSpace G] in
@@ -131,7 +131,7 @@ theorem residualChainsTermDiagram_map_comp_lapply (F : FlexibleFamily A)
           ≫ (residualCoeffModuleDiagram F U).map f := by
   refine ModuleCat.hom_ext (LinearMap.ext fun m => ?_)
   have hL := groupHomology.chainsMap_id_f_hom_eq_mapRange (k := k)
-    (G := G ⧸ U.toSubgroup) j (residualNormImageTowerIncl F (leOfHom f) W.2)
+    (G := G ⧸ U.toSubgroup) j (residualNormImageTowerIncl F (leOfHom f) W.property)
   change (Finsupp.lapply (R := k) x) (((residualChainsTermDiagram F U j).map f).hom m)
       = ((residualCoeffModuleDiagram F U).map f).hom ((Finsupp.lapply (R := k) x) m)
   exact (congrArg (fun L => (Finsupp.lapply (R := k) x) (L m)) hL).trans
@@ -158,13 +158,13 @@ noncomputable def residualChainsTermCone (F : FlexibleFamily A)
   π :=
     { app := fun V =>
         (groupHomology.chainsMap (MonoidHom.id (G ⧸ U.toSubgroup))
-          (residualUniversalNormsToNormImage F hlc V.2)).f j
+          (residualUniversalNormsToNormImage F hlc V.property)).f j
       naturality := fun V W f => by
         refine (Category.id_comp _).trans ?_
         have e1 := groupHomology.chainsMap_id_comp
-          (residualUniversalNormsToNormImage F hlc V.2)
-          (residualNormImageTowerIncl F (leOfHom f) W.2)
-        have e2 := residualUniversalNormsToNormImage_comp_towerIncl F hlc (leOfHom f) W.2
+          (residualUniversalNormsToNormImage F hlc V.property)
+          (residualNormImageTowerIncl F (leOfHom f) W.property)
+        have e2 := residualUniversalNormsToNormImage_comp_towerIncl F hlc (leOfHom f) W.property
         have e3 := congrArg (fun t => HomologicalComplex.Hom.f t j) (e2 ▸ e1)
         exact e3.trans (HomologicalComplex.comp_f _ _ j) }
 
@@ -243,7 +243,7 @@ noncomputable def residualChainsTermConeIsLimit :
   fac s V := by
     refine ModuleCat.hom_ext (LinearMap.ext fun m => Finsupp.ext fun x => ?_)
     have hmap := groupHomology.chainsMap_id_f_hom_eq_mapRange (k := k)
-      (G := G ⧸ U.toSubgroup) j (residualUniversalNormsToNormImage F hlc V.2)
+      (G := G ⧸ U.toSubgroup) j (residualUniversalNormsToNormImage F hlc V.property)
     have hfacm := congrArg (fun t => ModuleCat.Hom.hom t m)
       ((residualCoeffModuleIsLimit F hlc U).fac (residualChainsTermCoordCone F U j s x) V)
     change (Finsupp.lapply (R := k) x)
@@ -261,11 +261,11 @@ noncomputable def residualChainsTermConeIsLimit :
         = (residualChainsTermCoordCone F U j s x).π.app V := by
       intro V
       have hmap := groupHomology.chainsMap_id_f_hom_eq_mapRange (k := k)
-        (G := G ⧸ U.toSubgroup) j (residualUniversalNormsToNormImage F hlc V.2)
+        (G := G ⧸ U.toSubgroup) j (residualUniversalNormsToNormImage F hlc V.property)
       refine ModuleCat.hom_ext (LinearMap.ext fun z => ?_)
       have hmVz := congrArg (fun t : s.pt ⟶ (residualChainsTermDiagram F U j).obj V =>
         (Finsupp.lapply (R := k) x) (ModuleCat.Hom.hom t z)) (hm V)
-      change (residualUniversalNormsToNormImage F hlc V.2).hom.toLinearMap
+      change (residualUniversalNormsToNormImage F hlc V.property).hom.toLinearMap
           ((Finsupp.lapply (R := k) x) (m.hom z))
         = (Finsupp.lapply (R := k) x) ((s.π.app V).hom z)
       refine Eq.trans ?_ hmVz

@@ -318,7 +318,7 @@ noncomputable def sAConn :
   (Rep.diagonalHomEquiv ℤ (G ⧸ (W : Subgroup G)) 1 (Rep.quotientToInvariants S.X₁
       (W : Subgroup G))).symm
     (fun v => ((seamLayerCocycle S.f S.g (TateCohomology.shortExact_function_exact hS)
-        ((Rep.mono_iff_injective _).1 hS.mono_f) W mlift hmW hfix).1) (v 0))
+        ((Rep.mono_iff_injective _).1 hS.mono_f) W mlift hmW hfix).val) (v 0))
 
 /-- **Deliverable 3: `a'' := a_lift ≫ gA`**, the pushed-forward degree-`0`
 cochain into `A₃ = (S.X₃)^W`. -/
@@ -355,7 +355,7 @@ theorem sHfa :
         (sAConn S hS W mlift hmW hfix ≫ fixedRepMap S.X₁ S.X₂ S.f (W : Subgroup G)) i
       = (fixedRepMap S.X₁ S.X₂ S.f (W : Subgroup G)).hom
           ((seamLayerCocycle S.f S.g (TateCohomology.shortExact_function_exact hS)
-            ((Rep.mono_iff_injective _).1 hS.mono_f) W mlift hmW hfix).1 (i 0)) := by
+            ((Rep.mono_iff_injective _).1 hS.mono_f) W mlift hmW hfix).val (i 0)) := by
     refine (diagonalHomEquiv_comp_apply (fixedRepMap S.X₁ S.X₂ S.f (W : Subgroup G)) 1
       (sAConn S hS W mlift hmW hfix) i).trans ?_
     congr 1
@@ -405,7 +405,7 @@ theorem sHaConn :
         (sAConn S hS W mlift hmW hfix)
       = (groupCohomology.cochainsIso₁ (Rep.quotientToInvariants S.X₁ (W : Subgroup G))).inv.hom
           (seamLayerCocycle S.f S.g (TateCohomology.shortExact_function_exact hS)
-            ((Rep.mono_iff_injective _).1 hS.mono_f) W mlift hmW hfix).1 := by
+            ((Rep.mono_iff_injective _).1 hS.mono_f) W mlift hmW hfix).val := by
     simp only [sAConn, LinearEquiv.apply_symm_apply]
     rfl
   rw [hconn]
@@ -413,11 +413,11 @@ theorem sHaConn :
       (W : Subgroup G))).d 1 2).hom
         ((groupCohomology.cochainsIso₁ (Rep.quotientToInvariants S.X₁ (W : Subgroup G))).inv.hom
           (seamLayerCocycle S.f S.g (TateCohomology.shortExact_function_exact hS)
-            ((Rep.mono_iff_injective _).1 hS.mono_f) W mlift hmW hfix).1) = 0 := by
+            ((Rep.mono_iff_injective _).1 hS.mono_f) W mlift hmW hfix).val) = 0 := by
     rw [groupCohomology.eq_d₁₂_comp_inv_apply]
     rw [show (groupCohomology.d₁₂ (Rep.quotientToInvariants S.X₁ (W : Subgroup G))).hom
           (seamLayerCocycle S.f S.g (TateCohomology.shortExact_function_exact hS)
-            ((Rep.mono_iff_injective _).1 hS.mono_f) W mlift hmW hfix).1 = 0
+            ((Rep.mono_iff_injective _).1 hS.mono_f) W mlift hmW hfix).val = 0
         from groupCohomology.cocycles₁.d₁₂_apply _]
     exact map_zero _
   exact key
@@ -580,7 +580,7 @@ theorem sSeamBridge
   set A₁ := Rep.quotientToInvariants S.X₁ (W : Subgroup G) with hA₁
   set slc := seamLayerCocycle S.f S.g (TateCohomology.shortExact_function_exact hS)
       ((Rep.mono_iff_injective _).1 hS.mono_f) W mlift hmW hfix with hslc
-  set v : (Fin 1 → (G ⧸ (W : Subgroup G))) → A₁ := fun w => (slc.1) (w 0) with hv
+  set v : (Fin 1 → (G ⧸ (W : Subgroup G))) → A₁ := fun w => (slc.val) (w 0) with hv
   -- `(cochainsIso₁ A₁).inv slc.1 = v` (single-entry reindex).
   have hvv : (groupCohomology.cochainsIso₁ A₁).inv.hom ((slc : _ → A₁)) = v := by
     funext w
@@ -597,7 +597,7 @@ theorem sSeamBridge
   -- `g ↦ v (fun _ => g)` is `slc.1`, hence a `cocycles₁` element.
   have hm : (fun g => v (fun _ => g)) ∈ groupCohomology.cocycles₁ A₁ := by
     have hrew : (fun g => v (fun _ => g)) = (slc : _ → A₁) := by funext g; rfl
-    rw [hrew]; exact slc.2
+    rw [hrew]; exact slc.property
   set z := (homCochainComplex A₁).cyclesMk (i := 1) (sAConn S hS W mlift hmW hfix) 2 (by simp)
     ha_conn with hz
   -- `iCycles z = sAConn = (diagonalHomEquiv 1).symm v` (the latter is `sAConn`'s def).

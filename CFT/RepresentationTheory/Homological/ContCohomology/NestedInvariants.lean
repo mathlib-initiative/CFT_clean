@@ -64,35 +64,35 @@ omit [K.Normal] [N.Normal] in
 /-- Membership half: an `N`-fixed vector is `K`-fixed (`K ≤ N`). -/
 theorem mem_invariants_K_of_mem_invariants_N (hKN : K ≤ N)
     (x : invariants (M.ρ.comp N.subtype)) :
-    x.1 ∈ invariants (M.ρ.comp K.subtype) := by
+    x.val ∈ invariants (M.ρ.comp K.subtype) := by
   intro s
-  exact x.2 ⟨s.1, hKN s.2⟩
+  exact x.property ⟨s.val, hKN s.property⟩
 
 omit [N.Normal] in
 /-- Membership half: the `K`-fixed vector underlying an `N`-fixed vector is fixed
 by `N/K` inside `M^K`. -/
 theorem mem_invariants_NK_of_mem_invariants_N (hKN : K ≤ N)
     (x : invariants (M.ρ.comp N.subtype)) :
-    (⟨x.1, mem_invariants_K_of_mem_invariants_N M K N hKN x⟩ :
+    (⟨x.val, mem_invariants_K_of_mem_invariants_N M K N hKN x⟩ :
         invariants (M.ρ.comp K.subtype)) ∈
       invariants ((Rep.quotientToInvariants M K).ρ.comp (N.map (QuotientGroup.mk' K)).subtype) := by
   intro q
-  obtain ⟨n, hn, hnq⟩ := Subgroup.mem_map.1 q.2
+  obtain ⟨n, hn, hnq⟩ := Subgroup.mem_map.1 q.property
   apply Subtype.ext
-  change ((Rep.quotientToInvariants M K).ρ (q : Γ ⧸ K) ⟨x.1, _⟩ : M) = x.1
+  change ((Rep.quotientToInvariants M K).ρ (q : Γ ⧸ K) ⟨x.val, _⟩ : M) = x.val
   rw [show (q : Γ ⧸ K) = QuotientGroup.mk n from hnq.symm]
-  change M.ρ n x.1 = x.1
-  exact x.2 ⟨n, hn⟩
+  change M.ρ n x.val = x.val
+  exact x.property ⟨n, hn⟩
 
 omit [N.Normal] in
 /-- Membership half: a vector of `(M^K)^{N/K}` is `N`-fixed inside `M`. -/
 theorem mem_invariants_N_of_mem_invariants_NK
     (y : invariants ((Rep.quotientToInvariants M K).ρ.comp (N.map (QuotientGroup.mk' K)).subtype)) :
-    (y.1.1 : M) ∈ invariants (M.ρ.comp N.subtype) := by
+    (y.val.val : M) ∈ invariants (M.ρ.comp N.subtype) := by
   intro n
   have hmem : (QuotientGroup.mk (n : Γ) : Γ ⧸ K) ∈ N.map (QuotientGroup.mk' K) :=
-    Subgroup.mem_map_of_mem _ n.2
-  have hy := y.2 ⟨QuotientGroup.mk (n : Γ), hmem⟩
+    Subgroup.mem_map_of_mem _ n.property
+  have hy := y.property ⟨QuotientGroup.mk (n : Γ), hmem⟩
   have := congrArg (Subtype.val) hy
   simpa using this
 
@@ -101,11 +101,11 @@ on underlying `M`-vectors. -/
 noncomputable def nestedInvariantsLinearEquiv (hKN : K ≤ N) :
     invariants (M.ρ.comp N.subtype) ≃ₗ[k]
       invariants ((Rep.quotientToInvariants M K).ρ.comp (N.map (QuotientGroup.mk' K)).subtype) where
-  toFun x := ⟨⟨x.1, mem_invariants_K_of_mem_invariants_N M K N hKN x⟩,
+  toFun x := ⟨⟨x.val, mem_invariants_K_of_mem_invariants_N M K N hKN x⟩,
     mem_invariants_NK_of_mem_invariants_N M K N hKN x⟩
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
-  invFun y := ⟨y.1.1, mem_invariants_N_of_mem_invariants_NK M K N y⟩
+  invFun y := ⟨y.val.val, mem_invariants_N_of_mem_invariants_NK M K N y⟩
   left_inv _ := rfl
   right_inv _ := rfl
 
@@ -113,8 +113,8 @@ omit [N.Normal] in
 @[simp]
 theorem nestedInvariantsLinearEquiv_apply_coe (hKN : K ≤ N)
     (x : invariants (M.ρ.comp N.subtype)) :
-    (((nestedInvariantsLinearEquiv M K N hKN x).1 :
-        invariants (M.ρ.comp K.subtype)) : M) = x.1 :=
+    (((nestedInvariantsLinearEquiv M K N hKN x).val :
+        invariants (M.ρ.comp K.subtype)) : M) = x.val :=
   rfl
 
 /-- **Nested-invariants representation isomorphism** (Noether's third iso form):
@@ -150,8 +150,8 @@ theorem nestedInvariantsIso_hom_apply_coe (hKN : K ≤ N)
     (x : invariants (M.ρ.comp N.subtype)) :
     ((((nestedInvariantsIso M K N hKN).hom.hom x :
         invariants ((Rep.quotientToInvariants M K).ρ.comp
-          (N.map (QuotientGroup.mk' K)).subtype)).1 :
-        invariants (M.ρ.comp K.subtype)) : M) = x.1 :=
+          (N.map (QuotientGroup.mk' K)).subtype)).val :
+        invariants (M.ρ.comp K.subtype)) : M) = x.val :=
   nestedInvariantsLinearEquiv_apply_coe M K N hKN x
 
 end NestedInvariants

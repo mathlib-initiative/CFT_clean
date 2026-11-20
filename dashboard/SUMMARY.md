@@ -1,6 +1,6 @@
 # Technical debt — live summary
 
-Generated **2026-11-17** at `40f40da5a` · interactive dashboard: `dashboard/index.html` in your checkout (self-contained — just open it in a browser) · playbook, ledger & log: [`TechDebt.md`](../TechDebt.md)
+Generated **2026-11-20** at `69eaac29c` · interactive dashboard: `dashboard/index.html` in your checkout (self-contained — just open it in a browser) · playbook, ledger & log: [`TechDebt.md`](../TechDebt.md)
 
 > This file is regenerated together with the dashboard (`python3 dashboard/generate.py`); GitHub renders it for everyone with read access.
 
@@ -8,7 +8,7 @@ Generated **2026-11-17** at `40f40da5a` · interactive dashboard: `dashboard/ind
 
 | class | open | files |
 |---|---:|---:|
-| change *(soft)* | 1696 | 428 |
+| change *(soft)* | 1688 | 427 |
 | respectTransparency | 431 | 225 |
 | erw | 170 | 51 |
 | linter | 141 | 61 |
@@ -18,7 +18,7 @@ Generated **2026-11-17** at `40f40da5a` · interactive dashboard: `dashboard/ind
 | other | 1 | 1 |
 | **total (strict)** | **792** | **299** |
 
-Severity: 312 medium · 480 low · 1696 soft
+Severity: 312 medium · 480 low · 1688 soft
 
 *soft = recommended cleanup, not strict debt (`change` restates a goal up to defeq); excluded from the strict total.*
 
@@ -156,7 +156,7 @@ Inherited hidden `ours` seams in pre-existing modules: **134** remaining of 372 
 
 | site | option | declaration |
 |---|---|---|
-| [Induced.lean:1313](https://github.com/mathlib-initiative/CFT_clean/blob/main/CFT/RepresentationTheory/Homological/TateCohomology/Induced.lean#L1313) | `unusedFintypeInType false` | `isInduced_biprod` |
+| [Induced.lean:1306](https://github.com/mathlib-initiative/CFT_clean/blob/main/CFT/RepresentationTheory/Homological/TateCohomology/Induced.lean#L1306) | `unusedFintypeInType false` | `isInduced_biprod` |
 | [CorestrictionTransfer.lean:214](https://github.com/mathlib-initiative/CFT_clean/blob/main/CFT/RepresentationTheory/Homological/TateCohomology/CorestrictionTransfer.lean#L214) | `unusedSectionVars false` | `include` |
 
 ## Fix order — set_option debt, bottom-up by dependency level
@@ -191,7 +191,7 @@ Level 0 imports no debt-carrying file; fix those first (blast = transitive impor
 | 1 | `RepresentationTheory.Homological.TateCohomology.TateConnectingReprNeg` | 10 | 589 | Tate |
 | 1 | `RepresentationTheory.Homological.TateCohomology.DualStandardComplexRelabelIso` | 7 | 588 | StandardResolution |
 
-…and 517 more modules (see the dashboard).
+…and 516 more modules (see the dashboard).
 
 `–` = no dependency level: the module carries no core `set_option` flag (its debt is `erw`, `change` or linter suppressions only), which does not propagate through imports.
 

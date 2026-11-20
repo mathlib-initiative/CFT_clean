@@ -77,11 +77,11 @@ theorem mem_invariants_interInV
   intro g
   -- `g : ↥(H.subgroupOf V)`; its underlying `G`-element lies in both `H` and `V`.
   set gG : G := ((g : V) : G) with hgG
-  have hgV : gG ∈ V := (g : V).2
-  have hgH : gG ∈ H := (Subgroup.mem_subgroupOf).mp g.2
+  have hgV : gG ∈ V := (g : V).property
+  have hgH : gG ∈ H := (Subgroup.mem_subgroupOf).mp g.property
   -- feed `⟨⟨gG, hgH⟩, ⟨gG,hgH⟩ ∈ V.subgroupOf H⟩ : ↥(V.subgroupOf H)` into invariance of `a`.
   have hmem : (⟨gG, hgH⟩ : H) ∈ V.subgroupOf H := (Subgroup.mem_subgroupOf).mpr hgV
-  simpa using a.2 ⟨⟨gG, hgH⟩, hmem⟩
+  simpa using a.property ⟨⟨gG, hgH⟩, hmem⟩
 
 variable [Finite (V ⧸ interInV H V)]
 
@@ -128,7 +128,7 @@ theorem coeffTr_comp_fixedInclRes :
   refine LinearMap.ext fun a => Subtype.ext ?_
   -- `a : A^V`; viewed in `A|_V` it is `(A|_V)^V`-invariant, so the norm is index•a.
   rw [LinearMap.comp_apply, coeffTr_apply_coe, Submodule.coe_inclusion]
-  have ha : (a : A) ∈ invariants ((Rep.res V.subtype A).ρ) := fun g => a.2 g
+  have ha : (a : A) ∈ invariants ((Rep.res V.subtype A).ρ) := fun g => a.property g
   rw [corNormRaw_apply_of_invariants (Rep.res V.subtype A) (interInV H V) ⟨(a : A), ha⟩]
   rfl
 
@@ -160,10 +160,10 @@ theorem corNormRaw_res_conj_comm
   -- `H∩V`-invariance of `a`, expressed for ambient `G`-elements lying in `H ∩ V`.
   have hinv : ∀ x : G, x ∈ H → x ∈ V → A.ρ x (a : A) = (a : A) := by
     intro x hxH hxV
-    simpa using a.2 ⟨⟨x, hxV⟩, (Subgroup.mem_subgroupOf).mpr hxH⟩
+    simpa using a.property ⟨⟨x, hxV⟩, (Subgroup.mem_subgroupOf).mpr hxH⟩
   -- Conjugation `v ↦ t v t⁻¹` on `V` (valid since `V ⊴ G`).
   have hconjG : ∀ (t : G) (v : V), t * (v : G) * t⁻¹ ∈ V :=
-    fun t v => ‹V.Normal›.conj_mem (v : G) v.2 t
+    fun t v => ‹V.Normal›.conj_mem (v : G) v.property t
   have hconj : ∀ v : V, h⁻¹ * (v : G) * h ∈ V := by
     intro v; simpa [inv_inv] using hconjG h⁻¹ v
   set fV : V → V := fun v => ⟨h⁻¹ * (v : G) * h, hconj v⟩ with hfV
@@ -231,7 +231,7 @@ theorem corNormRaw_res_conj_comm
       rw [Subgroup.coe_mul, Subgroup.coe_inv]
     rwa [hval] at hmem
   have hcorrV : ceq * (h⁻¹ * cq * h)⁻¹ ∈ V := by
-    have h1 : ceq ∈ V := (corRep (interInV H V) (e q) : V).2
+    have h1 : ceq ∈ V := (corRep (interInV H V) (e q) : V).property
     have h2 : (h⁻¹ * cq * h) ∈ V := hconj (corRep (interInV H V) q)
     exact V.mul_mem h1 (V.inv_mem h2)
   -- Absorb the correction using invariance of `a`.
@@ -260,7 +260,7 @@ noncomputable def coeffTrHom :
     refine QuotientGroup.induction_on g fun h => ?_
     ext a
     -- LHS: `coeffTr (A.ρ h a)`; RHS: `A.ρ h (coeffTr a)` (via the `S`-action of `e h`).
-    exact corNormRaw_res_conj_comm A H V ⟨(a : A), mem_invariants_interInV A H V a⟩ h.2⟩
+    exact corNormRaw_res_conj_comm A H V ⟨(a : A), mem_invariants_interInV A H V a⟩ h.property⟩
 
 /-- **Rep-level composite identity.** The composite of the coefficient inclusion
 `fixedInclRes` with the equivariant trace `coeffTrHom` is multiplication by the
@@ -312,7 +312,7 @@ noncomputable def coeffTrCoeff :
       intro h
       ext a
       exact (corNormRaw_res_conj_comm A H V
-        ⟨(a : A), mem_invariants_interInV A H V a⟩ h.2).symm
+        ⟨(a : A), mem_invariants_interInV A H V a⟩ h.property).symm
     have := key ((corLayerEquiv H V).symm g)
     simpa using this.symm⟩
 

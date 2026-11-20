@@ -350,23 +350,23 @@ noncomputable def residualHomologyFibreFunctor (F : FlexibleFamily A) (hlc : IsL
       residualHomologyCarrierTopology hlc F V n
     TopCat.ofHom
       { toFun := fun z =>
-          ⟨(flexibilityResidualTransitionHomology F (leOfHom f) n).hom z.1,
-            residualHomologyFibreMap_mem F (leOfHom f) z.2⟩
+          ⟨(flexibilityResidualTransitionHomology F (leOfHom f) n).hom z.val,
+            residualHomologyFibreMap_mem F (leOfHom f) z.property⟩
         continuous_toFun :=
           Continuous.subtype_mk
             (f := fun z : ↥(residualHomologyFibreSet F x W) =>
-              (flexibilityResidualTransitionHomology F (leOfHom f) n).hom z.1)
+              (flexibilityResidualTransitionHomology F (leOfHom f) n).hom z.val)
             ((flexibilityResidualTransitionHomology_continuous hlc F (leOfHom f) n).comp
-              continuous_subtype_val)
+              continuous_subtypeVal)
             (fun z : ↥(residualHomologyFibreSet F x W) =>
-              residualHomologyFibreMap_mem F (leOfHom f) z.2) }
+              residualHomologyFibreMap_mem F (leOfHom f) z.property) }
   map_id V := by
     apply TopCat.ext
     intro z
     have hid : flexibilityResidualTransitionHomology F (leOfHom (𝟙 V)) n
         = 𝟙 (groupHomology (F.residualRep V) n) :=
       flexibilityResidualTransitionHomology_self F V n
-    have h2 := congrArg (fun m => (ModuleCat.Hom.hom m) z.1) hid
+    have h2 := congrArg (fun m => (ModuleCat.Hom.hom m) z.val) hid
     refine Subtype.ext ?_
     simp only [ModuleCat.id_apply] at h2
     exact h2
@@ -374,7 +374,7 @@ noncomputable def residualHomologyFibreFunctor (F : FlexibleFamily A) (hlc : IsL
     apply TopCat.ext
     intro z
     exact Subtype.ext
-      (flexibilityResidualTransitionHomology_comp_apply F (leOfHom f) (leOfHom g) n z.1).symm
+      (flexibilityResidualTransitionHomology_comp_apply F (leOfHom f) (leOfHom g) n z.val).symm
 
 omit [TotallyDisconnectedSpace G] in
 /-- Each residual fibre object is **nonempty** (`residualHomologyFibreSet_nonempty`). -/
@@ -513,11 +513,11 @@ theorem exists_flexibilityResidualTransitionHomology_thread
       (fun V => residualHomologyFibreFunctor_obj_nonempty F hlc hx V)
       (fun {V W} f => ((residualHomologyFibreFunctor F hlc x).map f).hom.continuous)
   obtain ⟨s, hs⟩ := hsec
-  refine ⟨fun V => (s V).1, ?_, ?_⟩
+  refine ⟨fun V => (s V).val, ?_, ?_⟩
   · -- Top compatibility `y U = x`: at `V = U`, `V ⊓ U = U`, so `(s U).2` says
     -- `N_{U/U}((s U).1) = x`, and `N_{U/U}` is the identity.
     have hpre := residualHomologyFibreSet_eq_preimage F x (le_refl (U : Subgroup G))
-    have h := (Set.ext_iff.mp hpre ((s U).1)).mp (s U).2
+    have h := (Set.ext_iff.mp hpre ((s U).val)).mp (s U).property
     simp only [Set.mem_ofPred_eq] at h
     have hid : flexibilityResidualTransitionHomology F (le_refl (U : Subgroup G)) n
         = 𝟙 (groupHomology (F.residualRep U) n) :=

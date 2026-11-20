@@ -116,7 +116,7 @@ theorem seamZeroPSylowComapCtsMap_val_range (hp : p.Prime)
   · rintro ⟨z, ⟨x, rfl⟩, rfl⟩
     refine ⟨eTgtA (x : Additive ↥(tateProfiniteProfiniteGrp S.X₃ 0 (le_refl (0 : ℤ)))),
       ?_, ?_⟩
-    · exact AddSubgroup.mem_comap.mp x.2
+    · exact AddSubgroup.mem_comap.mp x.property
     · rw [seamZeroPSylowComapCtsMap_apply]
       exact (seamZeroPSylowComapHom_coe S hS U₀ h₁ h₂ h₃ p hp eTgtA hTgtπA x).symm
   · rintro ⟨s, hs, rfl⟩

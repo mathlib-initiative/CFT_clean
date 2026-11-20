@@ -324,7 +324,7 @@ theorem contMapFunctor_preservesKernel {M N : TopModuleCat k} (g : M ⟶ N) :
   refine preservesLimit_of_preserves_limit_cone hc ?_
   refine (isLimitMapConeForkEquiv' (contMapFunctor (k := k) (H := H)) w).symm ?_
   -- the kernel inclusion as a continuous map, and post-composition is inducing / injective
-  let ιc : C(↥Ksub, M) := ⟨Subtype.val, continuous_subtype_val⟩
+  let ιc : C(↥Ksub, M) := ⟨Subtype.val, continuous_subtypeVal⟩
   have hind : Topology.IsInducing
       (ContinuousMap.comp ιc : C(H, ↥Ksub) → C(H, M)) :=
     ContinuousMap.isInducing_postcomp ιc Topology.IsInducing.subtypeVal
@@ -460,7 +460,7 @@ noncomputable def invariantsAdjunction :
           invFun := fun ψ => TopRep.ofHom
             ⟨(Submodule.subtypeL _).comp ψ.hom, fun g => by
               ext x
-              exact ((ψ.hom x).2 g).symm⟩
+              exact ((ψ.hom x).property g).symm⟩
           left_inv := fun φ => rfl
           right_inv := fun ψ => rfl } }
 

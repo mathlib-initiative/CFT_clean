@@ -223,7 +223,7 @@ theorem homologyMap_normShortComplexZero_comp_presentation {G' : Type u} [Group 
     {A : Rep k G} {B : Rep k G'} (ψ : normShortComplexZero A ⟶ normShortComplexZero B)
     (f : A.ρ.invariants →ₗ[k] B.ρ.invariants)
     (hf : normSubmodule A ≤ (normSubmodule B).comap f)
-    (hψ : ∀ x : A.ρ.invariants, ψ.τ₂.hom x.1 = (f x).1) :
+    (hψ : ∀ x : A.ρ.invariants, ψ.τ₂.hom x.val = (f x).val) :
     ShortComplex.homologyMap ψ ≫ (normShortComplexZero B).moduleCatHomologyIso.hom ≫
         (Submodule.Quotient.equiv (normSubmodule B)
           (LinearMap.range (normShortComplexZero B).moduleCatToCycles)

@@ -167,8 +167,8 @@ omit [H.Normal] [F.Normal] in
 /-- If `y ∈ A^F` then, since `H ≤ F`, also `y ∈ Aᴴ`. -/
 lemma mem_invariants_H_of_mem_invariants_F
     (y : Representation.invariants (A.ρ.comp F.subtype)) :
-    y.1 ∈ Representation.invariants (A.ρ.comp H.subtype) :=
-  fun s => y.2 ⟨s.1, h s.2⟩
+    y.val ∈ Representation.invariants (A.ρ.comp H.subtype) :=
+  fun s => y.property ⟨s.val, h s.property⟩
 
 omit [F.Normal] h in
 /-- The elements of `Aᴴ` fixed by `F/H` are exactly the elements of `A^F`
@@ -178,9 +178,9 @@ omit [F.Normal] h in
 lemma mem_invariants_F_of_mem_invariants_quotOfQuot
     (x : Representation.invariants
       ((A.quotientToInvariants H).ρ.comp (quotOfQuot H F).subtype)) :
-    x.1.1 ∈ Representation.invariants (A.ρ.comp F.subtype) := by
+    x.val.val ∈ Representation.invariants (A.ρ.comp F.subtype) := by
   intro (f : F)
-  have hx := x.2 ⟨QuotientGroup.mk' H f.1, Subgroup.mem_map_of_mem _ f.2⟩
+  have hx := x.property ⟨QuotientGroup.mk' H f.val, Subgroup.mem_map_of_mem _ f.property⟩
   have := congrArg Subtype.val hx
   simpa [Rep.quotientToInvariants, QuotientGroup.mk'_apply,
     Representation.ofQuotient_coe_apply, Representation.subrepresentation_apply,
@@ -193,14 +193,14 @@ omit [F.Normal] in
 -- blueprint.tex foundations:inf (Def. 1.15) — coefficient submodule equality (⊇)
 lemma mem_invariants_quotOfQuot_of_mem_invariants_F
     (y : Representation.invariants (A.ρ.comp F.subtype)) :
-    (⟨y.1, mem_invariants_H_of_mem_invariants_F A H F h y⟩ :
+    (⟨y.val, mem_invariants_H_of_mem_invariants_F A H F h y⟩ :
         Representation.invariants (A.ρ.comp H.subtype)) ∈
       Representation.invariants
         ((A.quotientToInvariants H).ρ.comp (quotOfQuot H F).subtype) := by
   intro s
-  obtain ⟨f, hf, hfs⟩ := s.2
+  obtain ⟨f, hf, hfs⟩ := s.property
   apply Subtype.ext
-  have hy := y.2 ⟨f, hf⟩
+  have hy := y.property ⟨f, hf⟩
   simp only [MonoidHom.comp_apply, Subgroup.coe_subtype, ← hfs,
     Rep.quotientToInvariants, QuotientGroup.mk'_apply,
     Representation.ofQuotient_coe_apply, Representation.subrepresentation_apply,
@@ -215,10 +215,10 @@ noncomputable def infTransCoeffLinearEquiv :
     (Representation.invariants
         ((A.quotientToInvariants H).ρ.comp (quotOfQuot H F).subtype)) ≃ₗ[k]
       (Representation.invariants (A.ρ.comp F.subtype)) where
-  toFun x := ⟨x.1.1, mem_invariants_F_of_mem_invariants_quotOfQuot A H F x⟩
+  toFun x := ⟨x.val.val, mem_invariants_F_of_mem_invariants_quotOfQuot A H F x⟩
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
-  invFun y := ⟨⟨y.1, mem_invariants_H_of_mem_invariants_F A H F h y⟩,
+  invFun y := ⟨⟨y.val, mem_invariants_H_of_mem_invariants_F A H F h y⟩,
     mem_invariants_quotOfQuot_of_mem_invariants_F A H F h y⟩
   left_inv _ := Subtype.ext (Subtype.ext rfl)
   right_inv _ := Subtype.ext rfl
@@ -261,7 +261,7 @@ noncomputable def infTransCoeffIso :
 `((infTransCoeffIso A H F h).hom.hom x).1 = x.1.1`. -/
 lemma infTransCoeffIso_hom_hom_apply_coe
     (x : ((A.quotientToInvariants H).quotientToInvariants (quotOfQuot H F)).V) :
-    ((infTransCoeffIso A H F h).hom.hom x).1 = x.1.1 := rfl
+    ((infTransCoeffIso A H F h).hom.hom x).val = x.val.val := rfl
 
 /-- **Transitivity of inflation** (blueprint.tex `foundations:inf`, Def. 1.15):
 for closed normal `H ≤ F ≤ G`,
@@ -331,12 +331,12 @@ noncomputable def infCoinvForward :
     (fun v => by
       refine LinearMap.ext fun x => ?_
       dsimp only [LinearMap.comp_apply, MonoidHom.comp_apply, Subgroup.coe_subtype]
-      have hmem : (QuotientGroup.mk' W v.1) ∈ quotOfQuot W V :=
-        Subgroup.mem_map_of_mem _ v.2
-      rw [← quotientToCoinvariants_mk_apply A W v.1 x]
+      have hmem : (QuotientGroup.mk' W v.val) ∈ quotOfQuot W V :=
+        Subgroup.mem_map_of_mem _ v.property
+      rw [← quotientToCoinvariants_mk_apply A W v.val x]
       exact Coinvariants.mk_self_apply
         ((A.quotientToCoinvariants W).ρ.comp (quotOfQuot W V).subtype)
-        ⟨QuotientGroup.mk' W v.1, hmem⟩ _)
+        ⟨QuotientGroup.mk' W v.val, hmem⟩ _)
 
 /-- The `W`-lift `A_W → A_V`, `mk_W x ↦ mk_V x`. Well defined since `W ≤ V`. -/
 -- blueprint.tex foundations:inf (Def. 1.15)
@@ -346,7 +346,7 @@ noncomputable def infCoinvWLift :
     (fun w => by
       refine LinearMap.ext fun x => ?_
       dsimp only [LinearMap.comp_apply, MonoidHom.comp_apply, Subgroup.coe_subtype]
-      exact Coinvariants.mk_self_apply (A.ρ.comp V.subtype) ⟨w.1, h w.2⟩ x)
+      exact Coinvariants.mk_self_apply (A.ρ.comp V.subtype) ⟨w.val, h w.property⟩ x)
 
 /-- The inverse coefficient map `(A_W)_{V/W} → A_V`, descent of `infCoinvWLift`
 through the `V/W`-coinvariants. Well defined since `infCoinvWLift` is invariant
@@ -360,7 +360,7 @@ noncomputable def infCoinvInverse :
     (fun s => by
       refine LinearMap.ext fun y => ?_
       refine Coinvariants.induction_on y fun x => ?_
-      obtain ⟨v, hvV, hv⟩ := s.2
+      obtain ⟨v, hvV, hv⟩ := s.property
       dsimp only [LinearMap.comp_apply, MonoidHom.comp_apply, Subgroup.coe_subtype]
       rw [← hv, quotientToCoinvariants_mk_apply A W v x, infCoinvWLift, Coinvariants.lift_mk,
         Coinvariants.lift_mk]
@@ -483,7 +483,7 @@ theorem quotSubgroupHom_range : (quotSubgroupHom V U).range = quotOfQuot V U := 
   ext x
   constructor
   · rintro ⟨u, rfl⟩
-    exact Subgroup.mem_map_of_mem _ u.2
+    exact Subgroup.mem_map_of_mem _ u.property
   · rintro ⟨g, hg, rfl⟩
     exact ⟨⟨g, hg⟩, rfl⟩
 
@@ -524,10 +524,10 @@ omit [V.Normal] in
 -- blueprint.tex foundations:change-compat (Prop.) — coefficient submodule (⊆)
 lemma mem_invariants_subgroupOf_of_mem_invariants_V
     (x : Representation.invariants (A.ρ.comp V.subtype)) :
-    (x.1 : A) ∈ Representation.invariants
+    (x.val : A) ∈ Representation.invariants
       ((Rep.res U.subtype A).ρ.comp (V.subgroupOf U).subtype) := by
   intro s
-  have hx := x.2 ⟨((s.1 : U) : G), Subgroup.mem_subgroupOf.mp s.2⟩
+  have hx := x.property ⟨((s.val : U) : G), Subgroup.mem_subgroupOf.mp s.property⟩
   simpa [Rep.res_obj_ρ] using hx
 
 -- blueprint.tex foundations:change-compat (Prop.) — coefficient submodule (⊇)
@@ -538,9 +538,9 @@ inside `A`, is fixed by all of `V`; i.e. it lies in `A^V`. Uses `V ≤ U`. -/
 lemma mem_invariants_V_of_mem_invariants_subgroupOf
     (y : Representation.invariants
       ((Rep.res U.subtype A).ρ.comp (V.subgroupOf U).subtype)) :
-    (y.1 : A) ∈ Representation.invariants (A.ρ.comp V.subtype) := by
+    (y.val : A) ∈ Representation.invariants (A.ρ.comp V.subtype) := by
   intro v
-  have hy := y.2 ⟨⟨(v : G), hVU v.2⟩, Subgroup.mem_subgroupOf.mpr v.2⟩
+  have hy := y.property ⟨⟨(v : G), hVU v.property⟩, Subgroup.mem_subgroupOf.mpr v.property⟩
   simpa [Rep.res_obj_ρ] using hy
 
 omit [V.Normal] in
@@ -552,10 +552,10 @@ noncomputable def resInfCoeffLinearEquiv :
     (Representation.invariants (A.ρ.comp V.subtype)) ≃ₗ[k]
       (Representation.invariants
         ((Rep.res U.subtype A).ρ.comp (V.subgroupOf U).subtype)) where
-  toFun x := ⟨x.1, mem_invariants_subgroupOf_of_mem_invariants_V A V U x⟩
+  toFun x := ⟨x.val, mem_invariants_subgroupOf_of_mem_invariants_V A V U x⟩
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
-  invFun y := ⟨y.1, mem_invariants_V_of_mem_invariants_subgroupOf A V U hVU y⟩
+  invFun y := ⟨y.val, mem_invariants_V_of_mem_invariants_subgroupOf A V U hVU y⟩
   left_inv _ := rfl
   right_inv _ := rfl
 
@@ -901,10 +901,10 @@ omit [H.Normal] in
 -- blueprint.tex foundations:conj (Prop. 1.18)
 lemma conjQuot_smul_mem
     (x : Representation.invariants (A.ρ.comp H.subtype)) :
-    A.ρ σ x.1 ∈ Representation.invariants (A.ρ.comp (conjSubgroup H σ).subtype) := by
+    A.ρ σ x.val ∈ Representation.invariants (A.ρ.comp (conjSubgroup H σ).subtype) := by
   intro s
-  obtain ⟨h, hh, hs⟩ := s.2
-  have hx := x.2 ⟨h, hh⟩
+  obtain ⟨h, hh, hs⟩ := s.property
+  have hx := x.property ⟨h, hh⟩
   simp only [MonoidHom.comp_apply, Subgroup.coe_subtype] at hx
   simp [← hs, hx]
 
@@ -920,7 +920,7 @@ omit [H.Normal] in
 @[simp]
 theorem conjQuotCoeffLinear_val
     (x : Representation.invariants (A.ρ.comp H.subtype)) :
-    (conjQuotCoeffLinear A H σ x).1 = A.ρ σ x.1 := rfl
+    (conjQuotCoeffLinear A H σ x).val = A.ρ σ x.val := rfl
 
 /-- The coefficient morphism of `(G ⧸ σHσ⁻¹)`-representations underlying quotient
 conjugation: `Rep.res (conjQuotHom H σ) (Aᴴ over G/H) ⟶ (A^{σHσ⁻¹} over G/(σHσ⁻¹))`,

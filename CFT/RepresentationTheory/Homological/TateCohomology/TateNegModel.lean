@@ -98,7 +98,7 @@ instead of applying the membership proof `x.2` as a function, which unfolds the 
 `EquivariantValueFun` (a transparency seam). -/
 lemma EquivariantValueFun.apply_smul (x : EquivariantValueFun A S) (g : G) (s : S) :
     (x : S → A) (g • s) = A.ρ g ((x : S → A) s) :=
-  (mem_equivariantValueFun A S).1 x.2 g s
+  (mem_equivariantValueFun A S).1 x.property g s
 
 /-- **Permutation-module universal property (value-function form).**  A
 `Rep`-morphism out of the permutation module `k[S] = Rep.ofMulAction k G S` is
@@ -130,7 +130,7 @@ noncomputable def ofMulActionValueEquiv :
           change Finsupp.linearCombination k (x : S → A) (Finsupp.single (g • s) r)
             = A.ρ g (Finsupp.linearCombination k (x : S → A) (Finsupp.single s r))
           rw [Finsupp.linearCombination_single, Finsupp.linearCombination_single,
-            map_smul, x.2 g s])
+            map_smul, x.property g s])
   left_inv f := by
     refine homEquiv.injective ?_
     rw [Equiv.apply_symm_apply]
@@ -177,7 +177,7 @@ def mapValueFun {A B : Rep k G} {S : Type u} [MulAction G S] (φ : A ⟶ B) :
   toFun x :=
     ⟨fun s => φ.hom ((x : S → A) s), fun g s => by
       change φ.hom ((x : S → A) (g • s)) = B.ρ g (φ.hom ((x : S → A) s))
-      rw [x.2 g s]
+      rw [x.property g s]
       exact Representation.IntertwiningMap.isIntertwining
         (ρ := A.ρ) (σ := B.ρ) φ.hom g ((x : S → A) s)⟩
   map_add' x y := by
@@ -485,7 +485,7 @@ noncomputable def normEquivariantLift (A : Rep k G) (m : ℕ)
   rw [hst]
   by_cases h : τ = g * t 0
   · rw [ite_eq_left h, ite_eq_left (hiff.mpr h)]
-    exact x.2 g t
+    exact x.property g t
   · rw [ite_eq_right h, ite_eq_right (fun hc => h (hiff.mp hc)), map_zero]
 
 omit [Finite G] in
@@ -900,7 +900,7 @@ noncomputable def dualDiffLift (A : Rep k G) (n : ℕ)
           (Fin.insertNth p h (g • c)))]
   refine Finset.sum_congr rfl fun b _ => ?_
   rw [map_smul, Equiv.coe_mulLeft, hins p b,
-    (normEquivariantLift A (n + 1) x).2 g (Fin.insertNth p b c)]
+    (normEquivariantLift A (n + 1) x).property g (Fin.insertNth p b c)]
 
 attribute [local instance] Fintype.ofFinite in
 @[simp] lemma dualDiffLift_apply (A : Rep k G) (n : ℕ)

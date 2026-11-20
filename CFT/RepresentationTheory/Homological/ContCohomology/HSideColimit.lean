@@ -88,7 +88,7 @@ def restrictionONS (H : Subgroup G) (U : OpenNormalSubgroup G) : OpenNormalSubgr
   isOpen' := by
     change IsOpen ((U : Subgroup G).subgroupOf H : Set H)
     rw [Subgroup.coe_subgroupOf]
-    exact U.isOpen'.preimage continuous_subtype_val
+    exact U.isOpen'.preimage continuous_subtypeVal
   isNormal' := (U.isNormal').subgroupOf H
 
 @[simp]
@@ -182,7 +182,7 @@ theorem isDiscrete_res (hA : IsDiscrete A) : IsDiscrete (Rep.res H.subtype A) :=
       = Subtype.val ⁻¹' {g : G | A.ρ g a = a} := by
     ext g; rfl
   rw [this]
-  exact (hA a).preimage continuous_subtype_val
+  exact (hA a).preimage continuous_subtypeVal
 
 /-- **Profinite structure on a closed subgroup + the `H`-level finite-layer
 colimit** (`profinite-cohom:functor-limit` clause (b), step 1; prerequisite for

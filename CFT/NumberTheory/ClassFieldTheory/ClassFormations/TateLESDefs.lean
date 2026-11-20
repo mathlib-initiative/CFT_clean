@@ -134,9 +134,9 @@ theorem residualRep_V (U : OpenNormalSubgroup G) :
 @[simp]
 theorem residualRep_ρ_coe (U : OpenNormalSubgroup G) (g : G ⧸ U.toSubgroup)
     (x : F.residualRep U) :
-    (((F.residualRep U).ρ g x).1 : Rep.quotientToInvariants A U.toSubgroup)
+    (((F.residualRep U).ρ g x).val : Rep.quotientToInvariants A U.toSubgroup)
       = (Rep.quotientToInvariants A U.toSubgroup).ρ g
-          (x.1 : Rep.quotientToInvariants A U.toSubgroup) :=
+          (x.val : Rep.quotientToInvariants A U.toSubgroup) :=
   rfl
 
 /-!

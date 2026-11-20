@@ -810,7 +810,7 @@ open TateCohomology CategoryTheory.Limits in
 /-- Element form of `kernelTateToKerNorm_hom_comp_subtype`. -/
 theorem kernelTateToKerNorm_hom_val (A : Rep k G)
     (z : (kernel (TateCohomology.tateH0Norm A) : ModuleCat.{u} k)) :
-    ((TateCohomology.kernelTateToKerNorm A).hom z).1
+    ((TateCohomology.kernelTateToKerNorm A).hom z).val
       = (groupHomology.H0Iso A).hom.hom ((kernel.ι (TateCohomology.tateH0Norm A)).hom z) := by
   have h := congrArg
     (fun m : (kernel (TateCohomology.tateH0Norm A) : ModuleCat.{u} k) ⟶
@@ -1970,7 +1970,7 @@ noncomputable def leftCupHom {A M N : Rep k G} (P : A ⊗ M ⟶ N)
       change P.hom ((x : A) ⊗ₜ[k] M.ρ g b) = N.ρ g (P.hom ((x : A) ⊗ₜ[k] b))
       rw [← Rep.hom_comm_apply P g ((x : A) ⊗ₜ[k] b)]
       congr 1
-      rw [Rep.tensor_ρ, Representation.tprod_apply, TensorProduct.map_tmul, x.2 g])
+      rw [Rep.tensor_ρ, Representation.tprod_apply, TensorProduct.map_tmul, x.property g])
 
 omit [Finite G] in
 @[simp]
@@ -2050,7 +2050,7 @@ because `A.ρ (g 0) x = x`). -/
 private theorem d_const_invariant_eq_zero (A : Rep k G) (x : A.ρ.invariants) :
     (inhomogeneousCochains.d A 0).hom (fun _ => (x : A)) = 0 := by
   ext g
-  simp [inhomogeneousCochains.d, x.2 (g 0), Pi.zero_apply (M := fun _ => A)]
+  simp [inhomogeneousCochains.d, x.property (g 0), Pi.zero_apply (M := fun _ => A)]
 
 -- Long proof (101 lines), the three questions: (1) necessary? Yes: the snake computation of
 -- `groupCohomology.δ_apply` needs a lift `u_C` (`hlift`), the coboundary condition `hcomp` (Leibniz
@@ -2102,7 +2102,7 @@ theorem cupCochain_snake_descent_right (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
     -- the `q`-cocycle `shiftUpPairingRight ∘ cupCochain(0,q)(x, y)` on `shiftUp C`
     have hx0 : (inhomogeneousCochains.d A 0).hom (fun _ => (x : A)) = 0 := by
       ext g
-      simp [inhomogeneousCochains.d, x.2 (g 0), Pi.zero_apply (M := fun _ => A)]
+      simp [inhomogeneousCochains.d, x.property (g 0), Pi.zero_apply (M := fun _ => A)]
     have hz : inhomogeneousCochains.d (TateCohomology.shiftUp C) (0 + q)
         (fun g => (shiftUpPairingRight A B C φ).hom
           (cupCochain A (TateCohomology.shiftUp B) 0 q (fun _ => (x : A)) y g)) = 0 :=
@@ -2445,7 +2445,7 @@ theorem tateCup_explicit_p0_base_q1 (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
           (fun g => φ.hom (cupCochain A B 0 1 (fun _ => (x : A)) y g)) = 0 := by
         have hx0 : (inhomogeneousCochains.d A 0).hom (fun _ => (x : A)) = 0 := by
           ext g
-          simp [inhomogeneousCochains.d, x.2 (g 0), Pi.zero_apply (M := fun _ => A)]
+          simp [inhomogeneousCochains.d, x.property (g 0), Pi.zero_apply (M := fun _ => A)]
         have hcup := cupCochain_cocycle A B 0 1 (fun _ => (x : A)) y hx0 hy
         exact d_cochain_comp_eq_zero φ (cupCochain A B 0 1 (fun _ => (x : A)) y) hcup
       (eqToHom (congrArg (tateCohomology C)
@@ -3537,7 +3537,7 @@ theorem cupCochain_zero_class_congr (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
     haveI : NeZero (0 + n) := by rw [Nat.zero_add]; infer_instance
     have hx0 : (inhomogeneousCochains.d A 0).hom (fun _ => (x : A)) = 0 := by
       ext g
-      simp [inhomogeneousCochains.d, x.2 (g 0), Pi.zero_apply (M := fun _ => A)]
+      simp [inhomogeneousCochains.d, x.property (g 0), Pi.zero_apply (M := fun _ => A)]
     have hcocy : inhomogeneousCochains.d C (0 + n)
         (fun g => φ.hom (cupCochain A B 0 n (fun _ => (x : A)) y g)) = 0 :=
       d_cochain_comp_eq_zero φ _ (cupCochain_cocycle A B 0 n (fun _ => (x : A)) y hx0 hy)
@@ -3649,7 +3649,7 @@ theorem tateCup_explicit_p0_snake_reduction (A B C : Rep k G) (φ : A ⊗ B ⟶ 
       haveI : NeZero (0 + (q + 1)) := by rw [Nat.zero_add]; infer_instance
       have hx0 : (inhomogeneousCochains.d A 0).hom (fun _ => (x : A)) = 0 := by
         ext g
-        simp [inhomogeneousCochains.d, x.2 (g 0), Pi.zero_apply (M := fun _ => A)]
+        simp [inhomogeneousCochains.d, x.property (g 0), Pi.zero_apply (M := fun _ => A)]
       have hcocy : inhomogeneousCochains.d C (0 + (q + 1))
           (fun g => φ.hom (cupCochain A B 0 (q + 1) (fun _ => (x : A)) y g)) = 0 :=
         d_cochain_comp_eq_zero φ _
@@ -3775,7 +3775,7 @@ theorem tateCup_explicit_p0 (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
         -- `0`-cocycle (`d₀` vanishes because `A.ρ (g 0) x = x`).
         have hx0 : (inhomogeneousCochains.d A 0).hom (fun _ => (x : A)) = 0 := by
           ext g
-          simp [inhomogeneousCochains.d, x.2 (g 0), Pi.zero_apply (M := fun _ => A)]
+          simp [inhomogeneousCochains.d, x.property (g 0), Pi.zero_apply (M := fun _ => A)]
         -- Cupping two cocycles yields a cocycle (`cupCochain_cocycle`), and
         -- post-composition by the pairing `φ` preserves the cocycle condition
         -- (`d_cochain_comp_eq_zero`, the chain-map property of `φ`).
@@ -4049,7 +4049,7 @@ theorem kernelι_negSeamPullback_shiftDown (A : Rep k G)
     (ā : LinearMap.ker (normCoinvariantsToInvariants A).hom) :
     (kernel.ι (normHom A)).hom
         (negSeamPullback (shiftDownShortComplex_shortExact A) ā)
-      = (ind A).ρ.norm (negSeamLift (shiftDownShortComplex_shortExact A) ā.1) :=
+      = (ind A).ρ.norm (negSeamLift (shiftDownShortComplex_shortExact A) ā.val) :=
   negSeamPullback_spec (shiftDownShortComplex_shortExact A) ā
 
 /-- **Pointwise form of `kernelι_negSeamPullback_shiftDown`.** The `Ind_G A`-image
@@ -4063,11 +4063,11 @@ theorem kernelι_negSeamPullback_shiftDown_apply (A : Rep k G)
     ((kernel.ι (normHom A)).hom
         (negSeamPullback (shiftDownShortComplex_shortExact A) ā)) τ
       = ∑ σ : G, A.ρ σ
-          (negSeamLift (shiftDownShortComplex_shortExact A) ā.1 (σ⁻¹ * τ)) := by
+          (negSeamLift (shiftDownShortComplex_shortExact A) ā.val (σ⁻¹ * τ)) := by
   rw [kernelι_negSeamPullback_shiftDown, Representation.norm, LinearMap.sum_apply]
   rw [Finset.sum_apply]
   exact Finset.sum_congr rfl fun σ _ =>
-    ind_ρ_apply A σ τ (negSeamLift (shiftDownShortComplex_shortExact A) ā.1)
+    ind_ρ_apply A σ τ (negSeamLift (shiftDownShortComplex_shortExact A) ā.val)
 
 /-- **`(-2,1)`-seam negative-seam pullback, function form (deliverable of
 `cup-13-5-2-3-2-2-2`).**  With `E = tateNegTwoQ1CupElement A B C φ x y` the
@@ -8580,7 +8580,7 @@ theorem tateδ_shiftDown_tateH0Class_cup (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
   have hx0 : (inhomogeneousCochains.d (shiftDown A) 0).hom
       (fun _ => (xinv : shiftDown A)) = 0 := by
     ext g
-    simp [inhomogeneousCochains.d, xinv.2 (g 0),
+    simp [inhomogeneousCochains.d, xinv.property (g 0),
       Pi.zero_apply (M := fun _ => shiftDown A)]
   have hcc : inhomogeneousCochains.d (shiftDown C) (0 + 1)
       (fun g => (shiftDownPairingLeft A B C φ).hom

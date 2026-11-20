@@ -409,7 +409,7 @@ the degree-0 value of `res A H 0` transported through `groupCohomology.H0Iso`. -
 -- blueprint.tex foundations:res (Def. 1.14) — degree-0 restriction is `Aᴳ ↪ Aᴴ`
 noncomputable def resInv :
     A.ρ.invariants →ₗ[k] (Rep.res H.subtype A).ρ.invariants where
-  toFun a := ⟨(a : A), fun h => a.2 (H.subtype h)⟩
+  toFun a := ⟨(a : A), fun h => a.property (H.subtype h)⟩
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
 
@@ -420,7 +420,7 @@ are `[G:H]` right cosets, so `N_{G/H}(a) = |H\G| • a = [G:H] • a`. -/
 theorem corNormRaw_apply_of_invariants (a : A.ρ.invariants) :
     corNormRaw A H (a : A) = (H.index) • (a : A) := by
   rw [corNormRaw, LinearMap.sum_apply]
-  have hinv : ∀ g : G, A.ρ g (a : A) = (a : A) := fun g => a.2 g
+  have hinv : ∀ g : G, A.ρ g (a : A) = (a : A) := fun g => a.property g
   rw [Finset.sum_congr rfl (fun q _ => hinv (corRep H q)⁻¹), Finset.sum_const]
   congr 1
   rw [Finset.card_univ, H.index_eq_card, Nat.card_eq_fintype_card,
@@ -2153,7 +2153,7 @@ theorem conj_zero_eq_id_of_mem (τ : G) (hτ : τ ∈ H) :
   refine (cancel_epi (groupCohomology.H0Iso (Rep.res H.subtype A)).hom).mpr ?_
   apply ModuleCat.hom_ext
   ext a
-  exact a.2 ⟨τ, hτ⟩
+  exact a.property ⟨τ, hτ⟩
 
 /-- **Triviality of the `H`-action** (blueprint `foundations:conj`, Prop. 1.18,
 tex line 795): for a normal `H ⊴ G` and `τ ∈ H`, conjugation `τ_*` is the

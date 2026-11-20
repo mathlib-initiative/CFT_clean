@@ -180,7 +180,7 @@ theorem finite_relativeHomFixedLayer
     · -- **Inductive step** `K ≠ ⊥`: peel `K` off and recurse on `Γ/K`.
       have hKN : (Kon : Subgroup Γ) ≤ N := inf_le_left
       have htriv : ∀ (u : (Kon : Subgroup Γ)) (a : A), A.ρ (u : Γ) a = a :=
-        fun u a => ((hKmem (u : Γ)).mp u.2).2 a
+        fun u a => ((hKmem (u : Γ)).mp u.property).2 a
       -- Finite discrete `Γ` is compact and totally disconnected.
       have : CompactSpace Γ := Finite.compactSpace
       have : TotallyDisconnectedSpace Γ := inferInstance

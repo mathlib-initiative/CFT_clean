@@ -82,7 +82,7 @@ theorem unSnakeTargetInvLimIso_inv_π_apply (A' A A'' : Rep k G) (i : A' ⟶ A) 
     (z : ↥(unSnakeTargetLimitSub A' A A'' i j hij hexact hmono)) :
     (limit.π (unSnakeTargetDiagram A' A A'' i j hij hexact hmono) U).hom
         ((unSnakeTargetInvLimIso A' A A'' i j hij hexact hmono).inv.hom z)
-      = z.1 U := by
+      = z.val U := by
   have h := congrArg (fun m => ModuleCat.Hom.hom m z)
     (limit.isoLimitCone_inv_π
       ⟨unSnakeTargetLimitCone A' A A'' i j hij hexact hmono,
@@ -96,7 +96,7 @@ theorem unSnakeTargetAInvLimIso_inv_π (A : Rep k G) (U : OpenNormalSubgroup G)
     (z : ↥(unSnakeTargetALimitSub A)) :
     (limit.π (unSnakeTargetADiagram A) U).hom
         ((unSnakeTargetAInvLimIso A).inv.hom z)
-      = z.1 U := by
+      = z.val U := by
   have h := congrArg (fun m => ModuleCat.Hom.hom m z)
     (limit.isoLimitCone_inv_π
       ⟨unSnakeTargetALimitCone A, unSnakeTargetALimitConeIsLimit A⟩ U)
@@ -243,7 +243,8 @@ theorem unSnakeZeroCoeffLimMap_reconcile_inv (A' A A'' : Rep k G) (i : A' ⟶ A)
       = (cokernel.π (ModuleCat.ofHom (unLayerNorm A V.obj))).hom
           (coeffInvariantsMapG A' A i c) := by
     rw [← unSnakeTargetLayerQuotMap_mk A' A A'' i j hij hexact hmono hA' V.obj c]
-    exact snakeTargetInducedMapA_layerQuotMap_mk A' A A'' i j hij hexact hmono hA' V.obj V.2 c
+    exact snakeTargetInducedMapA_layerQuotMap_mk A' A A'' i j hij hexact hmono hA' V.obj V.property
+        c
   rw [hlim, unSnakeTargetReconcile_cof_inv_π A' A A'' i j hij hexact hmono hA' hA hA'' hi hj V c,
     hbeta, unSnakeTargetAReconcile_cof_inv_π A A'' j hA V (coeffInvariantsMapG A' A i c)]
 

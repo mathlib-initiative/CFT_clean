@@ -81,7 +81,7 @@ theorem layerNormLimit_jSlice_of_layerUniversalNorms
     {V : OpenNormalSubgroup G} {a₀ : Rep.quotientToInvariants A V.toSubgroup}
     (ha₀ : a₀ ∈ layerUniversalNorms A V) :
     ∃ X : layerNormLimit A,
-      (fixedRepMap A A'' j V.toSubgroup).hom (X.1 (OrderDual.toDual V))
+      (fixedRepMap A A'' j V.toSubgroup).hom (X.val (OrderDual.toDual V))
         = (fixedRepMap A A'' j V.toSubgroup).hom a₀ := by
   -- step (1): the level-`V` universal norm `j(a₀)` lifts to a whole-group thread `Y`.
   have hjmem : (fixedRepMap A A'' j V.toSubgroup).hom a₀ ∈ layerUniversalNorms A'' V :=

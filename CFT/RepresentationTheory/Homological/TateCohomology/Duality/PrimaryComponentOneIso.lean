@@ -117,7 +117,7 @@ noncomputable def thetaOnePrimaryMap (A C : Rep ℤ G) [Module.Finite ℤ A]
       (↥(AddCommGroup.primaryComponent (TateDisc A 1) p) →ₜ+ QModZd) where
   toFun x :=
     (thetaOneCts A C fmC hCd (x : TateDisc (homRep A C) 1)).comp
-      ⟨(AddCommGroup.primaryComponent (TateDisc A 1) p).subtype, continuous_subtype_val⟩
+      ⟨(AddCommGroup.primaryComponent (TateDisc A 1) p).subtype, continuous_subtypeVal⟩
   map_zero' := by
     ext y
     simp only [AddSubgroup.coe_zero, thetaOneCts_map_zero,

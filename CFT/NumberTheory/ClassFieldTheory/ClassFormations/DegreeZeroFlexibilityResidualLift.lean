@@ -87,17 +87,17 @@ General-`U` generalisation of the `⊤`-component projection
 noncomputable def residualInvariantsToInvariants (U : OpenNormalSubgroup G) :
     (F.residualRep U).ρ.invariants →ₗ[k] invariants A.ρ :=
   LinearMap.codRestrict (invariants A.ρ)
-    { toFun := fun y => ((y.1.1 : Rep.quotientToInvariants A U.toSubgroup) : A)
+    { toFun := fun y => ((y.val.val : Rep.quotientToInvariants A U.toSubgroup) : A)
       map_add' := fun _ _ => rfl
       map_smul' := fun _ _ => rfl }
     (fun y => by
       rw [Representation.mem_invariants]
       intro g
       -- `y` is `G/U`-invariant, so `(residualRep U).ρ ⟦g⟧ y = y`.
-      have hinv := (Representation.mem_invariants (F.residualRep U).ρ y.1).mp y.2
+      have hinv := (Representation.mem_invariants (F.residualRep U).ρ y.val).mp y.property
         (QuotientGroup.mk g)
       have hv := congrArg
-        (fun z : F.residualRep U => ((z.1 : Rep.quotientToInvariants A U.toSubgroup) : A)) hinv
+        (fun z : F.residualRep U => ((z.val : Rep.quotientToInvariants A U.toSubgroup) : A)) hinv
       simp only at hv
       rw [F.residualRep_ρ_coe, fixedRep_ρ_mk_coe] at hv
       exact hv)
@@ -106,7 +106,7 @@ noncomputable def residualInvariantsToInvariants (U : OpenNormalSubgroup G) :
 theorem residualInvariantsToInvariants_coe (U : OpenNormalSubgroup G)
     (y : (F.residualRep U).ρ.invariants) :
     ((F.residualInvariantsToInvariants U y : invariants A.ρ) : A)
-      = ((y.1.1 : Rep.quotientToInvariants A U.toSubgroup) : A) :=
+      = ((y.val.val : Rep.quotientToInvariants A U.toSubgroup) : A) :=
   rfl
 
 /-- **The residual inclusion carries the residual norm submodule into the
@@ -123,7 +123,7 @@ theorem residualInvariantsToInvariants_mem_normImage (U : OpenNormalSubgroup G) 
   rintro z ⟨x, hx, rfl⟩
   obtain ⟨w, rfl⟩ := hx
   rw [Submodule.mem_comap, Submodule.subtype_apply, normImage, Submodule.mem_map]
-  refine ⟨layerNorm A U (w.1 : Rep.quotientToInvariants A U.toSubgroup),
+  refine ⟨layerNorm A U (w.val : Rep.quotientToInvariants A U.toSubgroup),
     LinearMap.mem_range_self _ _, ?_⟩
   rw [Submodule.subtype_apply, residualInvariantsToInvariants_coe,
     residualTateNormToInvariants_coe, residualRep_norm_coe]
@@ -217,7 +217,7 @@ noncomputable def invariantsToFixed (A : Rep k G) (U : OpenNormalSubgroup G) :
     (fun c => by
       rw [mem_invariants]
       intro s
-      exact (mem_invariants A.ρ c.1).mp c.2 (s : G))
+      exact (mem_invariants A.ρ c.val).mp c.property (s : G))
 
 omit [IsTopologicalGroup G] [CompactSpace G] in
 @[simp]
@@ -248,7 +248,7 @@ noncomputable def residualQuotInvariantsMap (U : OpenNormalSubgroup G) :
       congr 1
       apply Subtype.ext
       rw [fixedRep_ρ_mk_coe, invariantsToFixed_coe]
-      exact (mem_invariants A.ρ c.1).mp c.2 g')
+      exact (mem_invariants A.ρ c.val).mp c.property g')
 
 @[simp]
 theorem residualQuotInvariantsMap_coe (U : OpenNormalSubgroup G) (c : invariants A.ρ) :
@@ -354,11 +354,11 @@ theorem residualToFullTateZero_range_eq_ker_beta (U : OpenNormalSubgroup G) :
       residualToFullTateZero_mk, residualToFullTateZeroBeta_mk]
     -- The numerator `residualQuotInvariantsMap U (φ y)` is already `0` in `Q^Γ`.
     have hv : invariantsToFixed A U (F.residualInvariantsToInvariants U y) ∈ F.sub U := by
-      have hveq : invariantsToFixed A U (F.residualInvariantsToInvariants U y) = y.1.1 := by
+      have hveq : invariantsToFixed A U (F.residualInvariantsToInvariants U y) = y.val.val := by
         apply Subtype.ext
         rw [invariantsToFixed_coe, residualInvariantsToInvariants_coe]
       rw [hveq]
-      exact y.1.2
+      exact y.val.property
     have h0 : F.residualQuotInvariantsMap U (F.residualInvariantsToInvariants U y) = 0 := by
       apply Subtype.ext
       rw [residualQuotInvariantsMap_coe, ZeroMemClass.coe_zero]
@@ -397,7 +397,7 @@ theorem residualToFullTateZero_range_eq_ker_beta (U : OpenNormalSubgroup G) :
       congr 1
       · apply Subtype.ext
         rw [fixedRep_ρ_mk_coe, invariantsToFixed_coe]
-        exact (mem_invariants A.ρ c.1).mp c.2 g'
+        exact (mem_invariants A.ρ c.val).mp c.property g'
       · exact Representation.self_norm_apply (Rep.quotientToInvariants A U.toSubgroup).ρ
           (QuotientGroup.mk g') w
     -- Package `v` as a residual-invariant `y ∈ (A(U))^{Γ}`.
@@ -452,7 +452,7 @@ component is not surjective onto `A^G/N_G A` — NOT because of ill-definedness.
 theorem residualDenomLimit_coe_mem_universalNorms
     (x : F.residualInvariantsLimit) (hx : x ∈ F.residualDenomLimit)
     (U : OpenNormalSubgroup G) :
-    ((x.val (OrderDual.toDual U)).1.1 : A) ∈ universalNorms A := by
+    ((x.val (OrderDual.toDual U)).val.val : A) ∈ universalNorms A := by
   rw [mem_universalNorms]
   intro V
   have hWU : U ⊓ V ≤ U := inf_le_left
@@ -464,7 +464,7 @@ theorem residualDenomLimit_coe_mem_universalNorms
       ∈ ContinuousCohomology.normSubmodule (F.residualRep (U ⊓ V)) :=
     (F.mem_residualDenomLimit).mp hx (OrderDual.toDual (U ⊓ V))
   -- hence its ambient value lies in `normImage (U⊓V) = N_{G/(U⊓V)}A^{U⊓V}`
-  have hmemW : ((x.val (OrderDual.toDual (U ⊓ V))).1.1 : A) ∈ normImage A (U ⊓ V) := by
+  have hmemW : ((x.val (OrderDual.toDual (U ⊓ V))).val.val : A) ∈ normImage A (U ⊓ V) := by
     have hmap := F.residualInvariantsToInvariants_mem_normImage (U ⊓ V)
       (Submodule.mem_map_of_mem hden)
     rwa [Submodule.mem_comap, Submodule.subtype_apply,

@@ -173,18 +173,18 @@ theorem subsingleton_fixedPoints_iff
       | neg x _ ihx => simpa [smul_neg] using B.neg_mem ihx
     -- The restricted `G`-action on the submodule `B`.
     let actB : DistribMulAction G ↥B :=
-      { smul := fun g b => ⟨g • b.1, hBinv g b.1 b.2⟩
-        one_smul := fun b => Subtype.ext (one_smul G b.1)
-        mul_smul := fun g h b => Subtype.ext (mul_smul g h b.1)
+      { smul := fun g b => ⟨g • b.val, hBinv g b.val b.property⟩
+        one_smul := fun b => Subtype.ext (one_smul G b.val)
+        mul_smul := fun g h b => Subtype.ext (mul_smul g h b.val)
         smul_zero := fun g => Subtype.ext (smul_zero g)
-        smul_add := fun g x y => Subtype.ext (smul_add g x.1 y.1) }
+        smul_add := fun g x y => Subtype.ext (smul_add g x.val y.val) }
     -- The coercion `↥B → A` is `G`-equivariant by construction.
     have hsmul_coe : ∀ (g : G) (b : ↥B), ((g • b : ↥B) : A) = g • (b : A) :=
       fun _ _ => rfl
     -- `B` is `p`-primary (inherited from `A`).
     have hBprim : IsPPrimary p ↥B := by
       intro b
-      obtain ⟨n, hn⟩ := hA b.1
+      obtain ⟨n, hn⟩ := hA b.val
       exact ⟨n, Subtype.ext (by simpa using hn)⟩
     -- `B` is finite: finitely generated (finite orbit) and torsion (`p`-primary).
     have : Finite S := hSfin.to_subtype
@@ -197,13 +197,13 @@ theorem subsingleton_fixedPoints_iff
     -- A `G`-fixed vector of `B` is a `G`-fixed vector of `A`, hence `0`; so `Bᴳ = 0`.
     have hBfix : Subsingleton (MulAction.fixedPoints G ↥B) := by
       refine ⟨fun x y => ?_⟩
-      have hx : (x.1 : A) = 0 := by
+      have hx : (x.val : A) = 0 := by
         refine hAzero _ (fun g => ?_)
-        have := congrArg Subtype.val (MulAction.mem_fixedPoints.mp x.2 g)
+        have := congrArg Subtype.val (MulAction.mem_fixedPoints.mp x.property g)
         simpa [hsmul_coe] using this
-      have hy : (y.1 : A) = 0 := by
+      have hy : (y.val : A) = 0 := by
         refine hAzero _ (fun g => ?_)
-        have := congrArg Subtype.val (MulAction.mem_fixedPoints.mp y.2 g)
+        have := congrArg Subtype.val (MulAction.mem_fixedPoints.mp y.property g)
         simpa [hsmul_coe] using this
       exact Subtype.ext (Subtype.ext (hx.trans hy.symm))
     -- Apply the already proved finite case to `B` to force `a = 0`.
@@ -213,7 +213,7 @@ theorem subsingleton_fixedPoints_iff
     exact congrArg Subtype.val (Subsingleton.elim (⟨a, haB⟩ : ↥B) 0)
   · intro hAsub
     -- If `A` is trivial then so is any subtype of it.
-    exact ⟨fun x y => Subtype.ext (Subsingleton.elim x.1 y.1)⟩
+    exact ⟨fun x y => Subtype.ext (Subsingleton.elim x.val y.val)⟩
 
 end InvariantForm
 
@@ -307,12 +307,12 @@ states this for finite `A`, but the algebraic isomorphism holds for arbitrary
 def Dual.invariantsEquivCoinvariantsDual :
     Dual.fixedAddSubgroup G A ≃+ Dual (Coinvariants G A) where
   toFun := fun φ =>
-    QuotientAddGroup.lift (augAddSubgroup G A) (show A →+ AddCircle (1 : ℚ) from φ.1) (by
+    QuotientAddGroup.lift (augAddSubgroup G A) (show A →+ AddCircle (1 : ℚ) from φ.val) (by
       -- an invariant `φ` kills every generator `g • a - a` of the augmentation
       -- subgroup, hence the whole subgroup.
-      have hkill : ∀ (g : G) (a : A), (φ.1 : Dual A) (g • a - a) = 0 := by
+      have hkill : ∀ (g : G) (a : A), (φ.val : Dual A) (g • a - a) = 0 := by
         intro g a
-        have hg : g⁻¹ • φ.1 = φ.1 := φ.2 g⁻¹
+        have hg : g⁻¹ • φ.val = φ.val := φ.property g⁻¹
         have h2 := DFunLike.congr_fun hg a
         rw [Dual.smul_apply, inv_inv] at h2
         rw [map_sub, h2, sub_self]
@@ -435,7 +435,7 @@ theorem subsingleton_coinvariants_iff
     -- the carrier of `(A^*)ᴳ` is exactly `MulAction.fixedPoints G (Dual A)`.
     have hfix : Subsingleton (MulAction.fixedPoints G (Dual A)) := by
       refine ⟨fun x y => ?_⟩
-      have h := hfixsub.elim (⟨x.1, x.2⟩ : Dual.fixedAddSubgroup G A) ⟨y.1, y.2⟩
+      have h := hfixsub.elim (⟨x.val, x.property⟩ : Dual.fixedAddSubgroup G A) ⟨y.val, y.property⟩
       exact Subtype.ext (congrArg Subtype.val h)
     -- `A^*` is finite and `p`-primary, so the finite invariant form applies.
     have : Finite (Dual A) := Dual.finite A

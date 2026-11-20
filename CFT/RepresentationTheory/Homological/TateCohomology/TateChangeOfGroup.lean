@@ -201,13 +201,13 @@ noncomputable def coindResTrace (A : Rep k G) (H : Subgroup G) :
   have hval : ∀ (w : σ.coindV H.subtype),
       (∑ q : Quotient (QuotientGroup.rightRel H),
         A.ρ (q.out)⁻¹ ∘ₗ LinearMap.proj (R := k) q.out ∘ₗ (σ.coindV H.subtype).subtype) w
-        = ∑ q : Quotient (QuotientGroup.rightRel H), A.ρ (q.out)⁻¹ (w.1 q.out) := by
+        = ∑ q : Quotient (QuotientGroup.rightRel H), A.ρ (q.out)⁻¹ (w.val q.out) := by
     intro w
     simp [LinearMap.sum_apply]
   rw [hval, hval, map_sum]
   -- The `G`-action on `coind` is right translation: `(g • v)(x) = v(x * g)`.
   have hact : ∀ q : Quotient (QuotientGroup.rightRel H),
-      (((Representation.coind H.subtype σ) g) v).1 q.out = v.1 (q.out * g) := fun _ => rfl
+      (((Representation.coind H.subtype σ) g) v).val q.out = v.val (q.out * g) := fun _ => rfl
   -- The coset permutation `⟦x⟧ ↦ ⟦x * g⟧` on `H\G`.
   let e : Quotient (QuotientGroup.rightRel H) ≃ Quotient (QuotientGroup.rightRel H) :=
     { toFun := fun q => Quotient.liftOn q (fun x => Quotient.mk _ (x * g)) (by
@@ -233,7 +233,7 @@ noncomputable def coindResTrace (A : Rep k G) (H : Subgroup G) :
     rfl
   -- Reindex the right-hand sum along `e`.
   rw [← Equiv.sum_comp e
-    (fun p : Quotient (QuotientGroup.rightRel H) => A.ρ g (A.ρ (p.out)⁻¹ (v.1 p.out)))]
+    (fun p : Quotient (QuotientGroup.rightRel H) => A.ρ g (A.ρ (p.out)⁻¹ (v.val p.out)))]
   refine Finset.sum_congr rfl (fun q _ => ?_)
   rw [hact q]
   -- Relate `q.out * g` to the chosen representative of its coset `e q`.
@@ -246,8 +246,8 @@ noncomputable def coindResTrace (A : Rep k G) (H : Subgroup G) :
   have hfac : (hh : G) * (e q).out = q.out * g := by
     simp [hhh, mul_assoc]
   -- Use `H`-equivariance of `v` to move the twist onto `A`.
-  have hmemv : v.1 ((hh : G) * (e q).out) = A.ρ (hh : G) (v.1 (e q).out) := by
-    have := (Representation.mem_coindV H.subtype σ v.1).1 v.2 hh (e q).out
+  have hmemv : v.val ((hh : G) * (e q).out) = A.ρ (hh : G) (v.val (e q).out) := by
+    have := (Representation.mem_coindV H.subtype σ v.val).1 v.property hh (e q).out
     simpa [hσ, Rep.coe_res_obj_ρ'] using this
   rw [hfac] at hmemv
   -- Both sides are `A.ρ (g * (e q).out⁻¹) (v.1 (e q).out)`.
@@ -278,7 +278,7 @@ lemma coindResTrace_hom_apply (A : Rep k G) (H : Subgroup G)
     (v : (((Rep.res H.subtype A).ρ).coindV H.subtype)) :
     letI : Fintype (Quotient (QuotientGroup.rightRel H)) := Fintype.ofFinite _
     (coindResTrace A H).hom v
-      = ∑ q : Quotient (QuotientGroup.rightRel H), A.ρ (q.out)⁻¹ (v.1 q.out) := by
+      = ∑ q : Quotient (QuotientGroup.rightRel H), A.ρ (q.out)⁻¹ (v.val q.out) := by
   show (coindResTrace A H).hom v = _
   rw [← Representation.IntertwiningMap.toLinearMap_apply, coindResTrace_hom_toLinearMap,
     LinearMap.sum_apply]
@@ -330,7 +330,7 @@ lemma coindResTrace_naturality {A B : Rep k G} (ψ : A ⟶ B) (H : Subgroup G) :
   rw [coindResTrace_hom_apply B, coindResTrace_hom_apply A, map_sum]
   refine Finset.sum_congr rfl fun q _ => ?_
   rw [Rep.coindFunctor_map, Rep.hom_ofHom, Representation.coindMap_coe_apply_apply]
-  exact (Rep.hom_comm_apply ψ (q.out)⁻¹ (w.1 q.out)).symm
+  exact (Rep.hom_comm_apply ψ (q.out)⁻¹ (w.val q.out)).symm
 
 /-! ## Completeness of the restricted standard resolution `Res^G_H X_.(G)`
 
@@ -938,7 +938,7 @@ noncomputable def corInvariants (A : Rep k G) (H : Subgroup G) [Finite ↥H] :
   set xv : A.V := (x : A.V) with hxv
   have hxinv : ∀ h : ↥H, A.ρ (h : G) xv = xv := by
     intro h
-    have := (Representation.mem_invariants _ _).1 x.2 h
+    have := (Representation.mem_invariants _ _).1 x.property h
     simpa [hxv, Rep.coe_res_obj_ρ'] using this
   -- unfold the value of the coset-sum on `x`.
   have hval : ((∑ q : Quotient (QuotientGroup.rightRel H), A.ρ (q.out)⁻¹) ∘ₗ
@@ -1066,7 +1066,7 @@ lemma coindResTrace_comp_unit (A : Rep k G) (H : Subgroup G) :
   rw [Rep.hom_comp_toLinearMap]
   simp only [LinearMap.coe_comp, Function.comp_apply]
   -- Unfold `unit.app A` and evaluate the trace on `η_A c`.
-  have hunit : ∀ i : G, ((u.hom c).1 i) = A.ρ i c := by
+  have hunit : ∀ i : G, ((u.hom c).val i) = A.ρ i c := by
     intro i
     rw [hu, ← Adjunction.homEquiv_id]
     simp only [Adjunction.mkOfHomEquiv_homEquiv]
@@ -1076,7 +1076,7 @@ lemma coindResTrace_comp_unit (A : Rep k G) (H : Subgroup G) :
   rw [coindResTrace_hom_apply]
   -- Each coset term simplifies to `c`.
   have hterm : ∀ q : Quotient (QuotientGroup.rightRel H),
-      A.ρ (q.out)⁻¹ ((u.hom c).1 q.out) = c := by
+      A.ρ (q.out)⁻¹ ((u.hom c).val q.out) = c := by
     intro q
     rw [hunit q.out, ← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one]
     rfl

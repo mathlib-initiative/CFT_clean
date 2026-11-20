@@ -200,7 +200,7 @@ negative deflation term map.  The API lemma consumers rewrite with, instead of u
 `deflNegCyclesMap`. -/
 theorem deflNegCyclesMap_apply_coe (n : ℕ) (y : ↥(finiteLayerCycles A C V (-(n + 1 : ℤ)))) :
     (deflNegCyclesMap A C hVU n y : (finiteLayerSc A C U (-(n + 1 : ℤ))).X₂)
-      = (deflNegTermMap A C hVU n).hom y.1 :=
+      = (deflNegTermMap A C hVU n).hom y.val :=
   rfl
 
 -- blueprint.tex profinite-cohom:deflation (deflNegCyclesMap preserves coboundaries Bⁱ, i ≤ -1)

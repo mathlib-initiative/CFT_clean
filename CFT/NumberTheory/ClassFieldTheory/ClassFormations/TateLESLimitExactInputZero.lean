@@ -246,7 +246,7 @@ theorem unTateMiddle_leg_comm_transition_residZeroModel (A' A A'' : Rep k G) (i 
     (unResidualFamily A' A A'' i j hij).residualInvariantsTransition_coe,
     ContinuousCohomology.coeffInvariantsMap_coe, UNFlexibleFamily.residualNormTransitionMap,
     UNFlexibleFamily.residualNormTransitionMap]
-  exact unResidualCoeffHom_comm_normTransition A' A A'' i j hij hexact hmono h x.1
+  exact unResidualCoeffHom_comm_normTransition A' A A'' i j hij hexact hmono h x.val
 
 omit [TotallyDisconnectedSpace G] in
 /-- **Source-side degree-`0` tate-model naturality square.** -/
@@ -270,7 +270,7 @@ theorem unTateMiddle_leg_comm_transition_srcZeroModel (A A'' : Rep k G) (j : A â
     (unUnivNormFamily A).residualNormTransitionMap_coe,
     (unUnivNormFamily A'').residualNormTransitionMap_coe, unNormImageRepHom_hom_apply,
     unNormImageMap_coe]
-  exact Subtype.ext (fixedRepMap_layerNormTransition A A'' j h x.1.1)
+  exact Subtype.ext (fixedRepMap_layerNormTransition A A'' j h x.val.val)
 
 /-! ## The two degree-`0` layer-model transition squares -/
 

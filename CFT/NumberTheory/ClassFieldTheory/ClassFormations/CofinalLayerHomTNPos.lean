@@ -183,7 +183,7 @@ noncomputable def cofinalHomSidePosLayerRelativeNTEquiv (fm : FormationModule C)
         (u : G ⧸ (U.unop : Subgroup G)) a = a := by
     rintro u a
     have hu1 : (u : G ⧸ (U.unop : Subgroup G)) = 1 := by
-      obtain ⟨g, hg, hgu⟩ := u.2
+      obtain ⟨g, hg, hgu⟩ := u.property
       rw [← hgu]
       exact (QuotientGroup.eq_one_iff g).mpr hg
     rw [hu1]; simp
@@ -226,7 +226,7 @@ theorem cofinalHomSidePosLayerRelativeNTEquiv_apply (fm : FormationModule C)
           (cofinalResidualCocycleLayer_isFundamental fm U.unop)
           (fun u a => by
             have hu1 : (u : G ⧸ (U.unop : Subgroup G)) = 1 := by
-              obtain ⟨g, hg, hgu⟩ := u.2
+              obtain ⟨g, hg, hgu⟩ := u.property
               rw [← hgu]
               exact (QuotientGroup.eq_one_iff g).mpr hg
             rw [hu1]; simp) i :=

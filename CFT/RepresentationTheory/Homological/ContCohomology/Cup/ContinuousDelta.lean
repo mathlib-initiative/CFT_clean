@@ -119,7 +119,7 @@ theorem cts_delta (hX : X.ShortExact)
   · -- (a) continuous lift, via Part 7's surjectivity of `π` on continuous cochains.
     have hsurjL : Function.Surjective (X.g.hom.toLinearMap) := hsurj
     obtain ⟨zc, hzc⟩ := contCochainPost_surjective X.g hsurjL _hM₂ n ⟨z'', hz''cont⟩
-    refine ⟨(zc : (Fin n → G) → X.X₂), zc.2, ?_⟩
+    refine ⟨(zc : (Fin n → G) → X.X₂), zc.property, ?_⟩
     have hval := congrArg Subtype.val hzc
     rw [contCochainPost_val] at hval
     exact hval

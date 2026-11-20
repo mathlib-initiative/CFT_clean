@@ -443,12 +443,12 @@ theorem restrictedDeflationHomologyLE_self_transport {U : OpenNormalSubgroup G}
     calc (infTransCoeffLinearEquiv A U.toSubgroup U.toSubgroup
             (le_refl U.toSubgroup)
             ((restrictedCoeffNormLE (le_refl U) SU SU hU hU hcompat).hom
-              (Coinvariants.mk _ x)).1).1
+              (Coinvariants.mk _ x)).val).val
         = (((restrictedCoeffNormLE (le_refl U) SU SU hU hU hcompat).hom
-            (Coinvariants.mk _ x)).1 : (Rep.quotientToInvariants A U.toSubgroup).V).1 := rfl
+            (Coinvariants.mk _ x)).val : (Rep.quotientToInvariants A U.toSubgroup).V).val := rfl
       _ = (normEndo (Rep.quotientToInvariants A U.toSubgroup) (quotOfQuot U.toSubgroup U.toSubgroup)
-            (x : (Rep.quotientToInvariants A U.toSubgroup).V)).1 := by rw [hnorm]
-      _ = (x : (Rep.quotientToInvariants A U.toSubgroup).V).1 := by rw [normEndo_quotOfQuot_self]
+            (x : (Rep.quotientToInvariants A U.toSubgroup).V)).val := by rw [hnorm]
+      _ = (x : (Rep.quotientToInvariants A U.toSubgroup).V).val := by rw [normEndo_quotOfQuot_self]
 
 /-- **Degree `≤ -2` clause of the trivial-layer identity.**  For the trivial
 layer `V = U`, `S_V = S_U`, the restricted deflation `restrictedDeflationTateNeg`

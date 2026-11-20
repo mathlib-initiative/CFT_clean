@@ -283,7 +283,7 @@ lemma deflationTateNeg_desc (n : ℕ) [NeZero n] (hi : (Int.negSucc n : ℤ) ≤
         (QuotientGroup.mk' (quotOfQuot V.toSubgroup U.toSubgroup))
         (deflCoeff (Rep.quotientToInvariants A V.toSubgroup)
           (quotOfQuot V.toSubgroup U.toSubgroup)))
-      n t1.val (LinearMap.mem_ker.mp t1.2)
+      n t1.val (LinearMap.mem_ker.mp t1.property)
   have h2 := peel _ _ _ (deflationHomology_mkQ (Rep.quotientToInvariants A V.toSubgroup)
     (quotOfQuot V.toSubgroup U.toSubgroup) n t1 hz2)
   set t2 : LinearMap.ker ((groupHomology.inhomogeneousChains

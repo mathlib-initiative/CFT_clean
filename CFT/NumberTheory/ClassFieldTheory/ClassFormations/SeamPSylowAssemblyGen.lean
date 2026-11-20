@@ -139,7 +139,7 @@ theorem exists_seamCompactProjGen_eq (i : A' ⟶ A) (j : A ⟶ A'') (hij : i ≫
       seamCompactProjGen j U a = x := by
   obtain ⟨m'', hmx⟩ := tateZeroFromInvariantsGen_surjective A'' hA'' x
   obtain ⟨U, m, hjm, hmU⟩ := seamLayerLift i j hij hA.isDiscrete hSE m''.val
-  have hfix : ∀ g : G, A''.ρ g (j.hom m) = j.hom m := fun g => by rw [hjm]; exact m''.2 g
+  have hfix : ∀ g : G, A''.ρ g (j.hom m) = j.hom m := fun g => by rw [hjm]; exact m''.property g
   refine ⟨U, ⟨(⟨m, hmU⟩ : Rep.quotientToInvariants A (U : Subgroup G)),
     mem_seamCompactLayer.mpr hfix⟩, ?_⟩
   rw [seamCompactProjGen_apply]

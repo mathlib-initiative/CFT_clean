@@ -126,7 +126,7 @@ theorem unTateA''Zero_comp_zero (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶ A
         ≫ unSnakeδFactoredNatTrans A' A A'' i j hij hexact hmono = 0 := by
   refine NatTrans.ext (funext fun V => ?_)
   rw [NatTrans.comp_app, Limits.zero_app, unTateA''Zeroα_app]
-  exact gmap_comp_unSnakeδFactored i j hij hexact hmono V.obj V.2
+  exact gmap_comp_unSnakeδFactored i j hij hexact hmono V.obj V.property
 
 /-! ## The honest-kernel snake short complex is exact -/
 
@@ -247,6 +247,6 @@ theorem unTateA''ZeroExact (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶ A'')
         have h := unTateA''Zero_comp_zero A' A A'' i j hij hexact hmono
         have hV := NatTrans.congr_app h V
         simpa using hV)).Exact :=
-  unTateA''Zero_leg_exact A' A A'' i j hij hexact hmono V.obj V.2
+  unTateA''Zero_leg_exact A' A A'' i j hij hexact hmono V.obj V.property
 
 end ClassFieldTheory

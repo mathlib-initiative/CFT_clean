@@ -122,7 +122,7 @@ theorem tateProfiniteZeroPSylow_stab_bridge_factor12
         (abelianProfinitePSylow_congr p (tateProfinite_zero_addEquiv_invLim S.X₃)
           ⟨(tateProfiniteMap S.X₂ S.X₃ S.g 0).hom (w : ↥(tateProfinite S.X₂ 0)),
             ClassFieldTheory.map_mem_abelianProfinitePSylow
-              (tateProfiniteMap S.X₂ S.X₃ S.g 0).hom.toAddMonoidHom p w.2⟩)
+              (tateProfiniteMap S.X₂ S.X₃ S.g 0).hom.toAddMonoidHom p w.property⟩)
       = invLimPrimaryMap S.X₂ S.X₃ S.g p
           ((invLimPSylow_addEquiv_invLimPrimary (normFiltration S.X₂) p)
             (abelianProfinitePSylow_congr p (tateProfinite_zero_addEquiv_invLim S.X₂) w)) := by
@@ -132,15 +132,15 @@ theorem tateProfiniteZeroPSylow_stab_bridge_factor12
       abelianProfinitePSylow_congr p (tateProfinite_zero_addEquiv_invLim S.X₃)
           ⟨(tateProfiniteMap S.X₂ S.X₃ S.g 0).hom (w : ↥(tateProfinite S.X₂ 0)),
             ClassFieldTheory.map_mem_abelianProfinitePSylow
-              (tateProfiniteMap S.X₂ S.X₃ S.g 0).hom.toAddMonoidHom p w.2⟩
+              (tateProfiniteMap S.X₂ S.X₃ S.g 0).hom.toAddMonoidHom p w.property⟩
         = (((invLimNormMap S.X₂ S.X₃ S.g).comp
               (ClassFieldTheory.abelianProfinitePSylow p
                 ↥(invLim (normFiltration S.X₂))).subtype).codRestrict
             _ (fun y => ClassFieldTheory.map_mem_abelianProfinitePSylow
-                (invLimNormMap S.X₂ S.X₃ S.g) p y.2))
+                (invLimNormMap S.X₂ S.X₃ S.g) p y.property))
           (abelianProfinitePSylow_congr p (tateProfinite_zero_addEquiv_invLim S.X₂) w) := by
     apply Subtype.ext
-    exact DFunLike.congr_fun (tateProfinite_zero_addEquiv_invLim_naturality S.X₂ S.X₃ S.g) w.1
+    exact DFunLike.congr_fun (tateProfinite_zero_addEquiv_invLim_naturality S.X₂ S.X₃ S.g) w.val
   -- Factor-2 square applied to the `p`-Sylow image of `w`.
   have hF2 := DFunLike.congr_fun
     (invLimPSylow_addEquiv_invLimPrimary_naturality
@@ -220,7 +220,7 @@ theorem tateProfiniteZeroPSylow_stab_bridge_map_naturality
       = tateProfiniteZeroPSylow_stab_bridge S.X₃ hd₃ p U₁ hU₁
           ⟨(tateProfiniteMap S.X₂ S.X₃ S.g 0).hom (w : ↥(tateProfinite S.X₂ 0)),
             ClassFieldTheory.map_mem_abelianProfinitePSylow
-              (tateProfiniteMap S.X₂ S.X₃ S.g 0).hom.toAddMonoidHom p w.2⟩ := by
+              (tateProfiniteMap S.X₂ S.X₃ S.g 0).hom.toAddMonoidHom p w.property⟩ := by
   have hfinA : ∀ l : OpenNormalSubgroup G,
       Finite (↥(@Representation.invariants ℤ _ ↑S.X₂ _ _ _ S.X₂.hV2 S.X₂.ρ) ⧸
         normFiltration S.X₂ l) := by

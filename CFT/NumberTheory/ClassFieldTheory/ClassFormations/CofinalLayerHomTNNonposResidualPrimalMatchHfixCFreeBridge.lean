@@ -68,18 +68,18 @@ submodule of `M.V` (`S₁ = e⁻¹(S₂)`, `e` onto), identified by the identity
 noncomputable def fixedRepReflBridgeLinearEquiv :
     (Rep.res eQ.toMonoidHom (Rep.quotientToInvariants M S₂)).V ≃ₗ[k]
       (Rep.quotientToInvariants (Rep.res e.toMonoidHom M) S₁).V where
-  toFun x := ⟨x.1, fun t => by
-    have h1 : (t : K₁) ∈ S₂.comap e.toMonoidHom := hker ▸ t.2
+  toFun x := ⟨x.val, fun t => by
+    have h1 : (t : K₁) ∈ S₂.comap e.toMonoidHom := hker ▸ t.property
     have ht : e (t : K₁) ∈ S₂ := Subgroup.mem_comap.mp h1
-    exact x.2 ⟨e (t : K₁), ht⟩⟩
-  invFun y := ⟨y.1, fun s => by
+    exact x.property ⟨e (t : K₁), ht⟩⟩
+  invFun y := ⟨y.val, fun s => by
     obtain ⟨t, ht⟩ := e.surjective (s : K₂)
     have htS : (t : K₁) ∈ S₁ := by
       rw [hker]
       refine Subgroup.mem_comap.mpr ?_
-      simp only [MulEquiv.coe_toMonoidHom, ht]; exact s.2
-    have hy := y.2 ⟨t, htS⟩
-    change M.ρ (s : K₂) (y : (Rep.quotientToInvariants (Rep.res e.toMonoidHom M) S₁).V).1 = _
+      simp only [MulEquiv.coe_toMonoidHom, ht]; exact s.property
+    have hy := y.property ⟨t, htS⟩
+    change M.ρ (s : K₂) (y : (Rep.quotientToInvariants (Rep.res e.toMonoidHom M) S₁).V).val = _
     rw [← ht]
     exact hy⟩
   map_add' x y := Subtype.ext rfl
@@ -110,7 +110,8 @@ noncomputable def fixedRepReflBridgeIso :
     apply Subtype.ext
     have hkey : eQ.toMonoidHom (QuotientGroup.mk a) = QuotientGroup.mk (e a) := hcompat a
     change ((Rep.quotientToInvariants M S₂).ρ (eQ.toMonoidHom (QuotientGroup.mk a)) x :
-        (Rep.quotientToInvariants M S₂).V).1 = M.ρ (e a) ((x : (Rep.quotientToInvariants M S₂).V).1)
+        (Rep.quotientToInvariants M S₂).V).val = M.ρ (e a) ((x : (Rep.quotientToInvariants M
+            S₂).V).val)
     rw [hkey]
     rfl
 

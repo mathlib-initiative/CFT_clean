@@ -184,7 +184,7 @@ lemma invariants_le_resInvariants (q : G₂ →* G₁) (H₂ : Subgroup G₂) (H
     Representation.invariants (A.ρ.comp H₁.subtype) ≤
       Representation.invariants ((Rep.res q A).ρ.comp H₂.subtype) := by
   intro x hx s
-  simpa using hx ⟨q s.1, h s.2⟩
+  simpa using hx ⟨q s.val, h s.property⟩
 
 /-- **The invariants change of group, natural in the coefficient**:
 `Res q̄ (A^{H₁}) ⟶ (Res q A)^{H₂}`, the inclusion of invariant submodules of `A.V`, as a natural
@@ -716,7 +716,7 @@ theorem invSESbChange_comm₁₂_natTrans (q : G₂ →* G₁) (H₂ : Subgroup 
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — restriction q|H₂ : H₂ → H₁
 def qSubgroupRestrict (q : G₂ →* G₁) (H₂ : Subgroup G₂) (H₁ : Subgroup G₁)
     (h : H₂ ≤ H₁.comap q) : H₂ →* H₁ where
-  toFun s := ⟨q s, h s.2⟩
+  toFun s := ⟨q s, h s.property⟩
   map_one' := Subtype.ext (by simp)
   map_mul' _ _ := Subtype.ext (by simp)
 
@@ -968,7 +968,7 @@ vectors from `shiftUpChange_id`, so no equation between differently spelled obje
 theorem invSESbChangeτ₂_id_hom (H : Subgroup G₁) [H.Normal]
     (h : H ≤ H.comap (MonoidHom.id G₁)) (A : Rep k G₁) :
     (invSESbChangeτ₂ (MonoidHom.id G₁) H H h A).hom.toLinearMap = LinearMap.id :=
-  LinearMap.ext fun x => Subtype.ext (congrArg (fun f => f.hom x.1) (shiftUpChange_id A))
+  LinearMap.ext fun x => Subtype.ext (congrArg (fun f => f.hom x.val) (shiftUpChange_id A))
 
 /-- **Identity law (underlying linear map) for the left (image) leg**: cancel the injective
 image inclusion and use the middle-leg law. -/

@@ -633,7 +633,7 @@ variable (x : NormalizedCocycle A)
 theorem cocycle (g h j : G) :
     (x.val : G × G → A) (g * h, j) + (x.val : G × G → A) (g, h) =
       A.ρ g ((x.val : G × G → A) (h, j)) + (x.val : G × G → A) (g, h * j) :=
-  (mem_cocycles₂_iff _).1 x.val.2 g h j
+  (mem_cocycles₂_iff _).1 x.val.property g h j
 
 theorem map_one_fst (g : G) : (x.val : G × G → A) (1, g) = 0 := by
   rw [cocycles₂_map_one_fst, x.normalized]
@@ -1725,7 +1725,7 @@ theorem nonempty_continuousNormalizedSection_of_finite_kernel
   have : CompactSpace T := isCompact_iff_compactSpace.mp hTclosed.isCompact
   have hcont : Continuous (Equiv.ofBijective _ hbij) := by
     rw [Equiv.coe_ofBijective]
-    exact S.continuous_rightHom.comp' continuous_subtype_val
+    exact S.continuous_rightHom.comp' continuous_subtypeVal
   obtain ⟨h, hh⟩ : ∃ h : T ≃ₜ G, h.toEquiv = Equiv.ofBijective _ hbij :=
     ⟨_, Continuous.toEquiv_homeoOfEquivCompactToT2 hcont⟩
   have hs' : ∀ g, π (h.symm g) = g := fun g ↦ by
@@ -1736,7 +1736,7 @@ theorem nonempty_continuousNormalizedSection_of_finite_kernel
     simp only [hs, map_mul, map_inv, hs', inv_one, mul_one]
   exact ⟨{ toSection := { toFun := s, rightInverse_rightHom := hsec }
            continuous_toFun :=
-             (continuous_subtype_val.comp h.symm.continuous).mul continuous_const
+             (continuous_subtypeVal.comp h.symm.continuous).mul continuous_const
            map_one := mul_inv_cancel _ }⟩
 
 end TopologicalGroupExtension

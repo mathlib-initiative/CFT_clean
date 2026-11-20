@@ -131,13 +131,13 @@ noncomputable def relInvariantsDiscreteModelIso (A : Rep k G) (U : Subgroup G) [
     (relInvariantsFunctor k U).obj (discreteModel A) ≅
       discreteModel (Rep.quotientToInvariants A U) where
   hom := ConcreteCategory.ofHom
-    ⟨{ toFun := fun x => ⟨x.1, fun u => x.2 u u.2⟩
+    ⟨{ toFun := fun x => ⟨x.val, fun u => x.property u u.property⟩
        map_add' := fun _ _ => rfl
        map_smul' := fun _ _ => rfl
        cont := continuous_def.2 fun _ _ => isOpen_discrete _ },
       fun g => QuotientGroup.induction_on g fun _ => rfl⟩
   inv := ConcreteCategory.ofHom
-    ⟨{ toFun := fun x => ⟨x.1, fun n hn => x.2 ⟨n, hn⟩⟩
+    ⟨{ toFun := fun x => ⟨x.val, fun n hn => x.property ⟨n, hn⟩⟩
        map_add' := fun _ _ => rfl
        map_smul' := fun _ _ => rfl
        cont := continuous_def.2 fun _ _ =>
@@ -923,8 +923,8 @@ theorem homogCochainDeg_d_val (A : Rep k G) (n : ℕ)
     (g : (((forgetCochainComplex k).obj
         (homogeneousCochains (discreteModel A))).X n : Type u)) :
     (((((forgetCochainComplex k).obj
-        (homogeneousCochains (discreteModel A))).d n (n + 1)).hom g)).1
-      = (TopRep.d (discreteModel A) (n + 1)).hom g.1 :=
+        (homogeneousCochains (discreteModel A))).d n (n + 1)).hom g)).val
+      = (TopRep.d (discreteModel A) (n + 1)).hom g.val :=
   homogeneousCochains.d_apply (discreteModel A) n g
 
 /-- **Backward change of variables (function level).**
@@ -1045,7 +1045,7 @@ noncomputable def covBack (A : Rep k G) (_hA : IsDiscrete A) (n : ℕ) :
       -- the inner inhomogeneous argument `δ = g₀⁻¹g₁,…` differs from the
       -- untwisted one by a factor in `Uⁿ` (normality of `U`), and the extra head
       -- twist `A.ρ (g 0)` is absorbed using `U`-invariance of the values.
-      obtain ⟨U, hcoset, hval⟩ := c.2
+      obtain ⟨U, hcoset, hval⟩ := c.property
       have hnormal : (U : Subgroup G).Normal := inferInstance
       refine ⟨U, ?_, ?_⟩
       · intro σ u hu
@@ -1131,7 +1131,7 @@ theorem homogToInhomogDeg_coe_forget (A : Rep k G) (hA : IsDiscrete A) (n : ℕ)
     (x : ((forgetCochainComplex k).obj (homogeneousCochains (discreteModel A))).X n)
     (h : Fin n → G) :
     ((homogToInhomogDeg A hA n x : ↥(contCochainSubmodule A n)) : (Fin n → G) → A) h
-      = nestedUncurry A n x.1 (Fin.partialProd h) := rfl
+      = nestedUncurry A n x.val (Fin.partialProd h) := rfl
 
 /-- Coe of the backward degreewise map into the nested model: `inhomogToHomogDeg
 A n φ`, pushed into `nestedObj A (n+1)`, is `(nestedUncurryEquiv).symm (covBack φ)`.
@@ -1186,7 +1186,7 @@ theorem inhomogToHomogDeg_homogToInhomogDeg (A : Rep k G) (hA : IsDiscrete A) (n
     rw [← hk, inv_mul_cancel_left]
   rw [hpp]
   have hru := nestedUncurry_ρ A n (g 0) (x : (nestedObj A (n + 1)).V) g
-  rw [x.2 (g 0)] at hru
+  rw [x.property (g 0)] at hru
   rw [hru]
 
 end Bridge
@@ -1317,13 +1317,14 @@ theorem homogInhomogCochainDeg_comm (A : Rep k G) (hA : IsDiscrete A) (n : ℕ) 
   apply Subtype.ext
   funext h
   -- `g` lies in the homogeneous invariants; record its `G`-invariance.
-  have hmem : ∀ γ : G, (nestedObj A (n + 1)).ρ γ g.1 = g.1 := (mem_homogInvSub A n g.1).1 g.2
+  have hmem : ∀ γ : G, (nestedObj A (n + 1)).ρ γ g.val = g.val := (mem_homogInvSub A n g.val).1
+      g.property
   -- the transported homogeneous source cochain `F` and its `G`-invariance `hinv`
-  set F : (Fin (n + 1) → G) → A := nestedUncurry A n g.1 with hF
+  set F : (Fin (n + 1) → G) → A := nestedUncurry A n g.val with hF
   have hinv : ∀ (γ : G) (z : Fin (n + 1) → G),
       A.ρ γ (F (fun i => γ⁻¹ * z i)) = F z := by
     intro γ z
-    have hru := nestedUncurry_ρ A n γ g.1 z
+    have hru := nestedUncurry_ρ A n γ g.val z
     rw [hmem γ] at hru
     exact hru.symm
   -- Express both sides with named functions, then rewrite the differentials.
@@ -1429,18 +1430,18 @@ nested homogeneous cochain on the partial products `(1, h₁, h₁h₂, …)`. -
 theorem homogInhomogCochainDegIso_hom_apply (A : Rep k G) (hA : IsDiscrete A) (n : ℕ)
     (c : ((forgetCochainComplex k).obj (homogeneousCochains (discreteModel A))).X n)
     (h : Fin n → G) :
-    ((homogInhomogCochainDegIso A hA n).hom.hom c).1 h =
-      genUncurry (discreteModel A) n c.1 (Fin.partialProd h) :=
-  nestedUncurry_eq_genUncurry A n c.1 (Fin.partialProd h)
+    ((homogInhomogCochainDegIso A hA n).hom.hom c).val h =
+      genUncurry (discreteModel A) n c.val (Fin.partialProd h) :=
+  nestedUncurry_eq_genUncurry A n c.val (Fin.partialProd h)
 
 /-- **Degreewise value of `Ψ_A`** (API lemma), chain-level spelling. -/
 -- blueprint.tex profinite-cohom:colim (degreewise formula for Ψ_A, forward)
 theorem homogInhomogCochainIso_hom_f_apply (A : Rep k G) (hA : IsDiscrete A) (n : ℕ)
     (c : ((forgetCochainComplex k).obj (homogeneousCochains (discreteModel A))).X n)
     (h : Fin n → G) :
-    (((homogInhomogCochainIso A hA).hom.f n).hom c).1 h =
-      genUncurry (discreteModel A) n c.1 (Fin.partialProd h) :=
-  nestedUncurry_eq_genUncurry A n c.1 (Fin.partialProd h)
+    (((homogInhomogCochainIso A hA).hom.f n).hom c).val h =
+      genUncurry (discreteModel A) n c.val (Fin.partialProd h) :=
+  nestedUncurry_eq_genUncurry A n c.val (Fin.partialProd h)
 
 end HomogeneousInhomogeneous
 
@@ -1457,8 +1458,8 @@ theorem forget_cochainsMap_f_val {H : Type u} [Group H] [TopologicalSpace H]
     [IsTopologicalGroup H] (φ : H →ₜ* G) {X : TopRep k G} {Y : TopRep k H}
     (f : TopRep.res (φ : H →* G) X ⟶ Y) (n : ℕ)
     (c : ((forgetCochainComplex k).obj (homogeneousCochains X)).X n) :
-    ((((forgetCochainComplex k).map (ContinuousCohomology.cochainsMap φ f)).f n).hom c).1 =
-      (resolutionMap φ f (n + 1)).hom c.1 := rfl
+    ((((forgetCochainComplex k).map (ContinuousCohomology.cochainsMap φ f)).f n).hom c).val =
+      (resolutionMap φ f (n + 1)).hom c.val := rfl
 
 omit [DiscreteTopology k] in
 /-- `forget_cochainsMap_f_val` for a coefficient morphism `f : X ⟶ Y` along the identity of `G`
@@ -1466,8 +1467,8 @@ omit [DiscreteTopology k] in
 theorem forget_cochainsMap_id_f_val {X Y : TopRep k G} (f : X ⟶ Y) (n : ℕ)
     (c : ((forgetCochainComplex k).obj (homogeneousCochains X)).X n) :
     ((((forgetCochainComplex k).map
-          (ContinuousCohomology.cochainsMap (ContinuousMonoidHom.id G) f)).f n).hom c).1 =
-      (resolutionMap (ContinuousMonoidHom.id G) f (n + 1)).hom c.1 := rfl
+          (ContinuousCohomology.cochainsMap (ContinuousMonoidHom.id G) f)).f n).hom c).val =
+      (resolutionMap (ContinuousMonoidHom.id G) f (n + 1)).hom c.val := rfl
 
 /-- A coefficient isomorphism `e : X ≅ Y` of topological `G`-representations induces an
 isomorphism of the homogeneous cochain complexes; both directions are Mathlib's
@@ -1543,8 +1544,8 @@ theorem fixedLayerHomogInhomogCochainIso_hom_f_apply (A : Rep k G) (U : OpenNorm
     (n : ℕ) (c : ((forgetCochainComplex k).obj (homogeneousCochains
       ((relInvariantsFunctor k (U : Subgroup G)).obj (discreteModel A)))).X n)
     (h : Fin n → G ⧸ (U : Subgroup G)) :
-    ((((fixedLayerHomogInhomogCochainIso A U).hom.f n).hom c).1 h).val =
-      (genUncurry ((relInvariantsFunctor k (U : Subgroup G)).obj (discreteModel A)) n c.1
+    ((((fixedLayerHomogInhomogCochainIso A U).hom.f n).hom c).val h).val =
+      (genUncurry ((relInvariantsFunctor k (U : Subgroup G)).obj (discreteModel A)) n c.val
         (Fin.partialProd h)).val := by
   rw [fixedLayerHomogInhomogCochainIso, Iso.trans_hom, HomologicalComplex.comp_f,
     ModuleCat.hom_comp, LinearMap.comp_apply, homogInhomogCochainIso_hom_f_apply,
@@ -1642,13 +1643,13 @@ omit [TopologicalSpace k] [CompactSpace G] [TotallyDisconnectedSpace G] in
 /-- Degreewise value of `finiteLayerContCochainIso` (API lemma): the underlying cochain. -/
 theorem finiteLayerContCochainIso_hom_f_apply (A : Rep k G) (U : OpenNormalSubgroup G) (n : ℕ)
     (y : (contCochainComplex (Rep.quotientToInvariants A (U : Subgroup G))).X n) :
-    ((finiteLayerContCochainIso A U).hom.f n).hom y = y.1 := rfl
+    ((finiteLayerContCochainIso A U).hom.f n).hom y = y.val := rfl
 
 omit [TopologicalSpace k] in
 /-- Degreewise value of `contCochainInclusion` (API lemma): the underlying cochain. -/
 theorem contCochainInclusion_f_apply {H : Type u} [Group H] [TopologicalSpace H] (M : Rep k H)
     (n : ℕ) (y : (contCochainComplex M).X n) :
-    ((contCochainInclusion M).f n).hom y = y.1 := rfl
+    ((contCochainInclusion M).f n).hom y = y.val := rfl
 
 /-- **`bridgeG` (Phi_G) - the homology-level bridge isomorphism at the whole group.**
 
@@ -1731,7 +1732,7 @@ cochain `y` is pulled back along `G ↠ G ⧸ U` and read in `A`. -/
 theorem contCochainInflation_f_apply (A : Rep k G) (U : OpenNormalSubgroup G) (n : ℕ)
     (y : (inhomogeneousCochains (Rep.quotientToInvariants A (U : Subgroup G))).X n)
     (σ : Fin n → G) :
-    (((contCochainInflation (M := A) U).f n).hom y).1 σ =
+    (((contCochainInflation (M := A) U).f n).hom y).val σ =
       (y (fun i => QuotientGroup.mk (σ i))).val :=
   cochainsMap_f_hom_apply (QuotientGroup.mk' (U : Subgroup G)) _ n y σ
 

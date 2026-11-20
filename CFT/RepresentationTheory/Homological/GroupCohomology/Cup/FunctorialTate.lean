@@ -184,7 +184,7 @@ private theorem corInvariants_invariantsBilin (A B C : Rep k G) (phi : A ⊗ B �
     rw [Rep.tensor_ρ, Representation.tprod_apply, TensorProduct.map_tmul]
   refine Finset.sum_congr rfl (fun q _ => ?_)
   rw [← Rep.hom_comm_apply phi (q.out)⁻¹, hrho (q.out)⁻¹,
-    show B.ρ (q.out)⁻¹ (b : B.V) = (b : B.V) from b.2 _]
+    show B.ρ (q.out)⁻¹ (b : B.V) = (b : B.V) from b.property _]
 
 theorem tateCup_cor_proj_zero_zero : TateCorProjAt (k := k) (G := G) 0 0 := by
   intro A B C phi H _ α β
@@ -1807,8 +1807,8 @@ automorphism `a ↦ σ·a` (`conjNormalCoeff`, `rhoLinearEquiv`) through
 `groupCohomology.map_H0Iso_hom_f`. -/
 private lemma h0Conj_H0Iso_hom_coe (X : Rep k G) (H : Subgroup G) [Finite ↥H]
     [H.Normal] (σ : G) (z : groupCohomology.H0 (Rep.res H.subtype X)) :
-    (((groupCohomology.H0Iso (Rep.res H.subtype X)).hom (h0Conj X H σ z)).1 : X.V)
-      = X.ρ σ (((groupCohomology.H0Iso (Rep.res H.subtype X)).hom z).1 : X.V) := by
+    (((groupCohomology.H0Iso (Rep.res H.subtype X)).hom (h0Conj X H σ z)).val : X.V)
+      = X.ρ σ (((groupCohomology.H0Iso (Rep.res H.subtype X)).hom z).val : X.V) := by
   -- `h0Conj` is `relabelH0` followed by the coefficient change-of-group map.
   have hz : h0Conj X H σ z
       = groupCohomology.map (MonoidHom.id ↥H) (conjNormalCoeff X H σ).hom 0
@@ -1825,8 +1825,8 @@ private lemma h0Conj_H0Iso_hom_coe (X : Rep k G) (H : Subgroup G) [Finite ↥H]
   change (Rep.Hom.hom (conjNormalCoeff X H σ).hom).toLinearMap
         (((groupCohomology.H0Iso ((Rep.resFunctor (MulAut.conjNormal σ).symm.toMonoidHom).obj
             (Rep.res H.subtype X))).hom
-          (TateCohomology.relabelH0 (MulAut.conjNormal σ).symm (Rep.res H.subtype X) z)).1)
-      = X.ρ σ (((groupCohomology.H0Iso (Rep.res H.subtype X)).hom z).1 : X.V)
+          (TateCohomology.relabelH0 (MulAut.conjNormal σ).symm (Rep.res H.subtype X) z)).val)
+      = X.ρ σ (((groupCohomology.H0Iso (Rep.res H.subtype X)).hom z).val : X.V)
   -- Group-relabeling half preserves the underlying vector.
   rw [relabelH0_H0Iso_hom_coe (MulAut.conjNormal σ).symm (Rep.res H.subtype X) z]
   -- The coefficient linear map `(conjNormalCoeff …).hom` is `a ↦ σ·a = X.ρ σ`.

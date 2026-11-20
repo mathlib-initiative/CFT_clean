@@ -117,13 +117,13 @@ theorem exists_limit_lift_of_compact_fibres {J : Type u} [SmallCategory J] [IsCo
   let Gfib : J ⥤ Type u :=
     { obj := fun V => ↥(fib V)
       map := fun {V W} f => TypeCat.ofHom (fun y : ↥(fib V) =>
-        (⟨(F.map f).hom y.1, (hcompat f y.1).trans y.2⟩ : ↥(fib W)))
+        (⟨(F.map f).hom y.val, (hcompat f y.val).trans y.property⟩ : ↥(fib W)))
       map_id := fun V => by
         ext y
-        exact congrArg (fun m => m.hom y.1) (F.map_id V)
+        exact congrArg (fun m => m.hom y.val) (F.map_id V)
       map_comp := fun {V W X} f g => by
         ext y
-        exact congrArg (fun m => m.hom y.1) (F.map_comp f g) }
+        exact congrArg (fun m => m.hom y.val) (F.map_comp f g) }
   let topG : ∀ V, TopologicalSpace (Gfib.obj V) := fun V =>
     let := top V
     inferInstanceAs (TopologicalSpace ↥(fib V))
@@ -142,19 +142,19 @@ theorem exists_limit_lift_of_compact_fibres {J : Type u} [SmallCategory J] [IsCo
     fun {V W} f => by
       let := top V
       let := top W
-      exact ((cont f).comp continuous_subtype_val).subtype_mk _
+      exact ((cont f).comp continuous_subtypeVal).subtype_mk _
   obtain ⟨σ, hσ⟩ :=
     nonempty_sections_of_compact_t2_cofiltered_system Gfib topG compactG t2G neG contG
   -- Package the section as an element of the categorical `ModuleCat` limit.
-  have hsec : (fun V => (σ V).1) ∈ (F ⋙ forget (ModuleCat.{u} k)).sections :=
+  have hsec : (fun V => (σ V).val) ∈ (F ⋙ forget (ModuleCat.{u} k)).sections :=
     fun f => congrArg Subtype.val (hσ f)
   let hF := isLimitOfPreserves (forget (ModuleCat.{u} k)) (Limits.limit.isLimit F)
-  refine ⟨(Limits.Types.isLimitEquivSections hF).symm ⟨fun V => (σ V).1, hsec⟩, fun V => ?_⟩
+  refine ⟨(Limits.Types.isLimitEquivSections hF).symm ⟨fun V => (σ V).val, hsec⟩, fun V => ?_⟩
   have hπ : (Limits.limit.π F V).hom
-      ((Limits.Types.isLimitEquivSections hF).symm ⟨fun V => (σ V).1, hsec⟩) = (σ V).1 :=
-    Limits.Types.isLimitEquivSections_symm_apply hF ⟨fun V => (σ V).1, hsec⟩ V
+      ((Limits.Types.isLimitEquivSections hF).symm ⟨fun V => (σ V).val, hsec⟩) = (σ V).val :=
+    Limits.Types.isLimitEquivSections_symm_apply hF ⟨fun V => (σ V).val, hsec⟩ V
   rw [hπ]
-  exact (σ V).2
+  exact (σ V).property
 
 /- **Coefficient-level Mittag-Leffler swap** (`\label{cf:flexibility}`
 homology-carrier norm-image core, `i ≤ -2`; `\label{cf:universal-norms-lc}`).
@@ -211,32 +211,33 @@ theorem exists_limit_lift_over_class (hlc : IsLevelCompact A)
     ∃ ℓ : (Limits.limit (normImageHomologyDiagram (A := A) U n) : ModuleCat.{u} k),
       ∀ V : normImageHomIndex U,
         (groupHomology.map (MonoidHom.id (G ⧸ U.toSubgroup))
-            (layerNormImageSubtype (A := A) V.2) n).hom
+            (layerNormImageSubtype (A := A) V.property) n).hom
           ((Limits.limit.π (normImageHomologyDiagram (A := A) U n) V).hom ℓ) = x := by
   -- König on the fibres over `x` (`exists_limit_lift_of_compact_fibres`), on the
   -- coefficient-level homology carrier topologies.
-  let gV : ∀ V : normImageHomIndex U, groupHomology (layerNormImageRep (A := A) V.2) n →
+  let gV : ∀ V : normImageHomIndex U, groupHomology (layerNormImageRep (A := A) V.property) n →
       groupHomology (Rep.quotientToInvariants A U.toSubgroup) n := fun V =>
-    (groupHomology.map (MonoidHom.id (G ⧸ U.toSubgroup)) (layerNormImageSubtype (A := A) V.2) n).hom
+    (groupHomology.map (MonoidHom.id (G ⧸ U.toSubgroup)) (layerNormImageSubtype (A := A) V.property)
+        n).hom
   let _ : TopologicalSpace (groupHomology (Rep.quotientToInvariants A U.toSubgroup) n) :=
     homologyCarrierTopology hlc U n
   have : T2Space (groupHomology (Rep.quotientToInvariants A U.toSubgroup) n) :=
     homologyCarrierTopology_t2Space hlc U n
   have hg : ∀ V : normImageHomIndex U,
-      @Continuous _ _ (layerNormImageHomologyCarrierTopology hlc V.2 n) _ (gV V) := fun V =>
-    layerNormImageSubtype_homology_continuous hlc V.2 n
+      @Continuous _ _ (layerNormImageHomologyCarrierTopology hlc V.property n) _ (gV V) := fun V =>
+    layerNormImageSubtype_homology_continuous hlc V.property n
   refine exists_limit_lift_of_compact_fibres (normImageHomologyDiagram (A := A) U n)
-    (fun V => layerNormImageHomologyCarrierTopology hlc V.2 n)
-    (fun V => layerNormImageHomologyCarrierTopology_compactSpace hlc V.2 n)
-    (fun V => layerNormImageHomologyCarrierTopology_t2Space hlc V.2 n)
-    (fun {_ W} f => layerNormImageTowerIncl_homology_continuous hlc (leOfHom f) W.2 n)
-    gV hg (fun {V W} f y => ?_) x (fun V => LinearMap.mem_range.1 (hx V.1 V.2))
+    (fun V => layerNormImageHomologyCarrierTopology hlc V.property n)
+    (fun V => layerNormImageHomologyCarrierTopology_compactSpace hlc V.property n)
+    (fun V => layerNormImageHomologyCarrierTopology_t2Space hlc V.property n)
+    (fun {_ W} f => layerNormImageTowerIncl_homology_continuous hlc (leOfHom f) W.property n)
+    gV hg (fun {V W} f y => ?_) x (fun V => LinearMap.mem_range.1 (hx V.val V.property))
   -- `map towerIncl ≫ map incl_W = map incl_V`, so the legs are compatible.
-  have hcompRep : layerNormImageTowerIncl (A := A) (leOfHom f) W.2
-        ≫ layerNormImageSubtype (A := A) W.2 = layerNormImageSubtype (A := A) V.2 :=
+  have hcompRep : layerNormImageTowerIncl (A := A) (leOfHom f) W.property
+        ≫ layerNormImageSubtype (A := A) W.property = layerNormImageSubtype (A := A) V.property :=
     Rep.hom_ext (by ext z; rfl)
-  have hmap := groupHomology.map_id_comp (layerNormImageTowerIncl (A := A) (leOfHom f) W.2)
-    (layerNormImageSubtype (A := A) W.2) n
+  have hmap := groupHomology.map_id_comp (layerNormImageTowerIncl (A := A) (leOfHom f) W.property)
+    (layerNormImageSubtype (A := A) W.property) n
   rw [hcompRep] at hmap
   have hap := congrArg (fun m => m.hom y) hmap
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at hap
@@ -259,7 +260,7 @@ whnf blow-up). -/
 @[implicit_reducible]
 noncomputable def normImageCyclesToHomology (U : OpenNormalSubgroup G) (n : ℕ) [NeZero n] :
     cyclesDiagram (A := A) U n ⟶ normImageHomologyDiagram (A := A) U n where
-  app V := groupHomology.π (layerNormImageRep (A := A) V.2) n
+  app V := groupHomology.π (layerNormImageRep (A := A) V.property) n
   naturality V W f := by
     rw [cyclesDiagram_map, normImageHomologyDiagram_map]
     exact (HomologicalComplex.homologyπ_naturality _ n).symm
@@ -277,12 +278,13 @@ mono `iCycles`. -/
 @[implicit_reducible]
 noncomputable def chainsToCyclesDiagram (U : OpenNormalSubgroup G) (n : ℕ) [NeZero n] :
     chainsTermDiagram (A := A) U (n + 1) ⟶ cyclesDiagram (A := A) U n where
-  app V := (groupHomology.inhomogeneousChains (layerNormImageRep (A := A) V.2)).toCycles (n + 1) n
+  app V := (groupHomology.inhomogeneousChains (layerNormImageRep (A := A) V.property)).toCycles (n +
+      1) n
   naturality V W f := by
     rw [chainsTermDiagram_map, cyclesDiagram_map]
     dsimp only [chainsTermDiagram, cyclesDiagram]
     refine (cancel_mono
-      ((groupHomology.inhomogeneousChains (layerNormImageRep (A := A) W.2)).iCycles n)).1 ?_
+      ((groupHomology.inhomogeneousChains (layerNormImageRep (A := A) W.property)).iCycles n)).1 ?_
     unfold groupHomology.cyclesMap
     simp only [Category.assoc, HomologicalComplex.cyclesMap_i,
       HomologicalComplex.toCycles_i_assoc, HomologicalComplex.toCycles_i]
@@ -298,7 +300,7 @@ theorem chainsToCyclesDiagram_comp_normImageCyclesToHomology
   apply NatTrans.ext
   funext V
   exact HomologicalComplex.toCycles_comp_homologyπ
-    (groupHomology.inhomogeneousChains (layerNormImageRep (A := A) V.2)) (n + 1) n
+    (groupHomology.inhomogeneousChains (layerNormImageRep (A := A) V.property)) (n + 1) n
 
 /-- **Levelwise exactness** of the short complex `Cₙ₊₁ → Zₙ → Hₙ` at the middle:
 `Hₙ = Zₙ / im(toCycles)`, i.e. `homologyπ` is the cokernel of `toCycles`
@@ -312,7 +314,8 @@ theorem chainsToCyclesDiagram_shortComplex_exact
         (by rw [← NatTrans.comp_app,
           chainsToCyclesDiagram_comp_normImageCyclesToHomology, zero_app])).Exact := by
   apply ShortComplex.exact_of_g_is_cokernel
-  exact (groupHomology.inhomogeneousChains (layerNormImageRep (A := A) V.2)).homologyIsCokernel
+  exact (groupHomology.inhomogeneousChains (layerNormImageRep (A := A)
+      V.property)).homologyIsCokernel
     (n + 1) n (by simp)
 
 /-- **Levelwise surjectivity of `β`**: `groupHomology.π` is an epimorphism
@@ -322,7 +325,8 @@ theorem normImageCyclesToHomology_app_surjective
     (U : OpenNormalSubgroup G) (n : ℕ) [NeZero n] (V : normImageHomIndex U) :
     Function.Surjective ((normImageCyclesToHomology (A := A) U n).app V) := by
   have h : Function.Surjective
-      ((groupHomology.inhomogeneousChains (layerNormImageRep (A := A) V.2)).homologyπ n).hom :=
+      ((groupHomology.inhomogeneousChains (layerNormImageRep (A := A) V.property)).homologyπ n).hom
+          :=
     (ModuleCat.epi_iff_surjective _).1 inferInstance
   exact h
 
@@ -332,7 +336,7 @@ theorem layerUniversalNormsToLimit_π (U : OpenNormalSubgroup G) (n : ℕ) [NeZe
     (V : normImageHomIndex U) :
     layerUniversalNormsToLimit (A := A) U n ≫ limit.π (normImageHomologyDiagram (A := A) U n) V
       = groupHomology.map (MonoidHom.id (G ⧸ U.toSubgroup))
-          (layerUniversalNormsToNormImage (A := A) V.2) n :=
+          (layerUniversalNormsToNormImage (A := A) V.property) n :=
   limit.lift_π (layerUniversalNormsCone (A := A) U n) V
 
 /-- **The universal-norms cycle-to-homology comparison square** (`cf:universal-norms-lc`).
@@ -357,7 +361,7 @@ theorem groupHomologyπ_comp_layerUniversalNormsToLimit
         ≫ limit.π (normImageHomologyDiagram (A := A) U n) V
       = groupHomology.π (layerUniversalNormsRep A U) n
         ≫ groupHomology.map (MonoidHom.id (G ⧸ U.toSubgroup))
-            (layerUniversalNormsToNormImage (A := A) V.2) n := by
+            (layerUniversalNormsToNormImage (A := A) V.property) n := by
     rw [Category.assoc]
     exact congrArg (fun x => groupHomology.π (layerUniversalNormsRep A U) n ≫ x) hLeg
   -- RHS leg: `(lift cyclesCone ≫ limMap β) ≫ π_V = cyclesMap(toNormImage V) ≫ π_{N_V}`.
@@ -365,18 +369,18 @@ theorem groupHomologyπ_comp_layerUniversalNormsToLimit
           ≫ limMap (normImageCyclesToHomology (A := A) U n))
         ≫ limit.π (normImageHomologyDiagram (A := A) U n) V
       = groupHomology.cyclesMap (MonoidHom.id (G ⧸ U.toSubgroup))
-            (layerUniversalNormsToNormImage (A := A) V.2) n
-          ≫ groupHomology.π (layerNormImageRep (A := A) V.2) n := by
+            (layerUniversalNormsToNormImage (A := A) V.property) n
+          ≫ groupHomology.π (layerNormImageRep (A := A) V.property) n := by
     rw [Category.assoc, limMap_π (normImageCyclesToHomology (A := A) U n) V,
       ← Category.assoc, limit.lift_π (cyclesCone (A := A) U n) V, cyclesCone_app]
     rfl
   -- The two legs agree by `homologyπ_naturality` (`π_UN ≫ map = cyclesMap ≫ π`).
   have hnat : groupHomology.π (layerUniversalNormsRep A U) n
         ≫ groupHomology.map (MonoidHom.id (G ⧸ U.toSubgroup))
-            (layerUniversalNormsToNormImage (A := A) V.2) n
+            (layerUniversalNormsToNormImage (A := A) V.property) n
       = groupHomology.cyclesMap (MonoidHom.id (G ⧸ U.toSubgroup))
-            (layerUniversalNormsToNormImage (A := A) V.2) n
-          ≫ groupHomology.π (layerNormImageRep (A := A) V.2) n :=
+            (layerUniversalNormsToNormImage (A := A) V.property) n
+          ≫ groupHomology.π (layerNormImageRep (A := A) V.property) n :=
     HomologicalComplex.homologyπ_naturality _ n
   exact hL.trans (hnat.trans hR.symm)
 
@@ -393,12 +397,12 @@ theorem normImageCyclesCarrierTopology_continuousAdd (hlc : IsLevelCompact A)
     (U : OpenNormalSubgroup G) (n : ℕ) (V : normImageHomIndex U) :
     @ContinuousAdd _ (normImageCyclesCarrierTopology hlc U n V) _ := by
   let tC : TopologicalSpace ((groupHomology.inhomogeneousChains
-      (layerNormImageRep (A := A) V.2)).X n) :=
-    normImageTermTopology hlc V.2 (Int.negSucc n)
+      (layerNormImageRep (A := A) V.property)).X n) :=
+    normImageTermTopology hlc V.property (Int.negSucc n)
   have : @ContinuousAdd _ tC _ :=
-    (normImageTermTopology_isTopologicalAddGroup hlc V.2 (Int.negSucc n)).toContinuousAdd
+    (normImageTermTopology_isTopologicalAddGroup hlc V.property (Int.negSucc n)).toContinuousAdd
   exact continuousAdd_induced
-    ((groupHomology.inhomogeneousChains (layerNormImageRep (A := A) V.2)).iCycles n).hom
+    ((groupHomology.inhomogeneousChains (layerNormImageRep (A := A) V.property)).iCycles n).hom
 
 /- **`cont_map₂ f`**: the cycle-diagram transition
 `(cyclesDiagram U n).map f = cyclesMap (𝟙) (towerIncl …) n` is continuous for
@@ -420,22 +424,23 @@ theorem normImageCyclesCarrierTopology_continuous_map (hlc : IsLevelCompact A)
     normImageCyclesCarrierTopology hlc U n V
   refine continuous_induced_rng.mpr ?_
   let tCV : TopologicalSpace ((groupHomology.inhomogeneousChains
-      (layerNormImageRep (A := A) V.2)).X n) :=
-    normImageTermTopology hlc V.2 (Int.negSucc n)
+      (layerNormImageRep (A := A) V.property)).X n) :=
+    normImageTermTopology hlc V.property (Int.negSucc n)
   let tCW : TopologicalSpace ((groupHomology.inhomogeneousChains
-      (layerNormImageRep (A := A) W.2)).X n) :=
-    normImageTermTopology hlc W.2 (Int.negSucc n)
+      (layerNormImageRep (A := A) W.property)).X n) :=
+    normImageTermTopology hlc W.property (Int.negSucc n)
   have hsq := cyclesDiagram_map_comp_iCycles (A := A) U n f
   have hcV : @Continuous _ _ (normImageCyclesCarrierTopology hlc U n V) tCV
-      ⇑((groupHomology.inhomogeneousChains (layerNormImageRep (A := A) V.2)).iCycles n) :=
+      ⇑((groupHomology.inhomogeneousChains (layerNormImageRep (A := A) V.property)).iCycles n) :=
     continuous_induced_dom
   have hchain : @Continuous _ _ tCV tCW ⇑((chainsTermDiagram (A := A) U n).map f) := by
     rw [chainsTermDiagram_map]
-    exact normImageTerm_continuous_towerIncl hlc (leOfHom f) W.2 (Int.negSucc n)
+    exact normImageTerm_continuous_towerIncl hlc (leOfHom f) W.property (Int.negSucc n)
   -- the composite `iCycles_W ∘ cyclesMap = (cyclesMap ≫ iCycles_W)` = `iCycles_V ≫ chainsMap`
   have hcomp : @Continuous _ _ (normImageCyclesCarrierTopology hlc U n V) tCW
       ⇑((cyclesDiagram (A := A) U n).map f
-        ≫ (groupHomology.inhomogeneousChains (layerNormImageRep (A := A) W.2)).iCycles n) := by
+        ≫ (groupHomology.inhomogeneousChains (layerNormImageRep (A := A) W.property)).iCycles n) :=
+            by
     rw [hsq]
     exact hchain.comp hcV
   exact hcomp
@@ -523,14 +528,14 @@ theorem iInf_range_layerNormImage_le_range_universalNorms (hlc : IsLevelCompact 
   -- `UN ↪ A^U` factors as `UN ↪ N_{U/U}A^U ↪ A^U`, so on homology
   -- `map incl_UN = map toNormImage_V ≫ map incl_V`.
   have hcomp :
-      layerUniversalNormsToNormImage (A := A) V.2 ≫ layerNormImageSubtype (A := A) V.2
+      layerUniversalNormsToNormImage (A := A) V.property ≫ layerNormImageSubtype (A := A) V.property
         = layerUniversalNormsSubtype A U :=
     Rep.hom_ext (by ext y; rfl)
   have hb :
       (groupHomology.map (MonoidHom.id (G ⧸ U.toSubgroup))
-          (layerUniversalNormsToNormImage (A := A) V.2) n)
+          (layerUniversalNormsToNormImage (A := A) V.property) n)
         ≫ (groupHomology.map (MonoidHom.id (G ⧸ U.toSubgroup))
-            (layerNormImageSubtype (A := A) V.2) n)
+            (layerNormImageSubtype (A := A) V.property) n)
         = (groupHomology.map (MonoidHom.id (G ⧸ U.toSubgroup))
             (layerUniversalNormsSubtype A U) n :
             groupHomology (layerUniversalNormsRep A U) n ⟶

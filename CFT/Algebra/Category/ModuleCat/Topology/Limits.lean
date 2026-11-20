@@ -66,7 +66,7 @@ theorem limit_compactSpace_iInf_induced (D : J ⥤ ModuleCat.{u} k)
     constructor
     · rintro ⟨x, rfl⟩ j j' f
       rw [hexv x]
-      exact (eqv x).2 f
+      exact (eqv x).property f
     · intro hy
       exact ⟨eqv.symm ⟨y, fun f => hy _ _ f⟩, by rw [hexv, Equiv.apply_symm_apply]⟩
   have hclosed : IsClosed (Set.range e) := by

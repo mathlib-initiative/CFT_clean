@@ -123,10 +123,10 @@ top/universal-norm projection `layerNormLimitToUniversal A x` (the `⊤`-compone
 underlying values (`layerNorm_top_coe`), so `x_⊤ = N_{G/⊤}(x_⊤) = 0`. -/
 -- blueprint.tex cf:flexibility (`N_{G/U}` kills augmentation ⇒ zero universal-norm shift)
 theorem layerNormLimitToUniversal_eq_zero_of_augLimit (A : Rep.{u} k G)
-    (x : ↥(layerNormLimitSub A)) (hx : x.1 ∈ augLimit A) :
+    (x : ↥(layerNormLimitSub A)) (hx : x.val ∈ augLimit A) :
     ((layerNormLimitToUniversalLinear A x : universalNorms A) : A) = 0 := by
   rw [layerNormLimitToUniversalLinear_apply]
-  have hmem : x.1 (OrderDual.toDual (topOpenNormal : OpenNormalSubgroup G))
+  have hmem : x.val (OrderDual.toDual (topOpenNormal : OpenNormalSubgroup G))
       ∈ augSub A
         (OrderDual.ofDual (OrderDual.toDual (topOpenNormal : OpenNormalSubgroup G))) :=
     hx.2 (OrderDual.toDual (topOpenNormal : OpenNormalSubgroup G))
@@ -134,7 +134,7 @@ theorem layerNormLimitToUniversal_eq_zero_of_augLimit (A : Rep.{u} k G)
     (OrderDual.ofDual (OrderDual.toDual (topOpenNormal : OpenNormalSubgroup G))) hmem
   rw [normKer, LinearMap.mem_ker] at hker
   have htop := layerNorm_top_coe A
-    (x.1 (OrderDual.toDual (topOpenNormal : OpenNormalSubgroup G)))
+    (x.val (OrderDual.toDual (topOpenNormal : OpenNormalSubgroup G)))
   -- rewrite through `N_{G/⊤} = id` and `x_⊤ ∈ ker N_{G/⊤}`
   rw [layerNormLimitToUniversal_coe, ← htop]
   exact congrArg Subtype.val hker
@@ -164,10 +164,10 @@ theorem transitionDelta_augLift_exists
     (hexact : Function.Exact i.hom.toLinearMap j.hom.toLinearMap)
     (hmono : Function.Injective i.hom.toLinearMap)
     (hUN : UNSurjHyp A A'' j) :
-    ∀ x'' : ↥(negOneLimitSub A''), x''.1 ∈ augLimit A'' →
+    ∀ x'' : ↥(negOneLimitSub A''), x''.val ∈ augLimit A'' →
       ∃ ã : ↥(layerNormLimitSub A),
-        ã.1 ∈ augLimit A ∧
-        (layerNormLimitMapLinear A A'' j ã).1 = x''.1 := by
+        ã.val ∈ augLimit A ∧
+        (layerNormLimitMapLinear A A'' j ã).val = x''.val := by
   -- `hi`, `hij`, `hexact`, `hmono` are part of port-source's statement but unused here.
   have _ := hi; have _ := hij; have _ := hexact; have _ := hmono
   intro x'' hx''aug
@@ -189,7 +189,7 @@ theorem transitionDelta_augLift_exists
   -- `A^V`-value of the augmentation-layer element `(s V).1 ∈ augSub A V`.
   set ã : ∀ i : (OpenNormalSubgroup G)ᵒᵈ,
       Rep.quotientToInvariants A (OrderDual.ofDual i).toSubgroup :=
-    fun i => (((s (OrderDual.ofDual i)).1 : ↥(augSub A (OrderDual.ofDual i)))
+    fun i => (((s (OrderDual.ofDual i)).val : ↥(augSub A (OrderDual.ofDual i)))
       : Rep.quotientToInvariants A (OrderDual.ofDual i).toSubgroup) with hã
   -- Coherence: `ã` lies in the norm inverse limit `layerNormLimit A`.
   have hlim : ã ∈ layerNormLimit A := by
@@ -201,17 +201,17 @@ theorem transitionDelta_augLift_exists
     change layerNormTransition (A := A) hVU (ã q) = ã p
     -- take underlying `A^U`-values of the section coherence equation
     exact congrArg
-      (fun w : ↥(augJFibreSet j x''.1 (OrderDual.ofDual p)) =>
-        ((w.1 : ↥(augSub A (OrderDual.ofDual p)))
+      (fun w : ↥(augJFibreSet j x''.val (OrderDual.ofDual p)) =>
+        ((w.val : ↥(augSub A (OrderDual.ofDual p)))
           : Rep.quotientToInvariants A (OrderDual.ofDual p).toSubgroup)) hcoh
   -- Augmentation membership: each component lies in `augSub A`.
   have haug : ã ∈ augLimit A :=
-    ⟨hlim, fun p => (s (OrderDual.ofDual p)).1.2⟩
+    ⟨hlim, fun p => (s (OrderDual.ofDual p)).val.property⟩
   -- Assemble the lift; the fibre condition gives the `j`-image agreement.
   refine ⟨⟨ã, hlim⟩, haug, ?_⟩
   funext U
   rw [layerNormLimitMapLinear_coe, layerNormLimitMap_coe]
-  have hmem := mem_augJFibreSet.1 (s (OrderDual.ofDual U)).2
+  have hmem := mem_augJFibreSet.1 (s (OrderDual.ofDual U)).property
   rw [augJTarget_apply] at hmem
   exact hmem
 
@@ -242,7 +242,7 @@ theorem transitionDelta_snakeLift_exists
     (hUN : UNSurjHyp A A'' j) :
     ∀ x'' : ↥(negOneLimitSub A''),
       ∃ (a : ↥(layerNormLimitSub A)) (a₀ : invariants A'.ρ),
-        (layerNormLimitMapLinear A A'' j a).1 = x''.1 ∧
+        (layerNormLimitMapLinear A A'' j a).val = x''.val ∧
         i.hom.toLinearMap ((a₀ : A'))
             = ((layerNormLimitToUniversalLinear A a : universalNorms A) : A) := by
   classical
@@ -253,8 +253,8 @@ theorem transitionDelta_snakeLift_exists
   set Ut : (OpenNormalSubgroup G)ᵒᵈ :=
     OrderDual.toDual (topOpenNormal : OpenNormalSubgroup G) with hUt
   -- `x''` as a norm-kernel limit family.
-  have hx2 : x''.1 ∈ negOneLimit A'' := x''.2
-  set z : ↥(layerNormLimit A'') := ⟨x''.1, hx2.1⟩ with hz
+  have hx2 : x''.val ∈ negOneLimit A'' := x''.property
+  set z : ↥(layerNormLimit A'') := ⟨x''.val, hx2.1⟩ with hz
   -- (1) lift `x''` through `j` at the LIMIT level (whole-group right-exactness).
   obtain ⟨a, ha⟩ := layerNormLimitMap_surjective (i := i) (j := j)
     hA' hA hA'' hi hj hUN z
@@ -267,7 +267,7 @@ theorem transitionDelta_snakeLift_exists
     rw [hntopdef, layerNormLimitToUniversal_coe]
     have hmem := (Representation.mem_invariants
         (A.ρ.comp (topOpenNormal : OpenNormalSubgroup G).toSubgroup.subtype) _).mp
-      (a.val Ut).2 ⟨g, Subgroup.mem_top g⟩
+      (a.val Ut).property ⟨g, Subgroup.mem_top g⟩
     simpa using hmem
   -- (2) `j` kills `ntop`: by naturality it is `j.hom` of the `⊤`-component of
   -- `z = x''`, which lies in `normKer A'' ⊤ = ker(N_{G/⊤}) = ker(id) = 0`.
@@ -293,7 +293,7 @@ theorem transitionDelta_snakeLift_exists
     have h1 : i.hom (A'.ρ g a₀raw) = A.ρ g (i.hom a₀raw) := Rep.hom_comm_apply i g a₀raw
     change i.hom (A'.ρ g a₀raw) = i.hom a₀raw
     rw [h1, ha₀eq', hntop_inv g]
-  refine ⟨⟨a.1, a.2⟩, ⟨a₀raw, ha₀inv⟩, ?_, ?_⟩
+  refine ⟨⟨a.val, a.property⟩, ⟨a₀raw, ha₀inv⟩, ?_, ?_⟩
   · -- the limit lift maps to `x''`
     rw [layerNormLimitMapLinear_coe]
     exact congrArg Subtype.val ha
@@ -320,7 +320,7 @@ theorem transitionDelta_snakeValue_eq
     (hmono : Function.Injective i.hom.toLinearMap)
     (hUN : UNSurjHyp A A'' j)
     (a₁ a₂ : ↥(layerNormLimitSub A)) (a0₁ a0₂ : invariants A'.ρ)
-    (hjeq : (layerNormLimitMapLinear A A'' j a₁).1 = (layerNormLimitMapLinear A A'' j a₂).1)
+    (hjeq : (layerNormLimitMapLinear A A'' j a₁).val = (layerNormLimitMapLinear A A'' j a₂).val)
     (hi1 : i.hom.toLinearMap ((a0₁ : A'))
         = ((layerNormLimitToUniversalLinear A a₁ : universalNorms A) : A))
     (hi2 : i.hom.toLinearMap ((a0₂ : A'))
@@ -332,16 +332,18 @@ theorem transitionDelta_snakeValue_eq
         (fixedRepMap A A'' j U.toSubgroup).hom :=
     fun U => fixedRepMap_exact A' A A'' i j hij hexact hmono U
   -- `a₁ - a₂` (as a `layerNormLimit A` family, the literal `d` below) is `j`-killed.
-  have hjd : layerNormLimitMap A A'' j (⟨(a₁ - a₂).1, (a₁ - a₂).2⟩ : layerNormLimit A) = 0 := by
+  have hjd : layerNormLimitMap A A'' j (⟨(a₁ - a₂).val, (a₁ - a₂).property⟩ : layerNormLimit A) = 0
+      := by
     apply Subtype.ext
     funext U
     rw [layerNormLimitMap_coe]
-    have hcU : (layerNormLimitMapLinear A A'' j a₁).1 U
-        = (layerNormLimitMapLinear A A'' j a₂).1 U := congrFun hjeq U
+    have hcU : (layerNormLimitMapLinear A A'' j a₁).val U
+        = (layerNormLimitMapLinear A A'' j a₂).val U := congrFun hjeq U
     rw [layerNormLimitMapLinear_coe, layerNormLimitMapLinear_coe,
       layerNormLimitMap_coe, layerNormLimitMap_coe] at hcU
-    have hdU : (⟨(a₁ - a₂).1, (a₁ - a₂).2⟩ : layerNormLimit A).val U = a₁.1 U - a₂.1 U := by
-      change (a₁ - a₂).1 U = _
+    have hdU : (⟨(a₁ - a₂).val, (a₁ - a₂).property⟩ : layerNormLimit A).val U = a₁.val U - a₂.val U
+        := by
+      change (a₁ - a₂).val U = _
       rw [AddSubgroupClass.coe_sub]
       rfl
     rw [hdU, map_sub, hcU, sub_self]
@@ -349,7 +351,7 @@ theorem transitionDelta_snakeValue_eq
   -- descend `d` through `i` at the limit level (middle exactness).
   obtain ⟨b, hb⟩ :=
     (layerNormLimitMap_exact hA' hA hA'' hi hj hUN hij hmid
-      (⟨(a₁ - a₂).1, (a₁ - a₂).2⟩ : layerNormLimit A)).mp hjd
+      (⟨(a₁ - a₂).val, (a₁ - a₂).property⟩ : layerNormLimit A)).mp hjd
   -- `i(a0₁ - a0₂) = i(layerNormLimitToUniversal A' b)`, hence (by `i`-mono) equal.
   have key : i.hom.toLinearMap ((a0₁ - a0₂ : invariants A'.ρ) : A')
       = i.hom.toLinearMap ((layerNormLimitToUniversal A' b : universalNorms A') : A') := by
@@ -385,8 +387,8 @@ theorem transitionDelta_snakeValue_eq_zero_of_augLimit
     (hmono : Function.Injective i.hom.toLinearMap)
     (hUN : UNSurjHyp A A'' j)
     (x'' : ↥(negOneLimitSub A'')) (a : ↥(layerNormLimitSub A)) (a₀ : invariants A'.ρ)
-    (hx'' : x''.1 ∈ augLimit A'')
-    (hja : (layerNormLimitMapLinear A A'' j a).1 = x''.1)
+    (hx'' : x''.val ∈ augLimit A'')
+    (hja : (layerNormLimitMapLinear A A'' j a).val = x''.val)
     (hia₀ : i.hom.toLinearMap ((a₀ : A'))
         = ((layerNormLimitToUniversalLinear A a : universalNorms A) : A)) :
     tateZeroDiagLinear A' a₀ = 0 := by
@@ -437,7 +439,7 @@ theorem transitionDelta_exists
             →ₗ[k] ↥(tateZeroLimitSub A'),
       ∀ (x'' : ↥(negOneLimitSub A''))
         (a : ↥(layerNormLimitSub A)) (a₀ : invariants A'.ρ),
-        (layerNormLimitMapLinear A A'' j a).1 = x''.1 →
+        (layerNormLimitMapLinear A A'' j a).val = x''.val →
         i.hom.toLinearMap ((a₀ : A'))
             = ((layerNormLimitToUniversalLinear A a : universalNorms A) : A) →
         δ (Submodule.Quotient.mk x'') = tateZeroDiagLinear A' a₀ := by
@@ -454,10 +456,10 @@ theorem transitionDelta_exists
   let g : ↥(negOneLimitSub A'') →ₗ[k] ↥(tateZeroLimitSub A') :=
     { toFun := fun x'' => tateZeroDiagLinear A' (a₀ x'')
       map_add' := fun x y => by
-        have e2 : (layerNormLimitMapLinear A A'' j (a x + a y)).1 = (x + y).1 := by
+        have e2 : (layerNormLimitMapLinear A A'' j (a x + a y)).val = (x + y).val := by
           rw [map_add]
-          change (layerNormLimitMapLinear A A'' j (a x)).1
-              + (layerNormLimitMapLinear A A'' j (a y)).1 = _
+          change (layerNormLimitMapLinear A A'' j (a x)).val
+              + (layerNormLimitMapLinear A A'' j (a y)).val = _
           rw [ha x, ha y]
           rfl
         have e3 : i.hom.toLinearMap ((a₀ x + a₀ y : invariants A'.ρ) : A')
@@ -469,7 +471,7 @@ theorem transitionDelta_exists
         exact hsv (a (x + y)) (a x + a y) (a₀ (x + y)) (a₀ x + a₀ y)
           (by rw [ha (x + y)]; exact e2.symm) (ha₀ (x + y)) e3
       map_smul' := fun m x => by
-        have e2 : (layerNormLimitMapLinear A A'' j (m • a x)).1 = (m • x).1 := by
+        have e2 : (layerNormLimitMapLinear A A'' j (m • a x)).val = (m • x).val := by
           rw [map_smul]
           simp only [SetLike.val_smul, ha x]
         have e3 : i.hom.toLinearMap ((m • a₀ x : invariants A'.ρ) : A')
@@ -525,7 +527,7 @@ theorem transitionDelta_spec
     (hUN : UNSurjHyp A A'' j)
     (x'' : ↥(negOneLimitSub A''))
     (a : ↥(layerNormLimitSub A)) (a₀ : invariants A'.ρ)
-    (ha : (layerNormLimitMapLinear A A'' j a).1 = x''.1)
+    (ha : (layerNormLimitMapLinear A A'' j a).val = x''.val)
     (ha₀ : i.hom.toLinearMap ((a₀ : A'))
         = ((layerNormLimitToUniversalLinear A a : universalNorms A) : A)) :
     transitionDelta i j hA' hA hA'' hi hj hij hexact hmono hUN

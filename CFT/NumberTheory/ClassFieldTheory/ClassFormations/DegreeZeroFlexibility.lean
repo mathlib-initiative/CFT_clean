@@ -173,8 +173,8 @@ noncomputable def residualNormTransitionMap {V U : OpenNormalSubgroup G} (h : V 
 /-- **Underlying value of the residual norm transition** `N_{U/V} : A(V) -> A(U)`. -/
 theorem residualNormTransitionMap_coe {V U : OpenNormalSubgroup G} (h : V ≤ U)
     (x : (F.residualRep V).V) :
-    ((F.residualNormTransitionMap h x).1 : Rep.quotientToInvariants A U.toSubgroup)
-      = layerNormTransition (A := A) h (x.1 : Rep.quotientToInvariants A V.toSubgroup) :=
+    ((F.residualNormTransitionMap h x).val : Rep.quotientToInvariants A U.toSubgroup)
+      = layerNormTransition (A := A) h (x.val : Rep.quotientToInvariants A V.toSubgroup) :=
   restrictedNormTransition_coe h (F.sub V) (F.sub U) (F.sub_le_comap V) (F.sub_le_comap U)
     (F.transition_le h) x
 
@@ -189,7 +189,7 @@ theorem residualNormTransitionMap_ρ {V U : OpenNormalSubgroup G} (h : V ≤ U) 
   apply Subtype.ext
   rw [F.residualNormTransitionMap_coe, F.residualRep_ρ_coe, F.residualRep_ρ_coe,
     F.residualNormTransitionMap_coe]
-  exact layerNormTransition_ρ h g x.1
+  exact layerNormTransition_ρ h g x.val
 
 noncomputable def residualInvariantsTransition {V U : OpenNormalSubgroup G} (h : V ≤ U) :
     (F.residualRep V).ρ.invariants →ₗ[k] (F.residualRep U).ρ.invariants :=
@@ -205,7 +205,7 @@ noncomputable def residualInvariantsTransition {V U : OpenNormalSubgroup G} (h :
 /-- **Underlying value of the residual invariants norm transition.** -/
 theorem residualInvariantsTransition_coe {V U : OpenNormalSubgroup G} (h : V ≤ U)
     (x : (F.residualRep V).ρ.invariants) :
-    (F.residualInvariantsTransition h x).1 = F.residualNormTransitionMap h x.1 :=
+    (F.residualInvariantsTransition h x).val = F.residualNormTransitionMap h x.val :=
   rfl
 
 /-- **Self law** for the residual invariants norm transition: `N_{U/U} = id`. -/
@@ -215,7 +215,7 @@ theorem residualInvariantsTransition_self (U : OpenNormalSubgroup G) :
   rw [F.residualInvariantsTransition_coe, LinearMap.id_apply]
   apply Subtype.ext
   rw [F.residualNormTransitionMap_coe]
-  exact layerNormTransition_self x.1.1
+  exact layerNormTransition_self x.val.val
 
 /-- **Composition law** for the residual invariants norm transition. -/
 theorem residualInvariantsTransition_comp {V U W : OpenNormalSubgroup G}
@@ -228,19 +228,19 @@ theorem residualInvariantsTransition_comp {V U W : OpenNormalSubgroup G}
   apply Subtype.ext
   rw [F.residualNormTransitionMap_coe, F.residualNormTransitionMap_coe,
     F.residualNormTransitionMap_coe]
-  exact layerNormTransition_comp h₁ h₂ x.1.1
+  exact layerNormTransition_comp h₁ h₂ x.val.val
 
 /-- **Underlying value of the residual norm** on `A(U)`: it is the ambient layer
 norm `N_{G/U} = layerNorm A U` (`norm_subrepresentation_coe`). -/
 theorem residualRep_norm_coe (U : OpenNormalSubgroup G) (y : (F.residualRep U).V) :
-    ((Representation.norm (F.residualRep U).ρ y).1 : Rep.quotientToInvariants A U.toSubgroup)
-      = layerNorm A U y.1 :=
+    ((Representation.norm (F.residualRep U).ρ y).val : Rep.quotientToInvariants A U.toSubgroup)
+      = layerNorm A U y.val :=
   norm_subrepresentation_coe (Rep.quotientToInvariants A U.toSubgroup) (F.sub U)
     (F.sub_le_comap U) y
 
 /-- **Underlying value of `tateNormToInvariants` on `A(U)`.** -/
 theorem residualTateNormToInvariants_coe (U : OpenNormalSubgroup G) (y : (F.residualRep U).V) :
-    (ContinuousCohomology.tateNormToInvariants (F.residualRep U) y).1
+    (ContinuousCohomology.tateNormToInvariants (F.residualRep U) y).val
       = Representation.norm (F.residualRep U).ρ y :=
   rfl
 
@@ -262,13 +262,13 @@ theorem residualNormSubmodule_le_comap {V U : OpenNormalSubgroup G} (h : V ≤ U
   set c : ℕ := Fintype.card (U.toSubgroup ⧸ V.toSubgroup.subgroupOf U.toSubgroup) with hc
   set m : { x // x ∈ F.sub U } := F.residualNormTransitionMap h w with hm
   refine ⟨c • m, ?_⟩
-  have hz_inv : ((layerNorm A V (w.1 : Rep.quotientToInvariants A V.toSubgroup) :
+  have hz_inv : ((layerNorm A V (w.val : Rep.quotientToInvariants A V.toSubgroup) :
       Rep.quotientToInvariants A V.toSubgroup) : A)
       ∈ Representation.invariants A.ρ := by
     rw [Representation.mem_invariants]
     intro g
     have hself := Representation.self_norm_apply (Rep.quotientToInvariants A V.toSubgroup).ρ
-      (QuotientGroup.mk g) (w.1 : Rep.quotientToInvariants A V.toSubgroup)
+      (QuotientGroup.mk g) (w.val : Rep.quotientToInvariants A V.toSubgroup)
     have hv := congrArg Subtype.val hself
     rw [fixedRep_ρ_mk_coe] at hv
     exact hv

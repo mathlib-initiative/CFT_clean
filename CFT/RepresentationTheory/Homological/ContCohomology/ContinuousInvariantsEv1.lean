@@ -320,7 +320,7 @@ theorem orbitMap_apply {N : TopRep k H} (hN : AllSmooth N) (m : N.V) (x : H) :
 `cochainFn w τ` and `w.1 τ` agree without a transparency seam. -/
 @[implicit_reducible]
 def cochainFn {N : TopRep k H}
-    (w : ((invariantsFunctor k H).obj (coind₁ N))) : C(H, N.V) := w.1
+    (w : ((invariantsFunctor k H).obj (coind₁ N))) : C(H, N.V) := w.val
 
 /-- An `H`-invariant continuous cochain `w ∈ (invariantsFunctor k H).obj (coind₁ N)` is
 forced to be the orbit map of its value at `1`: `w τ = ρ(τ) (w 1)` (blueprint
@@ -328,7 +328,7 @@ forced to be the orbit map of its value at `1`: `w τ = ρ(τ) (w 1)` (blueprint
 theorem invariants_Iobj_apply {N : TopRep k H}
     (w : ((invariantsFunctor k H).obj (coind₁ N))) (τ : H) :
     cochainFn w τ = N.ρ τ (cochainFn w 1) := by
-  have h2 := congr($((ContRepresentation.mem_invariants _).1 w.2 τ) τ)
+  have h2 := congr($((ContRepresentation.mem_invariants _).1 w.property τ) τ)
   rw [ContRepresentation.coind₁_apply_apply, inv_mul_cancel] at h2
   exact h2.symm
 

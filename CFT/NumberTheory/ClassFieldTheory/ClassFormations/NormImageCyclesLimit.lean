@@ -80,20 +80,20 @@ named `groupHomology.cycles`/`groupHomology.cyclesMap` (the functoriality fields
 @[implicit_reducible]
 noncomputable def cyclesDiagram (U : OpenNormalSubgroup G) (n : ℕ) :
     normImageHomIndex U ⥤ ModuleCat.{u} k where
-  obj V := groupHomology.cycles (layerNormImageRep (A := A) V.2) n
+  obj V := groupHomology.cycles (layerNormImageRep (A := A) V.property) n
   map {V W} f :=
     groupHomology.cyclesMap (MonoidHom.id (G ⧸ U.toSubgroup))
-      (layerNormImageTowerIncl (A := A) (leOfHom f) W.2) n
+      (layerNormImageTowerIncl (A := A) (leOfHom f) W.property) n
   map_id V := by
-    rw [show layerNormImageTowerIncl (A := A) (leOfHom (𝟙 V)) V.2
-          = 𝟙 (layerNormImageRep (A := A) V.2)
-        from layerNormImageTowerIncl_self V.2]
+    rw [show layerNormImageTowerIncl (A := A) (leOfHom (𝟙 V)) V.property
+          = 𝟙 (layerNormImageRep (A := A) V.property)
+        from layerNormImageTowerIncl_self V.property]
     rw [groupHomology.cyclesMap_id]
   map_comp {V₁ V₂ V₃} f g := by
-    rw [show layerNormImageTowerIncl (A := A) (leOfHom (f ≫ g)) V₃.2
-          = layerNormImageTowerIncl (A := A) (leOfHom f) V₂.2
-              ≫ layerNormImageTowerIncl (A := A) (leOfHom g) V₃.2
-        from (layerNormImageTowerIncl_comp (A := A) (leOfHom f) (leOfHom g) V₃.2).symm]
+    rw [show layerNormImageTowerIncl (A := A) (leOfHom (f ≫ g)) V₃.property
+          = layerNormImageTowerIncl (A := A) (leOfHom f) V₂.property
+              ≫ layerNormImageTowerIncl (A := A) (leOfHom g) V₃.property
+        from (layerNormImageTowerIncl_comp (A := A) (leOfHom f) (leOfHom g) V₃.property).symm]
     rw [groupHomology.cyclesMap_id_comp]
 
 /-- Definitional unfolding of the cycle diagram's transition map (a `rfl`-lemma). -/
@@ -102,7 +102,7 @@ theorem cyclesDiagram_map (U : OpenNormalSubgroup G) (n : ℕ)
     {V W : normImageHomIndex U} (f : V ⟶ W) :
     (cyclesDiagram (A := A) U n).map f
       = groupHomology.cyclesMap (MonoidHom.id (G ⧸ U.toSubgroup))
-          (layerNormImageTowerIncl (A := A) (leOfHom f) W.2) n :=
+          (layerNormImageTowerIncl (A := A) (leOfHom f) W.property) n :=
   rfl
 
 /-- Naturality of the kernel inclusion `iCycles : Zₙ ↪ Cₙ` for the tower
@@ -113,8 +113,8 @@ both `cyclesMap` and the chain-term transition). -/
 theorem cyclesDiagram_map_comp_iCycles (U : OpenNormalSubgroup G) (n : ℕ)
     {V W : normImageHomIndex U} (f : V ⟶ W) :
     (cyclesDiagram (A := A) U n).map f
-        ≫ (groupHomology.inhomogeneousChains (layerNormImageRep (A := A) W.2)).iCycles n
-      = (groupHomology.inhomogeneousChains (layerNormImageRep (A := A) V.2)).iCycles n
+        ≫ (groupHomology.inhomogeneousChains (layerNormImageRep (A := A) W.property)).iCycles n
+      = (groupHomology.inhomogeneousChains (layerNormImageRep (A := A) V.property)).iCycles n
           ≫ (chainsTermDiagram (A := A) U n).map f := by
   rw [cyclesDiagram_map, chainsTermDiagram_map]
   exact HomologicalComplex.cyclesMap_i _ n
@@ -136,14 +136,14 @@ noncomputable def cyclesCone (U : OpenNormalSubgroup G) (n : ℕ) :
   π :=
     { app := fun V =>
         groupHomology.cyclesMap (MonoidHom.id (G ⧸ U.toSubgroup))
-          (layerUniversalNormsToNormImage (A := A) V.2) n
+          (layerUniversalNormsToNormImage (A := A) V.property) n
       naturality := fun V W f => by
-        have e2 : layerUniversalNormsToNormImage (A := A) V.2
-              ≫ layerNormImageTowerIncl (A := A) (leOfHom f) W.2
-            = layerUniversalNormsToNormImage (A := A) W.2 := Rep.hom_ext (by ext x; rfl)
+        have e2 : layerUniversalNormsToNormImage (A := A) V.property
+              ≫ layerNormImageTowerIncl (A := A) (leOfHom f) W.property
+            = layerUniversalNormsToNormImage (A := A) W.property := Rep.hom_ext (by ext x; rfl)
         have e1 := groupHomology.cyclesMap_id_comp
-          (layerUniversalNormsToNormImage (A := A) V.2)
-          (layerNormImageTowerIncl (A := A) (leOfHom f) W.2) n
+          (layerUniversalNormsToNormImage (A := A) V.property)
+          (layerNormImageTowerIncl (A := A) (leOfHom f) W.property) n
         refine (Category.id_comp _).trans ?_
         rw [cyclesDiagram_map]
         exact e2 ▸ e1 }
@@ -153,7 +153,7 @@ noncomputable def cyclesCone (U : OpenNormalSubgroup G) (n : ℕ) :
 theorem cyclesCone_app (U : OpenNormalSubgroup G) (n : ℕ) (V : normImageHomIndex U) :
     (cyclesCone (A := A) U n).π.app V
       = groupHomology.cyclesMap (MonoidHom.id (G ⧸ U.toSubgroup))
-          (layerUniversalNormsToNormImage (A := A) V.2) n :=
+          (layerUniversalNormsToNormImage (A := A) V.property) n :=
   rfl
 
 /-- Naturality of `iCycles` for the universal-norms cone legs:
@@ -162,7 +162,7 @@ theorem cyclesCone_app (U : OpenNormalSubgroup G) (n : ℕ) (V : normImageHomInd
 theorem cyclesCone_app_comp_iCycles (U : OpenNormalSubgroup G) (n : ℕ)
     (V : normImageHomIndex U) :
     (cyclesCone (A := A) U n).π.app V
-        ≫ (groupHomology.inhomogeneousChains (layerNormImageRep (A := A) V.2)).iCycles n
+        ≫ (groupHomology.inhomogeneousChains (layerNormImageRep (A := A) V.property)).iCycles n
       = (groupHomology.inhomogeneousChains (layerUniversalNormsRep A U)).iCycles n
           ≫ (chainsTermCone (A := A) U n).π.app V :=
   HomologicalComplex.cyclesMap_i _ n
@@ -173,7 +173,7 @@ theorem cyclesCone_app_comp_iCycles (U : OpenNormalSubgroup G) (n : ℕ)
 -- blueprint.tex cf:universal-norms-lc (differential is a natural transformation)
 theorem chainsTermCone_comm_d (U : OpenNormalSubgroup G) (n : ℕ) (V : normImageHomIndex U) :
     (chainsTermCone (A := A) U n).π.app V
-        ≫ (groupHomology.inhomogeneousChains (layerNormImageRep (A := A) V.2)).d n
+        ≫ (groupHomology.inhomogeneousChains (layerNormImageRep (A := A) V.property)).d n
             ((ComplexShape.down ℕ).next n)
       = (groupHomology.inhomogeneousChains (layerUniversalNormsRep A U)).d n
             ((ComplexShape.down ℕ).next n)
@@ -182,9 +182,9 @@ theorem chainsTermCone_comm_d (U : OpenNormalSubgroup G) (n : ℕ) (V : normImag
   -- (not `res id …`) so that `.comm`'s type mentions the same differential as the
   -- goal and no `whnf (res id (heavy def))` unification is triggered.
   (show groupHomology.inhomogeneousChains (layerUniversalNormsRep A U)
-        ⟶ groupHomology.inhomogeneousChains (layerNormImageRep (A := A) V.2)
+        ⟶ groupHomology.inhomogeneousChains (layerNormImageRep (A := A) V.property)
       from groupHomology.chainsMap (MonoidHom.id (G ⧸ U.toSubgroup))
-        (layerUniversalNormsToNormImage (A := A) V.2)).comm n ((ComplexShape.down ℕ).next n)
+        (layerUniversalNormsToNormImage (A := A) V.property)).comm n ((ComplexShape.down ℕ).next n)
 
 /-! ## `groupHomology.cycles (UN_U A) n` is the limit -/
 
@@ -206,13 +206,13 @@ noncomputable def cyclesToChainsCone (s : Limits.Cone (cyclesDiagram (A := A) U 
   pt := s.pt
   π :=
     { app := fun V => s.π.app V
-        ≫ (groupHomology.inhomogeneousChains (layerNormImageRep (A := A) V.2)).iCycles n
+        ≫ (groupHomology.inhomogeneousChains (layerNormImageRep (A := A) V.property)).iCycles n
       naturality := fun V W f => by
         refine (Category.id_comp _).trans ?_
         have h := cyclesDiagram_map_comp_iCycles (A := A) U n f
         have hw := s.w f
         refine Eq.trans (congrArg (· ≫ (groupHomology.inhomogeneousChains
-          (layerNormImageRep (A := A) W.2)).iCycles n) hw.symm) ?_
+          (layerNormImageRep (A := A) W.property)).iCycles n) hw.symm) ?_
         refine Eq.trans (Category.assoc _ _ _) ?_
         refine Eq.trans (congrArg (s.π.app V ≫ ·) h) ?_
         exact (Category.assoc _ _ _).symm }
@@ -231,7 +231,7 @@ theorem cyclesChainLift_fac (s : Limits.Cone (cyclesDiagram (A := A) U n))
     (V : normImageHomIndex U) :
     cyclesChainLift (A := A) U n s ≫ (chainsTermCone (A := A) U n).π.app V
       = s.π.app V
-          ≫ (groupHomology.inhomogeneousChains (layerNormImageRep (A := A) V.2)).iCycles n :=
+          ≫ (groupHomology.inhomogeneousChains (layerNormImageRep (A := A) V.property)).iCycles n :=
   (chainsTermConeIsLimit (A := A) U n).fac (cyclesToChainsCone (A := A) U n s) V
 
 /-- `cyclesChainLift s` lands in the cycles: its composite with the differential
@@ -251,7 +251,8 @@ theorem cyclesChainLift_comp_d (s : Limits.Cone (cyclesDiagram (A := A) U n)) :
     (chainsTermCone_comm_d (A := A) U n V).symm) ?_
   refine Eq.trans (Category.assoc _ _ _).symm ?_
   refine Eq.trans (congrArg (· ≫ (groupHomology.inhomogeneousChains
-    (layerNormImageRep (A := A) V.2)).d n (cycM n)) (cyclesChainLift_fac (A := A) U n s V)) ?_
+    (layerNormImageRep (A := A) V.property)).d n (cycM n)) (cyclesChainLift_fac (A := A) U n s V))
+        ?_
   refine Eq.trans (Category.assoc _ _ _) ?_
   refine Eq.trans (congrArg (s.π.app V ≫ ·)
     (HomologicalComplex.iCycles_d _ n (cycM n))) ?_
@@ -293,7 +294,7 @@ noncomputable def cyclesConeIsLimit :
   lift s := cyclesLift (A := A) U n s
   fac s V := by
     refine (cancel_mono
-      ((groupHomology.inhomogeneousChains (layerNormImageRep (A := A) V.2)).iCycles n)).1 ?_
+      ((groupHomology.inhomogeneousChains (layerNormImageRep (A := A) V.property)).iCycles n)).1 ?_
     refine Eq.trans (Category.assoc _ _ _) ?_
     refine Eq.trans (congrArg (cyclesLift (A := A) U n s ≫ ·)
       (cyclesCone_app_comp_iCycles (A := A) U n V)) ?_
@@ -314,7 +315,7 @@ noncomputable def cyclesConeIsLimit :
         (cyclesCone_app_comp_iCycles (A := A) U n V).symm) ?_
       refine Eq.trans (Category.assoc _ _ _).symm ?_
       exact congrArg (· ≫ (groupHomology.inhomogeneousChains
-        (layerNormImageRep (A := A) V.2)).iCycles n) (hg V)
+        (layerNormImageRep (A := A) V.property)).iCycles n) (hg V)
     exact ((chainsTermConeIsLimit (A := A) U n).uniq (cyclesToChainsCone (A := A) U n s)
       (g ≫ (groupHomology.inhomogeneousChains (layerUniversalNormsRep A U)).iCycles n)
       hcond).trans (cyclesLift_iCycles (A := A) U n s).symm

@@ -79,15 +79,15 @@ for the MID/residual layer coefficient isos. -/
 lemma quotientToInvariantsFunctor_mapIso_hom_hom_apply {k : Type} [CommRing k]
     {H : Type} [Group H] (S : Subgroup H) [S.Normal] {X Y : Rep k H} (psi : X ≅ Y)
     (y : ((Rep.quotientToInvariantsFunctor (k := k) S).obj X).V) :
-    (((Rep.quotientToInvariantsFunctor (k := k) S).mapIso psi).hom.hom y).1
-      = psi.hom.hom y.1 := rfl
+    (((Rep.quotientToInvariantsFunctor (k := k) S).mapIso psi).hom.hom y).val
+      = psi.hom.hom y.val := rfl
 
 /-- Inverse-leg analogue of `quotientToInvariantsFunctor_mapIso_hom_hom_apply`. -/
 lemma quotientToInvariantsFunctor_mapIso_inv_hom_apply {k : Type} [CommRing k]
     {H : Type} [Group H] (S : Subgroup H) [S.Normal] {X Y : Rep k H} (psi : X ≅ Y)
     (y : ((Rep.quotientToInvariantsFunctor (k := k) S).obj Y).V) :
-    (((Rep.quotientToInvariantsFunctor (k := k) S).mapIso psi).inv.hom y).1
-      = psi.inv.hom y.1 := rfl
+    (((Rep.quotientToInvariantsFunctor (k := k) S).mapIso psi).inv.hom y).val
+      = psi.inv.hom y.val := rfl
 
 variable {G : Type}
   [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
@@ -114,7 +114,7 @@ noncomputable def nonposHomMidCollapseCoeffIso (V W : OpenNormalSubgroup G)
       (Rep.ihom (Rep.quotientToInvariants A (W : Subgroup G))).obj
         (Rep.quotientToInvariants C (W : Subgroup G)) :=
   letI : (W : Subgroup G).Normal := W.isNormal'
-  homFixedRepIso A C W (fun u a => (hfixA.mono hVW) a (u : G) u.2)
+  homFixedRepIso A C W (fun u a => (hfixA.mono hVW) a (u : G) u.property)
 
 set_option linter.unusedVariables false in
 /-- **MID quotient relabel** (`eQ`).  The identity relabel of the layer quotient

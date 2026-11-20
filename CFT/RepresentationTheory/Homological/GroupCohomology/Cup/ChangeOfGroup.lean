@@ -60,8 +60,8 @@ noncomputable def cupCoeff (A B : Rep k G') (A' B' : Rep k H)
   Rep.ofHom ⟨TensorProduct.map fA.hom.toLinearMap fB.hom.toLinearMap, fun h => by
     apply TensorProduct.ext'
     intro a b
-    have hA := congrArg (fun L : _ →ₗ[k] _ => L a) (fA.hom.2 h)
-    have hB := congrArg (fun L : _ →ₗ[k] _ => L b) (fB.hom.2 h)
+    have hA := congrArg (fun L : _ →ₗ[k] _ => L a) (fA.hom.isIntertwining' h)
+    have hB := congrArg (fun L : _ →ₗ[k] _ => L b) (fB.hom.isIntertwining' h)
     simp only [LinearMap.coe_comp, Function.comp_apply, MonoidHom.comp_apply] at hA hB
     change TensorProduct.map fA.hom.toLinearMap fB.hom.toLinearMap
         (((A ⊗ B : Rep k G').ρ (φ h)) (a ⊗ₜ[k] b))
@@ -153,7 +153,7 @@ theorem cupCochain_pull (A B : Rep k G') (A' B' : Rep k H)
   -- The `B`-block: `fB (B.ρ (φ prefix) (b …)) = B'.ρ prefix (fB (b …))`.
   rw [cupPrefix_comp]
   have hB := congrArg (fun L : _ →ₗ[k] _ => L (b fun j : Fin q => φ (g (Fin.natAdd p j))))
-    (fB.hom.2 (cupPrefix p q g))
+    (fB.hom.isIntertwining' (cupPrefix p q g))
   simp only [LinearMap.coe_comp, Function.comp_apply, MonoidHom.comp_apply] at hB
   exact hB.symm
 

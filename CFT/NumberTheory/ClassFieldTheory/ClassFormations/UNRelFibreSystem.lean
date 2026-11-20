@@ -143,7 +143,7 @@ theorem relFibreSet_nonempty (j : A ⟶ A'') (hsurj : LevelCompactSurjHyp A A'' 
     exact h1
   -- `(x : A)` is a layer norm from `W`: `(x : A) = N_{G/W} w` for some `w ∈ C^W`
   set xa : A := ((x : normImage A W) : A) with hxadef
-  have hxmem : xa ∈ normImage A W := x.2
+  have hxmem : xa ∈ normImage A W := x.property
   rw [normImage, Submodule.mem_map] at hxmem
   obtain ⟨v, hv, hveq⟩ := hxmem
   rw [LinearMap.mem_range] at hv
@@ -223,18 +223,18 @@ noncomputable def relFibreFunctor (hlcA : IsLevelCompact A) (j : A ⟶ A'') (y :
     let tU : TopologicalSpace (Rep.quotientToInvariants A U.toSubgroup) := flexFactorTopology hlcA U
     TopCat.ofHom
       { toFun := fun z =>
-          ⟨layerNormTransition (A := A) (leOfHom f) z.1, relFibreMap_mem (leOfHom f) z.2⟩
+          ⟨layerNormTransition (A := A) (leOfHom f) z.val, relFibreMap_mem (leOfHom f) z.property⟩
         continuous_toFun :=
           ((continuous_layerNormTransition hlcA (leOfHom f)).comp
-            continuous_subtype_val).subtype_mk _ }
+            continuous_subtypeVal).subtype_mk _ }
   map_id U := by
     apply TopCat.ext
     intro z
-    exact Subtype.ext (layerNormTransition_self (A := A) z.1)
+    exact Subtype.ext (layerNormTransition_self (A := A) z.val)
   map_comp {V₁ V₂ V₃} f g := by
     apply TopCat.ext
     intro z
-    exact Subtype.ext (layerNormTransition_comp (leOfHom f) (leOfHom g) z.1).symm
+    exact Subtype.ext (layerNormTransition_comp (leOfHom f) (leOfHom g) z.val).symm
 
 /-! ## Per-object König inputs -/
 

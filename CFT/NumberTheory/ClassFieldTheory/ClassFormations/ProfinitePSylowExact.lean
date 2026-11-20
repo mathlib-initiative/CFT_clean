@@ -63,7 +63,7 @@ variable {X Y Z : Type u}
 def pSylowMap (f : X →+ Y) (p : ℕ) :
     abelianProfinitePSylow p X →+ abelianProfinitePSylow p Y :=
   (f.comp (abelianProfinitePSylow p X).subtype).codRestrict
-    _ (fun x => map_mem_abelianProfinitePSylow f p x.2)
+    _ (fun x => map_mem_abelianProfinitePSylow f p x.property)
 
 omit [TopologicalSpace X] [IsTopologicalAddGroup X] [CompactSpace X] [T2Space X]
   [TotallyDisconnectedSpace X] [TopologicalSpace Y] [IsTopologicalAddGroup Y]
@@ -107,7 +107,7 @@ theorem exact_pSylowMap {p : ℕ} (hp : p.Prime)
     -- hnat : pSylowRetraction Y p hp (f x) = f (pSylowRetraction X p hp x)
     calc f x' = pSylowRetraction Y p hp (f x) := hnat.symm
       _ = pSylowRetraction Y p hp (b : Y) := by rw [hx]
-      _ = (b : Y) := pSylowRetraction_of_mem Y p hp b.2
+      _ = (b : Y) := pSylowRetraction_of_mem Y p hp b.property
   · -- range ⊆ ker.
     rintro ⟨a, rfl⟩
     exact Subtype.ext (hfg.apply_apply_eq_zero (a : X))

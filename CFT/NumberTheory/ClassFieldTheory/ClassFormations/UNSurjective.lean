@@ -69,7 +69,7 @@ theorem layerNorm_top_coe (A : Rep k G)
       A.ρ (Quotient.out t) (z : A) = (z : A) := by
     intro t
     have := (Representation.mem_invariants
-      (A.ρ.comp (topOpenNormal : OpenNormalSubgroup G).toSubgroup.subtype) (z : A)).mp z.2
+      (A.ρ.comp (topOpenNormal : OpenNormalSubgroup G).toSubgroup.subtype) (z : A)).mp z.property
       ⟨Quotient.out t, Subgroup.mem_top _⟩
     simpa using this
   rw [Finset.sum_congr rfl (fun t _ => hfix t), Finset.sum_const]
@@ -103,7 +103,7 @@ theorem universalNorms_limit_surjective (hlc : IsLevelCompact A) :
   -- reindex the section to a family over the dual index
   set x : ∀ i : (OpenNormalSubgroup G)ᵒᵈ,
       Rep.quotientToInvariants A (OrderDual.ofDual i).toSubgroup :=
-    fun i => (s (OrderDual.ofDual i)).1 with hx
+    fun i => (s (OrderDual.ofDual i)).val with hx
   -- coherence: `x` lies in the norm inverse limit `layerNormLimit A`
   have hmem : x ∈ layerNormLimit A := by
     rw [layerNormLimit, mem_AddInvLim]
@@ -115,11 +115,11 @@ theorem universalNorms_limit_surjective (hlc : IsLevelCompact A) :
   refine ⟨⟨x, hmem⟩, ?_⟩
   -- the image is the `⊤`-component, which equals `a` on underlying values
   apply Subtype.ext
-  have htop := (s (topOpenNormal : OpenNormalSubgroup G)).2
+  have htop := (s (topOpenNormal : OpenNormalSubgroup G)).property
   rw [mem_unFibreSet] at htop
   rw [layerNormLimitToUniversal_coe]
   simp only [hx, OrderDual.ofDual_toDual]
-  rw [← layerNorm_top_coe A (s (topOpenNormal : OpenNormalSubgroup G)).1]
+  rw [← layerNorm_top_coe A (s (topOpenNormal : OpenNormalSubgroup G)).val]
   exact htop
 
 end ClassFieldTheory

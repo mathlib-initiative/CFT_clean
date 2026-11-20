@@ -224,7 +224,7 @@ theorem nonempty_compatibleThread
     { obj := fun U => { S : Subgroup (G ⧸ (U : Subgroup G)) // S ∈ P U }
       map := fun {U V} f =>
         ↾(fun S : { S : Subgroup (G ⧸ (U : Subgroup G)) // S ∈ P U } =>
-          (⟨(S : Subgroup _).map (quotientProj (leOfHom f)), hcompat (leOfHom f) S.2⟩ :
+          (⟨(S : Subgroup _).map (quotientProj (leOfHom f)), hcompat (leOfHom f) S.property⟩ :
             { S : Subgroup (G ⧸ (V : Subgroup G)) // S ∈ P V }))
       map_id := by
         intro U
@@ -243,7 +243,7 @@ theorem nonempty_compatibleThread
     dsimp only [F]; infer_instance
   have : ∀ U, Nonempty (F.obj U) := fun U => (hne U).to_subtype
   obtain ⟨s, hs⟩ := nonempty_sections_of_finite_cofiltered_system F
-  refine ⟨fun U => (s U).1, fun U => (s U).2, ?_⟩
+  refine ⟨fun U => (s U).val, fun U => (s U).property, ?_⟩
   intro U V h
   have hsUV := hs (homOfLE h)
   simp only [F, TypeCat.ofHom_apply] at hsUV
@@ -320,7 +320,7 @@ theorem layerImage_threadSubgroup
     rw [layerImage, Subgroup.mem_map]
     let ι := {U : OpenNormalSubgroup G // U ≤ U₀}
     let t : ι → Set G := fun i =>
-      (QuotientGroup.mk' (i.1 : Subgroup G)) ⁻¹' (S i.1 : Set (G ⧸ (i.1 : Subgroup G)))
+      (QuotientGroup.mk' (i.val : Subgroup G)) ⁻¹' (S i.val : Set (G ⧸ (i.val : Subgroup G)))
         ∩ (QuotientGroup.mk' (U₀ : Subgroup G)) ⁻¹' {x}
     have : Nonempty ι := ⟨⟨U₀, le_refl _⟩⟩
     have htcl : ∀ i, IsClosed (t i) := by
@@ -330,15 +330,15 @@ theorem layerImage_threadSubgroup
     have htc : ∀ i, IsCompact (t i) := fun i => (htcl i).isCompact
     have htn : ∀ i, (t i).Nonempty := by
       intro i
-      have hxmem : x ∈ (S i.1).map (quotientProj (G := G) i.2) := by
-        rw [hSsub i.2]; exact hx
+      have hxmem : x ∈ (S i.val).map (quotientProj (G := G) i.property) := by
+        rw [hSsub i.property]; exact hx
       obtain ⟨s, hs, hsx⟩ := Subgroup.mem_map.mp hxmem
-      obtain ⟨g, rfl⟩ := QuotientGroup.mk'_surjective (i.1 : Subgroup G) s
+      obtain ⟨g, rfl⟩ := QuotientGroup.mk'_surjective (i.val : Subgroup G) s
       refine ⟨g, hs, ?_⟩
-      exact Set.mem_singleton_iff.mpr (by rw [← hproj i.2 g]; exact hsx)
+      exact Set.mem_singleton_iff.mpr (by rw [← hproj i.property g]; exact hsx)
     have htd : Directed (· ⊇ ·) t := by
       intro i j
-      refine ⟨⟨i.1 ⊓ j.1, inf_le_left.trans i.2⟩, ?_, ?_⟩
+      refine ⟨⟨i.val ⊓ j.val, inf_le_left.trans i.property⟩, ?_, ?_⟩
       · intro g hg
         exact ⟨hdown inf_le_left g hg.1, hg.2⟩
       · intro g hg
@@ -471,7 +471,7 @@ theorem exists_isProSylow : ∃ H : ClosedSubgroup G, IsProSylow p H := by
       let ι := {U : OpenNormalSubgroup G // U ≤ U₀}
       -- For each `U ≤ U₀`, the closed set of `g` with `mk'_U g ∈ S U` and `mk'_{U₀} g = x`.
       let t : ι → Set G := fun i =>
-        (QuotientGroup.mk' (i.1 : Subgroup G)) ⁻¹' (S i.1 : Set (G ⧸ (i.1 : Subgroup G)))
+        (QuotientGroup.mk' (i.val : Subgroup G)) ⁻¹' (S i.val : Set (G ⧸ (i.val : Subgroup G)))
           ∩ (QuotientGroup.mk' (U₀ : Subgroup G)) ⁻¹' {x}
       have : Nonempty ι := ⟨⟨U₀, le_refl _⟩⟩
       have htcl : ∀ i, IsClosed (t i) := by
@@ -481,15 +481,15 @@ theorem exists_isProSylow : ∃ H : ClosedSubgroup G, IsProSylow p H := by
       have htc : ∀ i, IsCompact (t i) := fun i => (htcl i).isCompact
       have htn : ∀ i, (t i).Nonempty := by
         intro i
-        have hxmem : x ∈ (S i.1 : Subgroup _).map (quotientProj (G := G) i.2) := by
-          rw [hSsub i.2]; exact hx
+        have hxmem : x ∈ (S i.val : Subgroup _).map (quotientProj (G := G) i.property) := by
+          rw [hSsub i.property]; exact hx
         obtain ⟨s, hs, hsx⟩ := Subgroup.mem_map.mp hxmem
-        obtain ⟨g, rfl⟩ := QuotientGroup.mk'_surjective (i.1 : Subgroup G) s
+        obtain ⟨g, rfl⟩ := QuotientGroup.mk'_surjective (i.val : Subgroup G) s
         refine ⟨g, hs, ?_⟩
-        exact Set.mem_singleton_iff.mpr (by rw [← hproj i.2 g]; exact hsx)
+        exact Set.mem_singleton_iff.mpr (by rw [← hproj i.property g]; exact hsx)
       have htd : Directed (· ⊇ ·) t := by
         intro i j
-        refine ⟨⟨i.1 ⊓ j.1, inf_le_left.trans i.2⟩, ?_, ?_⟩
+        refine ⟨⟨i.val ⊓ j.val, inf_le_left.trans i.property⟩, ?_, ?_⟩
         · intro g hg
           exact ⟨hdown inf_le_left g hg.1, hg.2⟩
         · intro g hg

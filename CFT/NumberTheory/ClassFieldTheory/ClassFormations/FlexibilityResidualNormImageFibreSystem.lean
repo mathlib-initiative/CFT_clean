@@ -89,7 +89,7 @@ theorem residualNormImage_tower_le (F : FlexibleFamily A) {W V U : OpenNormalSub
   apply Subtype.ext
   rw [F.residualNormTransitionMap_coe, F.residualNormTransitionMap_coe,
     F.residualNormTransitionMap_coe]
-  exact layerNormTransition_comp hWV hVU b.1
+  exact layerNormTransition_comp hWV hVU b.val
 
 /-- **The residual norm-image tower transition inclusion** (`\label{cf:flexibility}`,
 `i ≤ -2`): the `G⧸U`-subrepresentation inclusion `N_{U/W} A(W) ↪ N_{U/V} A(V)` for
@@ -144,20 +144,20 @@ tower inclusion.  Residual analogue of `normImageHomologyDiagram`. -/
 noncomputable def residualNormImageHomologyDiagram (F : FlexibleFamily A)
     (U : OpenNormalSubgroup G) (n : ℕ) [NeZero n] :
     normImageHomIndex U ⥤ ModuleCat.{u} k where
-  obj V := groupHomology (residualNormImageRep F (V.2)) n
+  obj V := groupHomology (residualNormImageRep F (V.property)) n
   map {V W} f :=
     groupHomology.map (MonoidHom.id (G ⧸ U.toSubgroup))
-      (residualNormImageTowerIncl F (leOfHom f) (W.2)) n
+      (residualNormImageTowerIncl F (leOfHom f) (W.property)) n
   map_id V := by
-    rw [show residualNormImageTowerIncl F (leOfHom (𝟙 V)) (V.2)
-          = 𝟙 (residualNormImageRep F (V.2))
-        from residualNormImageTowerIncl_self F (V.2), groupHomology.map_id]
+    rw [show residualNormImageTowerIncl F (leOfHom (𝟙 V)) (V.property)
+          = 𝟙 (residualNormImageRep F (V.property))
+        from residualNormImageTowerIncl_self F (V.property), groupHomology.map_id]
   map_comp {V₁ V₂ V₃} f g := by
     rw [← groupHomology.map_id_comp,
-      show residualNormImageTowerIncl F (leOfHom f) (V₂.2)
-            ≫ residualNormImageTowerIncl F (leOfHom g) (V₃.2)
-          = residualNormImageTowerIncl F (leOfHom (f ≫ g)) (V₃.2)
-        from residualNormImageTowerIncl_comp F (leOfHom f) (leOfHom g) (V₃.2)]
+      show residualNormImageTowerIncl F (leOfHom f) (V₂.property)
+            ≫ residualNormImageTowerIncl F (leOfHom g) (V₃.property)
+          = residualNormImageTowerIncl F (leOfHom (f ≫ g)) (V₃.property)
+        from residualNormImageTowerIncl_comp F (leOfHom f) (leOfHom g) (V₃.property)]
 
 omit [TotallyDisconnectedSpace G] in
 /-- The definitional unfolding of the residual norm-image homology diagram's
@@ -168,7 +168,7 @@ theorem residualNormImageHomologyDiagram_map (F : FlexibleFamily A)
     {V W : normImageHomIndex U} (f : V ⟶ W) :
     (residualNormImageHomologyDiagram F U n).map f
       = groupHomology.map (MonoidHom.id (G ⧸ U.toSubgroup))
-          (residualNormImageTowerIncl F (leOfHom f) W.2) n :=
+          (residualNormImageTowerIncl F (leOfHom f) W.property) n :=
   rfl
 
 /-! ## The König fibre-limit lift over a class

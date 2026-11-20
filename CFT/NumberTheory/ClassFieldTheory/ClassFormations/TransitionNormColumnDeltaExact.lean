@@ -158,12 +158,12 @@ coherence of the image family is `layerTateZeroCoeffMap_naturality`. -/
 noncomputable def tateZeroLimitIStar (i : A' ⟶ A) :
     ↥(tateZeroLimitSub A') →ₗ[k] ↥(tateZeroLimitSub A) where
   toFun x :=
-    ⟨fun U => layerTateZeroCoeffMap A' A i (OrderDual.ofDual U) (x.1 U), by
+    ⟨fun U => layerTateZeroCoeffMap A' A i (OrderDual.ofDual U) (x.val U), by
       rw [mem_tateZeroLimitSub]
       intro p q h
-      have hx := mem_AddInvLim.mp ((mem_tateZeroLimitSub A').mp x.2) h
+      have hx := mem_AddInvLim.mp ((mem_tateZeroLimitSub A').mp x.property) h
       rw [LinearMap.toAddMonoidHom_coe] at hx ⊢
-      have hnat := congrArg (fun m => m (x.1 q))
+      have hnat := congrArg (fun m => m (x.val q))
         (layerTateZeroCoeffMap_naturality A' A i (OrderDual.ofDual_le_ofDual.mpr h))
       simp only [LinearMap.comp_apply] at hnat
       -- hnat : coeffMap_p (tateZeroTransition_A' (x_q)) = tateZeroTransition_A (coeffMap_q (x_q))
@@ -171,10 +171,10 @@ noncomputable def tateZeroLimitIStar (i : A' ⟶ A) :
       rw [← hnat, hx]⟩
   map_add' x y := by
     apply Subtype.ext; funext U
-    exact map_add (layerTateZeroCoeffMap A' A i (OrderDual.ofDual U)) (x.1 U) (y.1 U)
+    exact map_add (layerTateZeroCoeffMap A' A i (OrderDual.ofDual U)) (x.val U) (y.val U)
   map_smul' r x := by
     apply Subtype.ext; funext U
-    exact map_smul (layerTateZeroCoeffMap A' A i (OrderDual.ofDual U)) r (x.1 U)
+    exact map_smul (layerTateZeroCoeffMap A' A i (OrderDual.ofDual U)) r (x.val U)
 
 /-- `i∗` acts componentwise by the finite-layer coefficient map `layerTateZeroCoeffMap`. -/
 theorem tateZeroLimitIStar_val_apply (i : A' ⟶ A) (x : ↥(tateZeroLimitSub A'))
@@ -270,7 +270,7 @@ theorem fixedRepMap_layerNormLimit_mem_normKer (aL : layerNormLimit A)
   rw [hcommute]
   -- `N_{G/V}(aL_U) = (top of aL)`, via coherence + `layerNormTransition_top_coe`.
   have hle : V ≤ (topOpenNormal : OpenNormalSubgroup G) := fun g _ => Subgroup.mem_top g
-  have hcoh := (mem_layerNormLimit (A := A)).mp aL.2 (OrderDual.toDual_le.mpr hle :
+  have hcoh := (mem_layerNormLimit (A := A)).mp aL.property (OrderDual.toDual_le.mpr hle :
     OrderDual.toDual (topOpenNormal : OpenNormalSubgroup G) ≤ U)
   rw [← layerNormTransition_top_coe A V hle (aL.val U)]
   exact (congrArg (fun z => j.hom (Subtype.val z)) hcoh).trans htop
@@ -323,7 +323,8 @@ theorem iStar_ker_le_transitionDelta_range
   -- norm-family `aL` with top component `i(a₀)`.
   obtain ⟨aL, haL⟩ := universalNorms_limit_surjective (A := A) hA
     (⟨i.hom.toLinearMap ((a₀ : A')), hmem⟩ : universalNorms A)
-  set a : ↥(layerNormLimitSub A) := ⟨aL.1, (mem_layerNormLimitSub (A := A)).mpr aL.2⟩ with ha_def
+  set a : ↥(layerNormLimitSub A) := ⟨aL.val, (mem_layerNormLimitSub (A := A)).mpr aL.property⟩ with
+      ha_def
   -- the norm-shift value: `(top of a) = i(a₀)`.
   have htopval : ((layerNormLimitToUniversalLinear A a : universalNorms A) : A)
       = i.hom.toLinearMap ((a₀ : A')) := by
@@ -340,16 +341,16 @@ theorem iStar_ker_le_transitionDelta_range
   set fam : ↥(layerNormLimitSub A'') := layerNormLimitMapLinear A A'' j a with hfam
   have hxmem : (fam : ∀ U : (OpenNormalSubgroup G)ᵒᵈ,
       Rep.quotientToInvariants A'' (OrderDual.ofDual U).toSubgroup) ∈ negOneLimit A'' := by
-    refine ⟨fam.2, fun U => ?_⟩
+    refine ⟨fam.property, fun U => ?_⟩
     rw [hfam, layerNormLimitMapLinear_coe, layerNormLimitMap_coe]
     refine fixedRepMap_layerNormLimit_mem_normKer j aL ((congrArg j.hom haLtop).trans ?_) U
     -- `j(i(a₀)) = (i ≫ j)(a₀) = 0`.
     have h := congrArg (fun f : A' ⟶ A'' => f.hom ((a₀ : A') : A')) hij
     simpa [Rep.hom_comp, Representation.IntertwiningMap.comp_apply] using h
-  set x'' : ↥(negOneLimitSub A'') := ⟨fam.1, hxmem⟩ with hx''
+  set x'' : ↥(negOneLimitSub A'') := ⟨fam.val, hxmem⟩ with hx''
   -- (5) the snake spec `transitionDelta_spec` gives `δ[x''] = [a₀] = y`.
   refine ⟨Submodule.Quotient.mk x'', ?_⟩
-  have ha : (layerNormLimitMapLinear A A'' j a).1 = x''.1 := rfl
+  have ha : (layerNormLimitMapLinear A A'' j a).val = x''.val := rfl
   have ha₀ : i.hom.toLinearMap ((a₀ : A'))
       = ((layerNormLimitToUniversalLinear A a : universalNorms A) : A) := htopval.symm
   rw [transitionDelta_spec i j hA' hA hA'' hi hj hij hexact hmono hUN x'' a a₀ ha ha₀]

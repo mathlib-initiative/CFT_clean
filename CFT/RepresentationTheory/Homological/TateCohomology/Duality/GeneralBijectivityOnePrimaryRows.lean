@@ -131,7 +131,7 @@ noncomputable def ladderMapF1One {H₂ H₃ : Type} [AddGroup H₂] [AddGroup H�
         AddMonoidHom.coe_comp, AddMonoidHom.coe_comp, Function.comp_apply, Function.comp_apply,
         Function.comp_apply, AddEquiv.coe_toAddMonoidHom, AddEquiv.coe_toAddMonoidHom,
         AddEquiv.apply_symm_apply, AddSubgroup.coe_subtype]
-      exact map_mem_pSylow (S.mapj 0) p (AddSubgroup.mem_comap.mp x.2))
+      exact map_mem_pSylow (S.mapj 0) p (AddSubgroup.mem_comap.mp x.property))
 
 omit [TotallyDisconnectedSpace G] in
 /-- **Value of `ladderMapF1One`** (definitional; the consumer API for the
@@ -187,7 +187,7 @@ noncomputable def ladderMapF2One {H₃ : Type} [AddGroup H₃] [Fact p.Prime]
       -- `eSrc₃ x` lies in the degree-`0` profinite `p`-Sylow.
       have hmem : eSrc₃ (x : H₃) ∈
           abelianProfinitePSylow p (↥(tateProfinite B₃ 0)) :=
-        AddSubgroup.mem_comap.mp x.2
+        AddSubgroup.mem_comap.mp x.property
       -- The `n = 0` component of `tateδUnbounded`, recast along `0 + 1 = 1`, is the
       -- degree-`0` seam connecting map `tateδ0Gen` (the leading/trailing `eqToHom`
       -- casts cancel).

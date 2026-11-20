@@ -348,7 +348,7 @@ theorem profiniteCup_delta_both_seamLC
   have hWU₂ : W ≤ U₂ := inf_le_right
   have hWT : W ≤ UT := le_trans hWW₁ hW₁UT
   -- The refined lift datum at the fine layer `W ≤ W₁`.
-  have hmW' := fun g : (W : Subgroup G) => hmW₁ ⟨g.1, hWW₁ g.2⟩
+  have hmW' := fun g : (W : Subgroup G) => hmW₁ ⟨g.val, hWW₁ g.property⟩
   -- The finite-layer input classes at `W`: `s` = level-`W` restriction of `ahat`,
   -- `βfin` = inflation of the `U₂`-layer representative `y` of `α` to `W`.
   set s := (tateProfiniteπ S.X₃ 0 (by norm_num) W).hom ahat with hs

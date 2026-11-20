@@ -131,7 +131,7 @@ theorem tateProfiniteSeamZeroDelta_mem_pSylow (S : ShortComplex (Rep ℤ G))
       ∈ abelianProfinitePSylow p ↥(tateProfinite S.X₁ 1) := by
   rw [tateProfiniteSeamZeroDelta_apply]
   exact map_mem_abelianProfinitePSylow
-    (tateProfiniteSeamZeroDeltaHom S hS U₀ h₁ h₂ h₃).hom.toAddMonoidHom p y.2
+    (tateProfiniteSeamZeroDeltaHom S hS U₀ h₁ h₂ h₃).hom.toAddMonoidHom p y.property
 
 end SeamZeroDelta
 

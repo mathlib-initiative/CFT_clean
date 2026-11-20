@@ -199,7 +199,7 @@ lemma corLayerRefine_corLayerFiberFun (c : rightCosets (K ⊔ U))
     refine Quotient.sound (QuotientGroup.rightRel_apply.mpr ?_)
     have heq : c.out * ((↑u : G) * c.out)⁻¹ = ((↑u : G))⁻¹ := by group
     rw [heq]
-    exact Subgroup.mem_sup_right (U.inv_mem u.2)
+    exact Subgroup.mem_sup_right (U.inv_mem u.property)
 
 /-- **Fiber bijection.** For a fixed `(K ⊔ U)`-right-coset `c`, the `K`-right-cosets lying
 inside `c` are in bijection with `rightCosets (K.subgroupOf U) = (K ⊓ U) \ U`.  This is the

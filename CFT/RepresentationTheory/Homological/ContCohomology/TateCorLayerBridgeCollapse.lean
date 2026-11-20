@@ -137,15 +137,16 @@ underlying `A`-vectors, the honest inverse of `layerBridgeCoeffLin`. -/
 noncomputable def corLayerBridgeCoeffLinInv (hVH : V ≤ H) :
     (singleLayerCoeff (U := U) A H).V →ₗ[k] (doublyLayeredCoeffRelabel A H hVU).V where
   toFun y :=
-    ⟨⟨(y.1 : A.V), by
+    ⟨⟨(y.val : A.V), by
         intro g
-        exact y.2 ⟨⟨(g : G), hVH g.2⟩, Subgroup.mem_subgroupOf.mpr (hVU g.2)⟩⟩, by
+        exact y.property ⟨⟨(g : G), hVH g.property⟩, Subgroup.mem_subgroupOf.mpr (hVU g.property)⟩⟩,
+            by
         intro w
         apply Subtype.ext
-        have hmem : ((corLayerSubgroup H V).subtype (w.1) : G ⧸ V)
+        have hmem : ((corLayerSubgroup H V).subtype (w.val) : G ⧸ V)
             ∈ (U ⊓ H).map (QuotientGroup.mk' V) := by
           rw [← quotOfQuot_inf_corLayerSubgroup H V U hVU]
-          exact ⟨Subgroup.mem_subgroupOf.mp w.2, w.1.2⟩
+          exact ⟨Subgroup.mem_subgroupOf.mp w.property, w.val.property⟩
         obtain ⟨g, hg, hgq⟩ := hmem
         have hact : (corLayerSubgroup H V).subtype
             (((quotOfQuot V U).subgroupOf (corLayerSubgroup H V)).subtype w) = (g : G ⧸ V) :=
@@ -153,7 +154,7 @@ noncomputable def corLayerBridgeCoeffLinInv (hVH : V ≤ H) :
         simp only [Rep.quotientToInvariants, MonoidHom.comp_apply]
         rw [hact]
         simp only [Representation.ofQuotient_coe_apply, Representation.subrepresentation_apply]
-        exact y.2 ⟨⟨(g : G), hg.2⟩, Subgroup.mem_subgroupOf.mpr hg.1⟩⟩
+        exact y.property ⟨⟨(g : G), hg.2⟩, Subgroup.mem_subgroupOf.mpr hg.1⟩⟩
   map_add' x y := Subtype.ext (Subtype.ext rfl)
   map_smul' c x := Subtype.ext (Subtype.ext rfl)
 

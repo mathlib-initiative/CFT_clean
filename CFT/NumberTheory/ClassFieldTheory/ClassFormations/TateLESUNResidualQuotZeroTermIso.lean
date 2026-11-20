@@ -145,7 +145,7 @@ omit [TotallyDisconnectedSpace G] in
 @[simp]
 theorem unResidualQuotLimitSubEval_apply (V : (OpenNormalSubgroup G)ᵒᵈ)
     (x : ↥(unResidualQuotLimitSub A' A A'' i j hij hexact hmono)) :
-    unResidualQuotLimitSubEval A' A A'' i j hij hexact hmono V x = x.1 V := rfl
+    unResidualQuotLimitSubEval A' A A'' i j hij hexact hmono V x = x.val V := rfl
 
 /-- **The direct limit cone for `unResidualQuotDiagram …`** over
 `OpenNormalSubgroup G`, with vertex `unResidualQuotLimitSub …` and legs the
@@ -166,7 +166,7 @@ noncomputable def unResidualQuotLimitCone :
         apply ModuleCat.hom_ext
         apply LinearMap.ext
         intro x
-        have hcoh := (mem_AddInvLim.mp x.2)
+        have hcoh := (mem_AddInvLim.mp x.property)
           (OrderDual.toDual_le_toDual.mpr (leOfHom f))
         rw [LinearMap.toAddMonoidHom_coe] at hcoh
         simp only [Functor.const_obj_map, unResidualQuotDiagram,
@@ -220,7 +220,7 @@ theorem unResidualQuotFullLimitIso_inv_π (U : OpenNormalSubgroup G)
     (z : ↥(unResidualQuotLimitSub A' A A'' i j hij hexact hmono)) :
     (limit.π (unResidualQuotDiagram A' A A'' i j hij hexact hmono) U).hom
         ((unResidualQuotFullLimitIso A' A A'' i j hij hexact hmono).inv.hom z)
-      = z.1 (OrderDual.toDual U) := by
+      = z.val (OrderDual.toDual U) := by
   have h := congrArg (fun m => ModuleCat.Hom.hom m z)
     (limit.isoLimitCone_inv_π ⟨unResidualQuotLimitCone A' A A'' i j hij hexact hmono,
       unResidualQuotLimitConeIsLimit A' A A'' i j hij hexact hmono⟩ U)
@@ -254,7 +254,7 @@ noncomputable def unResidualQuotDiagLinear :
 omit [TotallyDisconnectedSpace G] in
 /-- The value of the residual diagonal at level `V` (as a class in the layer). -/
 theorem unResidualQuotDiagLinear_apply (c : invariants A'.ρ) (V : (OpenNormalSubgroup G)ᵒᵈ) :
-    (unResidualQuotDiagLinear A' A A'' i j hij hexact hmono c).1 V = Submodule.Quotient.mk c :=
+    (unResidualQuotDiagLinear A' A A'' i j hij hexact hmono c).val V = Submodule.Quotient.mk c :=
   rfl
 
 omit [TotallyDisconnectedSpace G] in
@@ -305,9 +305,9 @@ theorem unResidualQuotDiag_surjective (hlc : IsLevelCompact A')
   obtain ⟨c, hc⟩ := exists_forall_mk_eq_of_isClosed
     (unResidualDenom A' A A'' i j hij hexact hmono)
     (unResidualNorm_range_isClosed A' A A'' i j hij hexact hmono hlc hA hA'' hi hj)
-    (fun U => y.1 (OrderDual.toDual U)) fun {V U} h c hc => by
+    (fun U => y.val (OrderDual.toDual U)) fun {V U} h c hc => by
       have hcoh := (mem_AddInvLim.mp
-        ((mem_unResidualQuotLimitSub A' A A'' i j hij hexact hmono).mp y.2))
+        ((mem_unResidualQuotLimitSub A' A A'' i j hij hexact hmono).mp y.property))
         (OrderDual.toDual_le_toDual.mpr h)
       rw [← hc, LinearMap.toAddMonoidHom_coe] at hcoh
       exact (unResidualTateTransition_mk A' A A'' i j hij hexact hmono h c).symm.trans hcoh

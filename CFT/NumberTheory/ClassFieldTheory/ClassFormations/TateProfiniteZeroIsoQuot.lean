@@ -96,7 +96,7 @@ noncomputable def tateZeroLimitSubEval (U : (OpenNormalSubgroup G)ᵒᵈ) :
 omit [TotallyDisconnectedSpace G] in
 @[simp]
 theorem tateZeroLimitSubEval_apply (U : (OpenNormalSubgroup G)ᵒᵈ)
-    (x : ↥(tateZeroLimitSub A)) : tateZeroLimitSubEval A U x = x.1 U := rfl
+    (x : ↥(tateZeroLimitSub A)) : tateZeroLimitSubEval A U x = x.val U := rfl
 
 /-! ## The inverse-limit presentation cone -/
 
@@ -123,19 +123,19 @@ noncomputable def tateZeroLimitCone :
         -- transition compatibility via the per-layer naturality lemma
         have hnat : (profiniteLayerTateZeroIso A U).hom
               ((tateProfiniteTransition A hVU 0 (le_refl 0))
-                ((profiniteLayerTateZeroIso A V).inv (x.1 (OrderDual.toDual V))))
-            = tateZeroTransition (A := A) h (x.1 (OrderDual.toDual V)) :=
-          congrArg (fun m => m (x.1 (OrderDual.toDual V)))
+                ((profiniteLayerTateZeroIso A V).inv (x.val (OrderDual.toDual V))))
+            = tateZeroTransition (A := A) h (x.val (OrderDual.toDual V)) :=
+          congrArg (fun m => m (x.val (OrderDual.toDual V)))
             (profiniteLayerTateZeroIso_naturality A hVU h)
         -- coherence of the family: `tateZeroTransition h (x_V) = x_U`
-        have hcoh := (mem_AddInvLim.mp x.2)
+        have hcoh := (mem_AddInvLim.mp x.property)
           (show OrderDual.toDual U ≤ OrderDual.toDual V from
             OrderDual.toDual_le_toDual.mpr h)
         rw [LinearMap.toAddMonoidHom_coe] at hcoh
         -- `hcoh : tateZeroTransition h (x_V) = x_U`
-        change (profiniteLayerTateZeroIso A U).inv (x.1 (OrderDual.toDual U))
+        change (profiniteLayerTateZeroIso A U).inv (x.val (OrderDual.toDual U))
             = (tateProfiniteTransition A hVU 0 (le_refl 0))
-              ((profiniteLayerTateZeroIso A V).inv (x.1 (OrderDual.toDual V)))
+              ((profiniteLayerTateZeroIso A V).inv (x.val (OrderDual.toDual V)))
         have h2 := congrArg (fun z => (profiniteLayerTateZeroIso A U).inv z) hnat
         rw [(profiniteLayerTateZeroIso A U).hom_inv_id_apply] at h2
         rw [← hcoh]
@@ -228,12 +228,12 @@ noncomputable def tateZeroLimitConeIsLimit : IsLimit (tateZeroLimitCone A) where
     intro x
     apply Subtype.ext
     funext U
-    have h1 : (profiniteLayerTateZeroIso A (OrderDual.ofDual U)).inv ((m x).1 U)
+    have h1 : (profiniteLayerTateZeroIso A (OrderDual.ofDual U)).inv ((m x).val U)
         = (s.π.app (OrderDual.ofDual U)) x :=
       congrArg (fun mm => mm x) (hm (OrderDual.ofDual U))
     have h2 := congrArg (fun z => (profiniteLayerTateZeroIso A (OrderDual.ofDual U)).hom z) h1
     rw [(profiniteLayerTateZeroIso A (OrderDual.ofDual U)).inv_hom_id_apply] at h2
-    change (m x).1 U = tateZeroSectionFun A s x U
+    change (m x).val U = tateZeroSectionFun A s x U
     rw [tateZeroSectionFun, ← h2]
 
 /-- **The general-`k` inverse-limit presentation of `Θ⁰(G,A)`.**  The degree-`0`
@@ -300,7 +300,7 @@ theorem tateZeroDiagLinear_surjective (hlc : IsLevelCompact A) :
     Function.Surjective (tateZeroDiagLinear A) := by
   intro y
   obtain ⟨c, hc⟩ := tateZeroDiag_surjective hlc
-    (⟨y.1, (mem_tateZeroLimitSub A).mp y.2⟩ : tateZeroLimit A)
+    (⟨y.val, (mem_tateZeroLimitSub A).mp y.property⟩ : tateZeroLimit A)
   refine ⟨c, ?_⟩
   apply Subtype.ext
   funext U

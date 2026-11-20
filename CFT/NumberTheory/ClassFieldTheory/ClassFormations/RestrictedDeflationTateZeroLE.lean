@@ -298,8 +298,8 @@ include hcompat in
 /-- **Underlying value of the degree-`0` invariants coefficient leg.** -/
 theorem restrictedInvariantsTransitionLE_coe
     (x : (Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) SV hV).ρ.invariants) :
-    (restrictedInvariantsTransitionLE h SV SU hV hU hcompat x).1
-      = restrictedCoeffNormLEVal h SV SU hV hU hcompat x.1 :=
+    (restrictedInvariantsTransitionLE h SV SU hV hU hcompat x).val
+      = restrictedCoeffNormLEVal h SV SU hV hU hcompat x.val :=
   rfl
 
 omit [TotallyDisconnectedSpace G] in

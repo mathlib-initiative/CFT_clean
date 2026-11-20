@@ -279,12 +279,12 @@ lemma readOffChainMap_negOne_eval (B : Rep k ↥H) :
       apply Subtype.ext
       funext g
       change (((Rep.resCoindHomEquiv.{u, u, u, u} H.subtype
-              (Rep.ofMulAction k G (Fin 1 → G)) B) F).hom (MonoidAlgebra.single x (1 : k))).1 g
-          = (((Rep.diagonalHomEquiv k G 0 cB).symm gcB).hom (MonoidAlgebra.single x (1 : k))).1 g
+              (Rep.ofMulAction k G (Fin 1 → G)) B) F).hom (MonoidAlgebra.single x (1 : k))).val g
+          = (((Rep.diagonalHomEquiv k G 0 cB).symm gcB).hom (MonoidAlgebra.single x (1 : k))).val g
       have hg0 : (g • x) 0 = g * x 0 := by simp [Pi.smul_apply, smul_eq_mul]
       -- RHS value at `g`.
       have hRHSval :
-          (((Rep.diagonalHomEquiv k G 0 cB).symm gcB).hom (MonoidAlgebra.single x (1 : k))).1 g
+          (((Rep.diagonalHomEquiv k G 0 cB).symm gcB).hom (MonoidAlgebra.single x (1 : k))).val g
             = if h : g * x 0 ∈ H then (B.ρ ⟨g * x 0, h⟩ b : B.V) else 0 := by
         rw [TateCohomology.diagonalHomEquiv_symm_apply, hgcBval]
         change (shapiroCoeff B b : G → B.V) (g * x 0) = _
@@ -292,7 +292,7 @@ lemma readOffChainMap_negOne_eval (B : Rep k ↥H) :
       -- LHS value at `g`.
       have hLHSval :
           (((Rep.resCoindHomEquiv.{u, u, u, u} H.subtype (Rep.ofMulAction k G (Fin 1 → G)) B) F).hom
-              (MonoidAlgebra.single x (1 : k))).1 g
+              (MonoidAlgebra.single x (1 : k))).val g
             = if h : g * x 0 ∈ H then (B.ρ ⟨g * x 0, h⟩ b : B.V) else 0 := by
         rw [Rep.resCoindHomEquiv_apply]
         rw [Rep.resCoindToHom_hom_apply_coe]

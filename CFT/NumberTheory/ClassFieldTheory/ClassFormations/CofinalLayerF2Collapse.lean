@@ -102,7 +102,7 @@ layer collapse `(C^U)^N → C^U` is the identity on the underlying `C`-vector
 lemma cofinalResidualLayerCollapseIso_hom_apply_coe (D : Rep ℤ G) (U : OpenNormalSubgroup G)
     (aa : (Rep.quotientToInvariants (Rep.quotientToInvariants D (U : Subgroup G))
       ((U : Subgroup G).map (QuotientGroup.mk' (U : Subgroup G)))).V) :
-    (((cofinalResidualLayerCollapseIso D U).hom.hom aa).1 : D) = (aa.1.1 : D) := rfl
+    (((cofinalResidualLayerCollapseIso D U).hom.hom aa).val : D) = (aa.val.val : D) := rfl
 
 omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
 /-- **Underlying-vector action of `cofinalResidualLayerCollapseIso.symm` (inverse).**
@@ -111,7 +111,7 @@ lemma cofinalResidualLayerCollapseIso_symm_hom_apply_coe (D : Rep ℤ G)
     (U : OpenNormalSubgroup G)
     (w : (Rep.res (cofinalResidualQuotientEquiv U).toMonoidHom
       (Rep.quotientToInvariants D (U : Subgroup G))).V) :
-    ((((cofinalResidualLayerCollapseIso D U).symm.hom.hom w).1).1 : D) = (w.1 : D) := rfl
+    ((((cofinalResidualLayerCollapseIso D U).symm.hom.hom w).val).val : D) = (w.val : D) := rfl
 
 /-! ## Deliverable 2: the A-side `Zrep` collapse -/
 

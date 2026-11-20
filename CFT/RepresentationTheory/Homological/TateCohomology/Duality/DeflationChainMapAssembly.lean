@@ -107,7 +107,7 @@ theorem quotient_prod_quotOfQuot_bijective :
       intro s
       have h1 : Quotient.out (s : G ⧸ V)
           ∈ (quotOfQuot V U).comap (QuotientGroup.mk' V) := by
-        rw [Subgroup.mem_comap, QuotientGroup.mk'_apply, QuotientGroup.out_eq']; exact s.2
+        rw [Subgroup.mem_comap, QuotientGroup.mk'_apply, QuotientGroup.out_eq']; exact s.property
       rwa [comap_quotOfQuot V U hVU] at h1
     rintro ⟨t, s⟩ ⟨t', s'⟩ heq
     dsimp only at heq
@@ -211,7 +211,7 @@ theorem deflCoeffNeg_norm_mapsTo_ker (y : (Rep.quotientToInvariants (homRep A C)
       have hmem : g₁⁻¹ * g₂ ∈ V := QuotientGroup.eq.mp hg
       have hfix : (homRep A C).ρ (g₁⁻¹ * g₂) (y : homRep A C) = (y : homRep A C) := by
         have := (Representation.mem_invariants ((homRep A C).ρ.comp V.subtype)
-          (y : homRep A C)).mp y.2 ⟨g₁⁻¹ * g₂, hmem⟩
+          (y : homRep A C)).mp y.property ⟨g₁⁻¹ * g₂, hmem⟩
         -- The two sides are `rfl`.
         exact this
       have hkey : (homRep A C).ρ g₂ (y : homRep A C) = (homRep A C).ρ g₁ (y : homRep A C) := by

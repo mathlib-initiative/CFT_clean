@@ -183,7 +183,7 @@ lemma deflation_tateNeg_desc_plain (n : ℕ) [NeZero n]
           ((groupHomology.inhomogeneousChains (Rep.quotientToInvariants A U)).sc n).g.hom := by
     exact chainsMap_f_mem_ker_sc_g'
       (groupHomology.chainsMap (QuotientGroup.mk' U) (deflCoeff A U))
-      n t1.val (LinearMap.mem_ker.mp t1.2)
+      n t1.val (LinearMap.mem_ker.mp t1.property)
   have h2 := peel _ _ _ (deflationHomology_mkQ A U n t1 hz2)
   set t2 : LinearMap.ker
       ((groupHomology.inhomogeneousChains (Rep.quotientToInvariants A U)).sc n).g.hom :=

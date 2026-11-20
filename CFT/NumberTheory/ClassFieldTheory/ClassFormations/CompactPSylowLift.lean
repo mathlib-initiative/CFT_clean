@@ -258,7 +258,7 @@ theorem exists_mem_pSylow_map_eq (f : K →+ Θ) (hf : Continuous f)
   -- The directed family of closed sets `Pₙ = f⁻¹{x} ∩ (n•K)`, indexed by
   -- positive integers coprime to `p`.
   set t : {n : ℕ // 0 < n ∧ ¬ p ∣ n} → Set K := fun n =>
-    (fun y : K => f y) ⁻¹' {x} ∩ Set.range (fun y : K => n.1 • y) with ht
+    (fun y : K => f y) ⁻¹' {x} ∩ Set.range (fun y : K => n.val • y) with ht
   have : Nonempty {n : ℕ // 0 < n ∧ ¬ p ∣ n} := ⟨⟨1, one_pos, hp.not_dvd_one⟩⟩
   have hcont : ∀ n : ℕ, Continuous (fun y : K => n • y) := fun n =>
     continuous_const_smul n
@@ -266,8 +266,8 @@ theorem exists_mem_pSylow_map_eq (f : K →+ Θ) (hf : Continuous f)
   have htcl : ∀ n, IsClosed (t n) := by
     intro n
     refine IsClosed.inter (isClosed_singleton.preimage hf) ?_
-    have hcpt : IsCompact (Set.range (fun y : K => n.1 • y)) := by
-      rw [← Set.image_univ]; exact isCompact_univ.image (hcont n.1)
+    have hcpt : IsCompact (Set.range (fun y : K => n.val • y)) := by
+      rw [← Set.image_univ]; exact isCompact_univ.image (hcont n.val)
     exact hcpt.isClosed
   -- … hence compact (closed in a compact space) …
   have htc : ∀ n, IsCompact (t n) := fun n => (htcl n).isCompact
@@ -275,20 +275,20 @@ theorem exists_mem_pSylow_map_eq (f : K →+ Θ) (hf : Continuous f)
   have htn : ∀ n, (t n).Nonempty := by
     intro n
     obtain ⟨z, hz⟩ :=
-      exists_nsmul_map_eq_of_mem_pSylow_range f hf hp hx hxr n.1 n.2.1 n.2.2
-    exact ⟨n.1 • z, hz, z, rfl⟩
+      exists_nsmul_map_eq_of_mem_pSylow_range f hf hp hx hxr n.val n.property.1 n.property.2
+    exact ⟨n.val • z, hz, z, rfl⟩
   -- … and the family is directed under `⊇` (via `n = i·j`).
   have htd : Directed (· ⊇ ·) t := by
     intro i j
-    refine ⟨⟨i.1 * j.1, Nat.mul_pos i.2.1 j.2.1, ?_⟩, ?_, ?_⟩
-    · rw [hp.dvd_mul]; push Not; exact ⟨i.2.2, j.2.2⟩
+    refine ⟨⟨i.val * j.val, Nat.mul_pos i.property.1 j.property.1, ?_⟩, ?_, ?_⟩
+    · rw [hp.dvd_mul]; push Not; exact ⟨i.property.2, j.property.2⟩
     · rintro y ⟨hy1, w, hw⟩
-      refine ⟨hy1, j.1 • w, ?_⟩
-      change i.1 • (j.1 • w) = y
+      refine ⟨hy1, j.val • w, ?_⟩
+      change i.val • (j.val • w) = y
       rw [smul_smul]; exact hw
     · rintro y ⟨hy1, w, hw⟩
-      refine ⟨hy1, i.1 • w, ?_⟩
-      change j.1 • (i.1 • w) = y
+      refine ⟨hy1, i.val • w, ?_⟩
+      change j.val • (i.val • w) = y
       rw [smul_smul, Nat.mul_comm]; exact hw
   -- Cantor: the intersection is nonempty; extract a common preimage in `K(p)`.
   obtain ⟨m₁, hm₁⟩ :=

@@ -118,33 +118,33 @@ refinement of `tateNegOneDiag`. -/
 -- blueprint.tex cf:universal-norms-lc (`𝔫_G C → Θ⁻¹(G,C)`)
 noncomputable def tateNegOneDiagLinear :
     ↥(negOneLimitSub A) →ₗ[k] ↥(tateNegOneLimitSub A) where
-  toFun x := ⟨fun U => Submodule.Quotient.mk ⟨x.1 U, x.2.2 U⟩, by
+  toFun x := ⟨fun U => Submodule.Quotient.mk ⟨x.val U, x.property.2 U⟩, by
     rw [mem_tateNegOneLimitSub]
     intro i j h
     change (tateNegOneTransition (A := A) (OrderDual.ofDual_le_ofDual.mpr h)).toAddMonoidHom
-        (Submodule.Quotient.mk ⟨x.1 j, x.2.2 j⟩)
-        = Submodule.Quotient.mk ⟨x.1 i, x.2.2 i⟩
+        (Submodule.Quotient.mk ⟨x.val j, x.property.2 j⟩)
+        = Submodule.Quotient.mk ⟨x.val i, x.property.2 i⟩
     rw [LinearMap.toAddMonoidHom_coe, tateNegOneTransition, Submodule.mapQ_apply]
     congr 1
     apply Subtype.ext
     rw [normKerTransition_coe]
-    exact x.2.1 (OrderDual.ofDual_le_ofDual.mpr h)⟩
+    exact x.property.1 (OrderDual.ofDual_le_ofDual.mpr h)⟩
   map_add' x y := by
     apply Subtype.ext; funext U
     exact Submodule.Quotient.mk_add
       (p := (augSub A (OrderDual.ofDual U)).comap (normKer A (OrderDual.ofDual U)).subtype)
-      (x := ⟨x.1 U, x.2.2 U⟩) (y := ⟨y.1 U, y.2.2 U⟩)
+      (x := ⟨x.val U, x.property.2 U⟩) (y := ⟨y.val U, y.property.2 U⟩)
   map_smul' r x := by
     apply Subtype.ext; funext U
     exact Submodule.Quotient.mk_smul
       ((augSub A (OrderDual.ofDual U)).comap (normKer A (OrderDual.ofDual U)).subtype)
-      r ⟨x.1 U, x.2.2 U⟩
+      r ⟨x.val U, x.property.2 U⟩
 
 omit [TotallyDisconnectedSpace G] in
 @[simp]
 theorem tateNegOneDiagLinear_val_apply (x : ↥(negOneLimitSub A))
     (U : (OpenNormalSubgroup G)ᵒᵈ) :
-    (tateNegOneDiagLinear A x).1 U = Submodule.Quotient.mk ⟨x.1 U, x.2.2 U⟩ :=
+    (tateNegOneDiagLinear A x).val U = Submodule.Quotient.mk ⟨x.val U, x.property.2 U⟩ :=
   rfl
 
 omit [TotallyDisconnectedSpace G] in
@@ -155,7 +155,7 @@ theorem tateNegOneDiagLinear_ker :
   rw [LinearMap.mem_ker, Submodule.mem_comap, Submodule.subtype_apply, mem_augLimitSub]
   constructor
   · intro h
-    refine ⟨x.2.1, fun U => ?_⟩
+    refine ⟨x.property.1, fun U => ?_⟩
     have hval := congrFun (congrArg Subtype.val h) U
     rw [tateNegOneDiagLinear_val_apply] at hval
     simp only [ZeroMemClass.coe_zero, Pi.zero_apply] at hval
@@ -174,8 +174,8 @@ theorem tateNegOneDiagLinear_surjective (hlc : IsLevelCompact A) :
     Function.Surjective (tateNegOneDiagLinear A) := by
   intro y
   obtain ⟨c, hc⟩ := tateNegOneDiag_surjective hlc
-    (⟨y.1, (mem_tateNegOneLimitSub A).mp y.2⟩ : tateNegOneLimit A)
-  refine ⟨⟨c.1, (mem_negOneLimitSub A).mpr c.2⟩, ?_⟩
+    (⟨y.val, (mem_tateNegOneLimitSub A).mp y.property⟩ : tateNegOneLimit A)
+  refine ⟨⟨c.val, (mem_negOneLimitSub A).mpr c.property⟩, ?_⟩
   apply Subtype.ext; funext U
   rw [tateNegOneDiagLinear_val_apply, ← tateNegOneDiag_val_apply]
   exact congrFun (congrArg Subtype.val hc) U

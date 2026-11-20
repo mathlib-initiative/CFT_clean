@@ -111,14 +111,14 @@ theorem iInf_range_residualNormImage_le_range_unInclusion (F : FlexibleFamily A)
   -- `UN_U ↪ N_{U/U} A(U) ↪ A(U)`, so on homology
   -- `map id (unInclusion) = map id (residualUniversalNormsToNormImage_V) ≫ map id (incl_V)`.
   have hcomp :
-      residualUniversalNormsToNormImage F hlc V.2 ≫ residualNormImageSubtype F V.2
+      residualUniversalNormsToNormImage F hlc V.property ≫ residualNormImageSubtype F V.property
         = unInclusion F U :=
-    residualUniversalNormsToNormImage_comp_subtype F hlc V.2
+    residualUniversalNormsToNormImage_comp_subtype F hlc V.property
   have hb :
       (groupHomology.map (MonoidHom.id (G ⧸ U.toSubgroup))
-          (residualUniversalNormsToNormImage F hlc V.2) n)
+          (residualUniversalNormsToNormImage F hlc V.property) n)
         ≫ (groupHomology.map (MonoidHom.id (G ⧸ U.toSubgroup))
-            (residualNormImageSubtype F V.2) n)
+            (residualNormImageSubtype F V.property) n)
         = (groupHomology.map (MonoidHom.id (G ⧸ U.toSubgroup))
             (unInclusion F U) n :
             groupHomology (layerUniversalNormsRep A U) n ⟶
@@ -129,7 +129,7 @@ theorem iInf_range_residualNormImage_le_range_unInclusion (F : FlexibleFamily A)
       residualUniversalNormsToLimit F hlc U n
           ≫ Limits.limit.π (residualNormImageHomologyDiagram F U n) V
         = groupHomology.map (MonoidHom.id (G ⧸ U.toSubgroup))
-            (residualUniversalNormsToNormImage F hlc V.2) n :=
+            (residualUniversalNormsToNormImage F hlc V.property) n :=
     residualUniversalNormsToLimit_π F hlc U n V
   -- Reduce the goal along `hb`, `ha`, `hw`, then close with the `V`-leg fact `hℓ`.
   rw [← hb, ModuleCat.hom_comp, LinearMap.comp_apply, ← ha, ModuleCat.hom_comp,

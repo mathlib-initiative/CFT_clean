@@ -270,7 +270,7 @@ noncomputable def homogeneousInvariantsInhomogeneousEquiv (B : Rep k H) (n : ℕ
       simp only [Pi.smul_apply, smul_eq_mul] at h
       rw [← h, inv_mul_cancel_left]
     rw [hpp]
-    exact f.2 (g 0) g
+    exact f.property (g 0) g
   right_inv F := by
     funext h
     change B.ρ ((Fin.partialProd h) 0)
@@ -427,7 +427,7 @@ theorem invariantsHomogeneousCochainsEquiv_coe_apply (B : Rep k H) (m : ℕ)
     (g : ((homogeneousCochains (discreteModel B)).X m : Type u))
     (z : Fin (m + 1) → H) :
     (invariantsHomogeneousCochainsEquiv k H B m g : (Fin (m + 1) → H) → B) z
-      = multiIndDiscreteModuleEquiv k H B (m + 1) g.1 z := rfl
+      = multiIndDiscreteModuleEquiv k H B (m + 1) g.val z := rfl
 
 omit [DiscreteTopology H] in
 /-- The forgetful image of the discrete-model continuous homogeneous differential, on
@@ -437,8 +437,8 @@ underlying module elements, is the `TopRep.d _ (n+1)` layer map (Mathlib's
 theorem forget₂_homogeneousCochains_d_val (B : Rep k H) (n : ℕ)
     (f : ((homogeneousCochains (discreteModel B)).X n : Type u)) :
     (((forget₂ (TopModuleCat k) (ModuleCat k)).map
-        ((homogeneousCochains (discreteModel B)).d n (n + 1)) f)).1
-      = (d (discreteModel B) (n + 1)).hom f.1 := by
+        ((homogeneousCochains (discreteModel B)).d n (n + 1)) f)).val
+      = (d (discreteModel B) (n + 1)).hom f.val := by
   exact homogeneousCochains.d_apply (discreteModel B) n f
 
 /-- **Explicit alternating-sum formula for the transported discrete continuous homogeneous
@@ -523,7 +523,7 @@ theorem homogeneousInvariants_partialProd_succAbove_zero (B : Rep k H) (n : ℕ)
     funext j
     rw [Fin.succAbove_zero, Fin.partialProd_succ']
     rfl
-  have hi := (mem_homogeneousInvariants k H B n G).1 G.2 (h 0)
+  have hi := (mem_homogeneousInvariants k H B n G).1 G.property (h 0)
     (fun j => h 0 * Fin.partialProd (fun j => h j.succ) j)
   simp only [inv_mul_cancel_left] at hi
   rw [harg, ← hi]

@@ -62,7 +62,7 @@ theorem layerUniversalNorms_le_range_residualNormTransitionMap (F : FlexibleFami
       ∈ LinearMap.range (F.residualNormTransitionMap hVU) := by
   have hVUon : V ≤ U := fun ⦃x⦄ hx => hVU hx
   have hstep := layerUniversalNorms_le_map_layerNormTransition (A := A) hlc hVUon
-  obtain ⟨c, hc, hca⟩ := Submodule.mem_map.mp (hstep a.2)
+  obtain ⟨c, hc, hca⟩ := Submodule.mem_map.mp (hstep a.property)
   refine ⟨⟨c, F.layerUniversalNorms_le V hc⟩, ?_⟩
   apply Subtype.ext
   exact (F.residualNormTransitionMap_coe hVU ⟨c, F.layerUniversalNorms_le V hc⟩).trans hca

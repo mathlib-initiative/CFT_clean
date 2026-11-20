@@ -196,7 +196,7 @@ This is the arbitrary-`k`, profinite analogue of the ℤ-valued `hbarQuotEquiv` 
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — the layer surjection `↥U ↠ ↥(U⧸V)`
 def layerResMapHom {V U : Subgroup G} [V.Normal] :
     (U : Subgroup G) →* (U.map (QuotientGroup.mk' V)) where
-  toFun x := ⟨QuotientGroup.mk' V x.1, Subgroup.mem_map_of_mem _ x.2⟩
+  toFun x := ⟨QuotientGroup.mk' V x.val, Subgroup.mem_map_of_mem _ x.property⟩
   map_one' := by ext; simp
   map_mul' x y := by ext; simp
 
@@ -205,7 +205,7 @@ omit [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G] [TotallyDiscon
 read `layerResMapHom` (instead of unfolding its structure literal). -/
 theorem layerResMapHom_apply_coe {V U : Subgroup G} [V.Normal] (x : (U : Subgroup G)) :
     ((layerResMapHom (V := V) (U := U) x : U.map (QuotientGroup.mk' V)) : G ⧸ V)
-      = QuotientGroup.mk' V x.1 :=
+      = QuotientGroup.mk' V x.val :=
   rfl
 
 omit [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
@@ -222,7 +222,7 @@ theorem layerResMapHom_ker {V U : Subgroup G} [V.Normal] :
   rw [MonoidHom.mem_ker, Subgroup.mem_subgroupOf]
   constructor
   · intro hx
-    have hx' : QuotientGroup.mk' V x.1 = 1 :=
+    have hx' : QuotientGroup.mk' V x.val = 1 :=
       (layerResMapHom_apply_coe x).symm.trans (congrArg Subtype.val hx)
     rwa [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at hx'
   · intro hx
@@ -262,14 +262,14 @@ fixed by `V` (using `V ≤ U`). -/
 noncomputable def layerResFixedLinearEquiv {V U : Subgroup G} [V.Normal] (h : V ≤ U) :
     invariants ((Rep.res (U : Subgroup G).subtype B).ρ.comp (V.subgroupOf U).subtype) ≃ₗ[k]
       invariants (B.ρ.comp V.subtype) where
-  toFun x := ⟨x.1, by
+  toFun x := ⟨x.val, by
     intro v
-    exact x.2 ⟨⟨(v : G), h v.2⟩, Subgroup.mem_subgroupOf.mpr v.2⟩⟩
+    exact x.property ⟨⟨(v : G), h v.property⟩, Subgroup.mem_subgroupOf.mpr v.property⟩⟩
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
-  invFun y := ⟨y.1, by
+  invFun y := ⟨y.val, by
     intro m
-    exact y.2 ⟨((m.1 : (U : Subgroup G)) : G), Subgroup.mem_subgroupOf.mp m.2⟩⟩
+    exact y.property ⟨((m.val : (U : Subgroup G)) : G), Subgroup.mem_subgroupOf.mp m.property⟩⟩
   left_inv _ := rfl
   right_inv _ := rfl
 
@@ -279,7 +279,7 @@ omit [TopologicalSpace k] [DiscreteTopology k] [TopologicalSpace G] [IsTopologic
 @[simp]
 theorem layerResFixedLinearEquiv_apply_coe {V U : Subgroup G} [V.Normal] (h : V ≤ U)
     (x : invariants ((Rep.res (U : Subgroup G).subtype B).ρ.comp (V.subgroupOf U).subtype)) :
-    ((layerResFixedLinearEquiv B h x : invariants (B.ρ.comp V.subtype)) : B) = x.1 :=
+    ((layerResFixedLinearEquiv B h x : invariants (B.ρ.comp V.subtype)) : B) = x.val :=
   rfl
 
 open Representation in

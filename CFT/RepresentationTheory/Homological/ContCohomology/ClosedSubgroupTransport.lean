@@ -82,12 +82,12 @@ noncomputable def subgroupMapContinuousMulEquiv (H : Subgroup G) (S : Subgroup â
   { Subgroup.equivMapOfInjective S H.subtype H.subtype_injective with
     continuous_toFun := by
       apply continuous_induced_rng.2
-      refine (continuous_subtype_val.comp continuous_subtype_val).congr (fun s => ?_)
+      refine (continuous_subtypeVal.comp continuous_subtypeVal).congr (fun s => ?_)
       exact (Subgroup.coe_equivMapOfInjective_apply S H.subtype H.subtype_injective s).symm
     continuous_invFun := by
       apply continuous_induced_rng.2
       apply continuous_induced_rng.2
-      refine continuous_subtype_val.congr (fun q => ?_)
+      refine continuous_subtypeVal.congr (fun q => ?_)
       have hq := Subgroup.coe_equivMapOfInjective_apply S H.subtype H.subtype_injective
         ((Subgroup.equivMapOfInjective S H.subtype H.subtype_injective).symm q)
       rw [MulEquiv.apply_symm_apply] at hq

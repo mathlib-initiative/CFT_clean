@@ -96,11 +96,11 @@ omit [U₂.Normal] in
 /-- Forward invariance: if `x ∈ B^{U₂}` then `φ.hom x ∈ A^{U₁}` (`U₁ = e⁻¹(U₂)`). -/
 theorem fixedRepCompat_memFwd
     (x : invariants (B.ρ.comp U₂.subtype)) :
-    φ.hom.hom x.1 ∈ invariants (A.ρ.comp (U₂.comap e.toMonoidHom).subtype) := by
+    φ.hom.hom x.val ∈ invariants (A.ρ.comp (U₂.comap e.toMonoidHom).subtype) := by
   intro u
   -- `e u ∈ U₂`, so `x` is fixed by `e u`.
-  have hx : B.ρ (e u.1) x.1 = x.1 := x.2 ⟨e u.1, u.2⟩
-  have hc := Rep.hom_comm_apply φ.hom u.1 x.1
+  have hx : B.ρ (e u.val) x.val = x.val := x.property ⟨e u.val, u.property⟩
+  have hc := Rep.hom_comm_apply φ.hom u.val x.val
   -- hc : φ.hom.hom ((res e B).ρ u x.1) = A.ρ u (φ.hom.hom x.1)
   simp only [MonoidHom.comp_apply, Subgroup.coe_subtype,
     MulEquiv.coe_toMonoidHom] at *
@@ -110,14 +110,14 @@ omit [U₂.Normal] in
 /-- Backward invariance: if `y ∈ A^{U₁}` then `φ.inv y ∈ B^{U₂}`. -/
 theorem fixedRepCompat_memBwd
     (y : invariants (A.ρ.comp (U₂.comap e.toMonoidHom).subtype)) :
-    φ.inv.hom y.1 ∈ invariants (B.ρ.comp U₂.subtype) := by
+    φ.inv.hom y.val ∈ invariants (B.ρ.comp U₂.subtype) := by
   intro v
   -- pick the `e`-preimage `u := e⁻¹ v ∈ U₁`.
-  have hev : e (e.symm v.1) = v.1 := by simp
-  have huU : e.symm v.1 ∈ U₂.comap e.toMonoidHom := by
-    simp only [Subgroup.mem_comap, MulEquiv.coe_toMonoidHom, hev]; exact v.2
-  have hy : A.ρ (e.symm v.1) y.1 = y.1 := y.2 ⟨e.symm v.1, huU⟩
-  have hc := Rep.hom_comm_apply φ.inv (e.symm v.1) y.1
+  have hev : e (e.symm v.val) = v.val := by simp
+  have huU : e.symm v.val ∈ U₂.comap e.toMonoidHom := by
+    simp only [Subgroup.mem_comap, MulEquiv.coe_toMonoidHom, hev]; exact v.property
+  have hy : A.ρ (e.symm v.val) y.val = y.val := y.property ⟨e.symm v.val, huU⟩
+  have hc := Rep.hom_comm_apply φ.inv (e.symm v.val) y.val
   -- hc : φ.inv.hom (A.ρ (e⁻¹ v) y.1) = (res e B).ρ (e⁻¹ v) (φ.inv.hom y.1)
   simp only [MonoidHom.comp_apply, Subgroup.coe_subtype,
     MulEquiv.coe_toMonoidHom] at *
@@ -128,16 +128,16 @@ given on underlying vectors by `φ.hom` (inverse by `φ.inv`). -/
 noncomputable def fixedRepCompatLinearEquiv :
     invariants (B.ρ.comp U₂.subtype) ≃ₗ[k]
       invariants (A.ρ.comp (U₂.comap e.toMonoidHom).subtype) where
-  toFun x := ⟨φ.hom.hom x.1, fixedRepCompat_memFwd e U₂ φ x⟩
-  map_add' x y := Subtype.ext (map_add φ.hom.hom x.1 y.1)
-  map_smul' c x := Subtype.ext (map_smul φ.hom.hom c x.1)
-  invFun y := ⟨φ.inv.hom y.1, fixedRepCompat_memBwd e U₂ φ y⟩
+  toFun x := ⟨φ.hom.hom x.val, fixedRepCompat_memFwd e U₂ φ x⟩
+  map_add' x y := Subtype.ext (map_add φ.hom.hom x.val y.val)
+  map_smul' c x := Subtype.ext (map_smul φ.hom.hom c x.val)
+  invFun y := ⟨φ.inv.hom y.val, fixedRepCompat_memBwd e U₂ φ y⟩
   left_inv x := Subtype.ext (by
-    have h := ConcreteCategory.congr_hom φ.hom_inv_id x.1
+    have h := ConcreteCategory.congr_hom φ.hom_inv_id x.val
     simpa only [Rep.hom_comp, Rep.hom_id, Representation.IntertwiningMap.comp_apply,
       Representation.IntertwiningMap.id_apply] using h)
   right_inv y := Subtype.ext (by
-    have h := ConcreteCategory.congr_hom φ.inv_hom_id y.1
+    have h := ConcreteCategory.congr_hom φ.inv_hom_id y.val
     simpa only [Rep.hom_comp, Rep.hom_id, Representation.IntertwiningMap.comp_apply,
       Representation.IntertwiningMap.id_apply] using h)
 
@@ -146,7 +146,7 @@ omit [U₂.Normal] in
 theorem fixedRepCompatLinearEquiv_apply_coe (x : invariants (B.ρ.comp U₂.subtype)) :
     ((fixedRepCompatLinearEquiv e U₂ φ x :
         invariants (A.ρ.comp (U₂.comap e.toMonoidHom).subtype)) : A)
-      = φ.hom.hom x.1 :=
+      = φ.hom.hom x.val :=
   rfl
 
 /-- **The induced fixed-submodule coefficient isomorphism** for a compatible
@@ -162,7 +162,7 @@ noncomputable def fixedRepCompatIso :
     intro g
     refine QuotientGroup.induction_on g fun a => ?_
     ext x
-    have hc := Rep.hom_comm_apply φ.hom a x.1
+    have hc := Rep.hom_comm_apply φ.hom a x.val
     simp only [LinearMap.comp_apply, fixedRepCompatLinearEquiv,
       Rep.res_obj_ρ, MonoidHom.comp_apply,
       quotRelabelEquiv_toMonoidHom_apply,
@@ -177,7 +177,7 @@ noncomputable def fixedRepCompatIso :
 theorem fixedRepCompatIso_hom_apply_coe (x : invariants (B.ρ.comp U₂.subtype)) :
     (((fixedRepCompatIso e U₂ φ).hom.hom x :
         invariants (A.ρ.comp (U₂.comap e.toMonoidHom).subtype)) : A)
-      = φ.hom.hom x.1 :=
+      = φ.hom.hom x.val :=
   rfl
 
 /-- Carrier lemma pinning `(fixedRepCompatIso φ).inv` on underlying vectors to
@@ -186,7 +186,7 @@ theorem fixedRepCompatIso_hom_apply_coe (x : invariants (B.ρ.comp U₂.subtype)
 theorem fixedRepCompatIso_inv_apply_coe
     (y : invariants (A.ρ.comp (U₂.comap e.toMonoidHom).subtype)) :
     (((fixedRepCompatIso e U₂ φ).inv.hom y : invariants (B.ρ.comp U₂.subtype)) : B)
-      = φ.inv.hom y.1 :=
+      = φ.inv.hom y.val :=
   rfl
 
 end Coeff

@@ -109,7 +109,7 @@ noncomputable def compatibleNormKerMap (e : H₁ ≃* H₂) {A : Rep k H₁}
     (fun x => by
       have hx : Representation.norm B.ρ (x : B.V) = 0 :=
         LinearMap.mem_ker.1
-          (show (x : B.V) ∈ LinearMap.ker (Representation.norm B.ρ) from x.2)
+          (show (x : B.V) ∈ LinearMap.ker (Representation.norm B.ρ) from x.property)
       change φ.hom.hom ((normKer B).subtype x) ∈ LinearMap.ker (Representation.norm A.ρ)
       rw [LinearMap.mem_ker, ← compatible_hom_norm]
       simp only [Submodule.subtype_apply, hx, map_zero])

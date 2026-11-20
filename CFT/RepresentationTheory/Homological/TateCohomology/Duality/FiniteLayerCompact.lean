@@ -680,16 +680,16 @@ noncomputable def deflZeroInvMap (_hVU : (V : Subgroup G) ≤ (U : Subgroup G)) 
         (fun u => by
           -- the underlying vector is fixed by every `g : G` (`fixedRep_rho_coe`),
           -- in particular by `u ∈ U`, so it lies in `Hom(A,C)^U`.
-          have h := congrArg (fun y : (coeffMFiniteLayer A C V).V => (y.1 : (homRep A C).V))
-            (x.2 (QuotientGroup.mk (u : G)))
+          have h := congrArg (fun y : (coeffMFiniteLayer A C V).V => (y.val : (homRep A C).V))
+            (x.property (QuotientGroup.mk (u : G)))
           exact h)))
     (fun x => (Representation.mem_invariants _ _).2 (fun q =>
       QuotientGroup.induction_on q (fun g => by
         -- and the resulting `Hom^U` vector is `G/U`-invariant (same fixed-by-`G` fact).
         apply Subtype.ext
         rw [fixedRep_rho_coe]
-        have h := congrArg (fun y : (coeffMFiniteLayer A C V).V => (y.1 : (homRep A C).V))
-          (x.2 (QuotientGroup.mk g))
+        have h := congrArg (fun y : (coeffMFiniteLayer A C V).V => (y.val : (homRep A C).V))
+          (x.property (QuotientGroup.mk g))
         simpa [fixedRep_rho_coe] using h)))
 
 omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
@@ -702,7 +702,7 @@ theorem deflZeroInvMap_coe (hVU : (V : Subgroup G) ≤ (U : Subgroup G))
         letI : Module ℤ
             (Representation.invariants (coeffMFiniteLayer A C V).ρ) := Submodule.module _
         (coeffMFiniteLayer A C V).ρ.invariants) :
-    (((deflZeroInvMap A C hVU x).1.1 : (homRep A C).V)) = (x.1.1 : (homRep A C).V) :=
+    (((deflZeroInvMap A C hVU x).val.val : (homRep A C).V)) = (x.val.val : (homRep A C).V) :=
   rfl
 
 omit [TotallyDisconnectedSpace G] in
@@ -902,7 +902,7 @@ theorem coeffTopology_continuous_deflZeroInvMap
       (homRep A C).ρ g (((x : ↥(coeffMFiniteLayer A C U)) : (homRep A C)))
         = (((x : ↥(coeffMFiniteLayer A C U)) : (homRep A C))) := by
     intro x g
-    have h := (Representation.mem_invariants _ _).1 x.2 (QuotientGroup.mk g)
+    have h := (Representation.mem_invariants _ _).1 x.property (QuotientGroup.mk g)
     have := congrArg (fun z : ↥(coeffMFiniteLayer A C U) => ((z : (homRep A C)))) h
     simpa [fixedRep_rho_coe] using this
   -- The forward inclusion `Hom^G(U) → Hom^G(V)` (restriction of `s1`).

@@ -241,7 +241,7 @@ noncomputable def flexTateNegOneLimitSubEval (U : (OpenNormalSubgroup G)ᵒᵈ) 
 
 @[simp]
 theorem flexTateNegOneLimitSubEval_apply (U : (OpenNormalSubgroup G)ᵒᵈ)
-    (x : ↥(F.flexTateNegOneLimitSub)) : F.flexTateNegOneLimitSubEval U x = x.1 U := rfl
+    (x : ↥(F.flexTateNegOneLimitSub)) : F.flexTateNegOneLimitSubEval U x = x.val U := rfl
 
 /-- The explicit cone over the concrete quotient inverse system `negOneQuotDiagram`
 with cone point `ModuleCat.of k ↥(flexTateNegOneLimitSub)`; the leg at `V` is
@@ -256,12 +256,12 @@ noncomputable def negOneQuotLimitCone : Cone F.negOneQuotDiagram where
         apply ModuleCat.hom_ext
         apply LinearMap.ext
         intro x
-        have hcoh := (mem_AddInvLim.mp x.2)
+        have hcoh := (mem_AddInvLim.mp x.property)
           (show OrderDual.toDual U ≤ OrderDual.toDual V from
             OrderDual.toDual_le_toDual.mpr h)
         rw [LinearMap.toAddMonoidHom_coe] at hcoh
-        change x.1 (OrderDual.toDual U)
-            = (F.negOneSubTransition h).hom (x.1 (OrderDual.toDual V))
+        change x.val (OrderDual.toDual U)
+            = (F.negOneSubTransition h).hom (x.val (OrderDual.toDual V))
         exact hcoh.symm }
 
 /-- The cone `negOneQuotLimitCone` is a limit cone.  Mirror

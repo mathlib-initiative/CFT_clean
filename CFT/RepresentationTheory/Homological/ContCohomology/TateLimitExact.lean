@@ -95,10 +95,10 @@ theorem shortComplex_limit_exact
     obj := fun V => { y : F₁.obj V // (α.app V) y = limit.π F₂ V x }
     map := fun {V W} f => TypeCat.ofHom
       (fun (y : { y : F₁.obj V // (α.app V) y = limit.π F₂ V x }) =>
-        (⟨F₁.map f y.1, by
-          have hnat := NatTrans.naturality_apply α f y.1
+        (⟨F₁.map f y.val, by
+          have hnat := NatTrans.naturality_apply α f y.val
           -- `α.app W (F₁.map f y.1) = F₂.map f (α.app V y.1)`
-          rw [hnat, y.2, limit.w_apply]⟩ :
+          rw [hnat, y.property, limit.w_apply]⟩ :
           { y : F₁.obj W // (α.app W) y = limit.π F₂ W x }))
     map_id := fun V => by
       ext y
@@ -118,22 +118,22 @@ theorem shortComplex_limit_exact
   -- Assemble the section into an element of `limit F₁`.
   let e₁ := Types.isLimitEquivSections
     (isLimitOfPreserves (forget (ModuleCat.{0} ℤ)) (limit.isLimit F₁))
-  have hsec : (fun V => (σ V).1) ∈ (F₁ ⋙ forget (ModuleCat.{0} ℤ)).sections := by
+  have hsec : (fun V => (σ V).val) ∈ (F₁ ⋙ forget (ModuleCat.{0} ℤ)).sections := by
     intro V W f
     -- `G.map f (σ V) = σ W`; underlying: `F₁.map f (σ V).1 = (σ W).1`
     have h := congrArg Subtype.val (hσ f)
     simp only [G, TypeCat.ofHom, ConcreteCategory.hom_ofHom] at h
     exact h
-  refine ⟨e₁.symm ⟨fun V => (σ V).1, hsec⟩, ?_⟩
+  refine ⟨e₁.symm ⟨fun V => (σ V).val, hsec⟩, ?_⟩
   -- Check `limMap α (…) = x` termwise.
   apply Concrete.limit_ext F₂
   intro V
   rw [limMap_π_apply]
-  have hπ : limit.π F₁ V (e₁.symm ⟨fun V => (σ V).1, hsec⟩) = (σ V).1 :=
+  have hπ : limit.π F₁ V (e₁.symm ⟨fun V => (σ V).val, hsec⟩) = (σ V).val :=
     Types.isLimitEquivSections_symm_apply
       (isLimitOfPreserves (forget (ModuleCat.{0} ℤ)) (limit.isLimit F₁))
-      ⟨fun V => (σ V).1, hsec⟩ V
+      ⟨fun V => (σ V).val, hsec⟩ V
   rw [hπ]
-  exact (σ V).2
+  exact (σ V).property
 
 end ContinuousCohomology

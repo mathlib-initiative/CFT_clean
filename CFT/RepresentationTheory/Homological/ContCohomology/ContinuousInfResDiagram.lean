@@ -389,7 +389,7 @@ theorem layerInfResRightMap_refl {V : LayerInfResIndexCat U} :
   have : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
   apply ModuleCat.hom_ext
   refine LinearMap.ext fun x => Subtype.ext ?_
-  change (layerInfResRawInfl A U (le_refl (V.obj.unop : Subgroup G)) n).hom x.1 = x.1
+  change (layerInfResRawInfl A U (le_refl (V.obj.unop : Subgroup G)) n).hom x.val = x.val
   rw [layerInfResRawInfl_refl]
   rfl
 
@@ -407,9 +407,9 @@ theorem layerInfResRightMap_comp {V V' W : LayerInfResIndexCat U}
   apply ModuleCat.hom_ext
   refine LinearMap.ext fun x => Subtype.ext ?_
   change (layerInfResRawInfl A U h₂ n).hom
-      ((layerInfResRawInfl A U h₁ n).hom x.1)
-      = (layerInfResRawInfl A U (h₂.trans h₁) n).hom x.1
-  have hraw := congrArg (fun m => (ModuleCat.Hom.hom m) x.1)
+      ((layerInfResRawInfl A U h₁ n).hom x.val)
+      = (layerInfResRawInfl A U (h₂.trans h₁) n).hom x.val
+  have hraw := congrArg (fun m => (ModuleCat.Hom.hom m) x.val)
     (layerInfResRawInfl_comp A U h₁ h₂ n)
   exact hraw
 
@@ -459,35 +459,35 @@ omit [TopologicalSpace G] [U.Normal] in
 theorem coeff_mem_U_invariants (_h : V ≤ U)
     (y : Representation.invariants
       (((Rep.quotientToInvariants A V).ρ).comp (U.map (QuotientGroup.mk' V)).subtype)) :
-    ((y.1 : (Rep.quotientToInvariants A V).V) : A.V) ∈
+    ((y.val : (Rep.quotientToInvariants A V).V) : A.V) ∈
       Representation.invariants (A.ρ.comp U.subtype) := by
   intro u
   have hu : (QuotientGroup.mk' V (u : G)) ∈ U.map (QuotientGroup.mk' V) :=
-    Subgroup.mem_map_of_mem _ u.2
-  have := y.2 ⟨QuotientGroup.mk' V (u : G), hu⟩
-  exact congrArg (fun z => (z.1 : A.V)) this
+    Subgroup.mem_map_of_mem _ u.property
+  have := y.property ⟨QuotientGroup.mk' V (u : G), hu⟩
+  exact congrArg (fun z => (z.val : A.V)) this
 
 omit [TopologicalSpace G] [V.Normal] [U.Normal] in
 /-- A `U`-invariant vector is `V`-invariant (needs `V ≤ U`). -/
 theorem U_invariants_mem_V (h : V ≤ U)
     (x : Representation.invariants (A.ρ.comp U.subtype)) :
-    (x.1 : A.V) ∈ Representation.invariants (A.ρ.comp V.subtype) :=
-  fun v => x.2 ⟨(v : G), h v.2⟩
+    (x.val : A.V) ∈ Representation.invariants (A.ρ.comp V.subtype) :=
+  fun v => x.property ⟨(v : G), h v.property⟩
 
 omit [TopologicalSpace G] [U.Normal] in
 /-- The `V`-invariant vector attached to a `U`-invariant vector is `U/V`-invariant. -/
 theorem V_invariants_mem_Q (h : V ≤ U)
     (x : Representation.invariants (A.ρ.comp U.subtype)) :
-    (⟨(x.1 : A.V), U_invariants_mem_V h x⟩ : (Rep.quotientToInvariants A V).V) ∈
+    (⟨(x.val : A.V), U_invariants_mem_V h x⟩ : (Rep.quotientToInvariants A V).V) ∈
       Representation.invariants (((Rep.quotientToInvariants A V).ρ).comp
         (U.map (QuotientGroup.mk' V)).subtype) := by
   intro q
-  obtain ⟨a, ha, hag⟩ := q.2
+  obtain ⟨a, ha, hag⟩ := q.property
   apply Subtype.ext
   rw [MonoidHom.comp_apply,
     show ((U.map (QuotientGroup.mk' V)).subtype q) = QuotientGroup.mk' V a from hag.symm]
-  change (A.ρ a) (x.1 : A.V) = (x.1 : A.V)
-  exact x.2 ⟨a, ha⟩
+  change (A.ρ a) (x.val : A.V) = (x.val : A.V)
+  exact x.property ⟨a, ha⟩
 
 omit [TopologicalSpace G] in
 /-- **The per-layer coefficient identification `(A^V)^{U/V} ≅ A^U`** as a
@@ -499,8 +499,8 @@ noncomputable def layerCoeffIso (h : V ≤ U) :
     (Rep.quotientToInvariants A V).quotientToInvariants (U.map (QuotientGroup.mk' V))
       ≅ Rep.res (layerQuotQuotEquiv h).toMonoidHom (Rep.quotientToInvariants A U) :=
   Rep.mkIso <| Representation.Equiv.mk
-    ({ toFun := fun y => ⟨(y.1.1 : A.V), coeff_mem_U_invariants h y⟩
-       invFun := fun x => ⟨⟨(x.1 : A.V), U_invariants_mem_V h x⟩, V_invariants_mem_Q h x⟩
+    ({ toFun := fun y => ⟨(y.val.val : A.V), coeff_mem_U_invariants h y⟩
+       invFun := fun x => ⟨⟨(x.val : A.V), U_invariants_mem_V h x⟩, V_invariants_mem_Q h x⟩
        map_add' := fun _ _ => rfl
        map_smul' := fun _ _ => rfl
        left_inv := fun _ => rfl
@@ -515,9 +515,9 @@ noncomputable def layerCoeffIso (h : V ≤ U) :
       intro a
       refine LinearMap.ext fun y => ?_
       apply Subtype.ext
-      change (A.ρ a) (y.1.1 : A.V) = ((Rep.quotientToInvariants A U).ρ
+      change (A.ρ a) (y.val.val : A.V) = ((Rep.quotientToInvariants A U).ρ
         ((layerQuotQuotEquiv h).toMonoidHom (((a : G ⧸ V) :
-          (G ⧸ V) ⧸ U.map (QuotientGroup.mk' V)))) ⟨(y.1.1 : A.V), _⟩).1
+          (G ⧸ V) ⧸ U.map (QuotientGroup.mk' V)))) ⟨(y.val.val : A.V), _⟩).val
       rw [MulEquiv.coe_toMonoidHom, layerQuotQuotEquiv_mk_mk]
       rfl)
 

@@ -80,7 +80,7 @@ noncomputable def descendContCochainValueFn (A : Rep ℤ G) (W : OpenNormalSubgr
     (hfix : ∀ (σ : Fin n → G) (g : G), g ∈ W → A.ρ g (h.val σ) = h.val σ) :
     (Fin n → G ⧸ (W : Subgroup G)) → Rep.quotientToInvariants A (W : Subgroup G) :=
   fun c => ⟨h.val (fun i => Quotient.out (c i)),
-    fun g => hfix (fun i => Quotient.out (c i)) (g : G) g.2⟩
+    fun g => hfix (fun i => Quotient.out (c i)) (g : G) g.property⟩
 
 omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
 /-- Values of `descendContCochainValueFn`: the cochain evaluated at the coordinatewise

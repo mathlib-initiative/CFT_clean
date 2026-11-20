@@ -105,13 +105,13 @@ theorem isClosed_comap_tateHomRepPSylow (p : ℕ) (i : ℤ) (hi : i ≤ 0)
         AddSubgroup (Additive ↥(homRepProfiniteGrp A C hlc i hi))) :
         Set (Additive ↥(homRepProfiniteGrp A C hlc i hi)))
       = ⋂ m : {m : ℕ // 0 < m ∧ ¬ p ∣ m},
-          Set.range (fun z : Additive ↥(homRepProfiniteGrp A C hlc i hi) => m.1 • z) := by
+          Set.range (fun z : Additive ↥(homRepProfiniteGrp A C hlc i hi) => m.val • z) := by
     ext a
     simp only [SetLike.mem_coe, AddSubgroup.mem_comap, AddEquiv.coe_toAddMonoidHom,
       tateHomRepPSylow, mem_abelianProfinitePSylow, Set.mem_iInter, Set.mem_range]
     constructor
     · intro h m
-      obtain ⟨y, hy⟩ := h m.1 m.2.1 m.2.2
+      obtain ⟨y, hy⟩ := h m.val m.property.1 m.property.2
       refine ⟨eSrc.symm y, ?_⟩
       rw [← map_nsmul, hy, AddEquiv.symm_apply_apply]
     · intro h m hm hpm
@@ -119,7 +119,7 @@ theorem isClosed_comap_tateHomRepPSylow (p : ℕ) (i : ℤ) (hi : i ≤ 0)
       exact ⟨eSrc z, by rw [← map_nsmul, hz]⟩
   rw [hset]
   refine isClosed_iInter (fun m => ?_)
-  exact (isCompact_range (continuous_nsmul m.1)).isClosed
+  exact (isCompact_range (continuous_nsmul m.val)).isClosed
 
 omit [TotallyDisconnectedSpace G] [Module.Finite ℤ ↑A] in
 /-- **The source `p`-part is a `CompactSpace`** (`dual:ii-content`, `i ≤ 0`): a closed
@@ -140,7 +140,7 @@ precompose the value characters `θᵢ x` onto the `p`-primary characters. -/
 -- blueprint.tex dual:ii-content (p-primary characters inclusion)
 @[implicit_reducible] noncomputable def primaryComponentInclusion (A : Rep ℤ G) (p : ℕ) (i : ℤ) :
     ↥(AddCommGroup.primaryComponent (TateDisc A (2 - i)) p) →ₜ+ TateDisc A (2 - i) :=
-  ⟨(AddCommGroup.primaryComponent (TateDisc A (2 - i)) p).subtype, continuous_subtype_val⟩
+  ⟨(AddCommGroup.primaryComponent (TateDisc A (2 - i)) p).subtype, continuous_subtypeVal⟩
 
 omit [TotallyDisconnectedSpace G] in
 @[simp] theorem primaryComponentInclusion_apply (A : Rep ℤ G) (p : ℕ) (i : ℤ)
@@ -187,7 +187,7 @@ theorem thetaLeZeroPrimaryMap_continuous (fmC : FormationModule C) (hCd : IsDisc
     map_continuous _
   simp only [thetaLeZeroPrimaryMap, AddMonoidHom.coe_comp,
     ContinuousAddMonoidHom.coe_toAddMonoidHom, AddSubgroup.coe_subtype]
-  exact hcompLeft.comp (hcont.comp continuous_subtype_val)
+  exact hcompLeft.comp (hcont.comp continuous_subtypeVal)
 
 /-! ### Packaging into a `≃ₜ+` -/
 

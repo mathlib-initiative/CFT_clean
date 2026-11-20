@@ -87,11 +87,11 @@ variable (A : Rep k G) (H : Subgroup G)
 /-- The inclusion `H ↪ G` of a subgroup, as a continuous monoid homomorphism.
 
 `@[implicit_reducible]`: a transparent wrapper — `H.subtype` bundled with the `Prop` field
-`continuous_subtype_val`. -/
+`continuous_subtypeVal`. -/
 @[implicit_reducible]
 def contSubtype : H →ₜ* G where
   toMonoidHom := H.subtype
-  continuous_toFun := continuous_subtype_val
+  continuous_toFun := continuous_subtypeVal
 
 /-- The finite-layer map `restrictionQuotientMap H U : H/(H∩U) →* G/U`, as a continuous
 monoid homomorphism out of `H ⧸ restrictionONS H U` (the H-side layer group of
@@ -123,7 +123,7 @@ noncomputable def continuousCoeffLayerRes (U : OpenNormalSubgroup G) :
         ((relInvariantsFunctor k (U : Subgroup G)).obj (discreteModel A)) ⟶
       (relInvariantsFunctor k (restrictionONS H U : Subgroup H)).obj
         (discreteModel (Rep.res H.subtype A)) :=
-  ofHom ⟨(Submodule.subtypeL _).codRestrict _ fun x h hh => x.2 h hh,
+  ofHom ⟨(Submodule.subtypeL _).codRestrict _ fun x h hh => x.property h hh,
     fun g => QuotientGroup.induction_on g fun _ => rfl⟩
 
 omit [DiscreteTopology k] in

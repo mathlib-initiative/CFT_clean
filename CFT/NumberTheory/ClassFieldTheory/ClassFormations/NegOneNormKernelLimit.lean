@@ -72,8 +72,8 @@ theorem layerNormLimit_component_mem_layerUniversalNorms {A : Rep k G}
   intro V
   -- coherence with `i = U`, `j = toDual V.1` (`U ≤ toDual V.1` in the dual order
   -- is exactly `V.1 ≤ ofDual U = V.2`).
-  have hle : U ≤ OrderDual.toDual V.1 := V.2
-  refine ⟨x (OrderDual.toDual V.1), ?_⟩
+  have hle : U ≤ OrderDual.toDual V.val := V.property
+  refine ⟨x (OrderDual.toDual V.val), ?_⟩
   -- `f hle = (layerNormTransition _).toAddMonoidHom`; proofs of `≤` are irrelevant,
   -- and `L.toAddMonoidHom a = L a` definitionally.
   exact hx hle

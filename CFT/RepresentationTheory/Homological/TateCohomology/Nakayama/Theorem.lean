@@ -125,8 +125,8 @@ theorem splittingφ_comp_splittingAug :
   · change (splittingAug (G := G)).hom
         ((splittingφ C c).hom ((0 : C.V), Finsupp.single τ 1)) = (0 : ℤ)
     rw [splittingφ_hom_apply,
-      show ((0 : C.V), Finsupp.single τ 1) = bElt C c τ.1 by
-        rw [bElt, dite_eq_right τ.2],
+      show ((0 : C.V), Finsupp.single τ 1) = bElt C c τ.val by
+        rw [bElt, dite_eq_right τ.property],
       splittingφMap_bElt, splittingAug_hom_apply, MonoidAlgebra.coeff_sub, map_sub,
       MonoidAlgebra.coeff_single, MonoidAlgebra.coeff_single,
       Finsupp.linearCombination_single, Finsupp.linearCombination_single]
@@ -635,7 +635,7 @@ theorem splitDeltaSq_one_eq_tateRes_class (H : Subgroup G) [Finite ↥H] :
   have hb2d : inhomogeneousCochains.d C 2 b2 = 0 := by
     rw [hb2def, ← LinearMap.comp_apply, ← ModuleCat.hom_comp, ← inhomogeneousCochains.d_def,
       eq_d₂₃_comp_inv, ModuleCat.hom_comp, LinearMap.comp_apply, cocycles₂.d₂₃_apply c, map_zero]
-  have hb2val : ∀ h : Fin 2 → G, b2 h = (c : cocycles₂ C).1 (h 0, h 1) := by
+  have hb2val : ∀ h : Fin 2 → G, b2 h = (c : cocycles₂ C).val (h 0, h 1) := by
     intro h; rw [hb2def]; rfl
   -- The lifted `1`-cochain `u(σ) = b_σ` and the target `2`-cochain `x = res of c`.
   set S := restrictedShortComplex (splittingSes2 C c) H with hSdef
@@ -644,7 +644,7 @@ theorem splitDeltaSq_one_eq_tateRes_class (H : Subgroup G) [Finite ↥H] :
     groupCohomology.pull H.subtype (𝟙 (Rep.res H.subtype C)) 2 b2 with hxdef
   have hxc : (inhomogeneousCochains.d S.X₁ 2).hom x = 0 :=
     groupCohomology.d_pull_eq_zero H.subtype (𝟙 _) 2 b2 hb2d
-  have hxval : ∀ g : Fin 2 → ↑H, x g = (c : cocycles₂ C).1 ((g 0 : G), (g 1 : G)) := by
+  have hxval : ∀ g : Fin 2 → ↑H, x g = (c : cocycles₂ C).val ((g 0 : G), (g 1 : G)) := by
     intro g
     have h1 : x g = b2 (fun i => ((g i : ↥H) : G)) := by rw [hxdef, groupCohomology.pull_apply]; rfl
     rw [h1, hb2val]
@@ -743,7 +743,7 @@ theorem splitDelta2_augClass_eq_class
   set y : (Fin 1 → G) → (splittingSes2 C c).X₃ := fun σ => augElt (G := G) (σ 0) with hydef
   set u : (Fin 1 → G) → (splittingSes2 C c).X₂ := fun σ => bElt C c (σ 0) with hudef
   set x : (Fin 2 → G) → (splittingSes2 C c).X₁ :=
-    fun σ => (c : cocycles₂ C).1 (σ 0, σ 1) with hxdef
+    fun σ => (c : cocycles₂ C).val (σ 0, σ 1) with hxdef
   -- `u` is a lift of `y` along `φ = S.g`.
   have hu : (groupCohomology.cochainsMap (MonoidHom.id G) (splittingSes2 C c).g).f 1 u = y := by
     funext σ
@@ -751,23 +751,23 @@ theorem splitDelta2_augClass_eq_class
     exact splittingφToAug_bElt C c (σ 0)
   -- `x = c` is `(cochainsIso₂ C).inv` of `c`, hence a `2`-cocycle.
   have hxc : inhomogeneousCochains.d C 2 x = 0 := by
-    change inhomogeneousCochains.d C 2 ((cochainsIso₂ C).inv.hom (c : cocycles₂ C).1) = 0
+    change inhomogeneousCochains.d C 2 ((cochainsIso₂ C).inv.hom (c : cocycles₂ C).val) = 0
     rw [← LinearMap.comp_apply, ← ModuleCat.hom_comp, ← inhomogeneousCochains.d_def,
       eq_d₂₃_comp_inv, ModuleCat.hom_comp, LinearMap.comp_apply,
-      show (d₂₃ C).hom (c : cocycles₂ C).1 = 0 from cocycles₂.d₂₃_apply c, map_zero]
+      show (d₂₃ C).hom (c : cocycles₂ C).val = 0 from cocycles₂.d₂₃_apply c, map_zero]
   -- `i ∘ x = ∂u` : the coboundary of `σ ↦ b_σ` descends to `c`.
   have hx : (splittingSes2 C c).f.hom ∘ x =
       (groupCohomology.inhomogeneousCochains (splittingSes2 C c).X₂).d 1 2 u := by
     funext σ
-    change (splittingIncl C c).hom ((c : cocycles₂ C).1 (σ 0, σ 1))
+    change (splittingIncl C c).hom ((c : cocycles₂ C).val (σ 0, σ 1))
         = (groupCohomology.inhomogeneousCochains (SplittingModule C c)).d 1 2 u σ
     have hubridge : u = (cochainsIso₁ (SplittingModule C c)).inv.hom
         (fun g : G => bElt C c g) := rfl
     rw [splittingIncl_hom_apply, hubridge, eq_d₁₂_comp_inv_apply]
-    change (((c : cocycles₂ C).1 (σ 0, σ 1)), (0 : {σ : G // σ ≠ 1} →₀ ℤ))
+    change (((c : cocycles₂ C).val (σ 0, σ 1)), (0 : {σ : G // σ ≠ 1} →₀ ℤ))
         = (d₁₂ (SplittingModule C c)).hom (fun g : G => bElt C c g) (σ 0, σ 1)
     rw [d₁₂_hom_apply]
-    change (((c : cocycles₂ C).1 (σ 0, σ 1)), (0 : {σ : G // σ ≠ 1} →₀ ℤ))
+    change (((c : cocycles₂ C).val (σ 0, σ 1)), (0 : {σ : G // σ ≠ 1} →₀ ℤ))
         = splittingRhoMap C c (σ 0) (bElt C c (σ 1)) - bElt C c (σ 0 * σ 1) + bElt C c (σ 0)
     rw [splittingRhoMap_bElt]
     abel

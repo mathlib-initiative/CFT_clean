@@ -88,7 +88,7 @@ noncomputable def embedFixed (A'' : Rep k G) (V : OpenNormalSubgroup G)
   (M.subtype).codRestrict (invariants (A''.ρ.comp V.toSubgroup.subtype))
     (fun c => (Representation.mem_invariants (A''.ρ.comp V.toSubgroup.subtype)
       (M.subtype c)).mpr
-      (fun g => (Representation.mem_invariants A''.ρ (c : A'')).mp (hM c.2)
+      (fun g => (Representation.mem_invariants A''.ρ (c : A'')).mp (hM c.property)
         (V.toSubgroup.subtype g)))
 
 omit [IsTopologicalGroup G] [CompactSpace G] in
@@ -136,7 +136,7 @@ theorem embedFixed_invt (A'' : Rep k G) (V : OpenNormalSubgroup G)
         (embedFixed A'' V M hM m) = embedFixed A'' V M hM m := by
       apply Subtype.ext
       rw [fixedRep_ρ_mk_coe, embedFixed_coe]
-      exact (Representation.mem_invariants A''.ρ (m : A'')).mp (hM m.2) g₀
+      exact (Representation.mem_invariants A''.ρ (m : A'')).mp (hM m.property) g₀
     rw [hfix]
     exact LinearMap.mem_range_self _ _
 
@@ -162,10 +162,10 @@ theorem embedFixed_layerNorm_compat {A'' : Rep k G} {V U : OpenNormalSubgroup G}
         = ((embedFixed A'' V M_V hMV m : Rep.quotientToInvariants A'' V.toSubgroup) : A'') := by
     intro g
     rw [embedFixed_coe]
-    exact (Representation.mem_invariants A''.ρ (m : A'')).mp (hMV m.2) g
+    exact (Representation.mem_invariants A''.ρ (m : A'')).mp (hMV m.property) g
   -- The norm transition of a fixed vector is `card` times it (underlying value).
   have hval : layerNormTransition (A := A'') h (embedFixed A'' V M_V hMV m)
-      = embedFixed A'' U M_U hMU (card • ⟨(m : A''), hM m.2⟩) := by
+      = embedFixed A'' U M_U hMU (card • ⟨(m : A''), hM m.property⟩) := by
     apply Subtype.ext
     have : SMulMemClass (Submodule k A'') ℕ A'' := AddSubmonoidClass.nsmulMemClass
     rw [layerNormTransition_coe_sum]
@@ -199,7 +199,7 @@ noncomputable def trivialSubrepIso (A'' : Rep k G) (V : OpenNormalSubgroup G)
     | _ g₀ =>
       simp only [LinearMap.comp_apply, Representation.trivial_apply,
         Representation.subrepresentation_apply, LinearMap.coe_restrict_apply]
-      exact ((Representation.mem_invariants A''.ρ (x : A'')).mp (hM x.2) g₀).symm
+      exact ((Representation.mem_invariants A''.ρ (x : A'')).mp (hM x.property) g₀).symm
 
 variable {A'' : Rep k G} {V U : OpenNormalSubgroup G} (h : V ≤ U)
   [Finite ↥(quotOfQuot V.toSubgroup U.toSubgroup)]

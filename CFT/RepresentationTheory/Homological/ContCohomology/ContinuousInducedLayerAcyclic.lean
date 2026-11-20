@@ -175,7 +175,7 @@ noncomputable def contIndFixedIso :
       -- Left-`V`-equivariance of the invariant element: `xc(v τ) = A.ρ v (xc τ)`.
       have hxcinv : ∀ {v : G}, v ∈ V → ∀ τ : G, xc (v * τ) = A.ρ v (xc τ) := by
         intro v hv τ
-        have hx : (contInd A).ρ v x.val = x.val := x.2 ⟨v, hv⟩
+        have hx : (contInd A).ρ v x.val = x.val := x.property ⟨v, hv⟩
         have hev := ContinuousMap.congr_fun
           (show ((contInd A).ρ v x.val : C(G, A)) = xc from hx) (v * τ)
         change A.ρ v (xc (v⁻¹ * (v * τ))) = xc (v * τ) at hev

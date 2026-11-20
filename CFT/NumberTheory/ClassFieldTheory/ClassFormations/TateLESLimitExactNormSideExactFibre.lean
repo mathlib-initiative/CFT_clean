@@ -128,7 +128,7 @@ theorem exists_layerNormLimit_i_preimage_of_fibre_nonempty (A' A : Rep.{u} k G)
   obtain ⟨s, hs⟩ := hsec
   set y : ∀ iU : (OpenNormalSubgroup G)ᵒᵈ,
       Rep.quotientToInvariants A' (OrderDual.ofDual iU).toSubgroup :=
-    fun iU => (s (OrderDual.ofDual iU)).1 with hy
+    fun iU => (s (OrderDual.ofDual iU)).val with hy
   have hmem : y ∈ layerNormLimit A' := by
     rw [layerNormLimit, mem_AddInvLim]
     intro iU jU h
@@ -140,7 +140,7 @@ theorem exists_layerNormLimit_i_preimage_of_fibre_nonempty (A' A : Rep.{u} k G)
       hcoh
   refine ⟨⟨y, hmem⟩, ?_⟩
   intro iU
-  have hfib := (s (OrderDual.ofDual iU)).2
+  have hfib := (s (OrderDual.ofDual iU)).property
   simp only [normSurjFibreSet, Set.mem_ofPred_eq] at hfib
   simpa only [hy, normLimitForward, OrderDual.toDual_ofDual] using hfib
 

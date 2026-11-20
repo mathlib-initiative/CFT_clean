@@ -131,18 +131,18 @@ noncomputable def descentFixedLinearEquiv (A : Rep.{u, u, u} k G) (U : Subgroup 
     (hŨ : (Ũ : Subgroup ↥H) = U.subgroupOf H) :
     invariants ((Rep.res H.subtype A).ρ.comp (Ũ : Subgroup ↥H).subtype) ≃ₗ[k]
       invariants (A.ρ.comp U.subtype) where
-  toFun x := ⟨x.1, by
+  toFun x := ⟨x.val, by
     intro u
-    have hmem : (⟨(u : G), hUH u.2⟩ : ↥H) ∈ (Ũ : Subgroup ↥H) := by
-      rw [hŨ]; exact Subgroup.mem_subgroupOf.mpr u.2
-    exact x.2 ⟨⟨(u : G), hUH u.2⟩, hmem⟩⟩
+    have hmem : (⟨(u : G), hUH u.property⟩ : ↥H) ∈ (Ũ : Subgroup ↥H) := by
+      rw [hŨ]; exact Subgroup.mem_subgroupOf.mpr u.property
+    exact x.property ⟨⟨(u : G), hUH u.property⟩, hmem⟩⟩
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
-  invFun y := ⟨y.1, by
+  invFun y := ⟨y.val, by
     intro s
-    have hmemU : (s : ↥H) ∈ U.subgroupOf H := by rw [← hŨ]; exact s.2
+    have hmemU : (s : ↥H) ∈ U.subgroupOf H := by rw [← hŨ]; exact s.property
     have hmem : ((s : ↥H) : G) ∈ U := Subgroup.mem_subgroupOf.mp hmemU
-    exact y.2 ⟨((s : ↥H) : G), hmem⟩⟩
+    exact y.property ⟨((s : ↥H) : G), hmem⟩⟩
   left_inv _ := rfl
   right_inv _ := rfl
 

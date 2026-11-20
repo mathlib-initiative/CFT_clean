@@ -105,17 +105,17 @@ abstract `k`). -/
 noncomputable def cofinalNormInf (A : Rep k G) (U' : OpenNormalSubgroup G) {ι : Type*}
     (φ : ι → {V' : OpenNormalSubgroup G // V' ≤ U'}) :
     Submodule k (Rep.quotientToInvariants A U'.toSubgroup) :=
-  ⨅ i : ι, LinearMap.range (layerNormTransition (A := A) (φ i).2)
+  ⨅ i : ι, LinearMap.range (layerNormTransition (A := A) (φ i).property)
 
 theorem cofinalNormInf_le (A : Rep k G) (U' : OpenNormalSubgroup G) {ι : Type*}
     (φ : ι → {V' : OpenNormalSubgroup G // V' ≤ U'}) (i : ι) :
-    cofinalNormInf A U' φ ≤ LinearMap.range (layerNormTransition (A := A) (φ i).2) :=
+    cofinalNormInf A U' φ ≤ LinearMap.range (layerNormTransition (A := A) (φ i).property) :=
   iInf_le _ i
 
 theorem le_cofinalNormInf (A : Rep k G) (U' : OpenNormalSubgroup G) {ι : Type*}
     (φ : ι → {V' : OpenNormalSubgroup G // V' ≤ U'})
     {p : Submodule k (Rep.quotientToInvariants A U'.toSubgroup)}
-    (h : ∀ i, p ≤ LinearMap.range (layerNormTransition (A := A) (φ i).2)) :
+    (h : ∀ i, p ≤ LinearMap.range (layerNormTransition (A := A) (φ i).property)) :
     p ≤ cofinalNormInf A U' φ :=
   le_iInf h
 
@@ -127,7 +127,7 @@ theorem mem_cofinalNormInf {A : Rep k G} {U' : OpenNormalSubgroup G} {ι : Type*
     {φ : ι → {V' : OpenNormalSubgroup G // V' ≤ U'}}
     {a : Rep.quotientToInvariants A U'.toSubgroup} :
     a ∈ cofinalNormInf A U' φ ↔
-      ∀ i, a ∈ LinearMap.range (layerNormTransition (A := A) (φ i).2) := by
+      ∀ i, a ∈ LinearMap.range (layerNormTransition (A := A) (φ i).property) := by
   rw [cofinalNormInf, Submodule.mem_iInf]
 
 end AbstractInf
@@ -173,7 +173,7 @@ theorem exists_wholeG_resOpenNormalSubgroup_le (hU₀W : U₀ ≤ (W : Subgroup 
   have hWopen : IsOpen ((W : Subgroup G) : Set G) := W.toOpenSubgroup.isOpen
   have hSopen : IsOpen (S : Set G) := by
     rw [hS, Subgroup.coe_map, Subgroup.coe_subtype]
-    exact hWopen.isOpenMap_subtype_val _ V'.toOpenSubgroup.isOpen
+    exact hWopen.isOpenMap_subtypeVal _ V'.toOpenSubgroup.isOpen
   -- `U₀ ⊓ S` is an open neighbourhood of `1`.
   have hUopen : IsOpen (((U₀ ⊓ S : Subgroup G)) : Set G) := by
     rw [Subgroup.coe_inf]; exact hU₀open.inter hSopen
@@ -204,8 +204,8 @@ def resCofinalFamily (hU₀W : U₀ ≤ (W : Subgroup G))
     (hU₀ : U₀.subgroupOf (W : Subgroup G) = U'.toSubgroup) :
     {V : OpenNormalSubgroup G // (V : Subgroup G) ≤ U₀} →
       {V' : OpenNormalSubgroup ↥(W : Subgroup G) // V' ≤ U'} :=
-  fun V => ⟨resOpenNormalSubgroup W V.1 (V.2.trans hU₀W),
-    resOpenNormalSubgroup_le_U' W U' hU₀W hU₀ V.2⟩
+  fun V => ⟨resOpenNormalSubgroup W V.val (V.property.trans hU₀W),
+    resOpenNormalSubgroup_le_U' W U' hU₀W hU₀ V.property⟩
 
 /-- **Inf-equality bridging the `↥W`-layer universal norms to whole-`G` norm
 images.**  The per-layer universal norms `layerUniversalNorms (Rep.res W.subtype C)
@@ -228,7 +228,7 @@ theorem layerUniversalNorms_res_eq_cofinalNormInf (hU₀W : U₀ ≤ (W : Subgro
   set φ := resCofinalFamily W U' hU₀W hU₀ with hφ
   apply le_antisymm
   · -- `N_{U'}(A) ≤` each cofinal term, hence `≤` the cofinal infimum
-    exact le_cofinalNormInf A U' φ (fun V => layerUniversalNorms_le_range (φ V).2)
+    exact le_cofinalNormInf A U' φ (fun V => layerUniversalNorms_le_range (φ V).property)
   · -- cofinality + antitonicity: `cofinalNormInf ≤` each full-`↥W` term
     rw [layerUniversalNorms]
     apply le_iInf

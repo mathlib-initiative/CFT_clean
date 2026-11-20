@@ -105,7 +105,7 @@ theorem unSurjColumnResidualLayerRepIso_forward (A' A A'' : Rep k G) (i : A' ⟶
           layerUniversalNorms A U) ∈ unResidualA' A A'' j U := by
   have hz : (fixedRepMap A' A i U.toSubgroup).hom.toLinearMap (v : Rep.quotientToInvariants A'
       U.toSubgroup)
-      ∈ unResidualFixed A A'' j U := Submodule.mem_comap.mp v.2
+      ∈ unResidualFixed A A'' j U := Submodule.mem_comap.mp v.property
   obtain ⟨hUN, hj⟩ := mem_unResidualFixed.mp hz
   refine ⟨hUN, ?_⟩
   rw [mem_unResidualA']
@@ -121,7 +121,7 @@ theorem unResidualA'_jhom_coe_eq_zero (A A'' : Rep k G) (j : A ⟶ A'') (U : Ope
     j.hom (((z : layerUniversalNorms A U) : Rep.quotientToInvariants A U.toSubgroup) : A) = 0 := by
   have hz0 : ((unNormImageMap A A'' j U (z : layerUniversalNorms A U)
         : layerUniversalNorms A'' U) : Rep.quotientToInvariants A'' U.toSubgroup) = 0 := by
-    rw [mem_unResidualA'.mp z.2]; rfl
+    rw [mem_unResidualA'.mp z.property]; rfl
   rw [unNormImageMap_coe] at hz0
   have := congrArg (Subtype.val) hz0
   rw [fixedRepMap_val] at this
@@ -150,7 +150,7 @@ theorem unSurjColumnResidualLayer_exists_preimage (A' A A'' : Rep k G) (i : A' �
       A.ρ (s : G) (((z : layerUniversalNorms A U) : Rep.quotientToInvariants A U.toSubgroup) : A)
         = (((z : layerUniversalNorms A U) : Rep.quotientToInvariants A U.toSubgroup) : A) :=
     (Representation.mem_invariants _ _).mp
-      ((z : layerUniversalNorms A U) : Rep.quotientToInvariants A U.toSubgroup).2
+      ((z : layerUniversalNorms A U) : Rep.quotientToInvariants A U.toSubgroup).property
   have hwfix : w ∈ invariants (A'.ρ.comp U.toSubgroup.subtype) := by
     refine (Representation.mem_invariants _ _).mpr (fun s => ?_)
     apply hmono
@@ -172,7 +172,7 @@ theorem unSurjColumnResidualLayer_exists_preimage (A' A A'' : Rep k G) (i : A' �
   have hsub : (⟨w, hwfix⟩ : Rep.quotientToInvariants A'
       U.toSubgroup) ∈ unResidualSub A' A A'' i j U := by
     rw [unResidualSub, Submodule.mem_comap, hzA]
-    exact mem_unResidualFixed.mpr ⟨(z : layerUniversalNorms A U).2, hjz⟩
+    exact mem_unResidualFixed.mpr ⟨(z : layerUniversalNorms A U).property, hjz⟩
   exact ⟨⟨⟨w, hwfix⟩, hsub⟩, hzA⟩
 
 -- `hij` is carried for the statement (the left-exact hypotheses of the column) but the
@@ -243,9 +243,9 @@ theorem unSurjColumnResidualLayerRepIso_hom_coe (A' A A'' : Rep k G) (i : A' ⟶
     (hmono : Function.Injective i.hom.toLinearMap)
     (U : OpenNormalSubgroup G)
     (v : unResidualRepFaithful A' A A'' i j U) :
-    (((unSurjColumnResidualLayerRepIso A' A A'' i j hij hexact hmono U).hom.hom v).1.1
+    (((unSurjColumnResidualLayerRepIso A' A A'' i j hij hexact hmono U).hom.hom v).val.val
           : Rep.quotientToInvariants A U.toSubgroup)
-      = (fixedRepMap A' A i U.toSubgroup).hom (v.1 : Rep.quotientToInvariants A' U.toSubgroup) :=
+      = (fixedRepMap A' A i U.toSubgroup).hom (v.val : Rep.quotientToInvariants A' U.toSubgroup) :=
   rfl
 
 /-! ## Norm-transition compatibility -/
@@ -283,15 +283,15 @@ theorem unSurjColumnResidualLayerRepIso_norm_transition (A' A A'' : Rep k G) (i 
     {V U : OpenNormalSubgroup G} (h : V ≤ U)
     (v : unResidualRepFaithful A' A A'' i j V) :
     (((unSurjColumnResidualLayerRepIso A' A A'' i j hij hexact hmono U).hom.hom
-          (unResidualFaithfulTransition A' A A'' i j h v)).1.1
+          (unResidualFaithfulTransition A' A A'' i j h v)).val.val
           : Rep.quotientToInvariants A U.toSubgroup)
       = layerNormTransition (A := A) h
-          ((fixedRepMap A' A i V.toSubgroup).hom (v.1 : Rep.quotientToInvariants A'
+          ((fixedRepMap A' A i V.toSubgroup).hom (v.val : Rep.quotientToInvariants A'
               V.toSubgroup)) := by
   rw [unSurjColumnResidualLayerRepIso_hom_coe A' A A'' i j hij hexact hmono]
   apply Subtype.ext
   rw [unResidualFaithfulTransition_coe]
-  exact fixedRepMap_layerNormTransition A' A i h (v.1 : Rep.quotientToInvariants A' V.toSubgroup)
+  exact fixedRepMap_layerNormTransition A' A i h (v.val : Rep.quotientToInvariants A' V.toSubgroup)
 
 /-- **The faithful `A'(U)` Tate-layer iso** (`cf:tate-les-lc`(i)).  Apply
 `tateCohomologyFunctor n` to the underlying `G/U`-representation iso

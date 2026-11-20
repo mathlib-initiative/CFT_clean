@@ -118,9 +118,10 @@ vector is exactly an equivariant map out of the trivial representation.) -/
 noncomputable def invariantTrivialHom (A : Rep k G) :
     A.ρ.invariants →ₗ[k] (Rep.trivial k G k ⟶ A) where
   toFun a := Rep.ofHom (LinearMap.intertwiningMap_of_isIntertwiningMap
-    (Rep.trivial k G k).ρ A.ρ (LinearMap.toSpanSingleton k A a.1)
+    (Rep.trivial k G k).ρ A.ρ (LinearMap.toSpanSingleton k A a.val)
     (fun g x => by
-      simp only [LinearMap.toSpanSingleton_apply, map_smul, a.2 g, Representation.trivial_apply]))
+      simp only [LinearMap.toSpanSingleton_apply, map_smul, a.property g,
+          Representation.trivial_apply]))
   map_add' a b := by
     apply Rep.hom_ext
     ext
@@ -784,12 +785,12 @@ and `a, b` are fixed. -/
 noncomputable def invariantsBilin (A B C : Rep k G) (φ : A ⊗ B ⟶ C) :
     A.ρ.invariants →ₗ[k] B.ρ.invariants →ₗ[k] C.ρ.invariants :=
   LinearMap.mk₂ k
-    (fun a b => ⟨φ.hom (a.1 ⊗ₜ[k] b.1), by
+    (fun a b => ⟨φ.hom (a.val ⊗ₜ[k] b.val), by
       rw [Representation.mem_invariants]
       intro g
-      have ha : A.ρ g a.1 = a.1 := (Representation.mem_invariants _ _).1 a.2 g
-      have hb : B.ρ g b.1 = b.1 := (Representation.mem_invariants _ _).1 b.2 g
-      have key : (A ⊗ B).ρ g (a.1 ⊗ₜ[k] b.1) = a.1 ⊗ₜ[k] b.1 := by
+      have ha : A.ρ g a.val = a.val := (Representation.mem_invariants _ _).1 a.property g
+      have hb : B.ρ g b.val = b.val := (Representation.mem_invariants _ _).1 b.property g
+      have key : (A ⊗ B).ρ g (a.val ⊗ₜ[k] b.val) = a.val ⊗ₜ[k] b.val := by
         rw [Rep.tensor_ρ, Representation.tprod_apply, TensorProduct.map_tmul, ha, hb]
       rw [← Rep.hom_comm_apply φ g, key]⟩)
     (fun a₁ a₂ b => by ext; simp [add_tmul, map_add])

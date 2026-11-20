@@ -163,11 +163,11 @@ theorem residualBridge_apply_eq_tau1
     (φ : ↑(cruxLeft SA C V).X₁) (x : ↑(Rep.quotientToInvariants SA.X₃ V.toSubgroup)) :
     homApply SA.X₃ C
         (((residualBridge SA C V hSD).hom φ :
-          ↑(Rep.quotientToInvariants (homRep SA.X₃ C) V.toSubgroup)).1)
+          ↑(Rep.quotientToInvariants (homRep SA.X₃ C) V.toSubgroup)).val)
         (x : ↑SA.X₃)
       = (((layerUniversalNormsSubtype C V).hom
             (layerHomApplyMV SA.X₃ C V
-              ((cruxHom hVfix1 hVfix2 hSA_V hdiv).τ₁.hom φ) x)).1 : ↑C) := by
+              ((cruxHom hVfix1 hVfix2 hSA_V hdiv).τ₁.hom φ) x)).val : ↑C) := by
   -- Surjectivity of the mapped `g` on `V`-invariants (from `hSA_V`): `x = SA_V.g y`.
   obtain ⟨y, hy⟩ : ∃ y : ↑(Rep.quotientToInvariants SA.X₂ V.toSubgroup),
       (SA.map (Rep.quotientToInvariantsFunctor (k := ℤ)
@@ -193,8 +193,8 @@ theorem residualBridge_apply_eq_tau1
     exact h
   rw [hhi] at hfwd
   -- Key value identity: `(cruxLeft.f φ)(·) = ((pre SA.g) (I.inv φ))(·)` on `↑(Hom X₂ C)`.
-  have hkey : (((cruxLeft SA C V).f.hom φ).1.1 : ↑(homRep SA.X₂ C))
-      = ((MonoidalClosed.pre SA.g).app C).hom ((I.inv.hom φ).1.1) := by
+  have hkey : (((cruxLeft SA C V).f.hom φ).val.val : ↑(homRep SA.X₂ C))
+      = ((MonoidalClosed.pre SA.g).app C).hom ((I.inv.hom φ).val.val) := by
     have h2 := congrArg Subtype.val hfwd
     rw [fixedRepMap_val] at h2
     exact h2
@@ -213,10 +213,10 @@ theorem residualBridge_apply_eq_tau1
   have hrhs :
       (((layerUniversalNormsSubtype C V).hom
           (layerHomApplyMV SA.X₃ C V
-            ((cruxHom hVfix1 hVfix2 hSA_V hdiv).τ₁.hom φ) x)).1 : ↑C)
-        = homApply SA.X₂ C (((cruxLeft SA C V).f.hom φ).1.1) (y : ↑SA.X₂) := by
+            ((cruxHom hVfix1 hVfix2 hSA_V hdiv).τ₁.hom φ) x)).val : ↑C)
+        = homApply SA.X₂ C (((cruxLeft SA C V).f.hom φ).val.val) (y : ↑SA.X₂) := by
     change ((layerHomApplyMV SA.X₃ C V
-        ((cruxHom hVfix1 hVfix2 hSA_V hdiv).τ₁.hom φ) x).1.1 : ↑C) = _
+        ((cruxHom hVfix1 hVfix2 hSA_V hdiv).τ₁.hom φ) x).val.val : ↑C) = _
     rw [← hy]
     rw [show layerHomApplyMV SA.X₃ C V ((cruxHom hVfix1 hVfix2 hSA_V hdiv).τ₁.hom φ)
             ((SA.map (Rep.quotientToInvariantsFunctor (k := ℤ)
@@ -234,10 +234,10 @@ theorem residualBridge_apply_eq_tau1
   have hlhs :
       homApply SA.X₃ C
           (((residualBridge SA C V hSD).hom φ :
-            ↑(Rep.quotientToInvariants (homRep SA.X₃ C) V.toSubgroup)).1) (x : ↑SA.X₃)
-        = homApply SA.X₃ C ((I.inv.hom φ).1.1) (x : ↑SA.X₃) := rfl
+            ↑(Rep.quotientToInvariants (homRep SA.X₃ C) V.toSubgroup)).val) (x : ↑SA.X₃)
+        = homApply SA.X₃ C ((I.inv.hom φ).val.val) (x : ↑SA.X₃) := rfl
   -- Assemble.
-  rw [hlhs, hrhs, hkey, pre_app_homApply SA.g ((I.inv.hom φ).1.1) (y : ↑SA.X₂)]
+  rw [hlhs, hrhs, hkey, pre_app_homApply SA.g ((I.inv.hom φ).val.val) (y : ↑SA.X₂)]
   congr 1
   rw [← hy]
   exact fixedRepMap_val SA.X₂ SA.X₃ SA.g V y

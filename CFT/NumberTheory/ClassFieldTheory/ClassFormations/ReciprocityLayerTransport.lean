@@ -62,12 +62,12 @@ vectors. -/
 lemma mem_invariants_K_of_fixedByDelta
     (y : Representation.invariants
       ((Rep.quotientToInvariants A U).ρ.comp (K.map (QuotientGroup.mk' U)).subtype)) :
-    (y.1.1 : A) ∈ Representation.invariants (A.ρ.comp K.subtype) := by
+    (y.val.val : A) ∈ Representation.invariants (A.ρ.comp K.subtype) := by
   rw [Representation.mem_invariants]
   intro s
-  have hmem : QuotientGroup.mk' U s.1 ∈ K.map (QuotientGroup.mk' U) :=
-    Subgroup.mem_map_of_mem _ s.2
-  have hfix := congrArg (fun z => (z.1 : A)) (y.2 ⟨QuotientGroup.mk' U s.1, hmem⟩)
+  have hmem : QuotientGroup.mk' U s.val ∈ K.map (QuotientGroup.mk' U) :=
+    Subgroup.mem_map_of_mem _ s.property
+  have hfix := congrArg (fun z => (z.val : A)) (y.property ⟨QuotientGroup.mk' U s.val, hmem⟩)
   simpa [Rep.quotientToInvariants, QuotientGroup.mk'_apply,
     Representation.ofQuotient_coe_apply, Representation.subrepresentation_apply,
     LinearMap.coe_restrict_apply] using hfix
@@ -76,9 +76,9 @@ omit [U.Normal] [K.Normal] in
 /-- A `K`-invariant of `A` is in particular `U`-invariant (`U ≤ K`). -/
 lemma mem_invariants_U_of_mem_invariants_K (h : U ≤ K)
     (x : Representation.invariants (A.ρ.comp K.subtype)) :
-    (x.1 : A) ∈ Representation.invariants (A.ρ.comp U.subtype) := by
+    (x.val : A) ∈ Representation.invariants (A.ρ.comp U.subtype) := by
   rw [Representation.mem_invariants]
-  exact fun u => x.2 ⟨u.1, h u.2⟩
+  exact fun u => x.property ⟨u.val, h u.property⟩
 
 omit [K.Normal] in
 /-- A `K`-invariant of `A`, viewed inside `A^U`, is fixed by all of `Δ = K/U`, i.e.
@@ -86,7 +86,7 @@ lies in `((A^U)^Δ)`. -/
 -- blueprint.tex cf:rec (domain identification `A^K ⊆ ((A^U)^Δ)`, backward membership)
 lemma mem_fixedByDelta_of_mem_invariants_K (h : U ≤ K)
     (x : Representation.invariants (A.ρ.comp K.subtype)) :
-    (⟨x.1, mem_invariants_U_of_mem_invariants_K A h x⟩ :
+    (⟨x.val, mem_invariants_U_of_mem_invariants_K A h x⟩ :
         Representation.invariants (A.ρ.comp U.subtype)) ∈
       Representation.invariants
         ((Rep.quotientToInvariants A U).ρ.comp (K.map (QuotientGroup.mk' U)).subtype) := by
@@ -96,7 +96,7 @@ lemma mem_fixedByDelta_of_mem_invariants_K (h : U ≤ K)
   apply Subtype.ext
   simpa [Rep.quotientToInvariants, QuotientGroup.mk'_apply,
     Representation.ofQuotient_coe_apply, Representation.subrepresentation_apply,
-    LinearMap.coe_restrict_apply] using x.2 ⟨s, hs⟩
+    LinearMap.coe_restrict_apply] using x.property ⟨s, hs⟩
 
 /-- **The underlying linear equivalence `((A^U)^Δ) ≃ₗ A^K`** of the layer-rep
 identification.  Identity on underlying `A`-vectors: `⟨⟨a, _⟩, _⟩ ↦ ⟨a, _⟩`
@@ -106,10 +106,10 @@ noncomputable def layerQuotientInvariantsLinearEquiv (h : U ≤ K) :
     Representation.invariants
         ((Rep.quotientToInvariants A U).ρ.comp (K.map (QuotientGroup.mk' U)).subtype) ≃ₗ[k]
       Representation.invariants (A.ρ.comp K.subtype) where
-  toFun y := ⟨y.1.1, mem_invariants_K_of_fixedByDelta A y⟩
+  toFun y := ⟨y.val.val, mem_invariants_K_of_fixedByDelta A y⟩
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
-  invFun x := ⟨⟨x.1, mem_invariants_U_of_mem_invariants_K A h x⟩,
+  invFun x := ⟨⟨x.val, mem_invariants_U_of_mem_invariants_K A h x⟩,
     mem_fixedByDelta_of_mem_invariants_K A h x⟩
   left_inv _ := rfl
   right_inv _ := rfl
@@ -119,7 +119,7 @@ omit [K.Normal] in
 lemma layerQuotientInvariantsLinearEquiv_coe (h : U ≤ K)
     (y : Representation.invariants
       ((Rep.quotientToInvariants A U).ρ.comp (K.map (QuotientGroup.mk' U)).subtype)) :
-    ((layerQuotientInvariantsLinearEquiv A h y : _) : A) = (y.1.1 : A) :=
+    ((layerQuotientInvariantsLinearEquiv A h y : _) : A) = (y.val.val : A) :=
   rfl
 
 omit [K.Normal] in
@@ -128,7 +128,7 @@ omit [K.Normal] in
 @[simp]
 lemma layerQuotientInvariantsLinearEquiv_symm_coe (h : U ≤ K)
     (x : Representation.invariants (A.ρ.comp K.subtype)) :
-    (((layerQuotientInvariantsLinearEquiv A h).symm x).1.1 : A) = (x.1 : A) :=
+    (((layerQuotientInvariantsLinearEquiv A h).symm x).val.val : A) = (x.val : A) :=
   rfl
 
 /-- **Deliverable 1: the layer-rep isomorphism**
@@ -163,14 +163,14 @@ consumers rewrite with instead of unfolding the `Rep.mkIso` construction). -/
 lemma layerQuotientInvariantsIso_inv_hom_coe (h : U ≤ K)
     (x : Rep.res (QuotientGroup.quotientQuotientEquivQuotient U K h).toMonoidHom
       (Rep.quotientToInvariants A K)) :
-    (((layerQuotientInvariantsIso A h).inv.hom x).1.1 : A) = (x.1 : A) :=
+    (((layerQuotientInvariantsIso A h).inv.hom x).val.val : A) = (x.val : A) :=
   rfl
 
 /-- `(layerQuotientInvariantsIso A h).hom` is the identity on underlying `A`-vectors. -/
 @[simp]
 lemma layerQuotientInvariantsIso_hom_hom_coe (h : U ≤ K)
     (y : (Rep.quotientToInvariants A U).quotientToInvariants (K.map (QuotientGroup.mk' U))) :
-    (((layerQuotientInvariantsIso A h).hom.hom y).1 : A) = (y.1.1 : A) :=
+    (((layerQuotientInvariantsIso A h).hom.hom y).val : A) = (y.val.val : A) :=
   rfl
 
 end Bridge

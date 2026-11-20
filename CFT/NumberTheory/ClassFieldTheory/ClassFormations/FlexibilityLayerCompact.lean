@@ -1082,7 +1082,7 @@ lemma flexTransitionLift_desc (i : ℤ) (hi : i ≤ -1) (hi2 : i ≤ -2)
                 (QuotientGroup.mk' (TateCohomology.quotOfQuot V.toSubgroup U.toSubgroup))).map
                 (restrictedCoeffNormLE h (F.sub V) (F.sub U) (F.sub_le_comap V)
                   (F.sub_le_comap U) (F.transition_le h))))
-        n t1.val (LinearMap.mem_ker.mp t1.2))
+        n t1.val (LinearMap.mem_ker.mp t1.property))
   have h2 :=
     moduleCatIso_eq_inv_hom_of_hom_eq _ _ _ (restrictedDeflationHomologyLE_mkQ h (F.sub V)
     (F.sub U) (F.sub_le_comap V) (F.sub_le_comap U) (F.transition_le h) n t1 hz2)

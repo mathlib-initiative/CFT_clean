@@ -330,7 +330,7 @@ theorem corNorm_cup00 (A B : Rep k G) (H : Subgroup G) [Fintype (G ⧸ H)]
   rw [TensorProduct.sum_tmul]
   refine Finset.sum_congr rfl (fun q _ => ?_)
   rw [Rep.tensor_ρ, Representation.tprod_apply, TensorProduct.map_tmul,
-    show B.ρ (corRep H q)⁻¹ (b : B) = (b : B) from b.2 _]
+    show B.ρ (corRep H q)⁻¹ (b : B) = (b : B) from b.property _]
 
 /-- `cor` in degree `0`, read through `H0Iso` on both sides, is the norm `corNorm`
 (elementwise form of `cor_zero`). -/
@@ -906,8 +906,8 @@ theorem invMul_mem (A B : Rep k G) (H : Subgroup G)
       simp only [TensorProduct.map_tmul, Submodule.coe_subtype, Rep.tensor_ρ,
         MonoidHom.comp_apply]
       rw [Representation.tprod_apply, TensorProduct.map_tmul,
-        show (A.ρ (H.subtype h)) (a : A.V) = (a : A.V) from a.2 h,
-        show (B.ρ (H.subtype h)) (b : B.V) = (b : B.V) from b.2 h]
+        show (A.ρ (H.subtype h)) (a : A.V) = (a : A.V) from a.property h,
+        show (B.ρ (H.subtype h)) (b : B.V) = (b : B.V) from b.property h]
   | add x y hx hy => simp only [map_add, hx, hy]
 
 /-- The underlying `k`-linear invariants-multiplication map

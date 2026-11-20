@@ -197,8 +197,8 @@ noncomputable def flexEpiFibreFunctor (hlc : IsLevelCompact A) (F : FlexibleFami
       flexLayerTopology hlc F U i
     TopCat.ofHom
       { toFun := fun y =>
-          ⟨(F.transition (leOfHom f) i hi).hom y.1,
-            flexEpiFibreMap_mem F hi hi2 x (leOfHom f) y.2⟩
+          ⟨(F.transition (leOfHom f) i hi).hom y.val,
+            flexEpiFibreMap_mem F hi hi2 x (leOfHom f) y.property⟩
         continuous_toFun :=
           ((flexLayer_continuous_transition hlc F (leOfHom f) i hi hi2).comp
             continuous_induced_dom).subtype_mk _ }
@@ -206,12 +206,12 @@ noncomputable def flexEpiFibreFunctor (hlc : IsLevelCompact A) (F : FlexibleFami
     apply TopCat.ext
     intro y
     apply Subtype.ext
-    exact congrArg (fun m => m.hom y.1) (F.transition_self i hi)
+    exact congrArg (fun m => m.hom y.val) (F.transition_self i hi)
   map_comp {V₁ V₂ V₃} f g := by
     apply TopCat.ext
     intro y
     apply Subtype.ext
-    exact (congrArg (fun m => m.hom y.1) (F.transition_comp (leOfHom f) (leOfHom g) i hi)).symm
+    exact (congrArg (fun m => m.hom y.val) (F.transition_comp (leOfHom f) (leOfHom g) i hi)).symm
 
 /-! ## Per-object König inputs -/
 
@@ -297,7 +297,7 @@ theorem flexEpiFibreSectionsFree (hlc : IsLevelCompact A) (F : FlexibleFamily A)
         ∀ {V U : OpenNormalSubgroup G} (h : V ≤ U),
           (F.transition h i hi).hom (y V) = y U := by
   obtain ⟨s, hs⟩ := flexEpiFibreSections_nonempty hlc F hcl hi hi2 x
-  refine ⟨fun U => (s U).1, fun U => (mem_flexEpiFibreSet F hi x U).mp (s U).2, ?_⟩
+  refine ⟨fun U => (s U).val, fun U => (mem_flexEpiFibreSet F hi x U).mp (s U).property, ?_⟩
   intro V U h
   exact congrArg Subtype.val (hs (homOfLE h))
 

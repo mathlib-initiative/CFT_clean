@@ -198,7 +198,7 @@ sidesteps the two competing `Module ℤ` structures on the carrier. -/
 theorem primeToPTorsion_isAddTorsion (p : ℕ) (hp : p.Prime) (A : Rep ℤ G) :
     IsAddTorsion (primeToPTorsion p hp A) := by
   intro x
-  obtain ⟨n, hn0, _, hnx⟩ := mem_primeToPTorsion.mp x.2
+  obtain ⟨n, hn0, _, hnx⟩ := mem_primeToPTorsion.mp x.property
   refine isOfFinAddOrder_iff_nsmul_eq_zero.mpr ⟨n, hn0, ?_⟩
   apply Subtype.ext
   simpa using hnx
@@ -230,7 +230,7 @@ theorem primeToPTorsion_exists_killedBy (p : ℕ) (hp : p.Prime) (A : Rep ℤ G)
     intro hdvd
     rw [Nat.card_eq_fintype_card] at hdvd
     obtain ⟨a, ha⟩ := exists_prime_addOrderOf_dvd_card (G := primeToPTorsion p hp A) p hdvd
-    obtain ⟨m, _, hmp, hma⟩ := mem_primeToPTorsion.mp a.2
+    obtain ⟨m, _, hmp, hma⟩ := mem_primeToPTorsion.mp a.property
     apply hmp
     have hdvd' : addOrderOf a ∣ m := by
       rw [addOrderOf_dvd_iff_nsmul_eq_zero]
@@ -255,7 +255,7 @@ theorem subrep_incl_comp_mkQ_eq_zero {k : Type u} [CommRing k] {G : Type} [Group
     Rep.subtype A W hle ≫ Rep.mkQ A W hle = 0 := by
   apply Rep.hom_ext
   ext x
-  exact (Submodule.Quotient.mk_eq_zero _).mpr x.2
+  exact (Submodule.Quotient.mk_eq_zero _).mpr x.property
 
 theorem subrep_quotient_shortExact {k : Type u} [CommRing k] {G : Type} [Group G]
     (A : Rep k G) (W : Submodule k A.V) (hle : ∀ g, W ≤ W.comap (A.ρ g)) :
@@ -319,12 +319,12 @@ theorem isDiscrete_primeToPTorsionSubrep (p : ℕ) (hp : p.Prime) (A : Rep ℤ G
     IsDiscrete (primeToPTorsionSubrep p hp A) := by
   intro a
   have hset : {g : G | (primeToPTorsionSubrep p hp A).ρ g a = a}
-      = {g : G | A.ρ g a.1 = a.1} := by
+      = {g : G | A.ρ g a.val = a.val} := by
     ext g
     simp only [Set.mem_ofPred_eq, Subtype.ext_iff]
     rfl
   rw [hset]
-  exact hA a.1
+  exact hA a.val
 
 /-- **`A ⧸ T_{p'}` is finitely generated over `ℤ`.** -/
 instance quotientByPrimeToPTorsion_finiteModule (p : ℕ) (hp : p.Prime) (A : Rep ℤ G)

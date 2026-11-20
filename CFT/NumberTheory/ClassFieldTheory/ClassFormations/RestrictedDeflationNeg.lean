@@ -207,7 +207,7 @@ lemma restrictedCoeffNormPre_mem_SUdown
                 : Rep.quotientToInvariants A V.toSubgroup) : A) := rfl
     rw [e1, restrictedCoeffNormPre_coe SV hV x, normEndo_quotOfQuot_coe]
   rw [hval]
-  exact hcompat (Submodule.mem_map_of_mem x.2)
+  exact hcompat (Submodule.mem_map_of_mem x.property)
 
 include hcompat in
 -- blueprint.tex cf:flexibility / profinite-cohom:deflation (i) (restricted layer coefficient norm)
@@ -464,7 +464,7 @@ lemma restrictedCoeffNormLEVal_mem_normKer
   have hc' : ((c : (Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) SV hV).V)
         : Rep.quotientToInvariants A V.toSubgroup) ∈ ContinuousCohomology.normKer
             (Rep.quotientToInvariants A V.toSubgroup) :=
-    (mem_normKer_subrepresentation (Rep.quotientToInvariants A V.toSubgroup) SV hV c).1 c.2
+    (mem_normKer_subrepresentation (Rep.quotientToInvariants A V.toSubgroup) SV hV c).1 c.property
   exact normToInvariants_mem_normKer (Rep.quotientToInvariants A V.toSubgroup)
     (quotOfQuot V.toSubgroup U.toSubgroup)
     ⟨((c : (Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) SV hV).V)

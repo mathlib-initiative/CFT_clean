@@ -311,7 +311,7 @@ theorem finiteLayerDualityPairing_eq_cofinalHomSideNonpos
   rw [cofinalHomSideNonposLayerPontryaginEquiv_apply A hA fmC i hi U hAU z yU,
     cofinalResidualInvTopNakayamaCollapse A fmC i hi U hAU z yU,
     finiteLayerDualityPairing_eq_spanZmodInvTopNakayama A C fmC i hi U hn
-      (fun u a => hAU a u u.2) z yU]
+      (fun u a => hAU a u u.property) z yU]
   -- Codomain identity: `qModAddCircleEquiv = spanToZmultiples` on `ℚ/ℤ`
   -- (`spanToZmultiples_eq_qModAddCircleEquiv`), and
   -- `TateCohomology.tateCohomologyFunctor` is a thin abbrev of `_root_.tateCohomologyFunctor`.

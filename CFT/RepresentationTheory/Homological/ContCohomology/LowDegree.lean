@@ -71,8 +71,8 @@ theorem zeroIso_naturality {X Y : TopRep.{v} k G} (f : X ⟶ Y) :
     (cochainsMap (ContinuousMonoidHom.id G) f) 0).hom c)
   simp only [TopModuleCat.hom_comp, ContinuousLinearMap.comp_apply, TopModuleCat.hom_ofHom]
     at hX hY hc ⊢
-  have h1 := congr(($(hY.trans hc)).1 1)
-  have h2 := congr(($hX).1 1)
+  have h1 := congr(($(hY.trans hc)).val 1)
+  have h2 := congr(($hX).val 1)
   simp only [TopModuleCat.kerι, TopModuleCat.hom_ofHom] at h1 h2
   exact h1.trans (congrArg (fun x => (Hom.hom f) x) h2.symm)
 

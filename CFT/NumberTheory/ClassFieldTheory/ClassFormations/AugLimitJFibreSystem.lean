@@ -210,7 +210,7 @@ theorem augJFibreSet_map_mem (j : A ⟶ A'')
     {a : augSub A V} (ha : a ∈ augJFibreSet j x V) :
     (⟨layerNormTransition (A := A) h (a : Rep.quotientToInvariants A V.toSubgroup),
         layerNormTransition_augSub_le h
-          (a : Rep.quotientToInvariants A V.toSubgroup) a.2⟩ : augSub A U)
+          (a : Rep.quotientToInvariants A V.toSubgroup) a.property⟩ : augSub A U)
       ∈ augJFibreSet j x U := by
   rw [mem_augJFibreSet] at ha ⊢
   -- naturality of the `j`-induced layer map w.r.t. the norm transition
@@ -300,14 +300,14 @@ noncomputable def augJFibreFunctor (hlc : IsLevelCompact A) (j : A ⟶ A'')
     TopCat.ofHom
       { toFun := fun y =>
           ⟨⟨layerNormTransition (A := A) (leOfHom f)
-              (y.1 : Rep.quotientToInvariants A V.toSubgroup),
+              (y.val : Rep.quotientToInvariants A V.toSubgroup),
               layerNormTransition_augSub_le (leOfHom f)
-                (y.1 : Rep.quotientToInvariants A V.toSubgroup) y.1.2⟩,
-            augJFibreSet_map_mem j hx.1 (leOfHom f) y.2⟩
+                (y.val : Rep.quotientToInvariants A V.toSubgroup) y.val.property⟩,
+            augJFibreSet_map_mem j hx.1 (leOfHom f) y.property⟩
         continuous_toFun := by
           -- continuity checked on underlying `(A)^U`-values through the induced topologies
           have hc1 : @Continuous _ _ _ tVaug
-              (fun y : ↥(augJFibreSet j x V) => (y.1 : augSub A V)) :=
+              (fun y : ↥(augJFibreSet j x V) => (y.val : augSub A V)) :=
             continuous_induced_dom
           have hc2 : @Continuous _ _ tVaug tVc
               (fun a : augSub A V => (a : Rep.quotientToInvariants A V.toSubgroup)) :=
@@ -315,20 +315,20 @@ noncomputable def augJFibreFunctor (hlc : IsLevelCompact A) (j : A ⟶ A'')
           have hval : @Continuous _ _ _ tUc
               (fun y : ↥(augJFibreSet j x V) =>
                 layerNormTransition (A := A) (leOfHom f)
-                  ((y.1 : augSub A V) : Rep.quotientToInvariants A V.toSubgroup)) :=
+                  ((y.val : augSub A V) : Rep.quotientToInvariants A V.toSubgroup)) :=
             (continuous_layerNormTransition hlc (leOfHom f)).comp (hc2.comp hc1)
           exact (hval.subtype_mk _).subtype_mk _ }
   map_id U := by
     apply TopCat.ext
     intro y
     exact Subtype.ext (Subtype.ext
-      (layerNormTransition_self (A := A) (y.1 : Rep.quotientToInvariants A U.toSubgroup)))
+      (layerNormTransition_self (A := A) (y.val : Rep.quotientToInvariants A U.toSubgroup)))
   map_comp {V₁ V₂ V₃} f g := by
     apply TopCat.ext
     intro y
     exact Subtype.ext (Subtype.ext
       (layerNormTransition_comp (leOfHom f) (leOfHom g)
-        (y.1 : Rep.quotientToInvariants A V₁.toSubgroup)).symm)
+        (y.val : Rep.quotientToInvariants A V₁.toSubgroup)).symm)
 
 /-! ## Per-object König inputs -/
 
@@ -369,7 +369,7 @@ theorem augJFibreSet_nonempty (hlc : IsLevelCompact A) (hlc'' : IsLevelCompact A
     (⟨x (OrderDual.toDual W), ((mem_augLimit A'').mp hx).2 (OrderDual.toDual W)⟩ : augSub A'' W)
       with ha₀
   have hne : ∀ Wj : {W' : OpenNormalSubgroup G // W' ≤ W},
-      (flexFV Wj.2 ⁻¹' {a₀}).Nonempty := fun Wj => productFibreObj_nonempty W hx Wj
+      (flexFV Wj.property ⁻¹' {a₀}).Nonempty := fun Wj => productFibreObj_nonempty W hx Wj
   obtain ⟨c, hcUN, hcsum⟩ := productFibre_assembly hlc'' W a₀ hne
   -- `hcsum : ∑_σ (σ·c_σ - c_σ) = x''_W`, with `c_σ ∈ \UN_W(A'')`.
   -- (3) Lift each coefficient `c_σ ∈ \UN_W(A'')` through `N_W(j)` at the

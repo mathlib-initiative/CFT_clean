@@ -640,7 +640,7 @@ noncomputable def shCounit :
         intro g t
         have hx : (x : G → B) ((H.subtype t⁻¹ : G) * (g⁻¹ * σ)) =
             (Rep.res H.subtype B).ρ (t⁻¹) ((x : G → B) (g⁻¹ * σ)) :=
-          (Representation.mem_coindV _ _ _).1 x.2 (t⁻¹) (g⁻¹ * σ)
+          (Representation.mem_coindV _ _ _).1 x.property (t⁻¹) (g⁻¹ * σ)
         simp only [hFdef]
         rw [mul_inv_rev]
         have harg : ((t : G)⁻¹ * g⁻¹ * σ) = (H.subtype t⁻¹ : G) * (g⁻¹ * σ) := by
@@ -900,7 +900,7 @@ theorem coindResTrace_eq_shCounit (B : Rep k G) (H : Subgroup G) [Finite G]
   refine Rep.hom_ext (Representation.IntertwiningMap.ext (LinearMap.ext fun w => ?_))
   -- value of `coindResTrace` on `w`
   have hL : (coindResTrace B H).hom.toLinearMap w
-      = ∑ p : Quotient (QuotientGroup.rightRel H), B.ρ (p.out)⁻¹ (w.1 p.out) := by
+      = ∑ p : Quotient (QuotientGroup.rightRel H), B.ρ (p.out)⁻¹ (w.val p.out) := by
     change (∑ p : Quotient (QuotientGroup.rightRel H),
         B.ρ (p.out)⁻¹ ∘ₗ LinearMap.proj (R := k) p.out ∘ₗ
           (σ.coindV H.subtype).subtype) w = _
@@ -914,7 +914,7 @@ theorem coindResTrace_eq_shCounit (B : Rep k G) (H : Subgroup G) [Finite G]
     rfl
   -- term-by-term identity after reindexing along `e`
   have hterm : ∀ q : G ⧸ H,
-      B.ρ ((e q).out)⁻¹ (w.1 (e q).out) = B.ρ (q.out) (w.1 (q.out : G)⁻¹) := by
+      B.ρ ((e q).out)⁻¹ (w.val (e q).out) = B.ρ (q.out) (w.val (q.out : G)⁻¹) := by
     intro q
     have hmk : (Quotient.mk'' ((e q).out) : Quotient (QuotientGroup.rightRel H))
         = Quotient.mk'' ((q.out : G)⁻¹) := by
@@ -933,8 +933,8 @@ theorem coindResTrace_eq_shCounit (B : Rep k G) (H : Subgroup G) [Finite G]
       have hmg : ((m : H) : G) = (q.out : G)⁻¹ * ((e q).out)⁻¹ := rfl
       rw [hmg]; group
     -- `H`-equivariance of `w`
-    have hw : w.1 (e q).out = B.ρ (((m⁻¹ : H) : G)) (w.1 (q.out : G)⁻¹) := by
-      have hmem2 := (Representation.mem_coindV H.subtype σ w.1).1 w.2 (m⁻¹) ((q.out : G)⁻¹)
+    have hw : w.val (e q).out = B.ρ (((m⁻¹ : H) : G)) (w.val (q.out : G)⁻¹) := by
+      have hmem2 := (Representation.mem_coindV H.subtype σ w.val).1 w.property (m⁻¹) ((q.out : G)⁻¹)
       rw [hfac]
       simpa [hσ, Rep.coe_res_obj_ρ'] using hmem2
     rw [hw, hinv, ← mul_apply_eq_comp, ← map_mul]
@@ -943,7 +943,7 @@ theorem coindResTrace_eq_shCounit (B : Rep k G) (H : Subgroup G) [Finite G]
     group
   -- assemble both sides as coset sums
   rw [hL, ← Equiv.sum_comp e (fun p : Quotient (QuotientGroup.rightRel H) =>
-      B.ρ (p.out)⁻¹ (w.1 p.out))]
+      B.ρ (p.out)⁻¹ (w.val p.out))]
   exact Finset.sum_congr rfl (fun q _ => hterm q)
 
 end
@@ -1263,9 +1263,9 @@ evaluating `(coind φ ρ σ) f` at a point has no implicit route (task
 port-debt-foundations-shapiro-1, dashboard/definitions/TateCohomology.shEval1.json). This lemma is
 the single place where that evaluation happens; `shEval1` and `cor_comp_sh_eq_zero` consume it. -/
 theorem coind_invariants_apply_eq (x : (coind H.subtype A).ρ.invariants) (σ : G) :
-    (x.1 : G → A) σ = (x.1 : G → A) 1 := by
-  have hinv : ((coind H.subtype A).ρ σ) x.1 = x.1 :=
-    (Representation.mem_invariants _ _).1 x.2 σ
+    (x.val : G → A) σ = (x.val : G → A) 1 := by
+  have hinv : ((coind H.subtype A).ρ σ) x.val = x.val :=
+    (Representation.mem_invariants _ _).1 x.property σ
   have h2 := congrArg (fun z : A.ρ.coindV H.subtype => (z : G → A) 1) hinv
   simpa [Representation.coind_apply] using h2
 
@@ -1284,12 +1284,12 @@ Note the codomain is `A.ρ.invariants` (the `H`-invariants `Aᴴ` of the `H`-mod
 -- blueprint.tex foundations:shapiro (Prop. 1.13) — degree-0 Shapiro iso is eval-at-1 -/
 noncomputable def shEval1 :
     (coind H.subtype A).ρ.invariants →ₗ[k] A.ρ.invariants where
-  toFun x := ⟨(x.1 : G → A) 1, by
+  toFun x := ⟨(x.val : G → A) 1, by
     rw [Representation.mem_invariants]
     intro h
     -- coinduction condition at `g = 1`
-    have hc : (x.1 : G → A) (H.subtype h * 1) = A.ρ h ((x.1 : G → A) 1) :=
-      (Representation.mem_coindV H.subtype A.ρ (x.1 : G → A)).1 x.1.2 h 1
+    have hc : (x.val : G → A) (H.subtype h * 1) = A.ρ h ((x.val : G → A) 1) :=
+      (Representation.mem_coindV H.subtype A.ρ (x.val : G → A)).1 x.val.property h 1
     -- `G`-invariance of `x`: it is constant
     rw [mul_one, coind_invariants_apply_eq H A x (H.subtype h)] at hc
     exact hc.symm⟩
@@ -1305,7 +1305,7 @@ attribute [implicit_reducible] shEval1
 
 @[simp]
 lemma shEval1_coe_apply (x : (coind H.subtype A).ρ.invariants) :
-    (shEval1 H A x : A) = (x.1 : G → A) 1 := rfl
+    (shEval1 H A x : A) = (x.val : G → A) 1 := rfl
 
 -- `linYonedaPrecomp (barResolution k H) …` is typed at `(barResolution k H).complex` while
 -- `inhomogeneousCochainsIso A` is typed at `barComplex k H`, and `shRes H` reaches the bar
@@ -1537,12 +1537,12 @@ theorem cor_comp_sh_eq_zero (B : Rep k G) (H : Subgroup G) [Finite (G ⧸ H)] :
   set A := Rep.res H.subtype B with hA
   -- A `G`-invariant coinduced function is constant (`coind_invariants_apply_eq`).
   have hconst : ∀ (x : (coind H.subtype A).ρ.invariants) (σ : G),
-      (x.1 : G → A) σ = (x.1 : G → A) 1 := coind_invariants_apply_eq H A
+      (x.val : G → A) σ = (x.val : G → A) 1 := coind_invariants_apply_eq H A
   -- Its value at `1` is `H`-invariant.
   have ha : ∀ (x : (coind H.subtype A).ρ.invariants) (h : H),
-      A.ρ h ((x.1 : G → A) 1) = (x.1 : G → A) 1 := by
+      A.ρ h ((x.val : G → A) 1) = (x.val : G → A) 1 := by
     intro x h
-    have hc := (Representation.mem_coindV H.subtype A.ρ (x.1 : G → A)).1 x.1.2 h 1
+    have hc := (Representation.mem_coindV H.subtype A.ρ (x.val : G → A)).1 x.val.property h 1
     rw [mul_one, hconst x (H.subtype h)] at hc
     exact hc.symm
   -- The invariants-level identity `corNorm ∘ shEval1 = (invariantsFunctor).map ν`.
@@ -1558,7 +1558,7 @@ theorem cor_comp_sh_eq_zero (B : Rep k G) (H : Subgroup G) [Finite (G ⧸ H)] :
     have hR : ∀ y : (coind H.subtype A).ρ.invariants,
         Subtype.val (p := fun b => b ∈ B.ρ.invariants)
             (((invariantsFunctor k G).map (shCounit H B)).hom y)
-          = (shCounit H B).hom (y.1 : (coind H.subtype (Rep.res H.subtype B)).V) := fun _ => rfl
+          = (shCounit H B).hom (y.val : (coind H.subtype (Rep.res H.subtype B)).V) := fun _ => rfl
     simp only [ModuleCat.hom_comp, ModuleCat.hom_ofHom, LinearMap.comp_apply]
     rw [hR, corNorm_apply_coe, shEval1_coe_apply, shCounit_hom_apply, corNormRaw,
       LinearMap.sum_apply]
@@ -1571,7 +1571,7 @@ theorem cor_comp_sh_eq_zero (B : Rep k G) (H : Subgroup G) [Finite (G ⧸ H)] :
       conv_lhs => rw [← Quotient.out_eq' q]
       rfl
     rw [← Equiv.sum_comp e (fun p : Quotient (QuotientGroup.rightRel H) =>
-      B.ρ (corRep H p)⁻¹ ((x.1 : G → A) 1))]
+      B.ρ (corRep H p)⁻¹ ((x.val : G → A) 1))]
     refine Finset.sum_congr rfl (fun q _ => ?_)
     -- The right-hand term uses `x (q.out⁻¹) = x 1` (constancy).
     rw [hconst x ((q.out : G)⁻¹)]

@@ -207,14 +207,14 @@ for `seamLayerClass`). -/
 theorem seamCompactVal_mem_invariants {j : A ⟶ A''} {U : OpenNormalSubgroup G}
     (a : seamCompactLayer j U) :
     seamCompactVal a ∈ invariants (A.ρ.comp (U : Subgroup G).subtype) :=
-  (a : Rep.quotientToInvariants A (U : Subgroup G)).2
+  (a : Rep.quotientToInvariants A (U : Subgroup G)).property
 
 omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
 /-- `j a` is `G`-fixed for `a ∈ K` (the defining condition of `K`). -/
 theorem seamCompactVal_fix {j : A ⟶ A''} {U : OpenNormalSubgroup G}
     (a : seamCompactLayer j U) :
     ∀ g : G, A''.ρ g (j.hom (seamCompactVal a)) = j.hom (seamCompactVal a) :=
-  a.2
+  a.property
 
 omit [TotallyDisconnectedSpace G] in
 /-- `seamLayerClass` depends only on the underlying value `m`, not on the chosen
@@ -510,7 +510,7 @@ theorem exists_seamCompactProj_eq (i : A' ⟶ A) (j : A ⟶ A'') (hij : i ≫ j 
       seamCompactProj j U a = x := by
   obtain ⟨m'', hmx⟩ := tateZeroFromInvariants_surjective A'' hlcA'' x
   obtain ⟨U, m, hjm, hmU⟩ := seamLayerLift i j hij hA hSE m''.val
-  have hfix : ∀ g : G, A''.ρ g (j.hom m) = j.hom m := fun g => by rw [hjm]; exact m''.2 g
+  have hfix : ∀ g : G, A''.ρ g (j.hom m) = j.hom m := fun g => by rw [hjm]; exact m''.property g
   -- the layer element `⟨m, hmU⟩ ∈ A^U` whose image `j m` is `G`-fixed lies in `K`.
   refine ⟨U, ⟨(⟨m, hmU⟩ : Rep.quotientToInvariants A (U : Subgroup G)),
     mem_seamCompactLayer.mpr hfix⟩, ?_⟩

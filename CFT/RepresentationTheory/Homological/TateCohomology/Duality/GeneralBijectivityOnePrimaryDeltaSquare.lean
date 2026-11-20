@@ -159,7 +159,7 @@ theorem tateProfiniteδSeam_seamCompactProj
   have hWUsub : (W : Subgroup G) ≤ (U : Subgroup G) := fun x hx => hWU hx
   -- `seamCompactVal a` is `W`-invariant (it is `U`-invariant and `W ≤ U`).
   have hmW : seamCompactVal a ∈ invariants (A.ρ.comp (W : Subgroup G).subtype) :=
-    fun g => seamCompactVal_mem_invariants a ⟨g.1, hWUsub g.2⟩
+    fun g => seamCompactVal_mem_invariants a ⟨g.val, hWUsub g.property⟩
   -- Key finite-layer identity: the finite-group Tate seam boundary `tateδ … 0`
   -- of the `W`-layer sequence reads off the concrete seam class on the `W`-layer
   -- projection of `seamCompactProjGen`.

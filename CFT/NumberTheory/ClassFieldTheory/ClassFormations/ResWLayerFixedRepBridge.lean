@@ -84,7 +84,7 @@ theorem isOpen_subgroupOf_coe :
   have hset : ((V : Subgroup G).subgroupOf (W : Subgroup G) : Set ↥(W : Subgroup G)) =
       (W : Subgroup G).subtype ⁻¹' (V : Set G) := rfl
   rw [hset]
-  exact V.toOpenSubgroup.isOpen.preimage continuous_subtype_val
+  exact V.toOpenSubgroup.isOpen.preimage continuous_subtypeVal
 
 -- `hVW : V ≤ W` is kept for `port-source`'s signature (rule 5): the carrier `V.subgroupOf W`
 -- does not need it, but consumers index the family by it.
@@ -133,14 +133,14 @@ noncomputable def resFixedRepLinearEquiv (hVW : V ≤ W) :
     (Rep.quotientToInvariants (Rep.res (W : Subgroup G).subtype C)
         ((V : Subgroup G).subgroupOf (W : Subgroup G))).V ≃ₗ[ℤ]
       (Rep.quotientToInvariants C (V : Subgroup G)).V where
-  toFun x := ⟨x.1, fun v => by
-    have hvW : (v : G) ∈ (W : Subgroup G) := hVW v.2
-    exact x.2 ⟨(⟨(v : G), hvW⟩ : ↥(W : Subgroup G)), by
-      simp only [Subgroup.mem_subgroupOf]; exact v.2⟩⟩
-  invFun y := ⟨y.1, fun g => by
+  toFun x := ⟨x.val, fun v => by
+    have hvW : (v : G) ∈ (W : Subgroup G) := hVW v.property
+    exact x.property ⟨(⟨(v : G), hvW⟩ : ↥(W : Subgroup G)), by
+      simp only [Subgroup.mem_subgroupOf]; exact v.property⟩⟩
+  invFun y := ⟨y.val, fun g => by
     have hgV : ((g : ↥(W : Subgroup G)) : G) ∈ (V : Subgroup G) := by
-      have := g.2; rwa [Subgroup.mem_subgroupOf] at this
-    exact y.2 ⟨((g : ↥(W : Subgroup G)) : G), hgV⟩⟩
+      have := g.property; rwa [Subgroup.mem_subgroupOf] at this
+    exact y.property ⟨((g : ↥(W : Subgroup G)) : G), hgV⟩⟩
   map_add' x y := Subtype.ext rfl
   map_smul' c x := Subtype.ext rfl
   left_inv x := Subtype.ext rfl
@@ -153,7 +153,7 @@ omit [IsTopologicalGroup G] in
 theorem resFixedRepLinearEquiv_apply_val (hVW : V ≤ W)
     (x : (Rep.quotientToInvariants (Rep.res (W : Subgroup G).subtype C)
         ((V : Subgroup G).subgroupOf (W : Subgroup G))).V) :
-    (resFixedRepLinearEquiv C W V hVW x).1 = x.1 :=
+    (resFixedRepLinearEquiv C W V hVW x).val = x.val :=
   rfl
 
 omit [IsTopologicalGroup G] in
@@ -164,8 +164,8 @@ theorem resFixedRepLinearEquiv_eq_mk (hVW : V ≤ W)
     (x : (Rep.quotientToInvariants (Rep.res (W : Subgroup G).subtype C)
         ((V : Subgroup G).subgroupOf (W : Subgroup G))).V) :
     resFixedRepLinearEquiv C W V hVW x =
-      ⟨x.1, resFixedRepLinearEquiv_apply_val C W V hVW x ▸
-        (resFixedRepLinearEquiv C W V hVW x).2⟩ :=
+      ⟨x.val, resFixedRepLinearEquiv_apply_val C W V hVW x ▸
+        (resFixedRepLinearEquiv C W V hVW x).property⟩ :=
   Subtype.ext (resFixedRepLinearEquiv_apply_val C W V hVW x)
 
 omit [IsTopologicalGroup G] in
@@ -174,7 +174,7 @@ omit [IsTopologicalGroup G] in
 @[simp]
 theorem resFixedRepLinearEquiv_symm_apply_val (hVW : V ≤ W)
     (y : (Rep.quotientToInvariants C (V : Subgroup G)).V) :
-    ((resFixedRepLinearEquiv C W V hVW).symm y).1 = y.1 :=
+    ((resFixedRepLinearEquiv C W V hVW).symm y).val = y.val :=
   rfl
 
 end ResWLayer

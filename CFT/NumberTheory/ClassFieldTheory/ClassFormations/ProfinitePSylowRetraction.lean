@@ -142,7 +142,7 @@ constants agree. -/
 theorem retVal_compat (p : ℕ) (hp : p.Prime) (l : quotientLimit X)
     ⦃i j : OpenNormalSubgroup (asProfiniteGrp X)⦄ (π : i ⟶ j) :
     (quotientDiagram X).map π (retVal p l i) = retVal p l j := by
-  have hval : (quotientDiagram X).map π (l.val i) = l.val j := l.2 π
+  have hval : (quotientDiagram X).map π (l.val i) = l.val j := l.property π
   simp only [retVal]
   rw [map_zpow, hval]
   set y : Additive ((quotientDiagram X).obj j) := Additive.ofMul (l.val j) with hy
@@ -312,7 +312,7 @@ theorem retLimitHom_mdvd (p : ℕ) (hp : p.Prime) {m : ℕ} (hm : 0 < m) (hpm : 
   · -- compatibility across transition maps
     intro i j π
     beta_reduce
-    have hval : (quotientDiagram X).map π (R.val i) = R.val j := R.2 π
+    have hval : (quotientDiagram X).map π (R.val i) = R.val j := R.property π
     rw [map_zpow, hval]
     set y : Additive ((quotientDiagram X).obj j) := Additive.ofMul (R.val j) with hy
     have hord : addOrderOf y ∣ AddMonoid.exponent (Additive ((quotientDiagram X).obj i)) := by
@@ -357,7 +357,7 @@ theorem retLimitHom_pkdvd (p : ℕ) (hp : p.Prime) (k : ℕ) {l : quotientLimit 
   · -- compatibility across transition maps
     intro i j π
     beta_reduce
-    have hval : (quotientDiagram X).map π (l.val i) = l.val j := l.2 π
+    have hval : (quotientDiagram X).map π (l.val i) = l.val j := l.property π
     rw [map_zpow, hval]
     set y : Additive ((quotientDiagram X).obj j) := Additive.ofMul (l.val j) with hy
     have hyp : ¬ p ∣ addOrderOf y :=
@@ -520,7 +520,7 @@ theorem inducedLimitVal_compat (f : X →+ Y) (hf : Continuous f) (l : quotientL
     Subgroup.comap_mono (leOfHom π)
   simp only [inducedLimitVal]
   have hl : (quotientDiagram X).map (homOfLE hij) (l.val (inducedIndex X f hf i))
-      = l.val (inducedIndex X f hf j) := l.2 _
+      = l.val (inducedIndex X f hf j) := l.property _
   rw [← hl]
   generalize l.val (inducedIndex X f hf i) = z
   induction z using QuotientGroup.induction_on with

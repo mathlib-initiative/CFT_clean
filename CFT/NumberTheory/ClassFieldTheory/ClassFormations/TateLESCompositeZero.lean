@@ -293,13 +293,13 @@ private theorem tateProfiniteMap_comp_limMap_unSnakeδFactored_zero (hA : IsLeve
     (flexibility hA'' (univNormFamily A'')
       (fun V => layerUniversalNorms_isClosed hA'' V) (le_refl (-1))).hom
     ((unUnivNormFamily A'').flexibilityLimitπ (-1) (le_refl (-1)) U.obj)
-    (unSnakeδFactored_U A' A A'' i j hij hexact hmono U.obj U.2)
+    (unSnakeδFactored_U A' A A'' i j hij hexact hmono U.obj U.property)
     (flexibility hA (univNormFamily A)
       (fun V => layerUniversalNorms_isClosed hA V) (le_refl (-1))).hom
     ((unUnivNormFamily A).flexibilityLimitπ (-1) (le_refl (-1)) U.obj)
     ((tateCohomologyFunctor (-1)).map (unSurjColumn A A'' j U.obj).g)
     (tateProfiniteMap_comp_flexibilityLimitπ_bridge A A'' j hA hA'' (-1) (le_refl (-1)) U.obj)
-    (gmap_comp_unSnakeδFactored i j hij hexact hmono U.obj U.2)
+    (gmap_comp_unSnakeδFactored i j hij hexact hmono U.obj U.property)
   have step := (Category.assoc
       (tateProfiniteMap A A'' j (-1) ≫ (tateδZeroSnakeSourceIso A'' hA'').hom)
       ((Functor.Initial.limitIso (unNormImageSurjProperty A A'' j).ι
@@ -389,13 +389,13 @@ theorem tateLESMapj_comp_tateδLES (n : ℤ) (hn : n ≤ -1) :
         (flexibility hA'' (univNormFamily A'')
           (fun V => layerUniversalNorms_isClosed hA'' V) hn).hom
         ((unUnivNormFamily A'').flexibilityLimitπ n hn U.obj)
-        (unSurjColumnδFlex' A' A A'' i j hij hexact hmono U.obj U.2 n)
+        (unSurjColumnδFlex' A' A A'' i j hij hexact hmono U.obj U.property n)
         (flexibility hA (univNormFamily A)
           (fun V => layerUniversalNorms_isClosed hA V) hn).hom
         ((unUnivNormFamily A).flexibilityLimitπ n hn U.obj)
         ((tateCohomologyFunctor n).map (unSurjColumn A A'' j U.obj).g)
         (tateProfiniteMap_comp_flexibilityLimitπ_bridge A A'' j hA hA'' n hn U.obj)
-        (unSurjColumnδFlex'_gmap_comp A' A A'' i j hij hexact hmono U.obj U.2 n)
+        (unSurjColumnδFlex'_gmap_comp A' A A'' i j hij hexact hmono U.obj U.property n)
       rw [zero_comp]
       exact step.trans hleg
     rw [reassoc_of% key]
@@ -589,7 +589,7 @@ private theorem unSurjColumnδCone_lift_comp_tateProfiniteMap_zero (n : ℤ) (hn
     (unSurjColumnResidualCoeff A' A A'' i j hij hexact hmono U.obj (n + 1))
     (limit.π _ U)
     ((unUnivNormFamily A'').flexibilityLimitπ n hn U.obj)
-    (unSurjColumnδFlex' A' A A'' i j hij hexact hmono U.obj U.2 n)
+    (unSurjColumnδFlex' A' A A'' i j hij hexact hmono U.obj U.property n)
     hpreA
     (tateProfiniteMap_comp_flexibilityLimitπ_bridgeResidual A' A A'' i j hij hexact hmono
       hA' hA (flexibleFamilyResidual_isClosed hij hexact hmono hA' hA hA'' hi hj) (n + 1) hn1
@@ -597,7 +597,7 @@ private theorem unSurjColumnδCone_lift_comp_tateProfiniteMap_zero (n : ℤ) (hn
     (Iso.inv_hom_id _) hpreRes
     (limit.lift_π (unSurjColumnδCone A' A A'' i j hij hexact hmono n hn hn1) U)
     (by rw [unSurjColumnResidualCoeff]
-        exact unSurjColumnδFlex'_comp_fmap A' A A'' i j hij hexact hmono U.obj U.2 n)
+        exact unSurjColumnδFlex'_comp_fmap A' A A'' i j hij hexact hmono U.obj U.property n)
 
 -- blueprint.tex cf:tate-les-lc(i) (composite-zero at the node Θⁿ⁺¹(G,A'), n ≤ -1)
 /-- **Composite-zero at `Θⁿ⁺¹(G,A')`** (`cf:tate-les-lc`(i)): the connecting map

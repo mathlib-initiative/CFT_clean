@@ -104,7 +104,7 @@ inclusions, matching the blueprint's `varprojlim`. -/
 noncomputable def layerUniversalNorms (A : Rep k G) (U : OpenNormalSubgroup G) :
     Submodule k (Rep.quotientToInvariants A U.toSubgroup) :=
   ⨅ V : {V : OpenNormalSubgroup G // V ≤ U},
-    LinearMap.range (layerNormTransition (A := A) V.2)
+    LinearMap.range (layerNormTransition (A := A) V.property)
 
 /-- Membership in `N_U C`: `a ∈ N_U C` iff `a` is an `N_{U/V}`-norm from `C^V` for
 every open normal `V ⊆ U`. -/
@@ -113,7 +113,7 @@ theorem mem_layerUniversalNorms {A : Rep k G} {U : OpenNormalSubgroup G}
     {a : Rep.quotientToInvariants A U.toSubgroup} :
     a ∈ layerUniversalNorms A U ↔
       ∀ V : {V : OpenNormalSubgroup G // V ≤ U},
-        a ∈ LinearMap.range (layerNormTransition (A := A) V.2) := by
+        a ∈ LinearMap.range (layerNormTransition (A := A) V.property) := by
   rw [layerUniversalNorms, Submodule.mem_iInf]
 
 /-- `N_U C ⊆ C^U`: every element of the per-layer universal norms is `U`-invariant
@@ -175,8 +175,8 @@ theorem layerUniversalNorms_invt (A : Rep k G) (U : OpenNormalSubgroup G) :
   obtain ⟨a, rfl⟩ := hx V
   obtain ⟨g', rfl⟩ := QuotientGroup.mk_surjective g
   -- `ρ_{G/U}(g)(N_{U/V} a) = N_{U/V}(ρ_{G/V}(g) a) ∈ range (N_{U/V})`
-  exact ⟨(Rep.quotientToInvariants A V.1.toSubgroup).ρ (QuotientGroup.mk g') a,
-    layerNormTransition_ρ V.2 g' a⟩
+  exact ⟨(Rep.quotientToInvariants A V.val.toSubgroup).ρ (QuotientGroup.mk g') a,
+    layerNormTransition_ρ V.property g' a⟩
 
 /-- The **divisibility hypothesis of the abstract duality theorem**
 (`\label{dual:abstract-hypotheses}`): the per-layer universal-norm subgroup
@@ -208,12 +208,13 @@ noncomputable def layerUniversalNormsDivisibleBy {A : Rep k G}
     intro n hn x
     have hm : 0 < n.natAbs := Int.natAbs_pos.mpr hn
     rcases Int.natAbs_eq n with hcast | hcast
-    · obtain ⟨y, hy_mem, hy⟩ := hdiv U n.natAbs hm x.1 x.2
+    · obtain ⟨y, hy_mem, hy⟩ := hdiv U n.natAbs hm x.val x.property
       refine ⟨⟨y, hy_mem⟩, ?_⟩
       apply Subtype.ext
       rw [AddSubgroupClass.coe_zsmul, hcast, natCast_zsmul]
       exact hy
-    · obtain ⟨y, hy_mem, hy⟩ := hdiv U n.natAbs hm (-x.1) ((layerUniversalNorms A U).neg_mem x.2)
+    · obtain ⟨y, hy_mem, hy⟩ := hdiv U n.natAbs hm (-x.val) ((layerUniversalNorms A U).neg_mem
+        x.property)
       refine ⟨⟨y, hy_mem⟩, ?_⟩
       apply Subtype.ext
       rw [AddSubgroupClass.coe_zsmul, hcast, neg_zsmul, natCast_zsmul, hy, neg_neg]
@@ -257,18 +258,18 @@ theorem layerUniversalNorms_isClosed {A : Rep k G} (hlc : IsLevelCompact A)
   have : T2Space (Rep.quotientToInvariants A U.toSubgroup) := hlc.t2Space U.toOpenSubgroup
   have hset : (SetLike.coe (layerUniversalNorms A U) :
       Set (Rep.quotientToInvariants A U.toSubgroup)) = ⋂ V : {V : OpenNormalSubgroup G // V ≤ U},
-          (LinearMap.range (layerNormTransition (A := A) V.2) : Set _) := by
+          (LinearMap.range (layerNormTransition (A := A) V.property) : Set _) := by
     rw [layerUniversalNorms, Submodule.coe_iInf]
   rw [hset]
   refine isClosed_iInter (fun V => ?_)
-  let tV : TopologicalSpace (Rep.quotientToInvariants A V.1.toSubgroup) :=
-    hlc.topology V.1.toOpenSubgroup
-  have : @CompactSpace _ tV := hlc.compactSpace V.1.toOpenSubgroup
-  have hcont : @Continuous _ _ tV tU (layerNormTransition (A := A) V.2) :=
-    continuous_layerNormTransition hlc V.2
-  have hr : (LinearMap.range (layerNormTransition (A := A) V.2)
+  let tV : TopologicalSpace (Rep.quotientToInvariants A V.val.toSubgroup) :=
+    hlc.topology V.val.toOpenSubgroup
+  have : @CompactSpace _ tV := hlc.compactSpace V.val.toOpenSubgroup
+  have hcont : @Continuous _ _ tV tU (layerNormTransition (A := A) V.property) :=
+    continuous_layerNormTransition hlc V.property
+  have hr : (LinearMap.range (layerNormTransition (A := A) V.property)
         : Set (Rep.quotientToInvariants A U.toSubgroup))
-      = Set.range (layerNormTransition (A := A) V.2) := by
+      = Set.range (layerNormTransition (A := A) V.property) := by
     ext x; simp [LinearMap.mem_range]
   rw [hr]
   exact (@isCompact_range _ _ tV tU _ _ hcont).isClosed

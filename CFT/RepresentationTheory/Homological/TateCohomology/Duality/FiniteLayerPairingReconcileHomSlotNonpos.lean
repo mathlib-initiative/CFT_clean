@@ -111,7 +111,7 @@ theorem cofinalNonposHomSlotReconcile_iso (A C : Rep ℤ G) (i : ℤ)
           (A.quotientToInvariants (U : Subgroup G)) (C.quotientToInvariants (U : Subgroup G))
           (cofinalResidualTrivialAction A U) i
       = (_root_.tateCohomologyFunctor i).mapIso
-            (homFixedRepIso A C U (fun u a => hAU a u u.2)) ≪≫
+            (homFixedRepIso A C U (fun u a => hAU a u u.property)) ≪≫
           TateCohomology.tateCohomologyIsoOfCompatiblePair (cofinalResidualQuotientEquiv U)
             (ihomResGen (cofinalResidualQuotientEquiv U)
               (cofinalResidualLayerCollapseIso A U)
@@ -195,7 +195,7 @@ theorem cofinalNonposHomSlotReconcile
           (cofinalResidualTrivialAction A U) i
           (cofinalNonposReductionFactor A i hi U hAU (Multiplicative.ofAdd z))))
       = ((_root_.tateCohomologyFunctor i).map
-          (homFixedRepIso A C U (fun u a => hAU a u u.2)).hom).hom z := by
+          (homFixedRepIso A C U (fun u a => hAU a u u.property)).hom).hom z := by
   classical
   have key := cofinalNonposHomSlotReconcile_iso A C i U hAU
   have h := congrArg (fun φ => φ.hom.hom z) key

@@ -220,7 +220,7 @@ theorem tateProfiniteπ_zero_pSylow_lift
       (Rep.quotientToInvariants S.X₃ (U₀ : Subgroup G)))
       ∈ abelianProfinitePSylow p ((_root_.tateCohomologyFunctor (0 : ℤ)).obj
           (Rep.quotientToInvariants S.X₃ (U₀ : Subgroup G))) :=
-    (abelianProfinitePSylow_eq_primaryComponent hp _).ge y.2
+    (abelianProfinitePSylow_eq_primaryComponent hp _).ge y.property
   -- … and in `range f` (`π₃` surjective, `eTgtA` an `AddEquiv`).
   have hyR : (y : (_root_.tateCohomologyFunctor (0 : ℤ)).obj
       (Rep.quotientToInvariants S.X₃ (U₀ : Subgroup G)))
@@ -399,7 +399,7 @@ theorem seamPSylowComapCtsMap_range_eq :
     · rintro ⟨t, ⟨y, rfl⟩, rfl⟩
       -- `eTgt₃ y` lies in the `p`-Sylow (membership of the comap source).
       have hw : eTgt₃ (y : _) ∈ abelianProfinitePSylow p ↥(tateProfinite S.X₃ 0) := by
-        have := y.2
+        have := y.property
         rwa [AddSubgroup.mem_comap, AddEquiv.coe_toAddMonoidHom] at this
       refine ⟨eTgt₃ (y : _), hw, ?_⟩
       rw [tateProfinitePadicOnePrimary_addEquiv_symm_apply, seamPSylowComapCtsMap_apply_coe]

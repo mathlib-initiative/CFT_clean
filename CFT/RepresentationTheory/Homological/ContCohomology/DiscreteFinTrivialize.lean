@@ -67,7 +67,7 @@ theorem isTrivial_res_of_isFixedBy {A : Rep k G} {U : Subgroup G}
     (h : IsFixedBy A U) : Representation.IsTrivial ((Rep.res U.subtype A).ρ) where
   out g := by
     ext a
-    exact h a (g : G) g.2
+    exact h a (g : G) g.property
 
 end Trivial
 

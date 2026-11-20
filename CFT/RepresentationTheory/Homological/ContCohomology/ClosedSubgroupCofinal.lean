@@ -55,7 +55,7 @@ along the (continuous) inclusion `H.subtype : ↥H →* G`, hence open; and the
 pullback of a normal subgroup is normal. -/
 @[implicit_reducible]
 def closedSubgroupReindexObj (U : OpenNormalSubgroup G) : OpenNormalSubgroup ↥H where
-  toOpenSubgroup := U.toOpenSubgroup.comap H.subtype continuous_subtype_val
+  toOpenSubgroup := U.toOpenSubgroup.comap H.subtype continuous_subtypeVal
   isNormal' := U.isNormal'.comap H.subtype
 
 omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in

@@ -229,7 +229,7 @@ theorem sec_mul_secTau (σ : G) : s (mk' H σ) * (secTau s hs σ : G) = σ := by
 -- blueprint.tex foundations:inf-res (Prop. 1.29)
 @[implicit_reducible]
 noncomputable def conjH (σ : G) (τ : H) : H :=
-  ⟨(s (mk' H σ))⁻¹ * (τ : G) * s (mk' H σ), hHN.conj_mem' (τ : G) τ.2 _⟩
+  ⟨(s (mk' H σ))⁻¹ * (τ : G) * s (mk' H σ), hHN.conj_mem' (τ : G) τ.property _⟩
 
 @[simp] theorem conjH_coe (σ : G) (τ : H) :
     (conjH s σ τ : G) = (s (mk' H σ))⁻¹ * (τ : G) * s (mk' H σ) := rfl
@@ -247,7 +247,7 @@ of the section value `s_{σH}`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) / foundations:conj (Prop. 1.18)
 @[implicit_reducible]
 noncomputable def conjElem (σ : G) (τ : H) : H :=
-  ⟨σ⁻¹ * (τ : G) * σ, hHN.conj_mem' (τ : G) τ.2 σ⟩
+  ⟨σ⁻¹ * (τ : G) * σ, hHN.conj_mem' (τ : G) τ.property σ⟩
 
 @[simp] theorem conjElem_coe (σ : G) (τ : H) :
     (conjElem σ τ : G) = σ⁻¹ * (τ : G) * σ := rfl
@@ -285,7 +285,7 @@ theorem conjCocycleFun_mem (σ : G) (x : cocycles₁ (Rep.res H.subtype A)) :
   intro a b
   have hx : x (conjElem σ a * conjElem σ b)
       = A.ρ (conjElem σ a : G) (x (conjElem σ b)) + x (conjElem σ a) := by
-    have h := (mem_cocycles₁_iff x).1 x.2 (conjElem σ a) (conjElem σ b)
+    have h := (mem_cocycles₁_iff x).1 x.property (conjElem σ a) (conjElem σ b)
     simpa [Rep.coe_res_obj_ρ'] using h
   have key : A.ρ σ (A.ρ (conjElem σ a : G) (x (conjElem σ b)))
       = A.ρ (a : G) (A.ρ σ (x (conjElem σ b))) := by
@@ -322,7 +322,7 @@ agrees with `w` pointwise (under the coercions `K → G ← H`). -/
 -- blueprint.tex foundations:conj (Prop. 1.18) — subgroup transport of a degree-1 class
 private theorem H1π_eqToHom_transport {K : Subgroup G} (hK : K = H)
     (w : cocycles₁ (Rep.res K.subtype A)) (v : cocycles₁ (Rep.res H.subtype A))
-    (hwv : ∀ τ : K, (w : K → A.V) τ = (v : H → A.V) ⟨(τ : G), hK ▸ τ.2⟩) :
+    (hwv : ∀ τ : K, (w : K → A.V) τ = (v : H → A.V) ⟨(τ : G), hK ▸ τ.property⟩) :
     (eqToHom (show groupCohomology (Rep.res K.subtype A) 1
         = groupCohomology (Rep.res H.subtype A) 1 by rw [hK])).hom
         (H1π (Rep.res K.subtype A) w)
@@ -373,7 +373,7 @@ omit hHN in
 `x (a * b) = A.ρ a (x b) + x a`. -/
 private theorem x_mul (a b : H) :
     x (a * b) = A.ρ (a : G) (x b) + x a := by
-  have := (mem_cocycles₁_iff x).1 x.2 a b
+  have := (mem_cocycles₁_iff x).1 x.property a b
   simpa [Rep.coe_res_obj_ρ'] using this
 
 variable (hs1 : s 1 = 1) (hy₀ : y₀ 1 = 0)
@@ -383,7 +383,7 @@ include hs hs1 hy₀ in
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — y restricts to x on H
 theorem extendedCochain_coe_mem (τ : H) :
     extendedCochain s hs x y₀ (τ : G) = x τ := by
-  have hq : mk' H (τ : G) = 1 := (QuotientGroup.eq_one_iff _).2 τ.2
+  have hq : mk' H (τ : G) = 1 := (QuotientGroup.eq_one_iff _).2 τ.property
   have hτ : secTau s hs (τ : G) = τ := by
     apply Subtype.ext
     simp [secTau_coe, hq, hs1]
@@ -396,7 +396,7 @@ does not use the defining datum `y₀`. -/
 theorem extendedCochain_mul_mem (σ : G) (τ : H) :
     extendedCochain s hs x y₀ (σ * (τ : G)) =
       extendedCochain s hs x y₀ σ + A.ρ σ (x τ) := by
-  have h1 : mk' H (τ : G) = 1 := (QuotientGroup.eq_one_iff _).2 τ.2
+  have h1 : mk' H (τ : G) = 1 := (QuotientGroup.eq_one_iff _).2 τ.property
   have hq : mk' H (σ * (τ : G)) = mk' H σ := by
     rw [map_mul, h1, mul_one]
   -- the section remainder factors as `secTau σ * τ`
@@ -424,7 +424,7 @@ theorem extendedCochain_mem_mul (hrel : DefiningRelation s x y₀)
     (τ : H) (σ : G) :
     extendedCochain s hs x y₀ ((τ : G) * σ) =
       x τ + A.ρ (τ : G) (extendedCochain s hs x y₀ σ) := by
-  have h1 : mk' H (τ : G) = 1 := (QuotientGroup.eq_one_iff _).2 τ.2
+  have h1 : mk' H (τ : G) = 1 := (QuotientGroup.eq_one_iff _).2 τ.property
   have hq : mk' H ((τ : G) * σ) = mk' H σ := by
     rw [map_mul, h1, one_mul]
   -- the section remainder factors as `conjH σ τ * secTau σ`
@@ -488,8 +488,8 @@ theorem partialCoboundary_mem_invariants (hrel : DefiningRelation s x y₀)
   rw [hcomp]
   -- The two `H`-conjugates supplied by normality: `τ' = σ₁⁻¹ τ σ₁`,
   -- `τ'' = σ₂⁻¹ τ' σ₂`, so that `τ σ₁ = σ₁ τ'` and `τ' σ₂ = σ₂ τ''`.
-  let τ' : H := ⟨σ₁⁻¹ * (τ : G) * σ₁, hHN.conj_mem' (τ : G) τ.2 σ₁⟩
-  let τ'' : H := ⟨σ₂⁻¹ * (τ' : G) * σ₂, hHN.conj_mem' (τ' : G) τ'.2 σ₂⟩
+  let τ' : H := ⟨σ₁⁻¹ * (τ : G) * σ₁, hHN.conj_mem' (τ : G) τ.property σ₁⟩
+  let τ'' : H := ⟨σ₂⁻¹ * (τ' : G) * σ₂, hHN.conj_mem' (τ' : G) τ'.property σ₂⟩
   have cτ' : (τ' : G) = σ₁⁻¹ * (τ : G) * σ₁ := rfl
   have cτ'' : (τ'' : G) = σ₂⁻¹ * (τ' : G) * σ₂ := rfl
   have h1 : (τ : G) * σ₁ = σ₁ * (τ' : G) := by rw [cτ']; group
@@ -541,7 +541,7 @@ theorem partialCoboundary_coset_indep (hrel : DefiningRelation s x y₀)
     partialCoboundary s hs x y₀ (σ₁ * (h₁ : G), σ₂ * (h₂ : G)) =
       partialCoboundary s hs x y₀ (σ₁, σ₂) := by
   -- the conjugate `h₁' = σ₂⁻¹ h₁ σ₂ ∈ H` (uses normality), so `h₁ σ₂ = σ₂ h₁'`
-  let h₁' : H := ⟨(σ₂ : G)⁻¹ * (h₁ : G) * σ₂, hHN.conj_mem' (h₁ : G) h₁.2 σ₂⟩
+  let h₁' : H := ⟨(σ₂ : G)⁻¹ * (h₁ : G) * σ₂, hHN.conj_mem' (h₁ : G) h₁.property σ₂⟩
   have hconj : (h₁ : G) * σ₂ = σ₂ * (h₁' : G) := by
     change (h₁ : G) * σ₂ = σ₂ * ((σ₂ : G)⁻¹ * (h₁ : G) * σ₂); group
   -- KEY identity, combining the right- and left-translation twisted-hom identities:
@@ -689,7 +689,7 @@ theorem exists_transgression_datum
     intro γ
     rw [← H1π_eq_iff]
     have hg : (↑(s γ) : G ⧸ H) = γ := by rw [← mk'_apply]; exact hs γ
-    have hinv := (Representation.mem_invariants _ _).1 ξ.2 γ
+    have hinv := (Representation.mem_invariants _ _).1 ξ.property γ
     rw [← hg, conjQuotientRepresentation_mk, ← hx, conjEndo_one_H1π (s γ) x] at hinv
     exact hinv
   -- choose, for each `γ`, a coboundary witness `a γ`
@@ -755,7 +755,7 @@ theorem rawTransgression_datum_indep
       abel
     -- right-translation: `δ(τσ) = δσ`, since `τσ = σ·(σ⁻¹τσ)` with `σ⁻¹τσ ∈ H`.
     have hconj : (τ : G) * σ
-        = σ * ((⟨σ⁻¹ * (τ : G) * σ, hHN.conj_mem' (τ : G) τ.2 σ⟩ : H) : G) := by
+        = σ * ((⟨σ⁻¹ * (τ : G) * σ, hHN.conj_mem' (τ : G) τ.property σ⟩ : H) : G) := by
       change (τ : G) * σ = σ * (σ⁻¹ * (τ : G) * σ); group
     have hr : extendedCochain s hs x y₀ ((τ : G) * σ)
           - extendedCochain s' hs' x y₀' ((τ : G) * σ)
@@ -1250,7 +1250,7 @@ theorem exists_transgression_preimage
     rw [cocycles₂_map_one_fst c γ, hc11]; simp
   -- `mk' H` sends any `H`-element to `1`.
   have hmkH : ∀ u : H, QuotientGroup.mk' H ((u : H) : G) = 1 := fun u => by
-    rw [QuotientGroup.mk'_apply]; exact (QuotientGroup.eq_one_iff _).2 u.2
+    rw [QuotientGroup.mk'_apply]; exact (QuotientGroup.eq_one_iff _).2 u.property
   -- STEP 3a: the `H`-1-cocycle `x₀ = b|_H`.
   have hxcoc : (fun τ : H => b ((τ : H) : G)) ∈ cocycles₁ (Rep.res H.subtype A) := by
     rw [mem_cocycles₁_iff]
@@ -1268,9 +1268,9 @@ theorem exists_transgression_preimage
   have hrel : DefiningRelation s x₀ y₀ := by
     intro σ τ
     have hmkw : QuotientGroup.mk' H ((conjH s σ τ : H) : G) = 1 := by
-      rw [QuotientGroup.mk'_apply]; exact (QuotientGroup.eq_one_iff _).2 (conjH s σ τ).2
+      rw [QuotientGroup.mk'_apply]; exact (QuotientGroup.eq_one_iff _).2 (conjH s σ τ).property
     have hmkτ : QuotientGroup.mk' H ((τ : H) : G) = 1 := by
-      rw [QuotientGroup.mk'_apply]; exact (QuotientGroup.eq_one_iff _).2 τ.2
+      rw [QuotientGroup.mk'_apply]; exact (QuotientGroup.eq_one_iff _).2 τ.property
     have hpw : s (QuotientGroup.mk' H σ) * ((conjH s σ τ : H) : G)
         = (τ : G) * s (QuotientGroup.mk' H σ) := by
       rw [conjH_coe]; group
@@ -1293,7 +1293,7 @@ theorem exists_transgression_preimage
     funext σ
     rw [extendedCochain_apply]
     have hsm : QuotientGroup.mk' H ((secTau s hs σ : H) : G) = 1 := by
-      rw [QuotientGroup.mk'_apply]; exact (QuotientGroup.eq_one_iff _).2 (secTau s hs σ).2
+      rw [QuotientGroup.mk'_apply]; exact (QuotientGroup.eq_one_iff _).2 (secTau s hs σ).property
     have key := hβ (s (QuotientGroup.mk' H σ)) ((secTau s hs σ : H) : G)
     rw [hs (QuotientGroup.mk' H σ), hsm, hc0γ (QuotientGroup.mk' H σ),
       sec_mul_secTau s hs σ] at key
@@ -1385,21 +1385,21 @@ def invariantsLinearEquivOfEquivariant {M N Q : Type u}
     {ρ : Representation k Q M} {ρ' : Representation k Q N}
     (e : M ≃ₗ[k] N) (he : ∀ q x, e (ρ q x) = ρ' q (e x)) :
     ρ.invariants ≃ₗ[k] ρ'.invariants where
-  toFun x := ⟨e x.1, by
+  toFun x := ⟨e x.val, by
     rw [Representation.mem_invariants]
     intro q
-    rw [← he q x.1, (Representation.mem_invariants _ _).1 x.2 q]⟩
+    rw [← he q x.val, (Representation.mem_invariants _ _).1 x.property q]⟩
   map_add' a b := by ext; exact map_add e _ _
   map_smul' c a := by ext; exact map_smul e _ _
-  invFun y := ⟨e.symm y.1, by
+  invFun y := ⟨e.symm y.val, by
     rw [Representation.mem_invariants]
     intro q
-    have hsymm : e.symm (ρ' q y.1) = ρ q (e.symm y.1) := by
+    have hsymm : e.symm (ρ' q y.val) = ρ q (e.symm y.val) := by
       apply e.injective
-      rw [e.apply_symm_apply, he q (e.symm y.1), e.apply_symm_apply]
-    rw [← hsymm, (Representation.mem_invariants _ _).1 y.2 q]⟩
-  left_inv x := by ext; exact e.symm_apply_apply x.1
-  right_inv y := by ext; exact e.apply_symm_apply y.1
+      rw [e.apply_symm_apply, he q (e.symm y.val), e.apply_symm_apply]
+    rw [← hsymm, (Representation.mem_invariants _ _).1 y.property q]⟩
+  left_inv x := by ext; exact e.symm_apply_apply x.val
+  right_inv y := by ext; exact e.apply_symm_apply y.val
 
 variable (A : Rep k G) (H : Subgroup G) [H.Normal]
 
@@ -1899,7 +1899,7 @@ theorem transgression_resToInvariants (x : groupCohomology A 1) :
     intro a b
     change (X : G → A.V) ((a : G) * (b : G))
         = (Rep.res H.subtype A).ρ a ((X : G → A.V) (b : G)) + (X : G → A.V) (a : G)
-    rw [(mem_cocycles₁_iff (X : G → A.V)).1 X.2 (a : G) (b : G)]
+    rw [(mem_cocycles₁_iff (X : G → A.V)).1 X.property (a : G) (b : G)]
     rfl
   set xH : cocycles₁ (Rep.res H.subtype A) := ⟨_, hxHmem⟩ with hxHdef
   set y₀ : G ⧸ H → A.V := fun γ => (X : G → A.V) (s γ) with hy₀def
@@ -1919,7 +1919,7 @@ theorem transgression_resToInvariants (x : groupCohomology A 1) :
     intro σ τ
     set sγ := s (QuotientGroup.mk' H σ) with hsγ
     simp only [hxHdef, cocycles₁.coe_mk (A := Rep.res H.subtype A), hy₀def, conjH_coe, ← hsγ]
-    have hc := (mem_cocycles₁_iff (X : G → A.V)).1 X.2
+    have hc := (mem_cocycles₁_iff (X : G → A.V)).1 X.property
     have key : (X : G → A.V) ((τ : G) * sγ)
         = (X : G → A.V) (sγ * ((sγ)⁻¹ * (τ : G) * sγ)) := by
       congr 1; group
@@ -1935,14 +1935,14 @@ theorem transgression_resToInvariants (x : groupCohomology A 1) :
     rw [extendedCochain_apply]
     set sγ := s (QuotientGroup.mk' H σ) with hsγ
     simp only [hxHdef, cocycles₁.coe_mk (A := Rep.res H.subtype A), hy₀def, secTau_coe, ← hsγ]
-    have hcyc := (mem_cocycles₁_iff (X : G → A.V)).1 X.2 sγ ((sγ)⁻¹ * σ)
+    have hcyc := (mem_cocycles₁_iff (X : G → A.V)).1 X.property sγ ((sγ)⁻¹ * σ)
     rw [show sγ * ((sγ)⁻¹ * σ) = σ from by group] at hcyc
     rw [hcyc]; abel
   -- hence `∂y = 0`
   have hpc : ∀ p : G × G, partialCoboundary s hs xH y₀ p = 0 := by
     rintro ⟨σ₁, σ₂⟩
     rw [partialCoboundary_apply, hy, hy, hy,
-      (mem_cocycles₁_iff (X : G → A.V)).1 X.2 σ₁ σ₂]
+      (mem_cocycles₁_iff (X : G → A.V)).1 X.property σ₁ σ₂]
     abel
   -- and the `G/H`-cocycle `c` is identically zero
   have hqc : (⟨quotientCocycle s hs xH y₀ hrel,
@@ -2052,7 +2052,7 @@ theorem resTgComplex_exact : (resTgComplex A H).Exact := by
     intro a b
     change (X : G → A.V) ((a : G) * (b : G))
         = (Rep.res H.subtype A).ρ a ((X : G → A.V) (b : G)) + (X : G → A.V) (a : G)
-    rw [(mem_cocycles₁_iff (X : G → A.V)).1 X.2 (a : G) (b : G)]
+    rw [(mem_cocycles₁_iff (X : G → A.V)).1 X.property (a : G) (b : G)]
     rfl
   set xX : cocycles₁ (Rep.res H.subtype A) := ⟨_, hxXmem⟩ with hxXdef
   have hxXeq : xX = hdatum.choose := by
@@ -2062,7 +2062,7 @@ theorem resTgComplex_exact : (resTgComplex A H).Exact := by
         - (↑(z (mk' H (τ : G))) : A.V) = hdatum.choose τ
     rw [extendedCochain_coe_mem s hs hdatum.choose hdatum.choose_spec.choose hs1
         hdatum.choose_spec.choose_spec.2.1 τ,
-      show mk' H (τ : G) = 1 from (QuotientGroup.eq_one_iff _).2 τ.2, hz1, sub_zero]
+      show mk' H (τ : G) = 1 from (QuotientGroup.eq_one_iff _).2 τ.property, hz1, sub_zero]
   -- `res [X] = [X|_H] = ξ.val`, so `resToInvariants [X] = ξ`.
   have hres : (res A H 1).hom (H1π A X) = H1π (Rep.res H.subtype A) xX := by
     rw [show res A H 1 = groupCohomology.map H.subtype (𝟙 (Rep.res H.subtype A)) 1 from rfl,
@@ -2955,24 +2955,24 @@ theorem finite_ker_comp_of_finite_ker {Y Z W : Type*}
   refine ⟨?_, ?_⟩
   · -- `ker ψ = { y ∈ ker (h ∘ₗ g) : g y = 0 }` injects into `ker g`.
     have hinj : Function.Injective
-        (fun w : ψ.ker => (⟨((w.1 : K) : Y), by
-          have : g ((w.1 : K) : Y) = 0 := w.2
+        (fun w : ψ.ker => (⟨((w.val : K) : Y), by
+          have : g ((w.val : K) : Y) = 0 := w.property
           rw [LinearMap.mem_ker]; exact this⟩ : LinearMap.ker g)) := by
       intro a b hab
-      have h1 : ((a.1 : K) : Y) = ((b.1 : K) : Y) :=
+      have h1 : ((a.val : K) : Y) = ((b.val : K) : Y) :=
         congrArg (fun t : LinearMap.ker g => (t : Y)) hab
       exact Subtype.ext (Subtype.ext h1)
     exact Finite.of_injective _ hinj
   · -- `range ψ ⊆ ker h`, which is finite.
     have hsub : Function.Injective
-        (fun w : ψ.range => (⟨(w.1 : Z), by
-          obtain ⟨x, hx⟩ := w.2
+        (fun w : ψ.range => (⟨(w.val : Z), by
+          obtain ⟨x, hx⟩ := w.property
           rw [LinearMap.mem_ker]
-          have hgx : g ((x : K) : Y) = (w.1 : Z) := hx
-          have hxK : (h ∘ₗ g) ((x : K) : Y) = 0 := x.2
+          have hgx : g ((x : K) : Y) = (w.val : Z) := hx
+          have hxK : (h ∘ₗ g) ((x : K) : Y) = 0 := x.property
           rw [← hgx, ← LinearMap.comp_apply]; exact hxK⟩ : LinearMap.ker h)) := by
       intro a b hab
-      have h1 : (a.1 : Z) = (b.1 : Z) :=
+      have h1 : (a.val : Z) = (b.val : Z) :=
         congrArg (fun t : LinearMap.ker h => (t : Z)) hab
       exact Subtype.ext h1
     exact Finite.of_injective _ hsub

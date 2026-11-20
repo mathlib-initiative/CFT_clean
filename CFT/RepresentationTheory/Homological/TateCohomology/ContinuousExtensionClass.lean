@@ -310,7 +310,7 @@ underlying function of `cocycleOfSection cns`. This is the concrete form of the
 `groupCohomology.cochainsIso₂` bridge `F σ = cocycleOfSection cns (σ 0, σ 1)`. -/
 theorem contCochainElt_val_eq (hA : IsDiscrete A) :
     (contCochainElt cns hA : (Fin 2 → G) → A)
-      = (cochainsIso₂ A).inv.hom (cocycleOfSection cns : cocycles₂ A).1 := by
+      = (cochainsIso₂ A).inv.hom (cocycleOfSection cns : cocycles₂ A).val := by
   funext σ
   rw [contCochainElt_apply]
   simp only [cochainsIso₂, Iso.symm_inv, LinearEquiv.toModuleIso_hom, ModuleCat.hom_ofHom,
@@ -331,8 +331,8 @@ theorem contCochainElt_mem_ker (hA : IsDiscrete A) :
   -- `comp_inv_d₂₃_eq`: `iso₂.inv ≫ d = d₂₃ ≫ iso₃.inv`
   rw [← inhomogeneousCochains.d_def, eq_d₂₃_comp_inv_apply]
   -- `d₂₃ A` kills the cocycle, and `iso₃.inv` sends `0` to `0`
-  have hcoc : (d₂₃ A).hom (cocycleOfSection cns : cocycles₂ A).1 = 0 :=
-    LinearMap.mem_ker.mp (cocycleOfSection cns).2
+  have hcoc : (d₂₃ A).hom (cocycleOfSection cns : cocycles₂ A).val = 0 :=
+    LinearMap.mem_ker.mp (cocycleOfSection cns).property
   rw [hcoc, map_zero]
 
 /-- **The section 2-cocycle is a continuous 2-cocycle (case (3)).** Packaged as
@@ -571,7 +571,7 @@ theorem exists_continuous_coboundary_of_contCohomologyClass_eq (hA : IsDiscrete 
   · -- Continuity of `t`: `u` is a continuous 1-cochain, so it is constant on the
     -- cosets `g · U` of an open normal subgroup `U`; hence `t` is locally
     -- constant, hence continuous into the discrete module `A`.
-    obtain ⟨U, hc, -⟩ := u.2
+    obtain ⟨U, hc, -⟩ := u.property
     have hconst : ∀ g v, v ∈ U → t (g * v) = t g := by
       intro g v hv
       have key : (u : (Fin 1 → G) → A) ((fun _ : Fin 1 => g) * (fun _ => v))

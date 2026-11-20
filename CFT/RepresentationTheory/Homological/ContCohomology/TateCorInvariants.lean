@@ -78,18 +78,19 @@ omit [Finite Q] in
 `B^N`: right-`N`-invariance plus `N ≤ K` gives `B.ρ n (f g) = f g` for `n ∈ N`. -/
 theorem value_mem_invariants (hNK : N ≤ K) (x : (Rep.quotientToInvariants (Wmod B K) N).V)
     (g : Q) :
-    x.1.1 g ∈ invariants (B.ρ.comp N.subtype) := by
+    x.val.val g ∈ invariants (B.ρ.comp N.subtype) := by
   intro m
-  have hcoind := (Representation.mem_coindV K.subtype (Rep.res K.subtype B).ρ x.1.1).1 x.1.2
-    ⟨(m : Q), hNK m.2⟩ g
-  have hinvfun : ∀ n : N, x.1.1 (g * (n : Q)) = x.1.1 g := by
+  have hcoind := (Representation.mem_coindV K.subtype (Rep.res K.subtype B).ρ x.val.val).1
+      x.val.property
+    ⟨(m : Q), hNK m.property⟩ g
+  have hinvfun : ∀ n : N, x.val.val (g * (n : Q)) = x.val.val g := by
     intro n
-    have := x.2 n
+    have := x.property n
     exact congrFun (congrArg (fun w : (Wmod B K).V => (w : Q → B)) this) g
   have hconj : g⁻¹ * (m : Q) * g ∈ N := by
-    have := ‹N.Normal›.conj_mem (m : Q) m.2 g⁻¹
+    have := ‹N.Normal›.conj_mem (m : Q) m.property g⁻¹
     simpa [mul_assoc] using this
-  have hg : x.1.1 ((m : Q) * g) = x.1.1 g := by
+  have hg : x.val.val ((m : Q) * g) = x.val.val g := by
     have := hinvfun ⟨g⁻¹ * (m : Q) * g, hconj⟩
     simpa [mul_assoc] using this
   have h := hcoind
@@ -100,15 +101,16 @@ theorem value_mem_invariants (hNK : N ≤ K) (x : (Rep.quotientToInvariants (Wmo
 omit [Finite Q] in
 /-- Right-`N`-invariance of the underlying function of an `N`-fixed element of `W`. -/
 theorem rightN_inv (x : (Rep.quotientToInvariants (Wmod B K) N).V) (g : Q) (n : N) :
-    x.1.1 (g * (n : Q)) = x.1.1 g := by
-  have := x.2 n
+    x.val.val (g * (n : Q)) = x.val.val g := by
+  have := x.property n
   exact congrFun (congrArg (fun w : (Wmod B K).V => (w : Q → B)) this) g
 
 omit [Finite Q] in
 /-- Coinduction property of the underlying function of an element of `W`. -/
 theorem coind_apply' (x : (Rep.quotientToInvariants (Wmod B K) N).V) (a : K) (g : Q) :
-    x.1.1 ((a : Q) * g) = B.ρ (a : Q) (x.1.1 g) := by
-  have := (Representation.mem_coindV K.subtype (Rep.res K.subtype B).ρ x.1.1).1 x.1.2 a g
+    x.val.val ((a : Q) * g) = B.ρ (a : Q) (x.val.val g) := by
+  have := (Representation.mem_coindV K.subtype (Rep.res K.subtype B).ρ x.val.val).1 x.val.property a
+      g
   simpa [Rep.coe_res_obj_ρ'] using this
 
 end CoindFixed
@@ -128,7 +130,7 @@ noncomputable def coindFixedEquiv (hNK : N ≤ K) :
   Representation.Equiv.mk
     { toFun := fun x =>
         ⟨fun xb => Quotient.liftOn' xb
-            (fun g => (⟨x.1.1 g, value_mem_invariants hNK x g⟩ :
+            (fun g => (⟨x.val.val g, value_mem_invariants hNK x g⟩ :
               (Rep.quotientToInvariants B N).V))
             (by
               intro a b hab
@@ -138,34 +140,35 @@ noncomputable def coindFixedEquiv (hNK : N ≤ K) :
               simpa [mul_assoc] using this.symm),
           by
             intro kb hb
-            obtain ⟨k, hk, hkmap⟩ := kb.2
+            obtain ⟨k, hk, hkmap⟩ := kb.property
             refine QuotientGroup.induction_on hb (fun h => ?_)
             have hval : (↑kb : Q ⧸ N) = QuotientGroup.mk k := hkmap.symm
             refine Subtype.ext ?_
             simp only [Subgroup.coe_subtype]
             rw [hval, ← QuotientGroup.mk_mul]
-            change (x.1.1 (k * h) : B) = _
+            change (x.val.val (k * h) : B) = _
             rw [coind_apply' x ⟨k, hk⟩ h]
             simp only [MonoidHom.comp_apply, Subgroup.coe_subtype]
             rw [hval]
             simp [Representation.ofQuotient_coe_apply, Representation.subrepresentation_apply,
               LinearMap.coe_restrict_apply]⟩
       invFun := fun y =>
-        ⟨⟨fun g => ((y.1 (QuotientGroup.mk g)).1 : B), by
+        ⟨⟨fun g => ((y.val (QuotientGroup.mk g)).val : B), by
             intro a h
             have hmem : (QuotientGroup.mk (a : Q) : Q ⧸ N) ∈ corLayerSubgroup K N :=
-              ⟨(a : Q), a.2, rfl⟩
+              ⟨(a : Q), a.property, rfl⟩
             have hy := (Representation.mem_coindV (corLayerSubgroup K N).subtype
-              (Rep.res (corLayerSubgroup K N).subtype (Rep.quotientToInvariants B N)).ρ y.1).1 y.2
+              (Rep.res (corLayerSubgroup K N).subtype (Rep.quotientToInvariants B N)).ρ y.val).1
+                  y.property
               ⟨QuotientGroup.mk (a : Q), hmem⟩ (QuotientGroup.mk h)
-            change ((y.1 (QuotientGroup.mk ((a : Q) * h))).1 : B) = _
+            change ((y.val (QuotientGroup.mk ((a : Q) * h))).val : B) = _
             rw [QuotientGroup.mk_mul]
             have h2 := congrArg (fun w : (Rep.quotientToInvariants B N).V => (w : B)) hy
             simpa [Representation.ofQuotient_coe_apply, Representation.subrepresentation_apply,
               LinearMap.coe_restrict_apply] using h2⟩, by
             intro n
             refine Subtype.ext (funext fun g => ?_)
-            change ((y.1 (QuotientGroup.mk (g * (n : Q)))).1 : B) = _
+            change ((y.val (QuotientGroup.mk (g * (n : Q)))).val : B) = _
             rw [show (QuotientGroup.mk (g * (n : Q)) : Q ⧸ N) = QuotientGroup.mk g from
               QuotientGroup.eq.2 (by simp)]⟩
       map_add' := fun x y => by
@@ -191,7 +194,7 @@ noncomputable def coindFixedEquiv (hNK : N ≤ K) :
       refine Subtype.ext (funext fun xb => ?_)
       refine QuotientGroup.induction_on xb (fun h => ?_)
       refine Subtype.ext ?_
-      change (x.1.1 (h * g) : B) = _
+      change (x.val.val (h * g) : B) = _
       rfl)
 
 /-- **Coinduction commutes with `N`-invariants** (iso of `Q/N`-representations):
@@ -208,8 +211,8 @@ omit [Finite Q] in
 never unfold `coindFixedIso`/`coindFixedEquiv` themselves. -/
 theorem coindFixedIso_hom_apply_mk (hNK : N ≤ K) (x : (Rep.quotientToInvariants (Wmod B K) N).V)
     (g : Q) :
-    ((coindFixedIso B K N hNK).hom.hom x).1 (QuotientGroup.mk g) =
-      ⟨x.1.1 g, value_mem_invariants hNK x g⟩ :=
+    ((coindFixedIso B K N hNK).hom.hom x).val (QuotientGroup.mk g) =
+      ⟨x.val.val g, value_mem_invariants hNK x g⟩ :=
   rfl
 
 attribute [local instance] Fintype.ofFinite
@@ -274,17 +277,17 @@ theorem coindResTrace_comp_coindFixedIso (hNK : N ≤ K) :
   set F : (Tmod B K N).V := (coindFixedIso B K N hNK).hom.hom x
   -- The descended function value: `F (mk g) = ⟨x.1.1 g, _⟩`.
   have hF : ∀ g : Q,
-      F.1 (QuotientGroup.mk g) =
-        (⟨x.1.1 g, value_mem_invariants hNK x g⟩ : (Rep.quotientToInvariants B N).V) :=
+      F.val (QuotientGroup.mk g) =
+        (⟨x.val.val g, value_mem_invariants hNK x g⟩ : (Rep.quotientToInvariants B N).V) :=
     coindFixedIso_hom_apply_mk B K N hNK x
   rw [AddSubmonoidClass.coe_finsetSum]
   -- The RHS invariants-functor value coerces to `(coindResTrace B K)` applied to `x.1`.
-  change _ = ((coindResTrace B K).hom.toLinearMap x.1 : B.V)
+  change _ = ((coindResTrace B K).hom.toLinearMap x.val : B.V)
   rw [Representation.IntertwiningMap.toLinearMap_apply, coindResTrace_hom_apply]
   -- Reindex the `K\Q`-sum onto the layer `(corLayerSubgroup K N)\(Q/N)`-sum.
   refine (Fintype.sum_equiv (corCosetEquiv K N hNK)
-    (fun q => B.ρ (q.out)⁻¹ (x.1.1 q.out))
-    (fun c => (((Rep.quotientToInvariants B N).ρ (c.out)⁻¹ (F.1 c.out) :
+    (fun q => B.ρ (q.out)⁻¹ (x.val.val q.out))
+    (fun c => (((Rep.quotientToInvariants B N).ρ (c.out)⁻¹ (F.val c.out) :
       (Rep.quotientToInvariants B N).V) : B.V))
     ?_).symm
   intro q
@@ -295,16 +298,16 @@ theorem coindResTrace_comp_coindFixedIso (hNK : N ≤ K) :
   -- Compute the layer term through `hF`/`fixedRep_rho_coe`, using `gc` as a lift of `c.out`.
   have hlift : (c.out)⁻¹ = (QuotientGroup.mk (gc⁻¹) : Q ⧸ N) := by
     rw [← hgc, QuotientGroup.mk_inv]
-  have hFval : F.1 c.out =
-      (⟨x.1.1 gc, value_mem_invariants hNK x gc⟩ : (Rep.quotientToInvariants B N).V) := by
+  have hFval : F.val c.out =
+      (⟨x.val.val gc, value_mem_invariants hNK x gc⟩ : (Rep.quotientToInvariants B N).V) := by
     rw [← hgc]; exact hF gc
-  have hterm : (((Rep.quotientToInvariants B N).ρ (c.out)⁻¹ (F.1 c.out) :
+  have hterm : (((Rep.quotientToInvariants B N).ρ (c.out)⁻¹ (F.val c.out) :
       (Rep.quotientToInvariants B N).V) : B.V)
-      = B.ρ gc⁻¹ (x.1.1 gc) := by
+      = B.ρ gc⁻¹ (x.val.val gc) := by
     rw [hlift, hFval]; rfl
   rw [hterm]
   -- Absorb the `K`-coset twist between `q.out` and `gc` using `K`-equivariance of `x`.
-  have hxq : x.1.1 q.out = B.ρ (q.out * gc⁻¹) (x.1.1 gc) := by
+  have hxq : x.val.val q.out = B.ρ (q.out * gc⁻¹) (x.val.val gc) := by
     have := coind_apply' x ⟨q.out * gc⁻¹, hmem⟩ gc
     simpa [mul_assoc] using this
   rw [hxq, ← mul_apply_eq_comp, ← map_mul]

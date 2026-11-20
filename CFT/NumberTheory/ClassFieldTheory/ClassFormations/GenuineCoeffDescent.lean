@@ -97,7 +97,7 @@ noncomputable def genuineCoeffDescent (π : Γ' →* Γ) (hπ : Function.Surject
       (resFixedTrivIso π (kerQuotEquiv π hπ) (kerQuotEquiv_mk π hπ) A) hcoll ≪≫
     (genuineHomFixedRepIso (Rep.res π A) D π.ker
       (fun u a => by
-        have hu : π (u : Γ') = 1 := u.2
+        have hu : π (u : Γ') = 1 := u.property
         change (Rep.res π A).ρ (u : Γ') a = a
         rw [Rep.res_obj_ρ, MonoidHom.comp_apply, hu, map_one]
         rfl)).symm

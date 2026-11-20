@@ -104,10 +104,10 @@ in `A`, is fixed by all of `π⁻¹ W`, hence lies in `A^{π⁻¹ W}`. -/
 -- blueprint.tex cf:universal-norms-lc — `(A^V)^W ⊆ A^{π⁻¹ W}`
 theorem layer_memFwd {W : OpenSubgroup (G ⧸ V.toSubgroup)}
     (b : invSub (Rep.quotientToInvariants A V.toSubgroup) W) :
-    (b.1.1 : A) ∈ invariants (A.ρ.comp (preimSub V W).toSubgroup.subtype) := by
+    (b.val.val : A) ∈ invariants (A.ρ.comp (preimSub V W).toSubgroup.subtype) := by
   intro g
-  have hg : (QuotientGroup.mk' V.toSubgroup) g.1 ∈ W := (mem_preimSub V).mp g.2
-  have hb := b.2 ⟨(QuotientGroup.mk' V.toSubgroup) g.1, hg⟩
+  have hg : (QuotientGroup.mk' V.toSubgroup) g.val ∈ W := (mem_preimSub V).mp g.property
+  have hb := b.property ⟨(QuotientGroup.mk' V.toSubgroup) g.val, hg⟩
   -- Both sides are the identity on underlying vectors of `A`; `ofQuotient_coe_apply`
   -- and `subrepresentation_apply` are `rfl`, so the `A`-level goal is `hb`'s value.
   exact congrArg (Subtype.val) hb
@@ -117,13 +117,13 @@ omit [IsTopologicalGroup G] [CompactSpace G] in
 `A^V = Rep.quotientToInvariants A V`. -/
 theorem layer_memV {W : OpenSubgroup (G ⧸ V.toSubgroup)}
     (a : invSub A (preimSub V W)) :
-    (a.1 : A) ∈ invariants (A.ρ.comp V.toSubgroup.subtype) := by
+    (a.val : A) ∈ invariants (A.ρ.comp V.toSubgroup.subtype) := by
   intro v
-  have hv : (v.1 : G) ∈ preimSub V W := by
+  have hv : (v.val : G) ∈ preimSub V W := by
     rw [mem_preimSub, QuotientGroup.mk'_apply]
-    rw [(QuotientGroup.eq_one_iff _).mpr v.2]
+    rw [(QuotientGroup.eq_one_iff _).mpr v.property]
     exact one_mem _
-  exact a.2 ⟨v.1, hv⟩
+  exact a.property ⟨v.val, hv⟩
 
 omit [IsTopologicalGroup G] [CompactSpace G] in
 /-- Reverse inclusion of the layer identification: the vector of `A^{π⁻¹ W}`,
@@ -131,16 +131,16 @@ viewed in `A^V`, is fixed by all of `W`, hence lies in `(A^V)^W`. -/
 -- blueprint.tex cf:universal-norms-lc — `A^{π⁻¹ W} ⊆ (A^V)^W`
 theorem layer_memBwd {W : OpenSubgroup (G ⧸ V.toSubgroup)}
     (a : invSub A (preimSub V W)) :
-    (⟨a.1, layer_memV a⟩ : (Rep.quotientToInvariants A V.toSubgroup)) ∈
+    (⟨a.val, layer_memV a⟩ : (Rep.quotientToInvariants A V.toSubgroup)) ∈
       invariants ((Rep.quotientToInvariants A V.toSubgroup).ρ.comp W.toSubgroup.subtype) := by
   intro w
-  obtain ⟨g, hg⟩ := QuotientGroup.mk'_surjective V.toSubgroup w.1
+  obtain ⟨g, hg⟩ := QuotientGroup.mk'_surjective V.toSubgroup w.val
   have hgP : g ∈ preimSub V W := by
-    rw [mem_preimSub, hg]; exact w.2
-  have ha := a.2 ⟨g, hgP⟩
+    rw [mem_preimSub, hg]; exact w.property
+  have ha := a.property ⟨g, hgP⟩
   apply Subtype.ext
   change ((Rep.quotientToInvariants A V.toSubgroup).ρ (W.toSubgroup.subtype w)
-      ⟨a.1, layer_memV a⟩ : (Rep.quotientToInvariants A V.toSubgroup)).1 = a.1
+      ⟨a.val, layer_memV a⟩ : (Rep.quotientToInvariants A V.toSubgroup)).val = a.val
   rw [Subgroup.coe_subtype, ← hg]
   exact ha
 
@@ -151,10 +151,10 @@ underlying vectors of `A` by the identity. -/
 -- blueprint.tex cf:universal-norms-lc — layer identification `(A^V)^W ≅ A^{π⁻¹ W}`
 noncomputable def layerEquiv (W : OpenSubgroup (G ⧸ V.toSubgroup)) :
     invSub (Rep.quotientToInvariants A V.toSubgroup) W ≃ₗ[k] invSub A (preimSub V W) where
-  toFun b := ⟨b.1.1, layer_memFwd b⟩
+  toFun b := ⟨b.val.val, layer_memFwd b⟩
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
-  invFun a := ⟨⟨a.1, layer_memV a⟩, layer_memBwd a⟩
+  invFun a := ⟨⟨a.val, layer_memV a⟩, layer_memBwd a⟩
   left_inv _ := Subtype.ext (Subtype.ext rfl)
   right_inv _ := Subtype.ext rfl
 
@@ -162,7 +162,7 @@ omit [IsTopologicalGroup G] [CompactSpace G] in
 @[simp]
 theorem layerEquiv_apply_coe {W : OpenSubgroup (G ⧸ V.toSubgroup)}
     (b : invSub (Rep.quotientToInvariants A V.toSubgroup) W) :
-    ((layerEquiv A V W b : invSub A (preimSub V W)) : A) = b.1.1 :=
+    ((layerEquiv A V W b : invSub A (preimSub V W)) : A) = b.val.val :=
   rfl
 
 /-- The per-layer topology on `(A^V)^W`, transported from the level-compact

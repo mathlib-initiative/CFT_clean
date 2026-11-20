@@ -162,8 +162,8 @@ theorem natCard_tateCohomology_zero_eq (A : Rep ℤ G) (σ : G)
     simp only [LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.id_apply, sub_eq_zero]
   -- The identity additive equivalence `Aᴳ ≃+ ker D` (same underlying set in `A.V`).
   let e : ↥A.ρ.invariants ≃+ ↥(dEnd σ A).ker :=
-    { toFun := fun x => ⟨x.1, (hmem x.1).1 x.2⟩
-      invFun := fun x => ⟨x.1, (hmem x.1).2 x.2⟩
+    { toFun := fun x => ⟨x.val, (hmem x.val).1 x.property⟩
+      invFun := fun x => ⟨x.val, (hmem x.val).2 x.property⟩
       left_inv := fun _ => rfl
       right_inv := fun _ => rfl
       map_add' := fun _ _ => rfl }
@@ -193,7 +193,7 @@ theorem natCard_tateCohomology_zero_eq (A : Rep ℤ G) (σ : G)
     · rintro ⟨w, hw, rfl⟩
       exact (hRN w).1 hw
     · intro hy
-      exact ⟨⟨y.1, (hmem y.1).2 y.2⟩, (hRN _).2 hy, Subtype.ext rfl⟩
+      exact ⟨⟨y.val, (hmem y.val).2 y.property⟩, (hRN _).2 hy, Subtype.ext rfl⟩
   -- The local cokernel identification `coker (tateH0Norm A) ≅ coker N_G`.
   have cokTate : CategoryTheory.Limits.cokernel (TateCohomology.tateH0Norm A) ≅
       CategoryTheory.Limits.cokernel (TateCohomology.normCoinvariantsToInvariants A) :=

@@ -154,7 +154,7 @@ theorem flexibilityComparison_negOne_layer (hi : (-1 : ℤ) ≤ -1)
         (((tateCohomologyFunctor (-1)).map (F.inclusion U)).hom
           ((F.layerTateNegOneSub U).inv.hom (F.negOneQuotComp x (OrderDual.toDual U))))
       = (tateNegOneDiagLinear A
-          (Submodule.inclusion F.negOneLimitOverSubMod_le_negOneLimitSub x)).1
+          (Submodule.inclusion F.negOneLimitOverSubMod_le_negOneLimitSub x)).val
             (OrderDual.toDual U) := by
   -- `hi` is part of `port-source`'s statement but unused by the proof (TechDebt.md Part II §21:
   -- binder names are statement text, so it is kept and consumed here).
@@ -350,7 +350,7 @@ theorem flexibilityComparison_isIso_negOne (hlc : IsLevelCompact A)
   have hsurj : Function.Surjective F.negOneQuotInducedMap := by
     intro c
     obtain ⟨z, rfl⟩ := Submodule.Quotient.mk_surjective _ c
-    refine ⟨Submodule.Quotient.mk ⟨(z : _), hnum.symm ▸ z.2⟩, ?_⟩
+    refine ⟨Submodule.Quotient.mk ⟨(z : _), hnum.symm ▸ z.property⟩, ?_⟩
     simp only [negOneQuotInducedMap, Submodule.mapQ_apply]
     rfl
   -- Bijective linear map ⇒ iso in the balanced category `ModuleCat.{u} k`.

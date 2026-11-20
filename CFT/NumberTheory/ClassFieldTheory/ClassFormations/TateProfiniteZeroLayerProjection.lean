@@ -82,7 +82,7 @@ theorem universalNorms_le_unLayerNorm_range (hlc : IsLevelCompact A)
       = (a : A) := by
     rw [← layerNormLimitToUniversal_coe, hx]
   -- The coherence of `x`, read through the membership API of `AddInvLim`.
-  have hxcoh := (mem_layerNormLimit A).mp x.2
+  have hxcoh := (mem_layerNormLimit A).mp x.property
   -- The `U`-component of `x`.
   set xU : Rep.quotientToInvariants A U.toSubgroup := x.val (OrderDual.toDual U) with hxUdef
   -- (1) `x_U` is a layer-universal norm: coherence exhibits it as an `N_{U/W}`-norm.

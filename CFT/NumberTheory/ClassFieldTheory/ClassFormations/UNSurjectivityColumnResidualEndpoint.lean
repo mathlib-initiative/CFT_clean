@@ -82,7 +82,7 @@ theorem normSurjOnInvariantsWithin_unResidualRepFaithful
     (hlcA' : IsLevelCompact A')
     (W : OpenNormalSubgroup G) :
     NormSurjOnInvariantsWithin (unResidualRepFaithful A' A A'' i j W)
-      (fun v => ((v.1 : Rep.quotientToInvariants A' W.toSubgroup) : A') ∈ universalNorms A') := by
+      (fun v => ((v.val : Rep.quotientToInvariants A' W.toSubgroup) : A') ∈ universalNorms A') := by
   intro z _ hzUN
   obtain ⟨w, hwUN, hwval⟩ := exists_layerUniversalNorms_preimage hlcA' W hzUN
   -- The König preimage `w` already lies in the residual submodule `unResidualSub`.
@@ -129,7 +129,7 @@ theorem normSurjOnInvariantsWithin_unResidualRep_general
     (W : OpenNormalSubgroup G) :
     NormSurjOnInvariantsWithin (unResidualRep A A'' j W)
       (fun z => (((((unSurjColumnResidualLayerRepIso A' A A'' i j hij hexact hmono W).inv.hom
-          z).1 : Rep.quotientToInvariants A' W.toSubgroup)) : A') ∈ universalNorms A') :=
+          z).val : Rep.quotientToInvariants A' W.toSubgroup)) : A') ∈ universalNorms A') :=
   normSurjOnInvariantsWithin_of_repIso
     (unSurjColumnResidualLayerRepIso A' A A'' i j hij hexact hmono W)
     (fun _ hn => hn)

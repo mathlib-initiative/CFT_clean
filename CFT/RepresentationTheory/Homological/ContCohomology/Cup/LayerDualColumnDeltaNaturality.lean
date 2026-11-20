@@ -171,13 +171,13 @@ theorem cruxRightSquare :
   -- LHS underlying value: `cruxRight.g` (a `pre SA_V.f`) applied to `iso₂.inv Ψ`.
   have hL :
       ((layerHomApplyMV SA.X₁ C V
-          ((cruxRight SA C V).g.hom ((cruxτ₂ hVfix2).hom Ψ)) x).1.1 : ↑C)
+          ((cruxRight SA C V).g.hom ((cruxτ₂ hVfix2).hom Ψ)) x).val.val : ↑C)
         = homApply SA.X₂ C (layerHomInvUnderlying SA.X₂ C V Ψ) (SA.f.hom (x : ↑SA.X₁)) := by
     rw [cruxτ₂_hom_apply]
     change ((layerHomApplyMV SA.X₁ C V
         (((MonoidalClosed.pre (SA.map (Rep.quotientToInvariantsFunctor (k := ℤ)
           (V.toSubgroup : Subgroup G))).f).app (layerUniversalNormsRep C V)).hom
-            (layerHomInv SA.X₂ C V hVfix2 Ψ)) x).1.1 : ↑C) = _
+            (layerHomInv SA.X₂ C V hVfix2 Ψ)) x).val.val : ↑C) = _
     -- Move `pre SA_V.f` through the value pairing (`b ↦ SA_V.f b`).
     rw [show layerHomApplyMV SA.X₁ C V
           (((MonoidalClosed.pre (SA.map (Rep.quotientToInvariantsFunctor (k := ℤ)
@@ -198,7 +198,7 @@ theorem cruxRightSquare :
   -- RHS underlying value: `iso₁.inv` applied to `cruxLeft.g` (a `pre SA.f`) of `Ψ`.
   have hR :
       ((layerHomApplyMV SA.X₁ C V
-          ((cruxτ₃ hVfix1).hom ((cruxLeft SA C V).g.hom Ψ)) x).1.1 : ↑C)
+          ((cruxτ₃ hVfix1).hom ((cruxLeft SA C V).g.hom Ψ)) x).val.val : ↑C)
         = homApply SA.X₂ C (layerHomInvUnderlying SA.X₂ C V Ψ) (SA.f.hom (x : ↑SA.X₁)) := by
     rw [cruxτ₃_hom_apply, layerHomInv_apply_coe SA.X₁ C V hVfix1 ((cruxLeft SA C V).g.hom Ψ) x]
     -- `layerHomInvUnderlying _ ((cruxLeft.g) Ψ) = ((pre SA.f).app C).hom Ψ.1.1`.
@@ -207,9 +207,9 @@ theorem cruxRightSquare :
   -- Bridge the goal's raw internal-hom coercion `⇑Φ x` to `layerHomApplyMV Φ x`
   -- (definitional; the annotation pins the shared `homLM` carrier).
   change ((layerHomApplyMV SA.X₁ C V
-        ((cruxRight SA C V).g.hom ((cruxτ₂ hVfix2).hom Ψ)) x).1.1 : ↑C)
+        ((cruxRight SA C V).g.hom ((cruxτ₂ hVfix2).hom Ψ)) x).val.val : ↑C)
       = ((layerHomApplyMV SA.X₁ C V
-        ((cruxτ₃ hVfix1).hom ((cruxLeft SA C V).g.hom Ψ)) x).1.1 : ↑C)
+        ((cruxτ₃ hVfix1).hom ((cruxLeft SA C V).g.hom Ψ)) x).val.val : ↑C)
   rw [hL, hR]
 
 omit [Module.Finite ℤ SA.X₁] [Module.Free ℤ SA.X₁] [Module.Finite ℤ SA.X₂] [Module.Free ℤ SA.X₂] in

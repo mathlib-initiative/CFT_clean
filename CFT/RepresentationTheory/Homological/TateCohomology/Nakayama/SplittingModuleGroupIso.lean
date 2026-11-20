@@ -155,7 +155,7 @@ omit [Finite G₁] [DecidableEq G₁] [Finite G₂] [DecidableEq G₂] in
 Unfolds `groupCohomology.mapCocycles₂` via `coe_mapCocycles₂`/`cochainsMap₂`. -/
 -- blueprint.tex tn:splitting-module (cocycle transport under relabel)
 lemma splittingCocycleRelabel_apply (σ τ : G₁) :
-    (splittingCocycleRelabel e C₂ c₂ C₁ φ).1 (σ, τ) = φ.inv.hom (c₂.1 (e σ, e τ)) := by
+    (splittingCocycleRelabel e C₂ c₂ C₁ φ).val (σ, τ) = φ.inv.hom (c₂.val (e σ, e τ)) := by
   rw [splittingCocycleRelabel, cocycles₂.val_eq_coe, coe_mapCocycles₂]
   rfl
 
@@ -199,10 +199,10 @@ lemma splittingCarrierEquiv_splittingRhoMap (σ : G₁) (v : SplittingCarrier C�
       rw [splittingRhoMap_single, map_add, map_sub, splittingCarrierEquiv_bElt,
         splittingCarrierEquiv_bElt, splittingCarrierEquiv_inl, splittingCarrierEquiv_single,
         splittingRhoMap_single, splittingIndexEquiv_apply]
-      rw [show e.symm (e σ * τ.1) = σ * e.symm τ.1 by simp,
+      rw [show e.symm (e σ * τ.val) = σ * e.symm τ.val by simp,
         show e.symm (e σ) = σ by simp,
-        show (splittingCocycleRelabel e C₂ c₂ C₁ φ).1 (σ, e.symm τ.1)
-            = φ.inv.hom (c₂.1 (e σ, τ.1)) by
+        show (splittingCocycleRelabel e C₂ c₂ C₁ φ).val (σ, e.symm τ.val)
+            = φ.inv.hom (c₂.val (e σ, τ.val)) by
           rw [splittingCocycleRelabel_apply]; simp]
   exact LinearMap.congr_fun key v
 
@@ -362,16 +362,17 @@ lemma resSplittingφ_intertwine :
         = (splittingφ C₁ (splittingCocycleRelabel e C₂ c₂ C₁ φ)).hom
             ((splittingModuleGroupIso e C₂ c₂ C₁ φ).hom.hom
               ((0, Finsupp.single τ 1) : SplittingCarrier C₂))
-    rw [show ((0 : C₂.V), Finsupp.single τ 1) = bElt C₂ c₂ τ.1 by rw [bElt, dite_eq_right τ.2],
+    rw [show ((0 : C₂.V), Finsupp.single τ 1) = bElt C₂ c₂ τ.val by rw [bElt, dite_eq_right
+        τ.property],
       splittingφ_hom_apply, splittingφMap_bElt, splittingModuleGroupIso_hom_apply,
       splittingCarrierEquiv_bElt, splittingφ_hom_apply, splittingφMap_bElt]
     change MonoidAlgebra.mapDomainLinearEquiv ℤ ℤ e.symm.toEquiv
-        (MonoidAlgebra.single τ.1 (1 : ℤ) - MonoidAlgebra.single (1 : G₂) 1)
-      = MonoidAlgebra.single (e.symm τ.1) (1 : ℤ) - MonoidAlgebra.single (1 : G₁) 1
+        (MonoidAlgebra.single τ.val (1 : ℤ) - MonoidAlgebra.single (1 : G₂) 1)
+      = MonoidAlgebra.single (e.symm τ.val) (1 : ℤ) - MonoidAlgebra.single (1 : G₁) 1
     rw [map_sub, MonoidAlgebra.mapDomainLinearEquiv_single,
       MonoidAlgebra.mapDomainLinearEquiv_single]
-    change MonoidAlgebra.single (e.symm τ.1) (1 : ℤ) - MonoidAlgebra.single (e.symm 1) 1
-      = MonoidAlgebra.single (e.symm τ.1) (1 : ℤ) - MonoidAlgebra.single (1 : G₁) 1
+    change MonoidAlgebra.single (e.symm τ.val) (1 : ℤ) - MonoidAlgebra.single (e.symm 1) 1
+      = MonoidAlgebra.single (e.symm τ.val) (1 : ℤ) - MonoidAlgebra.single (1 : G₁) 1
     rw [map_one e.symm]
 
 omit [Finite G₁] [Finite G₂] in

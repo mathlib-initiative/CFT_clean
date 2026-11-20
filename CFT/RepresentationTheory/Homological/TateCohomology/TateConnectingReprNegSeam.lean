@@ -209,11 +209,11 @@ theorem shiftDown_tateδ_negOne_seam_inversion (A : Rep k G)
   set x := (inv (TateCohomology.δ hSE (-1))).hom ā with hx
   -- Its concrete norm-kernel image and a lift of the underlying coinvariant class.
   set κ := (tateCohomologyNegOneIsoKerNorm A).hom.hom x with hκ
-  obtain ⟨a, ha_mk⟩ := Representation.Coinvariants.mk_surjective A.ρ κ.1
+  obtain ⟨a, ha_mk⟩ := Representation.Coinvariants.mk_surjective A.ρ κ.val
   -- `N_G a = 0` because `κ.1 = [a]` lies in `ker (N_G : A_G → Aᴳ)`.
   have ha : Representation.norm A.ρ a = 0 := by
-    have h : (normCoinvariantsToInvariants A).hom κ.1 = 0 := LinearMap.mem_ker.1 κ.2
-    have h2 : ((normCoinvariantsToInvariants A).hom κ.1).1 = 0 := by rw [h]; rfl
+    have h : (normCoinvariantsToInvariants A).hom κ.val = 0 := LinearMap.mem_ker.1 κ.property
+    have h2 : ((normCoinvariantsToInvariants A).hom κ.val).val = 0 := by rw [h]; rfl
     rw [← ha_mk] at h2
     exact h2
   refine ⟨a, ha, ?_⟩

@@ -306,7 +306,8 @@ theorem ρ_apply_fixed_congr {S : Subgroup G} [S.Normal] (x : Rep.quotientToInva
     A.ρ g₁ (x : A) = A.ρ g₂ (x : A) := by
   have hmem : g₁⁻¹ * g₂ ∈ S := QuotientGroup.eq.mp hg
   have hfix : A.ρ (g₁⁻¹ * g₂) (x : A) = (x : A) := by
-    have := (Representation.mem_invariants (A.ρ.comp S.subtype) (x : A)).mp x.2 ⟨g₁⁻¹ * g₂, hmem⟩
+    have := (Representation.mem_invariants (A.ρ.comp S.subtype) (x : A)).mp x.property ⟨g₁⁻¹ * g₂,
+        hmem⟩
     simpa using this
   have hkey : A.ρ g₂ (x : A) = A.ρ g₁ (x : A) := by
     conv_lhs => rw [show g₂ = g₁ * (g₁⁻¹ * g₂) by group]
@@ -818,7 +819,7 @@ noncomputable def layerNormLimitToUniversal (A : Rep k G) :
         intro U
         -- coherence of the norm-family at `(⊤, U)`: `N_{⊤/U}(x_U) = x_⊤`
         have hle : U ≤ (topOpenNormal : OpenNormalSubgroup G) := fun g _ => Subgroup.mem_top g
-        have hcoh := x.2 (i := OrderDual.toDual (topOpenNormal : OpenNormalSubgroup G))
+        have hcoh := x.property (i := OrderDual.toDual (topOpenNormal : OpenNormalSubgroup G))
           (j := OrderDual.toDual U) (OrderDual.toDual_le_toDual.mpr hle)
         set w : Rep.quotientToInvariants A U.toSubgroup := x.val (OrderDual.toDual U) with hw
         -- `x_⊤ = N_{⊤/U}(x_U) = N_{G/U}(x_U)`, so it is a norm from the layer `U`
@@ -942,7 +943,7 @@ theorem tateZeroDiag_surjective {A : Rep k G} (hlc : IsLevelCompact A) :
   have hanti : ∀ {V U : OpenNormalSubgroup G}, V ≤ U → S V ⊆ S U := by
     intro V U h c hc
     simp only [hS, Set.mem_ofPred_eq] at hc ⊢
-    have hcoh := mem_AddInvLim.mp y.2 (i := OrderDual.toDual U) (j := OrderDual.toDual V)
+    have hcoh := mem_AddInvLim.mp y.property (i := OrderDual.toDual U) (j := OrderDual.toDual V)
       (OrderDual.toDual_le_toDual.mpr h)
     rw [← hc, htrans] at hcoh
     exact hcoh
@@ -996,16 +997,16 @@ profinite Tate group is `𝔫_G C / I_G C`:
 noncomputable def tateNegOneDiag (A : Rep k G) :
     negOneLimit A →+ tateNegOneLimit A where
   toFun x :=
-    ⟨fun U => Submodule.Quotient.mk ⟨x.val U, x.2.2 U⟩, by
+    ⟨fun U => Submodule.Quotient.mk ⟨x.val U, x.property.2 U⟩, by
       intro i j h
       change (tateNegOneTransition (A := A) (OrderDual.ofDual_le_ofDual.mpr h)).toAddMonoidHom
-          (Submodule.Quotient.mk ⟨x.val j, x.2.2 j⟩)
-          = Submodule.Quotient.mk ⟨x.val i, x.2.2 i⟩
+          (Submodule.Quotient.mk ⟨x.val j, x.property.2 j⟩)
+          = Submodule.Quotient.mk ⟨x.val i, x.property.2 i⟩
       rw [LinearMap.toAddMonoidHom_coe, tateNegOneTransition, Submodule.mapQ_apply]
       congr 1
       apply Subtype.ext
       rw [normKerTransition_coe]
-      exact x.2.1 (OrderDual.ofDual_le_ofDual.mpr h)⟩
+      exact x.property.1 (OrderDual.ofDual_le_ofDual.mpr h)⟩
   map_zero' := by
     apply Subtype.ext; funext U
     simp only [ZeroMemClass.coe_zero, Pi.zero_apply]
@@ -1015,7 +1016,7 @@ noncomputable def tateNegOneDiag (A : Rep k G) :
 @[simp]
 theorem tateNegOneDiag_val_apply (A : Rep k G) (x : negOneLimit A)
     (U : (OpenNormalSubgroup G)ᵒᵈ) :
-    (tateNegOneDiag A x).val U = Submodule.Quotient.mk ⟨x.val U, x.2.2 U⟩ :=
+    (tateNegOneDiag A x).val U = Submodule.Quotient.mk ⟨x.val U, x.property.2 U⟩ :=
   rfl
 
 /-- The kernel of the degree-`(-1)` diagonal is exactly the augmentation limit. -/
@@ -1026,7 +1027,7 @@ theorem tateNegOneDiag_ker (A : Rep k G) :
   simp only [AddMonoidHom.mem_ker, AddSubgroup.mem_addSubgroupOf]
   constructor
   · intro h
-    refine (mem_augLimit A).mpr ⟨((mem_negOneLimit A).mp x.2).1, fun U => ?_⟩
+    refine (mem_augLimit A).mpr ⟨((mem_negOneLimit A).mp x.property).1, fun U => ?_⟩
     have hval := congrFun (congrArg Subtype.val h) U
     rw [tateNegOneDiag_val_apply, ZeroMemClass.coe_zero, Pi.zero_apply] at hval
     have := (Submodule.Quotient.mk_eq_zero _).mp hval

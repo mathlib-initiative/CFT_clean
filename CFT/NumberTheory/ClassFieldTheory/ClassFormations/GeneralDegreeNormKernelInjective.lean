@@ -68,9 +68,9 @@ theorem layerUniversalNormsRep_homology_toTower_injective
     (z : groupHomology (layerUniversalNormsRep A U) n)
     (_hz : ∀ V : {V : OpenNormalSubgroup G // V ≤ U},
         ((groupHomology.map (MonoidHom.id (G ⧸ U.toSubgroup))
-            (layerUniversalNormsToNormImage V.2) n :
+            (layerUniversalNormsToNormImage V.property) n :
               groupHomology (layerUniversalNormsRep A U) n ⟶
-                groupHomology (layerNormImageRep (A := A) V.2) n)).hom z = 0) :
+                groupHomology (layerNormImageRep (A := A) V.property) n)).hom z = 0) :
     z = 0 := by
   -- The comparison map `layerUniversalNormsToLimit U n` into the inverse limit is
   -- injective (the genuine `R¹lim = 0` content, furnished by
@@ -86,7 +86,7 @@ theorem layerUniversalNormsRep_homology_toTower_injective
         layerUniversalNormsToLimit (A := A) U n
             ≫ Limits.limit.π (normImageHomologyDiagram (A := A) U n) V
           = groupHomology.map (MonoidHom.id (G ⧸ U.toSubgroup))
-              (layerUniversalNormsToNormImage (A := A) V.2) n := by
+              (layerUniversalNormsToNormImage (A := A) V.property) n := by
       rw [layerUniversalNormsToLimit]
       exact Limits.limit.lift_π (layerUniversalNormsCone (A := A) U n) V
     rw [map_zero]

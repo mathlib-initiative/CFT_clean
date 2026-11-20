@@ -83,7 +83,7 @@ noncomputable def layerTateZeroLimitCone : Cone (layerTateZeroDiagram A) where
         apply ModuleCat.hom_ext
         apply LinearMap.ext
         intro x
-        have hcoh := (mem_AddInvLim.mp x.2)
+        have hcoh := (mem_AddInvLim.mp x.property)
           (OrderDual.toDual_le_toDual.mpr (leOfHom f))
         rw [LinearMap.toAddMonoidHom_coe] at hcoh
         simp only [Functor.const_obj_obj, Functor.const_obj_map, layerTateZeroDiagram,
@@ -138,7 +138,7 @@ theorem layerTateZeroFullLimitIso_inv_π (U : OpenNormalSubgroup G)
     (z : ↥(tateZeroLimitSub A)) :
     (limit.π (layerTateZeroDiagram A) U).hom
         ((layerTateZeroFullLimitIso A).inv.hom z)
-      = z.1 (OrderDual.toDual U) := by
+      = z.val (OrderDual.toDual U) := by
   have h := congrArg (fun m => ModuleCat.Hom.hom m z)
     (limit.isoLimitCone_inv_π ⟨layerTateZeroLimitCone A, layerTateZeroLimitConeIsLimit A⟩ U)
   simp only [ModuleCat.hom_comp, layerTateZeroLimitCone] at h
@@ -147,7 +147,7 @@ theorem layerTateZeroFullLimitIso_inv_π (U : OpenNormalSubgroup G)
 omit [TotallyDisconnectedSpace G] in
 theorem layerTateZeroFullLimitIso_hom_π (U : OpenNormalSubgroup G)
     (w : ↥(limit (layerTateZeroDiagram A))) :
-    ((layerTateZeroFullLimitIso A).hom.hom w).1 (OrderDual.toDual U)
+    ((layerTateZeroFullLimitIso A).hom.hom w).val (OrderDual.toDual U)
       = (limit.π (layerTateZeroDiagram A) U).hom w := by
   have h := congrArg (fun m => ModuleCat.Hom.hom m w)
     (limit.isoLimitCone_hom_π ⟨layerTateZeroLimitCone A, layerTateZeroLimitConeIsLimit A⟩ U)

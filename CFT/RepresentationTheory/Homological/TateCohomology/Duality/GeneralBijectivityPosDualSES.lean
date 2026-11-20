@@ -104,7 +104,7 @@ private theorem exists_natAbs_smithNormalForm_a_eq_pow
   have hmem : (d : ℕ) • x ∈ N := by
     have hxd : (d : ℕ) • x = (snf.bN j : F) := by
       rw [hsnf, hbb, hx, ← natCast_zsmul, ← mul_zsmul]
-    rw [hxd]; exact (snf.bN j).2
+    rw [hxd]; exact (snf.bN j).property
   have hxmem : x ∈ N := hcoker x d hpd hmem
   -- The `bM (f j)`-coordinate of any element of `N` is a multiple of `a j`;
   -- for `x` it equals `bb`, so `a j ∣ bb`.

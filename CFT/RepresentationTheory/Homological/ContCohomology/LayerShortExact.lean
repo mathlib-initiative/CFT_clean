@@ -196,10 +196,10 @@ theorem layerShortExact (S : ShortComplex (Rep k G)) (hS : S.ShortExact)
   -- with the underlying map the identity (its inverse being the inclusion).
   let equivOf : ∀ (A : Rep k G), IsFixedBy A W →
       (A.V ≃ₗ[k] Representation.invariants (A.ρ.comp W.subtype)) := fun A hA =>
-    { toFun := fun x => ⟨x, (Representation.mem_invariants _ _).2 (fun g => hA x g.1 g.2)⟩
+    { toFun := fun x => ⟨x, (Representation.mem_invariants _ _).2 (fun g => hA x g.val g.property)⟩
       map_add' := fun _ _ => rfl
       map_smul' := fun _ _ => rfl
-      invFun := fun v => v.1
+      invFun := fun v => v.val
       left_inv := fun _ => rfl
       right_inv := fun _ => Subtype.ext rfl }
   -- The underlying `ModuleCat k` short complex of `S` is short exact (`forget₂` exact).

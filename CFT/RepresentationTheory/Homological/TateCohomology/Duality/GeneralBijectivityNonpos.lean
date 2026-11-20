@@ -166,7 +166,7 @@ theorem thetaLeZeroCts_bijective (A C : Rep ℤ G) [Module.Finite ℤ A]
   have hUN' := @ContinuousCohomology.unSurjHyp_dualSC_of_divisible G _ _ _ _ SA C
       inferInstance inferInstance inferInstance inferInstance
       ((Rep.mono_iff_injective _).1 hSEA.mono_f) hdiv P.U₀
-      (fun m g => P.hfixF m g.1 g.2) (fun m g => P.hfixR m g.1 g.2)
+      (fun m g => P.hfixF m g.val g.property) (fun m g => P.hfixR m g.val g.property)
   have hSD' : groupCohomology.DualLeftExact SA C :=
     groupCohomology.dualLeftExact_of_shortExact_source hSEA C
   -- **Upper row of the ladder** (`cf:tate-les-lc`(i)): the level-compact Tate LES

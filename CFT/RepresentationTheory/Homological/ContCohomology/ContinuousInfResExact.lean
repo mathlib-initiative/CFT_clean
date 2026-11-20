@@ -1311,17 +1311,17 @@ noncomputable def invariantsLinearEquivCongr {Q : Type u} [Group Q]
     (ρ : Representation k Q M) (σ : Representation k Q N) (e : M ≃ₗ[k] N)
     (he : ∀ (q : Q) (x : M), e (ρ q x) = σ q (e x)) :
     ρ.invariants ≃ₗ[k] σ.invariants where
-  toFun x := ⟨e x.1, (Representation.mem_invariants σ (e x.1)).2 fun q => by
-    rw [← he q x.1, ((Representation.mem_invariants ρ x.1).1 x.2) q]⟩
+  toFun x := ⟨e x.val, (Representation.mem_invariants σ (e x.val)).2 fun q => by
+    rw [← he q x.val, ((Representation.mem_invariants ρ x.val).1 x.property) q]⟩
   map_add' x y := by ext; exact map_add e _ _
   map_smul' c x := by ext; exact map_smul e _ _
-  invFun y := ⟨e.symm y.1, (Representation.mem_invariants ρ (e.symm y.1)).2 fun q => by
-    have h : ρ q (e.symm y.1) = e.symm (σ q y.1) := by
-      rw [← e.symm_apply_apply (ρ q (e.symm y.1)), he q (e.symm y.1),
+  invFun y := ⟨e.symm y.val, (Representation.mem_invariants ρ (e.symm y.val)).2 fun q => by
+    have h : ρ q (e.symm y.val) = e.symm (σ q y.val) := by
+      rw [← e.symm_apply_apply (ρ q (e.symm y.val)), he q (e.symm y.val),
         e.apply_symm_apply]
-    rw [h, ((Representation.mem_invariants σ y.1).1 y.2) q]⟩
-  left_inv x := by ext; exact e.symm_apply_apply x.1
-  right_inv y := by ext; exact e.apply_symm_apply y.1
+    rw [h, ((Representation.mem_invariants σ y.val).1 y.property) q]⟩
+  left_inv x := by ext; exact e.symm_apply_apply x.val
+  right_inv y := by ext; exact e.apply_symm_apply y.val
 
 -- blueprint.tex foundations:dim-shift (↥U-level right δ, connecting map of res(contShiftUp SES))
 /-- **The `↥U`-level right connecting map** `δ : Hᵐ_cont(↥U, res(contShiftUp A)) →

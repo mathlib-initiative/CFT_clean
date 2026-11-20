@@ -116,8 +116,8 @@ deeper `V ≤ U` (`mem_layerUniversalNorms`). -/
 -- blueprint.tex cf:tate-les-lc(i) (coherent thread ⟹ componentwise universal norm)
 noncomputable def negOneLimitSourceComp (A'' : Rep k G) (U : OpenNormalSubgroup G) :
     negOneLimitSubmod A'' →ₗ[k] layerUniversalNorms A'' U where
-  toFun x := ⟨x.1 (OrderDual.toDual U), mem_layerUniversalNorms.2 fun ⟨V, hVU⟩ =>
-    ⟨x.1 (OrderDual.toDual V), (mem_negOneLimitSubmod.mp x.2).1 (i := OrderDual.toDual U)
+  toFun x := ⟨x.val (OrderDual.toDual U), mem_layerUniversalNorms.2 fun ⟨V, hVU⟩ =>
+    ⟨x.val (OrderDual.toDual V), (mem_negOneLimitSubmod.mp x.property).1 (i := OrderDual.toDual U)
       (j := OrderDual.toDual V) (OrderDual.toDual_le_toDual.mpr hVU)⟩⟩
   map_add' a b := by apply Subtype.ext; rfl
   map_smul' r a := by apply Subtype.ext; rfl
@@ -126,7 +126,7 @@ noncomputable def negOneLimitSourceComp (A'' : Rep k G) (U : OpenNormalSubgroup 
 theorem negOneLimitSourceComp_coe (A'' : Rep k G) (U : OpenNormalSubgroup G)
     (x : negOneLimitSubmod A'') :
     ((negOneLimitSourceComp A'' U x : layerUniversalNorms A'' U) :
-        Rep.quotientToInvariants A'' U.toSubgroup) = x.1 (OrderDual.toDual U) := rfl
+        Rep.quotientToInvariants A'' U.toSubgroup) = x.val (OrderDual.toDual U) := rfl
 
 /-- The component composed with the layer norm `N_{G/U}` is zero, because every
 component of the thread lies in the norm kernel. -/
@@ -134,8 +134,8 @@ component of the thread lies in the norm kernel. -/
 theorem negOneLimitSourceComp_unLayerNorm (A'' : Rep k G) (U : OpenNormalSubgroup G) :
     (unLayerNorm A'' U).comp (negOneLimitSourceComp A'' U) = 0 := by
   refine LinearMap.ext fun x => ?_
-  have hker : (layerNorm A'' U) (x.1 (OrderDual.toDual U)) = 0 :=
-    (mem_negOneLimitSubmod.mp x.2).2 (OrderDual.toDual U)
+  have hker : (layerNorm A'' U) (x.val (OrderDual.toDual U)) = 0 :=
+    (mem_negOneLimitSubmod.mp x.property).2 (OrderDual.toDual U)
   apply Subtype.ext
   rw [LinearMap.comp_apply, LinearMap.zero_apply, ZeroMemClass.coe_zero,
     unLayerNorm_coe, negOneLimitSourceComp_coe, hker, ZeroMemClass.coe_zero]
@@ -173,7 +173,7 @@ theorem negOneLimitSourceLeg_naturality (A'' : Rep k G) {V U : OpenNormalSubgrou
   apply Subtype.ext
   rw [LinearMap.comp_apply, unLayerTransition_coe, negOneLimitSourceComp_coe,
     negOneLimitSourceComp_coe]
-  exact ((mem_negOneLimitSubmod.mp x.2).1 (i := OrderDual.toDual U) (j := OrderDual.toDual V)
+  exact ((mem_negOneLimitSubmod.mp x.property).1 (i := OrderDual.toDual U) (j := OrderDual.toDual V)
     (OrderDual.toDual_le_toDual.mpr h)).symm
 
 /-- The source-class cone with point `negOneLimitSubmod A''`. -/
@@ -209,7 +209,7 @@ norm-kernel thread `c : negOneLimit A''` to its class in the snake source limit
 -- blueprint.tex cf:tate-les-lc-surj (thread ↦ snake source class, ~7430–7470)
 noncomputable def negOneLimitSourceClass (A'' : Rep k G) (c : negOneLimit A'') :
     unSnakeSourceLimit A'' :=
-  (negOneLimitSourceClassLinear A'').hom ⟨c.1, negOneLimit_mem_submod c.2⟩
+  (negOneLimitSourceClassLinear A'').hom ⟨c.val, negOneLimit_mem_submod c.property⟩
 
 /-- Compatibility with the limit projections: the `U`-component of the source
 class is the thread's `U`-component lifted into `X(A'',U)`. -/
@@ -217,7 +217,7 @@ class is the thread's `U`-component lifted into `X(A'',U)`. -/
 theorem negOneLimitSourceClass_π (A'' : Rep k G) (c : negOneLimit A'')
     (U : OpenNormalSubgroup G) :
     (limit.π (unSnakeSourceDiagram A'') U).hom (negOneLimitSourceClass A'' c)
-      = (negOneLimitSourceLeg A'' U).hom ⟨c.1, negOneLimit_mem_submod c.2⟩ := by
+      = (negOneLimitSourceLeg A'' U).hom ⟨c.val, negOneLimit_mem_submod c.property⟩ := by
   have h := limit.lift_π (negOneLimitSourceCone A'') U
   rw [negOneLimitSourceCone_π_app] at h
   rw [negOneLimitSourceClass, negOneLimitSourceClassLinear, ← h, ModuleCat.hom_comp,

@@ -86,14 +86,14 @@ the residual `G/U`-representation `M = residualRep U` agrees, on underlying
 `(A'')^U`-values, with the finite-layer norm `layerNorm A'' U`. -/
 private lemma residualRep_norm_coe
     (y : (univNormFamily A'').residualRep U) :
-    ((Representation.norm ((univNormFamily A'').residualRep U).ρ y).1
+    ((Representation.norm ((univNormFamily A'').residualRep U).ρ y).val
         : Rep.quotientToInvariants A'' U.toSubgroup)
-      = layerNorm A'' U (y.1 : Rep.quotientToInvariants A'' U.toSubgroup) := by
+      = layerNorm A'' U (y.val : Rep.quotientToInvariants A'' U.toSubgroup) := by
   have h1 : Representation.norm ((univNormFamily A'').residualRep U).ρ y
       = ∑ g : G ⧸ U.toSubgroup, ((univNormFamily A'').residualRep U).ρ g y := by
     simp only [Representation.norm, LinearMap.sum_apply]
-  have h2 : (Representation.norm ((univNormFamily A'').residualRep U).ρ y).1
-      = ∑ g : G ⧸ U.toSubgroup, (((univNormFamily A'').residualRep U).ρ g y).1 := by
+  have h2 : (Representation.norm ((univNormFamily A'').residualRep U).ρ y).val
+      = ∑ g : G ⧸ U.toSubgroup, (((univNormFamily A'').residualRep U).ρ g y).val := by
     rw [h1]; exact AddSubmonoidClass.coe_finsetSum _ _
   rw [h2, layerNorm]
   simp only [Representation.norm, LinearMap.sum_apply]
@@ -108,7 +108,7 @@ private lemma mem_ker_unLayerNorm_iff (y : layerUniversalNorms A'' U) :
   rw [LinearMap.mem_ker]
   constructor
   · intro h
-    have hh : ((layerNorm A'' U (y.1 : Rep.quotientToInvariants A'' U.toSubgroup) :
+    have hh : ((layerNorm A'' U (y.val : Rep.quotientToInvariants A'' U.toSubgroup) :
         Rep.quotientToInvariants A'' U.toSubgroup)
         : A'') = 0 := by
       rw [← unLayerNorm_coe, h]; rfl
@@ -131,24 +131,24 @@ noncomputable def kerUnLayerNormToTate :
         (normCoinvariantsToInvariants ((univNormFamily A'').residualRep U)).hom) where
   toFun x :=
     ⟨Representation.Coinvariants.mk ((univNormFamily A'').residualRep U).ρ
-        (x.1 : (univNormFamily A'').residualRep U), by
+        (x.val : (univNormFamily A'').residualRep U), by
       rw [LinearMap.mem_ker]
       apply Subtype.ext
       change Representation.norm ((univNormFamily A'').residualRep U).ρ
-        (x.1 : (univNormFamily A'').residualRep U) = 0
-      have hx : layerNorm A'' U (x.1.1 : Rep.quotientToInvariants A'' U.toSubgroup) = 0 :=
-        (mem_ker_unLayerNorm_iff A'' U x.1).1 x.2
+        (x.val : (univNormFamily A'').residualRep U) = 0
+      have hx : layerNorm A'' U (x.val.val : Rep.quotientToInvariants A'' U.toSubgroup) = 0 :=
+        (mem_ker_unLayerNorm_iff A'' U x.val).1 x.property
       apply Subtype.ext
-      refine (residualRep_norm_coe A'' U (x.1 : (univNormFamily A'').residualRep U)).trans ?_
+      refine (residualRep_norm_coe A'' U (x.val : (univNormFamily A'').residualRep U)).trans ?_
       rw [hx]; rfl⟩
   map_add' x y := Subtype.ext (map_add _ _ _)
   map_smul' c x := Subtype.ext (map_smul _ _ _)
 
 /-- Underlying value of `kerUnLayerNormToTate`: the coinvariant class `[x]_{G/U}`. -/
 theorem kerUnLayerNormToTate_apply_coe (x : ↥(LinearMap.ker (unLayerNorm A'' U))) :
-    (kerUnLayerNormToTate A'' U x).1
+    (kerUnLayerNormToTate A'' U x).val
       = Representation.Coinvariants.mk ((univNormFamily A'').residualRep U).ρ
-          (x.1 : (univNormFamily A'').residualRep U) :=
+          (x.val : (univNormFamily A'').residualRep U) :=
   rfl
 
 lemma kerUnLayerNormToTate_surjective :
@@ -158,7 +158,7 @@ lemma kerUnLayerNormToTate_surjective :
     Representation.Coinvariants.mk_surjective ((univNormFamily A'').residualRep U).ρ c
   have hy : Representation.norm ((univNormFamily A'').residualRep U).ρ y = 0 :=
     congrArg Subtype.val ((LinearMap.mem_ker).1 hc)
-  have hker : layerNorm A'' U (y.1 : Rep.quotientToInvariants A'' U.toSubgroup) = 0 := by
+  have hker : layerNorm A'' U (y.val : Rep.quotientToInvariants A'' U.toSubgroup) = 0 := by
     rw [← residualRep_norm_coe A'' U y, hy]; rfl
   refine ⟨⟨y, (mem_ker_unLayerNorm_iff A'' U y).2 hker⟩, ?_⟩
   apply Subtype.ext
@@ -176,7 +176,7 @@ noncomputable def unSnakeAugKer : Submodule k ↥(LinearMap.ker (unLayerNorm A''
 restricted to the honest kernel: `x ∈ Y` iff `x ∈ I_{G/U}·M`. -/
 private lemma mem_unSnakeAugKer_iff (x : ↥(LinearMap.ker (unLayerNorm A'' U))) :
     x ∈ unSnakeAugKer A'' U
-      ↔ (x.1 : (univNormFamily A'').residualRep U)
+      ↔ (x.val : (univNormFamily A'').residualRep U)
           ∈ Representation.Coinvariants.ker ((univNormFamily A'').residualRep U).ρ := by
   rw [unSnakeAugKer, LinearMap.mem_ker, Subtype.ext_iff, kerUnLayerNormToTate_apply_coe,
     ZeroMemClass.coe_zero]
@@ -202,7 +202,7 @@ noncomputable def unSnakeSourceIsoKer :
 /-- The underlying element of `unSnakeSourceIsoKer.hom z` is the categorical kernel inclusion
 of `z` (`ModuleCat.kernelIsoKer_hom_ker_subtype`, elementwise). -/
 theorem unSnakeSourceIsoKer_hom_apply_coe (z : unSnakeSource A'' U) :
-    ((unSnakeSourceIsoKer A'' U).hom z).1
+    ((unSnakeSourceIsoKer A'' U).hom z).val
       = (kernel.ι (ModuleCat.ofHom (unLayerNorm A'' U))).hom z :=
   ModuleCat.kernelIsoKer_hom_ker_subtype_apply (ModuleCat.ofHom (unLayerNorm A'' U)) z
 
@@ -223,7 +223,7 @@ augmentation kernel `Coinvariants.ker` of the residual `G/U`-representation. -/
 lemma mem_unSnakeAug_iff (z : ↥(unSnakeSource A'' U)) :
     z ∈ unSnakeAug A'' U ↔
       (((unSnakeSourceIsoKer A'' U).toLinearEquiv z :
-            ↥(LinearMap.ker (unLayerNorm A'' U))).1
+            ↥(LinearMap.ker (unLayerNorm A'' U))).val
           : (univNormFamily A'').residualRep U)
         ∈ Representation.Coinvariants.ker ((univNormFamily A'').residualRep U).ρ := by
   rw [unSnakeAug, Submodule.mem_map_equiv]

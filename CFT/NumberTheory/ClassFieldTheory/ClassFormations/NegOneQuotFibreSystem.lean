@@ -116,7 +116,7 @@ theorem negOneQuotKerTransition_self (U : OpenNormalSubgroup G) :
   rw [negOneQuotKerTransition_coe, LinearMap.id_apply]
   apply Subtype.ext
   rw [F.residualNormTransitionMap_coe]
-  exact layerNormTransition_self y.1.1
+  exact layerNormTransition_self y.val.val
 
 /-- **Composition law** for the residual norm-kernel transition. -/
 theorem negOneQuotKerTransition_comp {V U W : OpenNormalSubgroup G}
@@ -129,7 +129,7 @@ theorem negOneQuotKerTransition_comp {V U W : OpenNormalSubgroup G}
   apply Subtype.ext
   rw [F.residualNormTransitionMap_coe, F.residualNormTransitionMap_coe,
     F.residualNormTransitionMap_coe]
-  exact layerNormTransition_comp h₁ h₂ y.1.1
+  exact layerNormTransition_comp h₁ h₂ y.val.val
 
 /-- **Continuity of the residual norm-kernel transition** for the norm-kernel
 subspace topologies.  On `A(U)`-values it is the residual coefficient norm
@@ -171,7 +171,7 @@ Residual-`A(U)` degree-`(-1)` analogue of `negOneTargetComp`. -/
 @[implicit_reducible]
 def negOneQuotTargetComp (z : ↥(F.flexTateNegOneLimitSub)) (U : OpenNormalSubgroup G) :
     F.layerTateNegOneQuot U :=
-  z.1 (OrderDual.toDual U)
+  z.val (OrderDual.toDual U)
 
 /-- **Coherence of the target family `z`**: `N_{U/V}` (as the degree-`(-1)`
 modified-deflation transition `negOneSubTransition`) carries `z_V` to `z_U` for
@@ -183,7 +183,7 @@ theorem negOneQuotTargetComp_coherent (z : ↥(F.flexTateNegOneLimitSub))
     (F.negOneSubTransition h).hom (F.negOneQuotTargetComp z V)
       = F.negOneQuotTargetComp z U := by
   have hh : OrderDual.toDual U ≤ OrderDual.toDual V := OrderDual.toDual_le_toDual.mpr h
-  exact (F.mem_flexTateNegOneLimit.mp (F.mem_flexTateNegOneLimitSub.mp z.2)) hh
+  exact (F.mem_flexTateNegOneLimit.mp (F.mem_flexTateNegOneLimitSub.mp z.property)) hh
 
 /-! ## The fibre set -/
 
@@ -293,11 +293,11 @@ noncomputable def negOneQuotFibreFunctor (z : ↥(F.flexTateNegOneLimitSub)) :
       negOneQuotKerTopology hlc F U
     TopCat.ofHom
       { toFun := fun y =>
-          ⟨F.negOneQuotKerTransition (leOfHom f) y.1,
-            F.negOneQuotFibreMap_mem (leOfHom f) y.2⟩
+          ⟨F.negOneQuotKerTransition (leOfHom f) y.val,
+            F.negOneQuotFibreMap_mem (leOfHom f) y.property⟩
         continuous_toFun := by
           have hfin : Continuous (fun y : ↥(F.negOneQuotFibreSet z V) =>
-              (F.negOneQuotKerTransition (leOfHom f) y.1 :
+              (F.negOneQuotKerTransition (leOfHom f) y.val :
                 ContinuousCohomology.normKer (F.residualRep U))) :=
             (continuous_negOneQuotKerTransition hlc F (leOfHom f)).comp
               continuous_induced_dom
@@ -306,13 +306,13 @@ noncomputable def negOneQuotFibreFunctor (z : ↥(F.flexTateNegOneLimitSub)) :
     apply TopCat.ext
     intro y
     refine Subtype.ext ?_
-    exact LinearMap.congr_fun (F.negOneQuotKerTransition_self U) y.1
+    exact LinearMap.congr_fun (F.negOneQuotKerTransition_self U) y.val
   map_comp {V₁ V₂ V₃} f g := by
     apply TopCat.ext
     intro y
     refine Subtype.ext ?_
     exact (LinearMap.congr_fun
-      (F.negOneQuotKerTransition_comp (leOfHom f) (leOfHom g)) y.1).symm
+      (F.negOneQuotKerTransition_comp (leOfHom f) (leOfHom g)) y.val).symm
 
 /-! ## Per-object König inputs -/
 

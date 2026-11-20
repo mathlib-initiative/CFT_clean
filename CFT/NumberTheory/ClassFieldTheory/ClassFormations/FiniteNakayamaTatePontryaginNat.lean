@@ -199,11 +199,11 @@ noncomputable def resFixedTrivIso {k : Type} [CommRing k] {H H' : Type}
       { toFun := fun a => ⟨a, fun s => ?_⟩
         map_add' := fun a b => rfl
         map_smul' := fun r a => rfl
-        invFun := fun x => x.1
+        invFun := fun x => x.val
         left_inv := fun a => rfl
         right_inv := fun x => Subtype.ext rfl }
     -- `ker π` acts trivially on `Rep.res π A`, so every `a` is invariant
-    have hs : π (s : H') = 1 := s.2
+    have hs : π (s : H') = 1 := s.property
     change (Rep.res π A).ρ (s : H') a = a
     rw [Rep.res_obj_ρ, MonoidHom.comp_apply, hs, map_one]
     rfl
@@ -222,7 +222,7 @@ lemma resFixedTrivIso_hom_hom_apply {k : Type} {H H' : Type}
     [Group H] [Group H'] [CommRing k] (π : H' →* H) (e : (H' ⧸ π.ker) ≃* H)
     (he : ∀ x : H', e (QuotientGroup.mk x) = π x) (A : Rep k H)
     (a : (Rep.res e.toMonoidHom A).V) :
-    ((resFixedTrivIso π e he A).hom.hom a).1 = a := rfl
+    ((resFixedTrivIso π e he A).hom.hom a).val = a := rfl
 
 /-- **Underlying-vector action of `resFixedTrivIso` (inverse).**  The inverse of the
 trivial-kernel descent is the identity on vectors (`invFun = .1`). -/
@@ -230,7 +230,7 @@ lemma resFixedTrivIso_inv_hom_apply {k : Type} {H H' : Type}
     [Group H] [Group H'] [CommRing k] (π : H' →* H) (e : (H' ⧸ π.ker) ≃* H)
     (he : ∀ x : H', e (QuotientGroup.mk x) = π x) (A : Rep k H)
     (v : (Rep.quotientToInvariants (Rep.res π A) π.ker).V) :
-    (resFixedTrivIso π e he A).inv.hom v = v.1 := rfl
+    (resFixedTrivIso π e he A).inv.hom v = v.val := rfl
 
 /-- **Honest A-side deflation of the finite heart** (deliverable 2).  For a
 surjection `π : Γ' ↠ Γ`, `i ≥ 2` (so `2 - i ≤ 0`), and a `ℤ`-free f.g. `A` on `Γ`

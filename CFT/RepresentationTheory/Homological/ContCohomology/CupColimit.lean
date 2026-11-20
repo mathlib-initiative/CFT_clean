@@ -94,9 +94,10 @@ theorem tensorCoeffLin_mem_invariants (x : (Rep.quotientToInvariants A U).V ⊗[
   | tmul a b =>
     rw [mem_invariants]
     intro s
-    change (A ⊗ B : Rep k G).ρ (s : G) (a.1 ⊗ₜ[k] b.1) = a.1 ⊗ₜ[k] b.1
+    change (A ⊗ B : Rep k G).ρ (s : G) (a.val ⊗ₜ[k] b.val) = a.val ⊗ₜ[k] b.val
     rw [tensor_ρ, tprod_apply, TensorProduct.map_tmul,
-      show (A.ρ (s : G)) a.1 = a.1 from a.2 s, show (B.ρ (s : G)) b.1 = b.1 from b.2 s]
+      show (A.ρ (s : G)) a.val = a.val from a.property s, show (B.ρ (s : G)) b.val = b.val from
+          b.property s]
   | add x y hx hy =>
     rw [map_add]
     exact Submodule.add_mem _ hx hy
@@ -134,7 +135,7 @@ theorem tensorCoeff_hom_toLinearMap :
 @[simp]
 theorem tensorCoeff_hom_apply_tmul (a : (Rep.quotientToInvariants A U).V)
     (b : (Rep.quotientToInvariants B U).V) :
-    ((tensorCoeff A B U).hom (a ⊗ₜ[k] b) : (A ⊗ B : Rep k G).V) = a.1 ⊗ₜ[k] b.1 :=
+    ((tensorCoeff A B U).hom (a ⊗ₜ[k] b) : (A ⊗ B : Rep k G).V) = a.val ⊗ₜ[k] b.val :=
   rfl
 
 end Coeff
@@ -650,7 +651,7 @@ theorem tCoconeDesc_tensorCoeffLin (hA : IsDiscrete A) (hB : IsDiscrete B)
         TensorProduct.lift.tmul, tCoconeBilin, LinearMap.mk₂_apply,
         tCoconeDescFun_apply s hA hB (U := U)
           ((invariants (A.ρ.comp (U : Subgroup G).subtype)).subtype a)
-          ((invariants (B.ρ.comp (U : Subgroup G).subtype)).subtype b) a.2 b.2]
+          ((invariants (B.ρ.comp (U : Subgroup G).subtype)).subtype b) a.property b.property]
     rfl
   exact LinearMap.congr_fun H x
 

@@ -139,7 +139,7 @@ theorem tateδLES_comp_tateProfiniteπ (A' A A'' : Rep k G) (i : A' ⟶ A) (j : 
       = (flexibility hA'' (univNormFamily A'')
             (fun V => layerUniversalNorms_isClosed hA'' V) hn).hom
         ≫ (unUnivNormFamily A'').flexibilityLimitπ n hn U.obj
-        ≫ unSurjColumnδFlex' A' A A'' i j hij hexact hmono U.obj U.2 n
+        ≫ unSurjColumnδFlex' A' A A'' i j hij hexact hmono U.obj U.property n
         ≫ (tateCohomologyFunctor (n + 1)).map
             ((flexibleFamilyResidual A' A A'' i j hij hexact hmono).inclusion U.obj) := by
   -- Block `10-4`: the flexibility-limit-π form of the snake identity.
@@ -164,7 +164,7 @@ theorem tateδLES_comp_tateProfiniteπ (A' A A'' : Rep k G) (i : A' ⟶ A) (j : 
       = ((flexibility hA'' (univNormFamily A'')
             (fun V => layerUniversalNorms_isClosed hA'' V) hn).hom
         ≫ (unUnivNormFamily A'').flexibilityLimitπ n hn U.obj
-        ≫ unSurjColumnδFlex' A' A A'' i j hij hexact hmono U.obj U.2 n)
+        ≫ unSurjColumnδFlex' A' A A'' i j hij hexact hmono U.obj U.property n)
       ≫ (tateCohomologyFunctor (n + 1)).map
           ((flexibleFamilyResidual A' A A'' i j hij hexact hmono).inclusion U.obj) :=
     congrArg (· ≫ (tateCohomologyFunctor (n + 1)).map
@@ -302,7 +302,7 @@ theorem unSnakeδFactoredLimit_comp_unSnakeTargetProj
     unSnakeδFactoredLimit A' A A'' i j hij hexact hmono h
         ≫ unSnakeTargetProj A' A A'' i j hij hexact hmono h U
       = (univNormFamily A'').flexibilityLimitπ (-1) (le_refl (-1)) U.obj
-        ≫ unSnakeδFactored_U A' A A'' i j hij hexact hmono U.obj U.2 := by
+        ≫ unSnakeδFactored_U A' A A'' i j hij hexact hmono U.obj U.property := by
   have := unNormImageSurjProperty_ι_initial A A'' j h
   -- Source cofinality iso against the full-poset source projection (`limit.pre_π`,
   -- since `Functor.Initial.limitIso.inv = limit.pre`).
@@ -341,7 +341,7 @@ theorem tateδZero_comp_tateProfiniteπ (A' A A'' : Rep k G) (i : A' ⟶ A) (j :
         ≫ (profiniteLayerTateZeroIso A' U.obj).hom
       = (tateδZeroSnakeSourceIso A'' hA'').hom
         ≫ (univNormFamily A'').flexibilityLimitπ (-1) (le_refl (-1)) U.obj
-        ≫ unSnakeδFactored_U A' A A'' i j hij hexact hmono U.obj U.2
+        ≫ unSnakeδFactored_U A' A A'' i j hij hexact hmono U.obj U.property
         ≫ residualToLayerTate A' A A'' i j hij hexact hmono hA' U.obj := by
   -- Unfold `tateδZero = tateδZeroSnake = sourceIso.hom ≫ δ̄-limit ≫ targetIso.hom`.
   rw [tateδZero, tateδZeroSnake]
@@ -376,7 +376,7 @@ theorem tateδLES_comp_tateProfiniteπ_neg_one (A' A A'' : Rep k G) (i : A' ⟶ 
         ≫ (profiniteLayerTateZeroIso A' U.obj).hom
       = (tateδZeroSnakeSourceIso A'' hA'').hom
         ≫ (univNormFamily A'').flexibilityLimitπ (-1) (le_refl (-1)) U.obj
-        ≫ unSnakeδFactored_U A' A A'' i j hij hexact hmono U.obj U.2
+        ≫ unSnakeδFactored_U A' A A'' i j hij hexact hmono U.obj U.property
         ≫ residualToLayerTate A' A A'' i j hij hexact hmono hA' U.obj := by
   rw [tateδLES_neg_one]
   simp only [Category.assoc, eqToHom_refl, Category.id_comp]

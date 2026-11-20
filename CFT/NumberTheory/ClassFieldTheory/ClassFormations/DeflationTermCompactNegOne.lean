@@ -126,13 +126,13 @@ theorem interTermTopology_continuous_coeffNormNormKer (hlc : IsLevelCompact A) :
   -- The conjugation hypothesis for the coset action maps `sigmaMap A (out τ)`.
   have hτ : ∀ τ : ↥(quotOfQuot V.toSubgroup U.toSubgroup), ∀ v : G,
       v ∈ V.toOpenSubgroup →
-      ((τ.1 : G ⧸ V.toSubgroup).out)⁻¹ * v * ((τ.1 : G ⧸ V.toSubgroup).out)
+      ((τ.val : G ⧸ V.toSubgroup).out)⁻¹ * v * ((τ.val : G ⧸ V.toSubgroup).out)
         ∈ V.toOpenSubgroup :=
     fun _ v hv => (inferInstance : (V.toSubgroup).Normal).conj_mem' v hv _
   -- The finite sum of coset actions `N = ∑_{τ ∈ U/V} (out τ)·(-)` on `A^V`.
   have hΨcont : @Continuous _ _ tCoV tCoV
       (fun a : A' => ∑ τ : ↥(quotOfQuot V.toSubgroup U.toSubgroup),
-        sigmaMap A ((τ.1 : G ⧸ V.toSubgroup).out) (hτ τ) a) := by
+        sigmaMap A ((τ.val : G ⧸ V.toSubgroup).out) (hτ τ) a) := by
     refine continuous_finsetSum Finset.univ (fun τ _ => ?_)
     exact hlc.continuous_sigmaMap V.toOpenSubgroup V.toOpenSubgroup _ (hτ τ)
   -- Peel the target norm-kernel subtype topology.
@@ -159,16 +159,16 @@ theorem interTermTopology_continuous_coeffNormNormKer (hlc : IsLevelCompact A) :
     refine Eq.trans ?_ hcoe.symm
     rw [normEndo_apply]
     change ((∑ τ : ↥(quotOfQuot V.toSubgroup U.toSubgroup),
-          sigmaMap A ((τ.1 : G ⧸ V.toSubgroup).out) (hτ τ) (c.1)) :
-            invSub A V.toOpenSubgroup).1
+          sigmaMap A ((τ.val : G ⧸ V.toSubgroup).out) (hτ τ) (c.val)) :
+            invSub A V.toOpenSubgroup).val
         = ((∑ τ : ↥(quotOfQuot V.toSubgroup U.toSubgroup),
-            A'.ρ (τ.1) (c.1)) : A'.V).1
+            A'.ρ (τ.val) (c.val)) : A'.V).val
     rw [AddSubmonoidClass.coe_finsetSum, AddSubmonoidClass.coe_finsetSum]
     refine Finset.sum_congr rfl (fun τ _ => ?_)
     rw [sigmaMap_apply]
     -- `(A'.ρ τ.1 c.1).1 = A.ρ (out τ.1) c.1.1` via `mk (out τ.1) = τ.1`.
-    conv_rhs => rw [show (τ.1 : G ⧸ V.toSubgroup)
-        = QuotientGroup.mk ((τ.1 : G ⧸ V.toSubgroup).out) from (Quotient.out_eq _).symm]
+    conv_rhs => rw [show (τ.val : G ⧸ V.toSubgroup)
+        = QuotientGroup.mk ((τ.val : G ⧸ V.toSubgroup).out) from (Quotient.out_eq _).symm]
     rw [fixedRep_ρ_mk_coe]
 
 end ClassFieldTheory

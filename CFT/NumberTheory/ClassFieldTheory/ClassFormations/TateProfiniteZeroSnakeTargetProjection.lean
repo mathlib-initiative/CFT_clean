@@ -266,7 +266,7 @@ theorem tateδZeroSnakeTargetIso_hom_comp_tateProfiniteMap_comp_projA_U
         ≫ tateProfiniteMap A' A i 0
         ≫ projA_U A hA U.obj
       = unSnakeTargetProj A' A A'' i j hij hexact hmono h U
-        ≫ snakeTargetInducedMap A' A A'' i j hij hexact hmono U.obj U.2 := by
+        ≫ snakeTargetInducedMap A' A A'' i j hij hexact hmono U.obj U.property := by
   have hF2 := unSnakeTargetReconcileIso_hom_comp_layerQuotMap
     A' A A'' i j hij hexact hmono hA' hA hA'' hi hj h U
   have hF1 := tateProfiniteZeroIsoQuot_naturality_zero A' A i hA' hA

@@ -96,7 +96,7 @@ noncomputable def corLayerCoinvForward (_hNK : N ≤ K) :
       change Coinvariants.mk (B.ρ.comp N.subtype) (B.ρ ((x : K) : Q) v)
         = Coinvariants.mk (B.ρ.comp N.subtype) v
       exact Coinvariants.mk_self_apply (B.ρ.comp N.subtype)
-        ⟨((x : K) : Q), Subgroup.mem_subgroupOf.mp x.2⟩ v)
+        ⟨((x : K) : Q), Subgroup.mem_subgroupOf.mp x.property⟩ v)
 
 /-- The inverse coefficient map `B_N → (Res_K B)_{N∩K}`, descent of the identity
 `B.V → B.V`.  Well defined because for `n ∈ N` we have `(n : Q) ∈ K` (`N ≤ K`),
@@ -113,7 +113,7 @@ noncomputable def corLayerCoinvInverse (hNK : N ≤ K) :
         = Coinvariants.mk ((Rep.res K.subtype B).ρ.comp (N.subgroupOf K).subtype) v
       exact Coinvariants.mk_self_apply
         ((Rep.res K.subtype B).ρ.comp (N.subgroupOf K).subtype)
-        ⟨⟨(n : Q), hNK n.2⟩, Subgroup.mem_subgroupOf.mpr n.2⟩ v)
+        ⟨⟨(n : Q), hNK n.property⟩, Subgroup.mem_subgroupOf.mpr n.property⟩ v)
 
 /-- The coefficient linear identification `(Res_K B)_{N∩K} ≃ₗ B_N`, both being the
 same quotient `B.V ⧸ ⟨ρ n v - v | n ∈ N⟩`. -/

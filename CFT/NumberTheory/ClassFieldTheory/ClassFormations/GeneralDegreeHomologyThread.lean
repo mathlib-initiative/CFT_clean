@@ -115,30 +115,30 @@ noncomputable def homologyFibreFunctor (hlc : IsLevelCompact A)
       homologyCarrierTopology hlc V n
     TopCat.ofHom
       { toFun := fun z =>
-          ⟨(layerNormTransitionHomology (A := A) (leOfHom f) n).hom z.1,
-            homologyFibreMap_mem (leOfHom f) z.2⟩
+          ⟨(layerNormTransitionHomology (A := A) (leOfHom f) n).hom z.val,
+            homologyFibreMap_mem (leOfHom f) z.property⟩
         continuous_toFun :=
           Continuous.subtype_mk
             (f := fun z : ↥(homologyFibreSet (A := A) x W) =>
-              (layerNormTransitionHomology (A := A) (leOfHom f) n).hom z.1)
+              (layerNormTransitionHomology (A := A) (leOfHom f) n).hom z.val)
             ((layerNormTransitionHomology_continuous hlc (leOfHom f) n).comp
-              continuous_subtype_val)
+              continuous_subtypeVal)
             (fun z : ↥(homologyFibreSet (A := A) x W) =>
-              homologyFibreMap_mem (leOfHom f) z.2) }
+              homologyFibreMap_mem (leOfHom f) z.property) }
   map_id V := by
     apply TopCat.ext
     intro z
     have hid : layerNormTransitionHomology (A := A) (leOfHom (𝟙 V)) n
         = 𝟙 (groupHomology (Rep.quotientToInvariants A V.toSubgroup) n) :=
       layerNormTransitionHomology_self n
-    have h2 := congrArg (fun m => (ModuleCat.Hom.hom m) z.1) hid
+    have h2 := congrArg (fun m => (ModuleCat.Hom.hom m) z.val) hid
     refine Subtype.ext ?_
     simp only [ModuleCat.id_apply] at h2
     exact h2
   map_comp {W V₂ V₃} f g := by
     apply TopCat.ext
     intro z
-    exact Subtype.ext (layerNormTransitionHomology_comp_apply (leOfHom f) (leOfHom g) n z.1).symm
+    exact Subtype.ext (layerNormTransitionHomology_comp_apply (leOfHom f) (leOfHom g) n z.val).symm
 
 /-! ## Per-object König inputs -/
 
@@ -267,11 +267,11 @@ theorem exists_layerNormTransitionHomology_thread
       (fun V => homologyFibreFunctor_obj_nonempty hlc hx V)
       (fun {V W} f => ((homologyFibreFunctor hlc x).map f).hom.continuous)
   obtain ⟨s, hs⟩ := hsec
-  refine ⟨fun V => (s V).1, ?_, ?_⟩
+  refine ⟨fun V => (s V).val, ?_, ?_⟩
   · -- Top compatibility `y U = x`: at `V = U`, `V ⊓ U = U`, so `(s U).2` says
     -- `N_{U/U}((s U).1) = x`, and `N_{U/U}` is the identity.
     have hpre := homologyFibreSet_eq_preimage (A := A) x (le_refl (U : Subgroup G))
-    have h := (Set.ext_iff.mp hpre ((s U).1)).mp (s U).2
+    have h := (Set.ext_iff.mp hpre ((s U).val)).mp (s U).property
     simp only [Set.mem_ofPred_eq] at h
     have hid : layerNormTransitionHomology (A := A) (le_refl (U : Subgroup G)) n
         = 𝟙 (groupHomology (Rep.quotientToInvariants A U.toSubgroup) n) :=

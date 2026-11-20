@@ -101,11 +101,11 @@ theorem layerInfResCoeffIncl_maps_invariants {V' V : Subgroup G} [V.Normal] [V'.
   intro z hz
   rw [Representation.mem_invariants]
   intro q
-  obtain ⟨a, ha, hag⟩ := q.2
+  obtain ⟨a, ha, hag⟩ := q.property
   apply Subtype.ext
   rw [MonoidHom.comp_apply,
     show ((layerImgQuot U V').subtype q) = QuotientGroup.mk' V' a from hag.symm]
-  change (A.ρ a) (z.1 : A.V) = (z.1 : A.V)
+  change (A.ρ a) (z.val : A.V) = (z.val : A.V)
   exact (coeff_mem_U_invariants hVU ⟨z, hz⟩) ⟨a, ha⟩
 
 /-- **The transition map of the SES-(a) first-term functor**
@@ -1334,9 +1334,9 @@ invariant vector `y` it is `layerInfResShiftUpProj A V y.1`. -/
 theorem layerInfResSESbGShift_apply (V : LayerInfResIndexCat U)
     (y : layerInfResSESaX2Obj A U V) :
     haveI : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
-    (((layerInfResSESbGShift A U V).hom y).1 : (TateCohomology.shiftUp
+    (((layerInfResSESbGShift A U V).hom y).val : (TateCohomology.shiftUp
         (Rep.quotientToInvariants A (V.obj.unop : Subgroup G))).V)
-      = layerInfResShiftUpProj A (V.obj.unop : Subgroup G) y.1 := by
+      = layerInfResShiftUpProj A (V.obj.unop : Subgroup G) y.val := by
   have : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
   have : (U : Subgroup G).Normal := U.isNormal'
   rfl
@@ -1350,8 +1350,8 @@ theorem layerInfResSESaX2Map_apply {V V' : LayerInfResIndexCat U}
     (y : layerInfResSESaX2Obj A U V) :
     haveI : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
     haveI : (V'.obj.unop : Subgroup G).Normal := V'.obj.unop.isNormal'
-    ((layerInfResSESaX2Map A U h).hom y).1
-      = layerInfResSESaX2Raw A h y.1 := by
+    ((layerInfResSESaX2Map A U h).hom y).val
+      = layerInfResSESaX2Raw A h y.val := by
   have : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
   have : (V'.obj.unop : Subgroup G).Normal := V'.obj.unop.isNormal'
   rfl
@@ -1365,8 +1365,8 @@ theorem layerInfResSESbX2Map_apply {V V' : LayerInfResIndexCat U}
     (z : layerInfResSESbX2Obj A U V) :
     haveI : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
     haveI : (V'.obj.unop : Subgroup G).Normal := V'.obj.unop.isNormal'
-    ((layerInfResSESbX2Map A U h).hom z).1
-      = layerInfResSESbX2RawFull A h z.1 := by
+    ((layerInfResSESbX2Map A U h).hom z).val
+      = layerInfResSESbX2RawFull A h z.val := by
   have : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
   have : (V'.obj.unop : Subgroup G).Normal := V'.obj.unop.isNormal'
   rfl
@@ -1997,7 +1997,7 @@ theorem layerInfResSESaX2_intertwining {V V' : LayerInfResIndexCat U}
     | _ g =>
       rw [layerInfResSESaLayerHom_mk_mk]
       apply Subtype.ext
-      exact layerInfResSESaX2Raw_equivariant A h (g : G ⧸ (V'.obj.unop : Subgroup G)) v.1
+      exact layerInfResSESaX2Raw_equivariant A h (g : G ⧸ (V'.obj.unop : Subgroup G)) v.val
 
 /-- The **Rep-level compatible-pair coefficient morphism on the SES-(a) middle
 term** `res f (X₂_V) ⟶ X₂_{V'}` over the layer group hom `f`. -/
@@ -2213,7 +2213,7 @@ theorem layerInfResSESaX1_intertwining {V V' : LayerInfResIndexCat U}
     | _ g =>
       rw [layerInfResSESaLayerHom_mk_mk]
       apply Subtype.ext
-      exact layerInfResCoeffIncl_equivariant A h (g : G ⧸ (V'.obj.unop : Subgroup G)) v.1
+      exact layerInfResCoeffIncl_equivariant A h (g : G ⧸ (V'.obj.unop : Subgroup G)) v.val
 
 /-- The **Rep-level compatible-pair coefficient morphism on the SES-(a) first
 term** `res f (X₁_V) ⟶ X₁_{V'}` over the layer group hom `f`. -/

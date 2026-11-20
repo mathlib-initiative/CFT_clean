@@ -72,8 +72,8 @@ theorem layerNormLimit_slices_of_layerUniversalNorms
     (hlc : IsLevelCompact A) {V U : OpenNormalSubgroup G} (hVU : V ≤ U)
     {a₀ : Rep.quotientToInvariants A V.toSubgroup} (ha₀ : a₀ ∈ layerUniversalNorms A V) :
     ∃ X : layerNormLimit A,
-      (X.1 (OrderDual.toDual V) : Rep.quotientToInvariants A V.toSubgroup) = a₀ ∧
-      (X.1 (OrderDual.toDual U) : Rep.quotientToInvariants A U.toSubgroup)
+      (X.val (OrderDual.toDual V) : Rep.quotientToInvariants A V.toSubgroup) = a₀ ∧
+      (X.val (OrderDual.toDual U) : Rep.quotientToInvariants A U.toSubgroup)
         = layerNormTransition (A := A) hVU a₀ := by
   obtain ⟨⟨x, hx⟩, hXV⟩ := layerNormLimit_exists_of_layerUniversalNorms hlc ha₀
   refine ⟨⟨x, hx⟩, hXV, ?_⟩

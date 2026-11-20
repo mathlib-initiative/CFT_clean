@@ -389,9 +389,9 @@ because it preserves `I_H M` inside `M` (`repAugSub_le_comap`). -/
 theorem repAugInNormKer_le_comap (M : Rep k H) (g : H) :
     repAugInNormKer M ≤ (repAugInNormKer M).comap ((repNormKerRep M).ρ g) := by
   intro x hx
-  have hx1 : (x.1 : M) ∈ repAugSub M := hx
-  change ((repNormKerRep M).ρ g x).1 ∈ repAugSub M
-  have e : ((repNormKerRep M).ρ g x).1 = M.ρ g x.1 := rfl
+  have hx1 : (x.val : M) ∈ repAugSub M := hx
+  change ((repNormKerRep M).ρ g x).val ∈ repAugSub M
+  have e : ((repNormKerRep M).ρ g x).val = M.ρ g x.val := rfl
   rw [e]
   exact repAugSub_le_comap M g hx1
 
@@ -413,7 +413,7 @@ noncomputable def repTateNegOneColumn (M : Rep k H) : ShortComplex (Rep k H) :=
     (Rep.mkQ (repNormKerRep M) (repAugInNormKer M) (repAugInNormKer_le_comap M))
     (by
       ext x
-      exact (Submodule.Quotient.mk_eq_zero _).2 x.2)
+      exact (Submodule.Quotient.mk_eq_zero _).2 x.property)
 
 /-- The middle term of the finite-group degree-`(-1)` Tate column is the norm
 kernel `ₙM`. -/

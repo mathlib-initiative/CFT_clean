@@ -98,7 +98,7 @@ noncomputable def fixedInflHom (h : V ≤ U₀) (hA : IsFixedBy A U₀) :
     A.quotientToInvariants V ⟶ Rep.res (layerQuot h) (A.quotientToInvariants U₀) :=
   Rep.ofHom
     ⟨(Submodule.subtype _).codRestrict (invariants (A.ρ.comp U₀.subtype))
-        (fun x ⟨g, hg⟩ => hA x.1 g hg),
+        (fun x ⟨g, hg⟩ => hA x.val g hg),
       fun g => QuotientGroup.induction_on g fun a => by
         ext x
         rfl⟩
@@ -119,7 +119,7 @@ noncomputable def fixedInflIso (h : V ≤ U₀) (hA : IsFixedBy A U₀) :
   hom := fixedInflHom A h hA
   inv := Rep.ofHom
     ⟨(Submodule.subtype _).codRestrict (invariants (A.ρ.comp V.subtype))
-        (fun x ⟨g, hg⟩ => x.2 ⟨g, h hg⟩),
+        (fun x ⟨g, hg⟩ => x.property ⟨g, h hg⟩),
       fun g => QuotientGroup.induction_on g fun a => by
         ext x
         rfl⟩

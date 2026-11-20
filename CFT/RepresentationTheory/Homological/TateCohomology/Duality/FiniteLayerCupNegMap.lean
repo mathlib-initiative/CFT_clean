@@ -110,7 +110,7 @@ noncomputable def negSuccTateValue (n : ℕ)
       (Fin (n + 1) → (G ⧸ (V : Subgroup G))) :=
   valueChainEquiv (Rep.quotientToInvariants (homRep A C) (V : Subgroup G)) n
     (show (Fin n → (G ⧸ (V : Subgroup G))) →₀ Rep.quotientToInvariants (homRep A C) (V : Subgroup G)
-      from x.1)
+      from x.val)
 
 omit [TotallyDisconnectedSpace G] [Module.Finite ℤ A] in
 /-- **The bridge value equals `expand` of the Tate coordinate.**  Unfolds the
@@ -120,7 +120,7 @@ lemma negSuccTateValue_eq (n : ℕ) (x : finiteLayerCycles A C V (Int.negSucc n)
       expand (Rep.quotientToInvariants (homRep A C) (V : Subgroup G)) n
         (show (Fin n → (G ⧸ (V : Subgroup G))) →₀ Rep.quotientToInvariants (homRep A C)
             (V : Subgroup G)
-          from x.1) :=
+          from x.val) :=
   rfl
 
 omit [TotallyDisconnectedSpace G] [Module.Finite ℤ A] in
@@ -147,21 +147,21 @@ theorem finiteLayerCycles_isCompleteResolutionCocycle (n : ℕ) [NeZero n]
   have hx : (finiteLayerSc A C V (Int.negSucc (m + 1))).g.hom
       (show (Fin (m + 1) → (G ⧸ (V : Subgroup G))) →₀ Rep.quotientToInvariants (homRep A C)
           (V : Subgroup G)
-        from x.1) = 0 :=
-    LinearMap.mem_ker.mp x.2
+        from x.val) = 0 :=
+    LinearMap.mem_ker.mp x.property
   rw [finiteLayerSc_g_eq] at hx
   have hnext : (ComplexShape.up ℤ).next (Int.negSucc (m + 1)) = -((m : ℤ) + 1) := by
     rw [CochainComplex.next]; push_cast [Int.negSucc_eq]; ring
   have hx1 := (tateComplex_d_next_hom_eq_zero_iff _ _ (-((m : ℤ) + 1)) hnext
     (show (Fin (m + 1) → (G ⧸ (V : Subgroup G))) →₀ Rep.quotientToInvariants (homRep A C)
         (V : Subgroup G)
-      from x.1)).mp hx
+      from x.val)).mp hx
   -- Source index `Int.negSucc (m+1)` is defeq `-(m+2)`, so `tateComplex_d_neg` applies.
   have key : ((tateComplex (Rep.quotientToInvariants (homRep A C) (V : Subgroup G))).d
       (-((m : ℤ) + 2)) (-((m : ℤ) + 1))).hom
       (show (Fin (m + 1) → (G ⧸ (V : Subgroup G))) →₀ Rep.quotientToInvariants (homRep A C)
           (V : Subgroup G)
-        from x.1) = 0 := hx1
+        from x.val) = 0 := hx1
   rw [tateComplex_d_neg] at key
   -- `(down ℕ).next (m+1) = m` aligns the goal index with `key`.
   have hdn : (ComplexShape.down ℕ).next (m + 1) = m := by

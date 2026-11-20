@@ -270,9 +270,9 @@ theorem normEndo_ker_normCoinvariants_eq_zero (π : Γ' →* Γ)
   -- instance is re-synthesised).
   refine Finset.sum_nbij'
     (fun u : π.ker => (⟨g₀ * (u : Γ'), by
-        rw [map_mul, MonoidHom.mem_ker.1 u.2, mul_one]⟩ : {a : Γ' // π a = π g₀}))
+        rw [map_mul, MonoidHom.mem_ker.1 u.property, mul_one]⟩ : {a : Γ' // π a = π g₀}))
     (fun τ' : {a : Γ' // π a = π g₀} => (⟨g₀⁻¹ * (τ' : Γ'), by
-        rw [MonoidHom.mem_ker, map_mul, map_inv, τ'.2, inv_mul_cancel]⟩ : π.ker))
+        rw [MonoidHom.mem_ker, map_mul, map_inv, τ'.property, inv_mul_cancel]⟩ : π.ker))
     (fun u _ => Finset.mem_univ _) (fun τ' _ => Finset.mem_univ _)
     (fun u _ => Subtype.ext (by group)) (fun τ' _ => Subtype.ext (by group))
     (fun u _ => ?_)
@@ -300,10 +300,10 @@ theorem sum_comp_eq_sum_ker {M : Type*} [AddCommMonoid M] (π : Γ' →* Γ)
   congr 1
   obtain ⟨τ₀, rfl⟩ := hπ t
   exact Fintype.card_congr
-    { toFun := fun x => ⟨τ₀⁻¹ * x.1, by
-        rw [MonoidHom.mem_ker, map_mul, map_inv, x.2, inv_mul_cancel]⟩
-      invFun := fun u => ⟨τ₀ * u.1, by
-        simp only [map_mul, MonoidHom.mem_ker.1 u.2, mul_one]⟩
+    { toFun := fun x => ⟨τ₀⁻¹ * x.val, by
+        rw [MonoidHom.mem_ker, map_mul, map_inv, x.property, inv_mul_cancel]⟩
+      invFun := fun u => ⟨τ₀ * u.val, by
+        simp only [map_mul, MonoidHom.mem_ker.1 u.property, mul_one]⟩
       left_inv := fun x => by ext; simp
       right_inv := fun u => by ext; simp }
 
@@ -360,7 +360,7 @@ theorem deflCupProj_negOne_cochain (π : Γ' →* Γ) (hπ : Function.Surjective
         rw [normEndo_apply, map_sum, TensorProduct.sum_tmul, map_sum]
         refine Finset.sum_congr rfl (fun u _ => ?_)
         have hu : (Rep.res π A).ρ (u : Γ') α = α := by
-          rw [Rep.coe_res_obj_ρ', MonoidHom.mem_ker.1 u.2, map_one, one_apply_eq_self]
+          rw [Rep.coe_res_obj_ρ', MonoidHom.mem_ker.1 u.property, map_one, one_apply_eq_self]
         rw [hu]
 
 end

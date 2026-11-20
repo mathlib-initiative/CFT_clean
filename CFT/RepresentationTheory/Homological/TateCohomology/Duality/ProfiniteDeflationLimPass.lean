@@ -180,7 +180,7 @@ theorem deflationLayerPPrimaryMap_transition_naturality
   exact congrArg
     (fun m : (_root_.tateCohomologyFunctor i).obj (Rep.quotientToInvariants A (V : Subgroup G)) ⟶
         (_root_.tateCohomologyFunctor i).obj (Rep.quotientToInvariants B (U : Subgroup G)) =>
-        m.hom x.1) key
+        m.hom x.val) key
 
 /-- The **`p`-Sylow restriction of the deflation-limit map** `tateProfiniteMap`
 (`i ≤ 0`): the underlying additive map of `tateProfiniteMap A B f i` codomain-
@@ -195,7 +195,7 @@ noncomputable def tateProfiniteMapPSylow (i : ℤ) :
   (((tateProfiniteMap A B f i).hom.toAddMonoidHom).comp
       (abelianProfinitePSylow p ↥(tateProfinite A i)).subtype).codRestrict
     _ (fun x => map_mem_abelianProfinitePSylow
-        (tateProfiniteMap A B f i).hom.toAddMonoidHom p x.2)
+        (tateProfiniteMap A B f i).hom.toAddMonoidHom p x.property)
 
 omit [TotallyDisconnectedSpace G] in
 @[simp]
@@ -231,7 +231,7 @@ theorem tateProfiniteπ_mem_primaryComponent (hp : p.Prime) (i : ℤ) (hi : i �
   have hmem : tateProfiniteπ B i hi U (y : ↥(tateProfinite B i))
       ∈ abelianProfinitePSylow p
           ((_root_.tateCohomologyFunctor i).obj (Rep.quotientToInvariants B (U : Subgroup G))) :=
-    map_mem_abelianProfinitePSylow (tateProfiniteπ B i hi U).hom.toAddMonoidHom p y.2
+    map_mem_abelianProfinitePSylow (tateProfiniteπ B i hi U).hom.toAddMonoidHom p y.property
   -- The finite layer is annihilated by `#(G/U) = m · pᵏ`, `p ∤ m`.
   set n := Nat.card (G ⧸ (U : Subgroup G)) with hn
   set k := n.factorization p with hk
@@ -568,7 +568,7 @@ theorem tateProfiniteMapPSylow_surjective (hp : p.Prime) (hA : IsDiscrete A)
   obtain ⟨z, hz⟩ := exists_tateProfinite_of_compatible A i hi (fun U => (σ U : _)) hcompat
   have hxmem : z ∈ abelianProfinitePSylow p ↥(tateProfinite A i) :=
     mem_abelianProfinitePSylow_of_forall_layer_primaryComponent A p hp i hi z
-      (fun U => by rw [hz U]; exact (σ U).2)
+      (fun U => by rw [hz U]; exact (σ U).property)
   refine ⟨⟨z, hxmem⟩, ?_⟩
   apply Subtype.ext
   rw [tateProfiniteMapPSylow_coe]

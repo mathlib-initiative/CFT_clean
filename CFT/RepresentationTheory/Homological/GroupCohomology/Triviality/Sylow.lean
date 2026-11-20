@@ -103,7 +103,7 @@ theorem cohomologicallyTrivial_res (A : Rep.{u, u, u} k G) (h : CohomologicallyT
   · -- Discreteness: the stabiliser in `↥H` is the preimage of the stabiliser in
     -- `G` under the continuous inclusion `↥H ↪ G`, hence open.
     intro a
-    exact (hdisc a).preimage continuous_subtype_val
+    exact (hdisc a).preimage continuous_subtypeVal
   · -- Vanishing: a closed `L ⊆ ↥H` maps to a closed `L.map H.subtype ⊆ G` (closed embedding
     -- `↥H ↪ G`), and the continuous cohomology of the two copies of `L` agree
     -- (`isZero_continuousCohomology_res_subgroupOf_iff`, transport along `L ≃ₜ* L.map H.subtype`).
@@ -133,7 +133,7 @@ private theorem isProP_map_subtype {q : ℕ} (H : Subgroup G) (S : Subgroup H)
   intro U
   -- The open normal subgroup `W = U ∩ H` of `↥H` (preimage of `U`).
   let W : OpenNormalSubgroup H :=
-    { toOpenSubgroup := U.toOpenSubgroup.comap H.subtype continuous_subtype_val
+    { toOpenSubgroup := U.toOpenSubgroup.comap H.subtype continuous_subtypeVal
       isNormal' := ((inferInstance : (U : Subgroup G).Normal)).comap H.subtype }
   have hWn : (W : Subgroup H).Normal := W.isNormal'
   have hle : (W : Subgroup H) ≤ (U : Subgroup G).comap H.subtype := le_refl _
@@ -205,7 +205,7 @@ theorem cohomologicallyTrivial_of_sylow (A : Rep.{u, u, u} k G)
       IsClosed (((Hq.toSubgroup.map H.subtype).subgroupOf K.toSubgroup :
         Subgroup K.toSubgroup) : Set K.toSubgroup) := by
     rw [Subgroup.coe_subgroupOf]
-    exact hKclosed.preimage continuous_subtype_val
+    exact hKclosed.preimage continuous_subtypeVal
   have hz := hct.2 ((Hq.toSubgroup.map H.subtype).subgroupOf K.toSubgroup) hLclosed n hn
   rw [ContinuousCohomology.isZero_continuousCohomology_res_subgroupOf_iff A K.toSubgroup
     ((Hq.toSubgroup.map H.subtype).subgroupOf K.toSubgroup) n,

@@ -96,7 +96,7 @@ term `(tateComplex (N_{U/V}A(V))).X (-(n+2))`; we reuse
 @[reducible] noncomputable def residualNormImageChainsTermTopology
     (V : normImageHomIndex U) :
     TopologicalSpace ((residualChainsTermDiagram F U (n + 1)).obj V) :=
-  residualNormImageTermTopology hlc F V.2 (-((n : ℤ) + 2))
+  residualNormImageTermTopology hlc F V.property (-((n : ℤ) + 2))
 
 omit [TotallyDisconnectedSpace G] [Finite (G ⧸ U.toSubgroup)] in
 /-- **`compact₁ V`**: the residual chain term `Cₙ₊₁` is compact (finite product of
@@ -109,7 +109,7 @@ theorem residualNormImageChainsTermTopology_compactSpace
       @IsClosed _ (hlc.topology W.toOpenSubgroup) (SetLike.coe (F.sub W)))
     (V : normImageHomIndex U) :
     @CompactSpace _ (residualNormImageChainsTermTopology hlc F U n V) := by
-  exact residualNormImageTermTopology_compactSpace hlc F V.2 hcl (-((n : ℤ) + 2))
+  exact residualNormImageTermTopology_compactSpace hlc F V.property hcl (-((n : ℤ) + 2))
 
 omit [TotallyDisconnectedSpace G] [Finite (G ⧸ U.toSubgroup)] in
 /-- **`t2₁ V`**: the residual chain term `Cₙ₊₁` is Hausdorff, via
@@ -118,7 +118,7 @@ omit [TotallyDisconnectedSpace G] [Finite (G ⧸ U.toSubgroup)] in
 -- blueprint.tex cf:universal-norms-lc
 theorem residualNormImageChainsTermTopology_t2Space (V : normImageHomIndex U) :
     @T2Space _ (residualNormImageChainsTermTopology hlc F U n V) := by
-  exact residualNormImageTermTopology_t2Space hlc F V.2 (-((n : ℤ) + 2))
+  exact residualNormImageTermTopology_t2Space hlc F V.property (-((n : ℤ) + 2))
 
 /-! ## `top₂`: the subspace topology on `F₂.obj V = Zₙ = ker dₙ` -/
 
@@ -132,8 +132,8 @@ analogue of `normImageCyclesCarrierTopology`. -/
     (V : normImageHomIndex U) :
     TopologicalSpace ((residualCyclesDiagram F U n).obj V) :=
   TopologicalSpace.induced
-    (⇑((groupHomology.inhomogeneousChains (residualNormImageRep F V.2)).iCycles n))
-    (residualNormImageTermTopology hlc F V.2 (-((n : ℤ) + 1)))
+    (⇑((groupHomology.inhomogeneousChains (residualNormImageRep F V.property)).iCycles n))
+    (residualNormImageTermTopology hlc F V.property (-((n : ℤ) + 1)))
 
 omit [TotallyDisconnectedSpace G] [Finite (G ⧸ U.toSubgroup)] in
 /-- **`t2₂ V`**: the residual cycle term `Zₙ` is Hausdorff, being a subspace (via
@@ -143,10 +143,11 @@ the injective kernel inclusion `iCycles n`) of the Hausdorff degree-`n` chain te
 -- blueprint.tex cf:universal-norms-lc
 theorem residualNormImageCyclesCarrierTopology_t2Space (V : normImageHomIndex U) :
     @T2Space _ (residualNormImageCyclesCarrierTopology hlc F U n V) := by
-  let tX := residualNormImageTermTopology hlc F V.2 (-((n : ℤ) + 1))
-  have hT2 : @T2Space _ tX := residualNormImageTermTopology_t2Space hlc F V.2 (-((n : ℤ) + 1))
+  let tX := residualNormImageTermTopology hlc F V.property (-((n : ℤ) + 1))
+  have hT2 : @T2Space _ tX := residualNormImageTermTopology_t2Space hlc F V.property (-((n : ℤ) +
+      1))
   have hinj : Function.Injective
-      ⇑((groupHomology.inhomogeneousChains (residualNormImageRep F V.2)).iCycles n) :=
+      ⇑((groupHomology.inhomogeneousChains (residualNormImageRep F V.property)).iCycles n) :=
     (ModuleCat.mono_iff_injective _).1 inferInstance
   exact @T2Space.of_injective_continuous _ _
     (residualNormImageCyclesCarrierTopology hlc F U n V) tX hT2
@@ -166,12 +167,13 @@ additive map into a `ContinuousAdd` space is `ContinuousAdd`
 theorem residualNormImageCyclesCarrierTopology_continuousAdd (V : normImageHomIndex U) :
     @ContinuousAdd _ (residualNormImageCyclesCarrierTopology hlc F U n V) _ := by
   let tC : TopologicalSpace ((groupHomology.inhomogeneousChains
-      (residualNormImageRep F V.2)).X n) :=
-    residualNormImageTermTopology hlc F V.2 (Int.negSucc n)
+      (residualNormImageRep F V.property)).X n) :=
+    residualNormImageTermTopology hlc F V.property (Int.negSucc n)
   have : @ContinuousAdd _ tC _ :=
-    (residualNormImageTermTopology_isTopologicalAddGroup hlc F V.2 (Int.negSucc n)).toContinuousAdd
+    (residualNormImageTermTopology_isTopologicalAddGroup hlc F V.property (Int.negSucc
+        n)).toContinuousAdd
   exact continuousAdd_induced
-    ((groupHomology.inhomogeneousChains (residualNormImageRep F V.2)).iCycles n).hom
+    ((groupHomology.inhomogeneousChains (residualNormImageRep F V.property)).iCycles n).hom
 
 /-! ## `cont_α`: continuity of the differential-into-cycles `toCycles` -/
 
@@ -189,38 +191,43 @@ continuous, which is the chain-differential continuity
 theorem residualNormImageToCycles_continuous (V : normImageHomIndex U) :
     @Continuous _ _ (residualNormImageChainsTermTopology hlc F U n V)
       (residualNormImageCyclesCarrierTopology hlc F U n V)
-      ⇑((groupHomology.inhomogeneousChains (residualNormImageRep F V.2)).toCycles (n + 1) n) := by
+      ⇑((groupHomology.inhomogeneousChains (residualNormImageRep F V.property)).toCycles (n + 1) n)
+          := by
   refine continuous_induced_rng.mpr ?_
   -- `iCycles n ∘ toCycles (n+1) n = (toCycles ≫ iCycles).hom = d (n+1) n`.
   have hcomp : ∀ x, ((groupHomology.inhomogeneousChains
-          (residualNormImageRep F V.2)).iCycles n)
-        (((groupHomology.inhomogeneousChains (residualNormImageRep F V.2)).toCycles
+          (residualNormImageRep F V.property)).iCycles n)
+        (((groupHomology.inhomogeneousChains (residualNormImageRep F V.property)).toCycles
           (n + 1) n) x)
-      = ((groupHomology.inhomogeneousChains (residualNormImageRep F V.2)).d (n + 1) n).hom x := by
+      = ((groupHomology.inhomogeneousChains (residualNormImageRep F V.property)).d (n + 1) n).hom x
+          := by
     intro x
     have h := HomologicalComplex.toCycles_i
-      (groupHomology.inhomogeneousChains (residualNormImageRep F V.2)) (n + 1) n
+      (groupHomology.inhomogeneousChains (residualNormImageRep F V.property)) (n + 1) n
     have hx := congrArg (fun m : (groupHomology.inhomogeneousChains
-        (residualNormImageRep F V.2)).X (n + 1) ⟶
-        (groupHomology.inhomogeneousChains (residualNormImageRep F V.2)).X n =>
+        (residualNormImageRep F V.property)).X (n + 1) ⟶
+        (groupHomology.inhomogeneousChains (residualNormImageRep F V.property)).X n =>
       m.hom x) h
     simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at hx
     exact hx
   -- continuity of `d (n+1) n` from the chain-differential continuity, with the
   -- domain topology written as `top₁ V` (defeq to `residualNormImageTermTopology (-(n+2))`).
   have hd : @Continuous ((residualChainsTermDiagram F U (n + 1)).obj V)
-      ((groupHomology.inhomogeneousChains (residualNormImageRep F V.2)).X n)
+      ((groupHomology.inhomogeneousChains (residualNormImageRep F V.property)).X n)
       (residualNormImageChainsTermTopology hlc F U n V)
-      (residualNormImageTermTopology hlc F V.2 (-((n : ℤ) + 1)))
-      ⇑((groupHomology.inhomogeneousChains (residualNormImageRep F V.2)).d (n + 1) n).hom := by
-    have hd0 := residualNormImageTermTopology_continuous_chain_d hlc F V.2 n
-    have hde : ((tateComplex (residualNormImageRep F V.2)).d (-((n : ℤ) + 2)) (-((n : ℤ) + 1)))
-        = (groupHomology.inhomogeneousChains (residualNormImageRep F V.2)).d (n + 1) n :=
-      tateComplex_d_neg (residualNormImageRep F V.2) n
+      (residualNormImageTermTopology hlc F V.property (-((n : ℤ) + 1)))
+      ⇑((groupHomology.inhomogeneousChains (residualNormImageRep F V.property)).d (n + 1) n).hom :=
+          by
+    have hd0 := residualNormImageTermTopology_continuous_chain_d hlc F V.property n
+    have hde : ((tateComplex (residualNormImageRep F V.property)).d (-((n : ℤ) + 2)) (-((n : ℤ) +
+        1)))
+        = (groupHomology.inhomogeneousChains (residualNormImageRep F V.property)).d (n + 1) n :=
+      tateComplex_d_neg (residualNormImageRep F V.property) n
     rw [hde] at hd0
     exact hd0
   exact @Continuous.congr _ _ (residualNormImageChainsTermTopology hlc F U n V)
-    (residualNormImageTermTopology hlc F V.2 (-((n : ℤ) + 1))) _ _ hd (fun x => (hcomp x).symm)
+    (residualNormImageTermTopology hlc F V.property (-((n : ℤ) + 1))) _ _ hd (fun x => (hcomp
+        x).symm)
 
 /-! ## `cont_map₂`: continuity of the cycle-diagram transition -/
 
@@ -246,22 +253,22 @@ theorem residualNormImageCyclesCarrierTopology_continuous_map
     residualNormImageCyclesCarrierTopology hlc F U n V
   refine continuous_induced_rng.mpr ?_
   let tCV : TopologicalSpace ((groupHomology.inhomogeneousChains
-      (residualNormImageRep F V.2)).X n) :=
-    residualNormImageTermTopology hlc F V.2 (Int.negSucc n)
+      (residualNormImageRep F V.property)).X n) :=
+    residualNormImageTermTopology hlc F V.property (Int.negSucc n)
   let tCW : TopologicalSpace ((groupHomology.inhomogeneousChains
-      (residualNormImageRep F W.2)).X n) :=
-    residualNormImageTermTopology hlc F W.2 (Int.negSucc n)
+      (residualNormImageRep F W.property)).X n) :=
+    residualNormImageTermTopology hlc F W.property (Int.negSucc n)
   have hsq := residualCyclesDiagram_map_comp_iCycles F U n f
   have hcV : @Continuous _ _ (residualNormImageCyclesCarrierTopology hlc F U n V) tCV
-      ⇑((groupHomology.inhomogeneousChains (residualNormImageRep F V.2)).iCycles n) :=
+      ⇑((groupHomology.inhomogeneousChains (residualNormImageRep F V.property)).iCycles n) :=
     continuous_induced_dom
   have hchain : @Continuous _ _ tCV tCW ⇑((residualChainsTermDiagram F U n).map f) := by
     rw [residualChainsTermDiagram_map]
-    exact residualNormImageTerm_continuous_towerIncl hlc F (leOfHom f) W.2 (Int.negSucc n)
+    exact residualNormImageTerm_continuous_towerIncl hlc F (leOfHom f) W.property (Int.negSucc n)
   -- the composite `iCycles_W ∘ cyclesMap = (cyclesMap ≫ iCycles_W)` = `iCycles_V ≫ chainsMap`
   have hcomp : @Continuous _ _ (residualNormImageCyclesCarrierTopology hlc F U n V) tCW
       ⇑((residualCyclesDiagram F U n).map f
-        ≫ (groupHomology.inhomogeneousChains (residualNormImageRep F W.2)).iCycles n) := by
+        ≫ (groupHomology.inhomogeneousChains (residualNormImageRep F W.property)).iCycles n) := by
     rw [hsq]
     exact hchain.comp hcV
   exact hcomp

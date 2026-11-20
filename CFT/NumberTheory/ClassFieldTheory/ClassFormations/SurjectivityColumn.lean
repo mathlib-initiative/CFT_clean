@@ -114,7 +114,7 @@ noncomputable def kerSESModule {M N : Type u} [AddCommGroup M] [Module k M]
       refine ModuleCat.hom_ext (LinearMap.ext fun x => ?_)
       simp only [ModuleCat.hom_comp, LinearMap.coe_comp, Function.comp_apply,
         ModuleCat.hom_ofHom, ModuleCat.hom_zero, LinearMap.zero_apply]
-      exact LinearMap.mem_ker.mp x.2)
+      exact LinearMap.mem_ker.mp x.property)
 
 /-- The kernel–surjection sequence `0 → ker ψ → M → N → 0` is short exact when `ψ`
 is surjective: `(ker ψ).subtype` is injective, `ψ` is surjective, and
@@ -210,7 +210,7 @@ theorem exists_cofinal_normImageSurj (A A'' : Rep k G) (j : A ⟶ A'')
         ∀ U ∈ S, NormImageSurjAt A A'' j U := by
   obtain ⟨S, hcof, hsurj⟩ := h
   refine ⟨S, hcof, fun U hU y => ?_⟩
-  obtain ⟨z, hz, hzeq⟩ := Submodule.mem_map.mp y.2
+  obtain ⟨z, hz, hzeq⟩ := Submodule.mem_map.mp y.property
   obtain ⟨x', hx', hxeq⟩ := hsurj U hU z hz
   refine ⟨⟨(x' : A), Submodule.mem_map.mpr ⟨x', hx', rfl⟩⟩, ?_⟩
   apply Subtype.ext

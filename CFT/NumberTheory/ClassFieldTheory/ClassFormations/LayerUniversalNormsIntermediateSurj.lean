@@ -79,9 +79,9 @@ preorder are unique. -/
 -- blueprint.tex cf:universal-norms-lc (cofiltered fibre index below the layer V')
 instance relIicCofiltered (V' : OpenNormalSubgroup G) :
     IsCofiltered {V : OpenNormalSubgroup G // V ≤ V'} where
-  cone_objs X Y := ⟨⟨X.1 ⊓ Y.1, le_trans inf_le_left X.2⟩,
-    homOfLE (show (⟨X.1 ⊓ Y.1, _⟩ : {V // V ≤ V'}).1 ≤ X.1 from inf_le_left),
-    homOfLE (show (⟨X.1 ⊓ Y.1, _⟩ : {V // V ≤ V'}).1 ≤ Y.1 from inf_le_right), trivial⟩
+  cone_objs X Y := ⟨⟨X.val ⊓ Y.val, le_trans inf_le_left X.property⟩,
+    homOfLE (show (⟨X.val ⊓ Y.val, _⟩ : {V // V ≤ V'}).val ≤ X.val from inf_le_left),
+    homOfLE (show (⟨X.val ⊓ Y.val, _⟩ : {V // V ≤ V'}).val ≤ Y.val from inf_le_right), trivial⟩
   cone_maps _ _ _ _ := ⟨_, 𝟙 _, Subsingleton.elim _ _⟩
   nonempty := ⟨⟨V', le_refl V'⟩⟩
 
@@ -93,14 +93,14 @@ instance relIicCofiltered (V' : OpenNormalSubgroup G) :
 -- blueprint.tex cf:universal-norms-lc (relative fibre `N_{U'/V}⁻¹({x})` in the layer C^V)
 def interLayerFibreSet {V' U' : OpenNormalSubgroup G} (hVU : V' ≤ U')
     (x : Rep.quotientToInvariants A U'.toSubgroup) (V : {V : OpenNormalSubgroup G // V ≤ V'}) :
-    Set (Rep.quotientToInvariants A V.1.toSubgroup) :=
-  {y | layerNormTransition (A := A) (V.2.trans hVU) y = x}
+    Set (Rep.quotientToInvariants A V.val.toSubgroup) :=
+  {y | layerNormTransition (A := A) (V.property.trans hVU) y = x}
 
 /-- Membership in the relative fibre set (its defining condition). -/
 theorem mem_interLayerFibreSet {V' U' : OpenNormalSubgroup G} {hVU : V' ≤ U'}
     {x : Rep.quotientToInvariants A U'.toSubgroup} {V : {V : OpenNormalSubgroup G // V ≤ V'}}
-    {y : Rep.quotientToInvariants A V.1.toSubgroup} :
-    y ∈ interLayerFibreSet hVU x V ↔ layerNormTransition (A := A) (V.2.trans hVU) y = x :=
+    {y : Rep.quotientToInvariants A V.val.toSubgroup} :
+    y ∈ interLayerFibreSet hVU x V ↔ layerNormTransition (A := A) (V.property.trans hVU) y = x :=
   Iff.rfl
 
 /-- The relative fibre is **nonempty** when `x ∈ \UN_{U'}(A)`: since
@@ -111,7 +111,8 @@ theorem interLayerFibreSet_nonempty {V' U' : OpenNormalSubgroup G} (hVU : V' ≤
     {x : Rep.quotientToInvariants A U'.toSubgroup} (hx : x ∈ layerUniversalNorms A U')
     (V : {V : OpenNormalSubgroup G // V ≤ V'}) :
     (interLayerFibreSet hVU x V).Nonempty := by
-  obtain ⟨y, hy⟩ := LinearMap.mem_range.mp ((mem_layerUniversalNorms.mp hx) ⟨V.1, V.2.trans hVU⟩)
+  obtain ⟨y, hy⟩ := LinearMap.mem_range.mp ((mem_layerUniversalNorms.mp hx) ⟨V.val, V.property.trans
+      hVU⟩)
   exact ⟨y, mem_interLayerFibreSet.mpr hy⟩
 
 /-- The relative fibre is **closed** (hence compact) in the layer: it is the
@@ -122,14 +123,14 @@ continuous (`continuous_layerNormTransition`) into the Hausdorff layer `C^{U'}`
 theorem interLayerFibreSet_isClosed (hlc : IsLevelCompact A) {V' U' : OpenNormalSubgroup G}
     (hVU : V' ≤ U') (x : Rep.quotientToInvariants A U'.toSubgroup)
     (V : {V : OpenNormalSubgroup G // V ≤ V'}) :
-    @IsClosed _ (flexFactorTopology hlc V.1) (interLayerFibreSet hVU x V) := by
-  let tV : TopologicalSpace (Rep.quotientToInvariants A V.1.toSubgroup) :=
-    flexFactorTopology hlc V.1
+    @IsClosed _ (flexFactorTopology hlc V.val) (interLayerFibreSet hVU x V) := by
+  let tV : TopologicalSpace (Rep.quotientToInvariants A V.val.toSubgroup) :=
+    flexFactorTopology hlc V.val
   let tU : TopologicalSpace (Rep.quotientToInvariants A U'.toSubgroup) := flexFactorTopology hlc U'
   have : T2Space (Rep.quotientToInvariants A U'.toSubgroup) := hlc.t2Space U'.toOpenSubgroup
   have hSeq : interLayerFibreSet hVU x V
-      = (fun z : Rep.quotientToInvariants A V.1.toSubgroup =>
-          layerNormTransition (A := A) (V.2.trans hVU) z) ⁻¹' {x} := by
+      = (fun z : Rep.quotientToInvariants A V.val.toSubgroup =>
+          layerNormTransition (A := A) (V.property.trans hVU) z) ⁻¹' {x} := by
     ext z
     rw [mem_interLayerFibreSet, Set.mem_preimage, Set.mem_singleton_iff]
   rw [hSeq]
@@ -143,11 +144,11 @@ relative fibre over `V₂` (for `V₁ ≤ V₂ ≤ V'`), by norm transitivity
 -- blueprint.tex cf:universal-norms-lc (transition well defined into the relative fibre)
 theorem interLayerFibreMap_mem {V' U' : OpenNormalSubgroup G} (hVU : V' ≤ U')
     (x : Rep.quotientToInvariants A U'.toSubgroup) {V₁ V₂ : {V : OpenNormalSubgroup G // V ≤ V'}}
-    (h : V₁.1 ≤ V₂.1) {y : Rep.quotientToInvariants A V₁.1.toSubgroup}
+    (h : V₁.val ≤ V₂.val) {y : Rep.quotientToInvariants A V₁.val.toSubgroup}
     (hy : y ∈ interLayerFibreSet hVU x V₁) :
     layerNormTransition (A := A) h y ∈ interLayerFibreSet hVU x V₂ := by
   rw [mem_interLayerFibreSet] at hy ⊢
-  rw [layerNormTransition_comp h (V₂.2.trans hVU) y]
+  rw [layerNormTransition_comp h (V₂.property.trans hVU) y]
   exact hy
 
 /-- The relative fibre object as a bundled topological space: the subspace
@@ -161,7 +162,8 @@ elements of the fibre object read as elements of the subtype. -/
 noncomputable def interLayerFibreObj (hlc : IsLevelCompact A) {V' U' : OpenNormalSubgroup G}
     (hVU : V' ≤ U') (x : Rep.quotientToInvariants A U'.toSubgroup)
     (V : {V : OpenNormalSubgroup G // V ≤ V'}) : TopCat.{u} :=
-  letI : TopologicalSpace (Rep.quotientToInvariants A V.1.toSubgroup) := flexFactorTopology hlc V.1
+  letI : TopologicalSpace (Rep.quotientToInvariants A V.val.toSubgroup) := flexFactorTopology hlc
+      V.val
   TopCat.of ↥(interLayerFibreSet hVU x V)
 
 /-- The **relative fibre functor** `F : {V // V ≤ V'} ⥤ TopCat`, sending
@@ -179,25 +181,25 @@ noncomputable def interLayerFibreFunctor (hlc : IsLevelCompact A) {V' U' : OpenN
     {V : OpenNormalSubgroup G // V ≤ V'} ⥤ TopCat.{u} where
   obj V := interLayerFibreObj hlc hVU x V
   map {V₁ V₂} f :=
-    letI tV : TopologicalSpace (Rep.quotientToInvariants A V₁.1.toSubgroup) :=
-      flexFactorTopology hlc V₁.1
-    letI tU : TopologicalSpace (Rep.quotientToInvariants A V₂.1.toSubgroup) :=
-      flexFactorTopology hlc V₂.1
+    letI tV : TopologicalSpace (Rep.quotientToInvariants A V₁.val.toSubgroup) :=
+      flexFactorTopology hlc V₁.val
+    letI tU : TopologicalSpace (Rep.quotientToInvariants A V₂.val.toSubgroup) :=
+      flexFactorTopology hlc V₂.val
     TopCat.ofHom
       { toFun := fun y =>
-          ⟨layerNormTransition (A := A) (leOfHom f) y.1,
-            interLayerFibreMap_mem hVU x (leOfHom f) y.2⟩
+          ⟨layerNormTransition (A := A) (leOfHom f) y.val,
+            interLayerFibreMap_mem hVU x (leOfHom f) y.property⟩
         continuous_toFun :=
           ((continuous_layerNormTransition hlc (leOfHom f)).comp
-            continuous_subtype_val).subtype_mk _ }
+            continuous_subtypeVal).subtype_mk _ }
   map_id V := by
     apply TopCat.ext
     intro y
-    exact Subtype.ext (layerNormTransition_self (A := A) y.1)
+    exact Subtype.ext (layerNormTransition_self (A := A) y.val)
   map_comp {V₁ V₂ V₃} f g := by
     apply TopCat.ext
     intro y
-    exact Subtype.ext (layerNormTransition_comp (leOfHom f) (leOfHom g) y.1).symm
+    exact Subtype.ext (layerNormTransition_comp (leOfHom f) (leOfHom g) y.val).symm
 
 /-! ## Per-object König inputs -/
 
@@ -217,10 +219,10 @@ theorem interLayerFibreFunctor_obj_compactSpace (hlc : IsLevelCompact A)
     {V' U' : OpenNormalSubgroup G} (hVU : V' ≤ U') (x : Rep.quotientToInvariants A U'.toSubgroup)
     (V : {V : OpenNormalSubgroup G // V ≤ V'}) :
     CompactSpace ((interLayerFibreFunctor hlc hVU x).obj V) := by
-  let tV : TopologicalSpace (Rep.quotientToInvariants A V.1.toSubgroup) :=
-    flexFactorTopology hlc V.1
-  have : CompactSpace (Rep.quotientToInvariants A V.1.toSubgroup) :=
-    hlc.compactSpace V.1.toOpenSubgroup
+  let tV : TopologicalSpace (Rep.quotientToInvariants A V.val.toSubgroup) :=
+    flexFactorTopology hlc V.val
+  have : CompactSpace (Rep.quotientToInvariants A V.val.toSubgroup) :=
+    hlc.compactSpace V.val.toOpenSubgroup
   have hcompact : IsCompact (interLayerFibreSet hVU x V) :=
     (interLayerFibreSet_isClosed hlc hVU x V).isCompact
   exact isCompact_iff_compactSpace.mp hcompact
@@ -232,9 +234,9 @@ theorem interLayerFibreFunctor_obj_t2Space (hlc : IsLevelCompact A)
     {V' U' : OpenNormalSubgroup G} (hVU : V' ≤ U') (x : Rep.quotientToInvariants A U'.toSubgroup)
     (V : {V : OpenNormalSubgroup G // V ≤ V'}) :
     T2Space ((interLayerFibreFunctor hlc hVU x).obj V) := by
-  let tV : TopologicalSpace (Rep.quotientToInvariants A V.1.toSubgroup) :=
-    flexFactorTopology hlc V.1
-  have : T2Space (Rep.quotientToInvariants A V.1.toSubgroup) := hlc.t2Space V.1.toOpenSubgroup
+  let tV : TopologicalSpace (Rep.quotientToInvariants A V.val.toSubgroup) :=
+    flexFactorTopology hlc V.val
+  have : T2Space (Rep.quotientToInvariants A V.val.toSubgroup) := hlc.t2Space V.val.toOpenSubgroup
   exact inferInstanceAs (T2Space ↥(interLayerFibreSet hVU x V))
 
 /-! ## The surjectivity theorem -/
@@ -267,16 +269,16 @@ theorem exists_layerUniversalNorms_layerNormTransition_eq (hlc : IsLevelCompact 
       (fun {V W} f => ((interLayerFibreFunctor hlc hVU x).map f).hom.continuous)
   obtain ⟨s, hs⟩ := hsec
   set top : {V : OpenNormalSubgroup G // V ≤ V'} := ⟨V', le_refl V'⟩ with htop
-  set w : Rep.quotientToInvariants A V'.toSubgroup := (s top).1 with hw
+  set w : Rep.quotientToInvariants A V'.toSubgroup := (s top).val with hw
   refine ⟨w, ?_, ?_⟩
   · -- `w ∈ \UN_{V'}(A)`: an `N_{V'/W}`-norm for every `W ≤ V'`, by thread coherence.
     rw [mem_layerUniversalNorms]
     rintro ⟨W, hWV'⟩
     have hle : (⟨W, hWV'⟩ : {V : OpenNormalSubgroup G // V ≤ V'}) ≤ top := hWV'
     have hcoh := F.sections_property ⟨s, hs⟩ (homOfLE hle)
-    exact LinearMap.mem_range.mpr ⟨(s ⟨W, hWV'⟩).1, congrArg Subtype.val hcoh⟩
+    exact LinearMap.mem_range.mpr ⟨(s ⟨W, hWV'⟩).val, congrArg Subtype.val hcoh⟩
   · -- top-layer fibre condition: `N_{U'/V'}(w) = x`.
-    exact (mem_interLayerFibreSet (hVU := hVU) (x := x) (V := top)).mp (s top).2
+    exact (mem_interLayerFibreSet (hVU := hVU) (x := x) (V := top)).mp (s top).property
 
 /-- **Intermediate-layer surjectivity as a `Submodule.map` equality.**  For a
 level-compact `A` and `V' ≤ U'`, the norm-transition map carries `\UN_{V'}(A)`

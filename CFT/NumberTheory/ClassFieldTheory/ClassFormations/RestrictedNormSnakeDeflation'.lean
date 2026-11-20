@@ -187,7 +187,7 @@ lemma restrictedInvCoeffNormLE_naturality_f' :
             (subrepUD h D.SU₂ D.hU₂) => φ.hom x) D.coeff_naturality_f
   refine Rep.hom_ext ?_
   ext t
-  exact (key t.1).symm
+  exact (key t.val).symm
 
 omit [Finite (G ⧸ V.toSubgroup)]
   [Finite ((G ⧸ V.toSubgroup) ⧸ quotOfQuot V.toSubgroup U.toSubgroup)] in
@@ -210,7 +210,7 @@ lemma restrictedInvCoeffNormLE_naturality_g' :
             (subrepUD h D.SU₃ D.hU₃) => φ.hom x) D.coeff_naturality_g
   refine Rep.hom_ext ?_
   ext t
-  exact (key t.1).symm
+  exact (key t.val).symm
 
 /-- **The invariants identity-inclusion row** `restrictedInvInclRow'`
 (per-position): the morphism of short complexes objectwise the WELL-DEFINED

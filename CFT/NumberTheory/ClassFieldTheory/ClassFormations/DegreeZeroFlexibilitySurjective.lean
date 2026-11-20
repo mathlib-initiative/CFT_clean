@@ -94,7 +94,7 @@ theorem flexTateZeroDiag_surjective (hlc : IsLevelCompact A)
   -- underlying residual-invariants value of the fibre element `s (ofDual i)`
   set x : ∀ i : (OpenNormalSubgroup G)ᵒᵈ,
       (F.residualRep (OrderDual.ofDual i)).ρ.invariants :=
-    fun i => ((s (OrderDual.ofDual i)).1 : (F.residualRep (OrderDual.ofDual i)).ρ.invariants)
+    fun i => ((s (OrderDual.ofDual i)).val : (F.residualRep (OrderDual.ofDual i)).ρ.invariants)
       with hx
   -- coherence: `x` lies in the residual-invariants inverse limit
   have hlim : x ∈ F.residualInvariantsLimit := by
@@ -104,10 +104,10 @@ theorem flexTateZeroDiag_surjective (hlc : IsLevelCompact A)
       OrderDual.ofDual_le_ofDual.mpr h
     have hcoh := hs (homOfLE hVU)
     -- `(S.map (homOfLE hVU) (s (ofDual j))).1 = (s (ofDual i)).1`
-    have key : (F.residualInvariantsTransition hVU (s (OrderDual.ofDual j)).1
+    have key : (F.residualInvariantsTransition hVU (s (OrderDual.ofDual j)).val
         : (F.residualRep (OrderDual.ofDual i)).ρ.invariants)
-        = (s (OrderDual.ofDual i)).1 :=
-      congrArg (fun w => (w.1 : (F.residualRep (OrderDual.ofDual i)).ρ.invariants)) hcoh
+        = (s (OrderDual.ofDual i)).val :=
+      congrArg (fun w => (w.val : (F.residualRep (OrderDual.ofDual i)).ρ.invariants)) hcoh
     change (F.residualInvariantsTransition hVU).toAddMonoidHom (x j) = x i
     rw [LinearMap.toAddMonoidHom_coe]
     exact key
@@ -116,9 +116,9 @@ theorem flexTateZeroDiag_surjective (hlc : IsLevelCompact A)
   apply Subtype.ext
   funext U
   rw [flexTateZeroDiag_val_apply]
-  have hmem := F.mem_flexTateZeroFibreSet.mp (s (OrderDual.ofDual U)).2
+  have hmem := F.mem_flexTateZeroFibreSet.mp (s (OrderDual.ofDual U)).property
   -- `x.val U = (s (ofDual U)).1` (defeq); `flexTateZeroTargetComp z (ofDual U) = z.val U`
-  change Submodule.Quotient.mk ((s (OrderDual.ofDual U)).1) = z.val U
+  change Submodule.Quotient.mk ((s (OrderDual.ofDual U)).val) = z.val U
   rw [hmem]
   rfl
 

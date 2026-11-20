@@ -103,7 +103,7 @@ the (finite) subtype `↥((Q)(p))`. -/
 noncomputable def nsmulPrimaryEndo (Q : Type*) [AddCommGroup Q] (p m : ℕ) :
     ↥(AddCommGroup.primaryComponent Q p) →+ ↥(AddCommGroup.primaryComponent Q p) :=
   ((nsmulAddMonoidHom m).comp (AddCommGroup.primaryComponent Q p).subtype).codRestrict
-    _ (fun x => map_mem_primaryComponent (nsmulAddMonoidHom m) p x.2)
+    _ (fun x => map_mem_primaryComponent (nsmulAddMonoidHom m) p x.property)
 
 @[simp]
 theorem nsmulPrimaryEndo_coe (Q : Type*) [AddCommGroup Q] (p m : ℕ)
@@ -126,7 +126,7 @@ theorem nsmulPrimaryEndo_bijective [Finite Q] (hp : p.Prime) {m : ℕ} (hm : ¬ 
   simp only [nsmulPrimaryEndo_coe] at hd
   have : m • ((a : Q) - (b : Q)) = 0 := by rw [smul_sub, hd, sub_self]
   have hmem : (a : Q) - (b : Q) ∈ AddCommGroup.primaryComponent Q p :=
-    sub_mem a.2 b.2
+    sub_mem a.property b.property
   have := nsmul_primary_eq_zero hp hm hmem this
   rwa [sub_eq_zero] at this
 
@@ -179,7 +179,7 @@ theorem invLim_pSylow_component_primary
     (X : ↥(abelianProfinitePSylow p ↥(invLim B_))) (l : Λ) :
     (X.val.val l) ∈ AddCommGroup.primaryComponent (B ⧸ B_ l) p := by
   have hp : p.Prime := Fact.out
-  have hX := (mem_abelianProfinitePSylow).mp X.2
+  have hX := (mem_abelianProfinitePSylow).mp X.property
   have hmem : (X.val.val l) ∈ abelianProfinitePSylow p (B ⧸ B_ l) := by
     rw [mem_abelianProfinitePSylow]
     intro m hm hpm
@@ -198,7 +198,7 @@ theorem invLim_pSylow_forward_mem
         ↥(AddCommGroup.primaryComponent (B ⧸ B_ l) p))) ∈ invLimPrimary B_ p := by
   rw [mem_invLimPrimary_iff']
   intro l m h
-  exact (mem_invLim_iff' B_ X.val.val).mp X.val.2 l m h
+  exact (mem_invLim_iff' B_ X.val.val).mp X.val.property l m h
 
 omit [Fact p.Prime] [∀ l, Finite (B ⧸ B_ l)] in
 /-- Layerwise `m`-th roots of a compatible `p`-primary thread are compatible: for `m` coprime
@@ -211,7 +211,7 @@ theorem bTrans_eq_of_nsmul_eq (hp : p.Prime) {m : ℕ} (hpm : ¬ p ∣ m) {l m' 
     bTrans B_ h (yl : B ⧸ B_ l) = (ym : B ⧸ B_ m') := by
   have hsub : bTrans B_ h (yl : B ⧸ B_ l) - (ym : B ⧸ B_ m') = 0 := by
     apply nsmul_primary_eq_zero hp hpm
-      (sub_mem (map_mem_primaryComponent (bTrans B_ h) p yl.2) ym.2)
+      (sub_mem (map_mem_primaryComponent (bTrans B_ h) p yl.property) ym.property)
     rw [smul_sub, ← map_nsmul, key, sub_self]
   rwa [sub_eq_zero] at hsub
 
@@ -245,7 +245,7 @@ theorem invLimPrimary_coe_mem_pSylow (g : ↥(invLimPrimary B_ p))
     have hR : m • (y m' : B ⧸ B_ m') = (g.val m' : B ⧸ B_ m') := by
       have := congrArg Subtype.val (hy m'); simpa [nsmulPrimaryEndo_coe] using this
     rw [hL, hR]
-    exact (mem_invLimPrimary_iff' B_ p g.val).mp g.2 l m' h
+    exact (mem_invLimPrimary_iff' B_ p g.val).mp g.property l m' h
   -- Assemble the preimage in `invLim`.
   refine ⟨⟨fun l => (y l : B ⧸ B_ l), (mem_invLim_iff' B_ _).mpr hcompat⟩, ?_⟩
   apply Subtype.ext
@@ -268,7 +268,8 @@ noncomputable def invLimPSylow_addEquiv_invLimPrimary :
   toFun X := ⟨fun l => ⟨X.val.val l, invLim_pSylow_component_primary X l⟩,
     invLim_pSylow_forward_mem X⟩
   invFun g := ⟨⟨fun l => (g.val l : B ⧸ B_ l),
-      (mem_invLim_iff' B_ _).mpr (fun l m h => (mem_invLimPrimary_iff' B_ p g.val).mp g.2 l m h)⟩,
+      (mem_invLim_iff' B_ _).mpr (fun l m h => (mem_invLimPrimary_iff' B_ p g.val).mp g.property l m
+          h)⟩,
     invLimPrimary_coe_mem_pSylow g _⟩
   left_inv X := by apply Subtype.ext; apply Subtype.ext; rfl
   right_inv g := by apply Subtype.ext; funext l; apply Subtype.ext; rfl
@@ -290,7 +291,7 @@ def pSylowRestrict {X Y : Type*} [AddCommGroup X] [AddCommGroup Y]
     (f : X →+ Y) (p : ℕ) :
     ↥(ClassFieldTheory.abelianProfinitePSylow p X)
       →+ ↥(ClassFieldTheory.abelianProfinitePSylow p Y) where
-  toFun x := ⟨f x, ClassFieldTheory.map_mem_abelianProfinitePSylow f p x.2⟩
+  toFun x := ⟨f x, ClassFieldTheory.map_mem_abelianProfinitePSylow f p x.property⟩
   map_zero' := by apply Subtype.ext; simp
   map_add' a b := by apply Subtype.ext; simp
 
@@ -304,9 +305,9 @@ noncomputable def abelianProfinitePSylow_congr {X Y : Type*} [AddCommGroup X]
     [AddCommGroup Y] (p : ℕ) (e : X ≃+ Y) :
     ↥(ClassFieldTheory.abelianProfinitePSylow p X)
       ≃+ ↥(ClassFieldTheory.abelianProfinitePSylow p Y) where
-  toFun x := ⟨e x, ClassFieldTheory.map_mem_abelianProfinitePSylow e.toAddMonoidHom p x.2⟩
+  toFun x := ⟨e x, ClassFieldTheory.map_mem_abelianProfinitePSylow e.toAddMonoidHom p x.property⟩
   invFun y := ⟨e.symm y,
-    ClassFieldTheory.map_mem_abelianProfinitePSylow e.symm.toAddMonoidHom p y.2⟩
+    ClassFieldTheory.map_mem_abelianProfinitePSylow e.symm.toAddMonoidHom p y.property⟩
   left_inv x := by apply Subtype.ext; simp
   right_inv y := by apply Subtype.ext; simp
   map_add' a b := by apply Subtype.ext; simp
@@ -529,10 +530,10 @@ theorem invLimEquivOfCofinal_naturality_general {K L : Type*}
   obtain ⟨m, hmA, hmB⟩ := hdirCb kA kB
   obtain ⟨b, hb⟩ := QuotientAddGroup.mk_surjective ((x : ∀ k, B ⧸ Cb k) m)
   have hxkA : (x : ∀ k, B ⧸ Cb k) kA = QuotientAddGroup.mk b := by
-    have hc := (mem_invLim_iff Cb x.1).1 x.2 m kA hmA
+    have hc := (mem_invLim_iff Cb x.val).1 x.property m kA hmA
     rw [← hb, qm_mk] at hc; exact hc.symm
   have hxkB : (x : ∀ k, B ⧸ Cb k) kB = QuotientAddGroup.mk b := by
-    have hc := (mem_invLim_iff Cb x.1).1 x.2 m kB hmB
+    have hc := (mem_invLim_iff Cb x.val).1 x.property m kB hmB
     rw [← hb, qm_mk] at hc; exact hc.symm
   -- Evaluate both composites at layer `n`.
   simp only [AddMonoidHom.comp_apply, AddEquiv.coe_toAddMonoidHom]
@@ -628,10 +629,10 @@ noncomputable def invLimNormMap (A B : Rep k G) (f : A ⟶ B) :
 omit [TotallyDisconnectedSpace G] in
 @[simp] theorem invLimNormMap_coe (A B : Rep k G) (f : A ⟶ B)
     (x : ↥(invLim (normFiltration A))) (V : OpenNormalSubgroup G) :
-    (invLimNormMap A B f x).1 V
+    (invLimNormMap A B f x).val V
       = invLimLayerMap (normFiltration A) (normFiltration B)
           ((Rep.invariantsFunctor k G).map f).hom.toAddMonoidHom
-          (fun V => normFiltration_map_le A B f V) V (x.1 V) := rfl
+          (fun V => normFiltration_map_le A B f V) V (x.val V) := rfl
 
 /-- **Deliverable 3.** The primary-component restriction of `invLimNormMap`. -/
 -- blueprint.tex profinite-cohom:topology (ii)
@@ -647,10 +648,10 @@ noncomputable def invLimPrimaryMap (A B : Rep k G) (f : A ⟶ B) (p : ℕ) :
 omit [TotallyDisconnectedSpace G] in
 @[simp] theorem invLimPrimaryMap_coe (A B : Rep k G) (f : A ⟶ B) (p : ℕ)
     (x : ↥(invLimPrimary (normFiltration A) p)) (l : OpenNormalSubgroup G) :
-    (invLimPrimaryMap A B f p x).1 l
+    (invLimPrimaryMap A B f p x).val l
       = primaryComponentMap (invLimLayerMap (normFiltration A) (normFiltration B)
           ((Rep.invariantsFunctor k G).map f).hom.toAddMonoidHom
-          (fun l => normFiltration_map_le A B f l) l) p (x.1 l) := rfl
+          (fun l => normFiltration_map_le A B f l) l) p (x.val l) := rfl
 
 /-! ### Factor-2 naturality square (p-Sylow of `invLim` iso `invLimPrimary`) -/
 
@@ -675,7 +676,7 @@ theorem invLimPSylow_addEquiv_invLimPrimary_naturality :
         (((invLimNormMap A B f).comp
               (abelianProfinitePSylow p ↥(invLim (normFiltration A))).subtype).codRestrict
           _ (fun x => ClassFieldTheory.map_mem_abelianProfinitePSylow
-              (invLimNormMap A B f) p x.2))
+              (invLimNormMap A B f) p x.property))
       = (invLimPrimaryMap A B f p).comp
           (invLimPSylow_addEquiv_invLimPrimary (normFiltration A) p).toAddMonoidHom := by
   -- `ext` descends through the `AddMonoidHom`, the two `invLimPrimary` subtypes,
@@ -691,7 +692,7 @@ omit [TotallyDisconnectedSpace G] in
 projection `π_V` (`tateProfiniteπ_layerZeroIso_hom_apply`, read componentwise). -/
 theorem tateProfinite_zero_addEquiv_invLim_coe_apply (A : Rep ℤ G) (V : OpenNormalSubgroup G)
     (x : ↥(tateProfinite A 0)) :
-    (tateProfinite_zero_addEquiv_invLim A x).1 V
+    (tateProfinite_zero_addEquiv_invLim A x).val V
       = (tateProfiniteLayerZeroIso A V).hom ((tateProfiniteπ A 0 (le_refl (0 : ℤ)) V) x) := by
   rw [← invLimEval_apply, tateProfiniteπ_layerZeroIso_hom_apply]
 
@@ -732,10 +733,10 @@ theorem tateProfinite_zero_addEquiv_invLim_naturality (A B : Rep ℤ G) (f : A �
   apply Subtype.ext
   funext V
   -- `q_A := V`-component of the source thread, with a representative `a ∈ A^G`.
-  set qA := (tateProfinite_zero_addEquiv_invLim A x).1 V with hqA
+  set qA := (tateProfinite_zero_addEquiv_invLim A x).val V with hqA
   obtain ⟨a, ha⟩ := QuotientAddGroup.mk_surjective (s := normFiltration A V) qA
   -- RHS `V`-component: `invLimLayerMap` sends `[a] ↦ [f a]`.
-  have hR : (invLimNormMap A B f (tateProfinite_zero_addEquiv_invLim A x)).1 V
+  have hR : (invLimNormMap A B f (tateProfinite_zero_addEquiv_invLim A x)).val V
       = (tateProfiniteZeroLayerProj B V).hom
           (((Rep.invariantsFunctor ℤ G).map f).hom a) := by
     rw [invLimNormMap_coe, ← hqA, ← ha, invLimLayerMap_mk]
@@ -860,10 +861,10 @@ omit [TotallyDisconnectedSpace G] in
     [∀ l, Finite (↥A.ρ.invariants ⧸ normFiltration A l)]
     [∀ l, Finite (↥B.ρ.invariants ⧸ normFiltration B l)]
     (x : ↥(invLim (kerPrimary (normFiltration A) p))) (l : OpenNormalSubgroup G) :
-    ((invLimKerPrimaryMap A B f p x).1 l)
+    ((invLimKerPrimaryMap A B f p x).val l)
       = invLimLayerMap (kerPrimary (normFiltration A) p) (kerPrimary (normFiltration B) p)
           ((Rep.invariantsFunctor k G).map f).hom.toAddMonoidHom
-          (fun l => kerPrimary_normFiltration_map_le A B f p l) l (x.1 l) := rfl
+          (fun l => kerPrimary_normFiltration_map_le A B f p l) l (x.val l) := rfl
 
 omit [TotallyDisconnectedSpace G] in
 /-- **Per-layer naturality of the `kerPrimary` quotient iso.** For each layer `l`,
@@ -915,8 +916,8 @@ the image of a `p`-primary thread `g` is `(kerPrimaryQuotEquiv B_ p l).symm (g l
 theorem invLimPrimary_equiv_invLim_ker_apply_coe {M : Type*} [AddCommGroup M] {Λ : Type*}
     (M_ : Λ → AddSubgroup M) (q : ℕ) [Fact q.Prime] [∀ l, Finite (M ⧸ M_ l)]
     (hdir : ∀ l m, ∃ n, M_ n ≤ M_ l ∧ M_ n ≤ M_ m) (g : ↥(invLimPrimary M_ q)) (l : Λ) :
-    (invLimPrimary_equiv_invLim_ker M_ q hdir g).1 l
-      = (kerPrimaryQuotEquiv M_ q l).symm (g.1 l) :=
+    (invLimPrimary_equiv_invLim_ker M_ q hdir g).val l
+      = (kerPrimaryQuotEquiv M_ q l).symm (g.val l) :=
   rfl
 
 omit [TotallyDisconnectedSpace G] in
@@ -944,7 +945,7 @@ theorem invLimPrimary_equiv_invLim_ker_naturality [Fact p.Prime]
   -- the `invLim`/`invLimPrimary` equivs (~45k heartbeats per rewrite).
   conv_lhs => rw [invLimKerPrimaryMap_coe, invLimPrimary_equiv_invLim_ker_apply_coe]
   conv_rhs => rw [invLimPrimary_equiv_invLim_ker_apply_coe, invLimPrimaryMap_coe]
-  exact kerPrimaryQuotEquiv_symm_naturality A B f p l (x.1 l)
+  exact kerPrimaryQuotEquiv_symm_naturality A B f p l (x.val l)
 
 omit [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
 /-- The `p`-adic filtration `Q_{A^G} n = range ((p:ℤ)^n • ·)` is antitone: for
@@ -1003,12 +1004,12 @@ omit [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G] [TotallyDiscon
 @[simp] theorem invLimPadicFiltMap_coe
     (x : ↥(invLim (fun n : ℕ =>
       AddMonoidHom.range ((smulAddHom ℤ A.ρ.invariants) ((p : ℤ) ^ n))))) (n : ℕ) :
-    ((invLimPadicFiltMap A B f p x).1 n)
+    ((invLimPadicFiltMap A B f p x).val n)
       = invLimLayerMap
           (fun n : ℕ => AddMonoidHom.range ((smulAddHom ℤ A.ρ.invariants) ((p : ℤ) ^ n)))
           (fun n : ℕ => AddMonoidHom.range ((smulAddHom ℤ B.ρ.invariants) ((p : ℤ) ^ n)))
           ((Rep.invariantsFunctor k G).map f).hom.toAddMonoidHom
-          (fun n => padicFiltration_map_le A B f p n) n (x.1 n) := rfl
+          (fun n => padicFiltration_map_le A B f p n) n (x.val n) := rfl
 
 omit [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
 /-- **Factor square 3: base-change naturality of the tensor–inverse-limit
@@ -1029,9 +1030,9 @@ theorem tensorPadic_equiv_invLim_padic'_naturality [Fact p.Prime]
     (x : ↑((Rep.invariantsFunctor k G).obj A) ⊗[ℤ] ℤ_[p]) (n : ℕ) :
     ((tensorPadic_equiv_invLim_padic' p
         (LinearMap.rTensor ℤ_[p]
-          ((Rep.invariantsFunctor k G).map f).hom.toAddMonoidHom.toIntLinearMap x)).1 n)
+          ((Rep.invariantsFunctor k G).map f).hom.toAddMonoidHom.toIntLinearMap x)).val n)
       = (invLimPadicFiltMap A B f p
-          (tensorPadic_equiv_invLim_padic' p x)).1 n := by
+          (tensorPadic_equiv_invLim_padic' p x)).val n := by
   rw [invLimPadicFiltMap_coe, tensorPadic_equiv_invLim_padic'_naturality_coe]
   rfl
 
@@ -1150,7 +1151,7 @@ theorem tensorPadic_equiv_invLim_padic'_symm_naturality_apply [Fact p.Prime]
   rw [AddEquiv.apply_symm_apply]
   apply Subtype.ext
   funext n
-  refine (congrArg (fun w => (invLimPadicFiltMap A B f p w).1 n)
+  refine (congrArg (fun w => (invLimPadicFiltMap A B f p w).val n)
       (AddEquiv.apply_symm_apply (tensorPadic_equiv_invLim_padic' p) z).symm).trans
     (tensorPadic_equiv_invLim_padic'_naturality A B f p
       ((tensorPadic_equiv_invLim_padic' p).symm z) n).symm
@@ -1476,10 +1477,10 @@ theorem tateProfiniteZeroPSylow_padic_bridge_naturality
         = (((invLimNormMap A B f).comp
               (abelianProfinitePSylow p ↥(invLim (normFiltration A))).subtype).codRestrict
             _ (fun y => ClassFieldTheory.map_mem_abelianProfinitePSylow
-                (invLimNormMap A B f) p y.2))
+                (invLimNormMap A B f) p y.property))
           (abelianProfinitePSylow_congr p (tateProfinite_zero_addEquiv_invLim A) x) := by
     apply Subtype.ext
-    exact DFunLike.congr_fun (tateProfinite_zero_addEquiv_invLim_naturality A B f) x.1
+    exact DFunLike.congr_fun (tateProfinite_zero_addEquiv_invLim_naturality A B f) x.val
   -- Factor-2 square applied to the `p`-Sylow image of `x`.
   have hF2 := DFunLike.congr_fun
     (invLimPSylow_addEquiv_invLimPrimary_naturality (A := A) (B := B) (f := f) (p := p))

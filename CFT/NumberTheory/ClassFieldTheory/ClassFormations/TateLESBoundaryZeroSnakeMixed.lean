@@ -72,19 +72,19 @@ universal-norm-layer analogue of `residualInvariants_coe_mem_invariants`
 -- blueprint.tex cf:tate-les-lc(i) (`(\UN_V M)^{G⧸V} ⊆ M^G`, the inclusion `incl`)
 theorem unLayerInvariants_coe_mem_invariants (M : Rep k G) (V : OpenNormalSubgroup G)
     (x : invariants (unLayerRep M V).ρ) :
-    ((x.1.1 : Rep.quotientToInvariants M V.toSubgroup) : M)
+    ((x.val.val : Rep.quotientToInvariants M V.toSubgroup) : M)
       ∈ Representation.invariants M.ρ := by
   rw [Representation.mem_invariants]
   intro g
-  have hinv := (Representation.mem_invariants (unLayerRep M V).ρ x.1).mp x.2
+  have hinv := (Representation.mem_invariants (unLayerRep M V).ρ x.val).mp x.property
     (QuotientGroup.mk g)
   -- the subrepresentation action is the restriction of the residual `G⧸V`-action
   -- on `Rep.quotientToInvariants M V`, so on underlying `Rep.quotientToInvariants`-values `hinv`
   -- reads as
   -- `(Rep.quotientToInvariants M V).ρ (mk g) x.1.1 = x.1.1`.
-  have hv : ((Rep.quotientToInvariants M V.toSubgroup).ρ (QuotientGroup.mk g) x.1.1
-        : Rep.quotientToInvariants M V.toSubgroup) = x.1.1 :=
-    congrArg (fun z : unLayerRep M V => z.1) hinv
+  have hv : ((Rep.quotientToInvariants M V.toSubgroup).ρ (QuotientGroup.mk g) x.val.val
+        : Rep.quotientToInvariants M V.toSubgroup) = x.val.val :=
+    congrArg (fun z : unLayerRep M V => z.val) hinv
   have hM := congrArg (fun w : Rep.quotientToInvariants M V.toSubgroup => (w : M)) hv
   rw [fixedRep_ρ_mk_coe] at hM
   exact hM
@@ -110,7 +110,7 @@ attribute [implicit_reducible] unLayerInvariantsIncl
 theorem unLayerInvariantsIncl_coe (M : Rep k G) (V : OpenNormalSubgroup G)
     (x : invariants (unLayerRep M V).ρ) :
     ((unLayerInvariantsIncl M V x : invariants M.ρ) : M)
-      = ((x.1.1 : Rep.quotientToInvariants M V.toSubgroup) : M) := rfl
+      = ((x.val.val : Rep.quotientToInvariants M V.toSubgroup) : M) := rfl
 
 /-! ## The norm factorization `N_{G/V} = π ; N_{G⧸V} ; incl` -/
 
@@ -154,14 +154,15 @@ The residual layer `unResidualRep A A'' j V` is a subrepresentation of
 -- blueprint.tex cf:tate-les-lc(i) (`(A'(V))^{G⧸V} ⊆ A^G` on ambient values)
 theorem unResidualInvariants_coe_mem_invariants (A A'' : Rep k G) (j : A ⟶ A'')
     (V : OpenNormalSubgroup G) (y : invariants (unResidualRep A A'' j V).ρ) :
-    ((y.1.1.1 : Rep.quotientToInvariants A V.toSubgroup) : A) ∈ Representation.invariants A.ρ := by
+    ((y.val.val.val : Rep.quotientToInvariants A V.toSubgroup) : A) ∈ Representation.invariants A.ρ
+        := by
   rw [Representation.mem_invariants]
   intro g
-  have hinv := (Representation.mem_invariants (unResidualRep A A'' j V).ρ y.1).mp y.2
+  have hinv := (Representation.mem_invariants (unResidualRep A A'' j V).ρ y.val).mp y.property
     (QuotientGroup.mk g)
-  have hv : ((Rep.quotientToInvariants A V.toSubgroup).ρ (QuotientGroup.mk g) y.1.1.1
-        : Rep.quotientToInvariants A V.toSubgroup) = y.1.1.1 :=
-    congrArg (fun z : unResidualRep A A'' j V => z.1.1) hinv
+  have hv : ((Rep.quotientToInvariants A V.toSubgroup).ρ (QuotientGroup.mk g) y.val.val.val
+        : Rep.quotientToInvariants A V.toSubgroup) = y.val.val.val :=
+    congrArg (fun z : unResidualRep A A'' j V => z.val.val) hinv
   have hA := congrArg (fun w : Rep.quotientToInvariants A V.toSubgroup => (w : A)) hv
   rw [fixedRep_ρ_mk_coe] at hA
   exact hA
@@ -177,12 +178,12 @@ theorem unResidualPreimage_mem_invariants_G (A' A A'' : Rep k G) (i : A' ⟶ A)
     (j : A ⟶ A'') (hexact : Function.Exact i.hom.toLinearMap j.hom.toLinearMap)
     (hmono : Function.Injective i.hom.toLinearMap) (V : OpenNormalSubgroup G)
     (y : invariants (unResidualRep A A'' j V).ρ) :
-    unResidualPreimage A' A A'' i j hexact hmono V y.1 ∈ Representation.invariants A'.ρ := by
+    unResidualPreimage A' A A'' i j hexact hmono V y.val ∈ Representation.invariants A'.ρ := by
   rw [Representation.mem_invariants]
   intro g
   refine hmono ?_
-  change i.hom (A'.ρ g (unResidualPreimage A' A A'' i j hexact hmono V y.1))
-    = i.hom (unResidualPreimage A' A A'' i j hexact hmono V y.1)
+  change i.hom (A'.ρ g (unResidualPreimage A' A A'' i j hexact hmono V y.val))
+    = i.hom (unResidualPreimage A' A A'' i j hexact hmono V y.val)
   rw [Rep.hom_comm_apply i, unResidualPreimage_spec, unResidualToA_apply]
   exact (Representation.mem_invariants A.ρ _).mp
     (unResidualInvariants_coe_mem_invariants A A'' j V y) g
@@ -208,7 +209,7 @@ theorem unResidualInvariantsIncl_coe (A' A A'' : Rep k G) (i : A' ⟶ A)
     (hmono : Function.Injective i.hom.toLinearMap) (V : OpenNormalSubgroup G)
     (y : invariants (unResidualRep A A'' j V).ρ) :
     ((unResidualInvariantsIncl A' A A'' i j hexact hmono V y : invariants A'.ρ) : A')
-      = unResidualPreimage A' A A'' i j hexact hmono V y.1 := rfl
+      = unResidualPreimage A' A A'' i j hexact hmono V y.val := rfl
 
 /-- **The norm factorization for the left leg** `unResidualNorm`.  The residual
 level-`V` norm `N_{G/V} : A'(V) → (A')^G` factors as the coinvariants projection
@@ -248,7 +249,7 @@ theorem unResidualNorm_factor (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶ A''
       (unResidualA'_le_comap A A'' j V) x)
   have e2 := congrArg (fun w : Rep.quotientToInvariants A V.toSubgroup => (w : A))
     (norm_subrepresentation_coe (Rep.quotientToInvariants A V.toSubgroup) (layerUniversalNorms A V)
-      (layerUniversalNorms_le_comap A V) x.1)
+      (layerUniversalNorms_le_comap A V) x.val)
   exact e2.symm.trans e1.symm
 
 /-! ## The inclusion morphism of short complexes `incl : N-invariants row ⟶ U-invariants row`
@@ -293,7 +294,7 @@ theorem unLayerInvariantsIncl_jhom_coe (A A'' : Rep k G) (j : A ⟶ A'')
           ((Rep.invariantsFunctor k (G ⧸ V.toSubgroup)).map (unNormImageRepHom A A'' j V) x)
             : invariants A''.ρ) : A'') := by
   rw [unLayerInvariantsIncl_coe, unLayerInvariantsIncl_coe]
-  change j.hom _ = ((((unNormImageRepHom A A'' j V).hom x.1).1
+  change j.hom _ = ((((unNormImageRepHom A A'' j V).hom x.val).val
       : Rep.quotientToInvariants A'' V.toSubgroup) : A'')
   rw [unNormImageRepHom_hom_apply, unNormImageMap_coe, fixedRepMap_val]
 

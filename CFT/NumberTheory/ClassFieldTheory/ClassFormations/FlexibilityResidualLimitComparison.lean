@@ -141,7 +141,7 @@ theorem layerUniversalNorms_mem_range_residualNormTransition (F : FlexibleFamily
   -- `Finset.univ`-sum's `whnf` non-terminating).
   have hVUon : V ≤ U := fun ⦃z⦄ hz => hVU hz
   have hstep := layerUniversalNorms_le_map_layerNormTransition (A := A) hlc hVUon
-  obtain ⟨c, hc, hcx⟩ := Submodule.mem_map.mp (hstep x.2)
+  obtain ⟨c, hc, hcx⟩ := Submodule.mem_map.mp (hstep x.property)
   refine ⟨⟨c, F.layerUniversalNorms_le V hc⟩, ?_⟩
   apply Subtype.ext
   exact (F.residualNormTransitionMap_coe hVU ⟨c, F.layerUniversalNorms_le V hc⟩).trans hcx
@@ -218,17 +218,18 @@ noncomputable def residualUniversalNormsCone (F : FlexibleFamily A)
   π :=
     { app := fun V =>
         groupHomology.map (MonoidHom.id (G ⧸ U.toSubgroup))
-          (residualUniversalNormsToNormImage F hlc V.2) n
+          (residualUniversalNormsToNormImage F hlc V.property) n
       naturality := fun V W f => by
         refine (Category.id_comp _).trans ?_
         rw [residualNormImageHomologyDiagram_map]
         have hmap := groupHomology.map_id_comp
-          (residualUniversalNormsToNormImage F hlc V.2)
-          (residualNormImageTowerIncl F (leOfHom f) W.2) n
-        rw [show residualUniversalNormsToNormImage F hlc V.2
-                ≫ residualNormImageTowerIncl F (leOfHom f) W.2
-              = residualUniversalNormsToNormImage F hlc W.2
-            from residualUniversalNormsToNormImage_comp_towerIncl F hlc (leOfHom f) W.2] at hmap
+          (residualUniversalNormsToNormImage F hlc V.property)
+          (residualNormImageTowerIncl F (leOfHom f) W.property) n
+        rw [show residualUniversalNormsToNormImage F hlc V.property
+                ≫ residualNormImageTowerIncl F (leOfHom f) W.property
+              = residualUniversalNormsToNormImage F hlc W.property
+            from residualUniversalNormsToNormImage_comp_towerIncl F hlc (leOfHom f)
+              W.property] at hmap
         exact hmap }
 
 /-- **The comparison map into the residual limit** (`\label{cf:universal-norms-lc}`,
@@ -252,7 +253,7 @@ theorem residualUniversalNormsToLimit_π (F : FlexibleFamily A)
     residualUniversalNormsToLimit F hlc U n
         ≫ Limits.limit.π (residualNormImageHomologyDiagram F U n) V
       = groupHomology.map (MonoidHom.id (G ⧸ U.toSubgroup))
-          (residualUniversalNormsToNormImage F hlc V.2) n := by
+          (residualUniversalNormsToNormImage F hlc V.property) n := by
   rw [residualUniversalNormsToLimit]
   exact Limits.limit.lift_π (residualUniversalNormsCone F hlc U n) V
 

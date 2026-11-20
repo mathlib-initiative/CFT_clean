@@ -265,9 +265,10 @@ theorem unResidualCoeffHom_coe (A' A A'' : Rep k G) (i : A' ⟶ A)
     (hmono : Function.Injective i.hom.toLinearMap)
     (U : OpenNormalSubgroup G)
     (z : ((unResidualFamily A' A A'' i j hij).residualRep U).V) :
-    (((unResidualCoeffHom A' A A'' i j hij hexact hmono U).hom z).1 :
+    (((unResidualCoeffHom A' A A'' i j hij hexact hmono U).hom z).val :
         Rep.quotientToInvariants A U.toSubgroup)
-      = (fixedRepMap A' A i U.toSubgroup).hom (z.1 : Rep.quotientToInvariants A' U.toSubgroup) := by
+      = (fixedRepMap A' A i U.toSubgroup).hom (z.val : Rep.quotientToInvariants A' U.toSubgroup) :=
+          by
   exact unSurjColumnResidualLayerRepIso_hom_coe A' A A'' i j hij hexact hmono U z
 
 /-- **Norm-transition intertwining of the residual layer coefficient rep morphism.**
@@ -301,7 +302,7 @@ theorem unResidualCoeffHom_comm_normTransition (A' A A'' : Rep k G) (i : A' ⟶ 
   rw [unResidualCoeffHom_coe, restrictedNormTransition_coe, restrictedNormTransition_coe,
     unResidualCoeffHom_coe]
   exact Subtype.ext
-    (fixedRepMap_layerNormTransition A' A i h (x.1 : Rep.quotientToInvariants A' V.toSubgroup))
+    (fixedRepMap_layerNormTransition A' A i h (x.val : Rep.quotientToInvariants A' V.toSubgroup))
 
 /-- **Residual-side coefficient-naturality square of the modified-deflation
 transition.**  For `A' →ⁱ A →ʲ A''`, `V ≤ U`, `m ≤ -1`, the residual layer

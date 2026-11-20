@@ -324,19 +324,19 @@ private theorem card_torsion_addCircle (n : ℕ) (hn : 0 < n) :
   classical
   have : ∀ d : n.divisors, Finite {x : AddCircle (1 : ℚ) // addOrderOf x = (d : ℕ)} := by
     intro d
-    have hd : 0 < (d : ℕ) := Nat.pos_of_mem_divisors d.2
+    have hd : 0 < (d : ℕ) := Nat.pos_of_mem_divisors d.property
     exact (AddCircle.finite_setOfPred_addOrderOf_eq _ hd).to_subtype
   -- Partition the torsion by exact additive order (which ranges over the divisors of `n`).
   let e : {x : AddCircle (1 : ℚ) // n • x = 0} ≃
       Σ d : n.divisors, {x : AddCircle (1 : ℚ) // addOrderOf x = (d : ℕ)} :=
     { toFun := fun x =>
-        ⟨⟨addOrderOf x.1, by
+        ⟨⟨addOrderOf x.val, by
             rw [Nat.mem_divisors]
-            exact ⟨addOrderOf_dvd_iff_nsmul_eq_zero.mpr x.2, hn.ne'⟩⟩, ⟨x.1, rfl⟩⟩
+            exact ⟨addOrderOf_dvd_iff_nsmul_eq_zero.mpr x.property, hn.ne'⟩⟩, ⟨x.val, rfl⟩⟩
       invFun := fun p =>
-        ⟨p.2.1, by
-          have hdvd : addOrderOf p.2.1 ∣ n := by
-            rw [p.2.2]; exact (Nat.mem_divisors.mp p.1.2).1
+        ⟨p.2.val, by
+          have hdvd : addOrderOf p.2.val ∣ n := by
+            rw [p.2.property]; exact (Nat.mem_divisors.mp p.1.property).1
           exact addOrderOf_dvd_iff_nsmul_eq_zero.mp hdvd⟩
       left_inv := fun x => rfl
       right_inv := fun p => by

@@ -57,7 +57,7 @@ theorem map_mem_pSylow {M N : ModuleCat.{u} k} (f : M ⟶ N) (p : ℕ)
 noncomputable def pPrimaryMap {M N : ModuleCat.{u} k} (f : M ⟶ N) (p : ℕ) :
     abelianProfinitePSylow p (↥M) →+ abelianProfinitePSylow p (↥N) :=
   (f.hom.toAddMonoidHom.comp (abelianProfinitePSylow p (↥M)).subtype).codRestrict
-    _ (fun x => map_mem_pSylow f p x.2)
+    _ (fun x => map_mem_pSylow f p x.property)
 
 @[simp]
 theorem pPrimaryMap_coe {M N : ModuleCat.{u} k} (f : M ⟶ N) (p : ℕ)

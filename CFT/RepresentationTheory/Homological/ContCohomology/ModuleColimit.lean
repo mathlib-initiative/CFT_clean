@@ -135,7 +135,7 @@ theorem exists_openNormalSubgroup_mem_invariants (hA : IsDiscrete A) (a : A) :
   refine ⟨H, ?_⟩
   rw [mem_invariants]
   intro g
-  exact hH g.2
+  exact hH g.property
 
 variable (s : Cocone (fixedModuleSystem A))
 
@@ -206,7 +206,7 @@ noncomputable def isColimitFixedModuleCocone {A : Rep k G} (hA : IsDiscrete A) :
     refine LinearMap.ext fun x => ?_
     let y : invariants (A.ρ.comp ((U.unop : Subgroup G)).subtype) := x
     change descFun s hA (y : A.V) = (s.ι.app U).hom x
-    rw [descFun_apply s hA (U := U.unop) (y : A.V) y.2]
+    rw [descFun_apply s hA (U := U.unop) (y : A.V) y.property]
     rfl
   uniq s m hm := by
     apply ModuleCat.hom_ext

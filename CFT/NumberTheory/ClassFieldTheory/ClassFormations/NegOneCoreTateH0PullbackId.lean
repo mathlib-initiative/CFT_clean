@@ -89,7 +89,7 @@ theorem tateH0Class_negSeamPullback_eq
     (ht : (TateCohomology.normCoinvariantsToInvariants S.X₃).hom
             (((Rep.coinvariantsMk k H).app S.X₃).hom (S.g.hom xW')) = 0)
     (c₀res : S.X₁.ρ.invariants)
-    (hc₀ : S.f.hom c₀res.1 = S.X₂.ρ.norm xW') :
+    (hc₀ : S.f.hom c₀res.val = S.X₂.ρ.norm xW') :
     groupCohomology.tateH0Class S.X₁
         ⟨TateCohomology.negSeamPullback hS
             ⟨((Rep.coinvariantsMk k H).app S.X₃).hom (S.g.hom xW'),
@@ -105,8 +105,8 @@ theorem tateH0Class_negSeamPullback_eq
     TateCohomology.negSeamPullback_mem_invariants hS ā
   -- Step 1: the difference of the two pull-backs is a norm.
   obtain ⟨w, hw⟩ := TateCohomology.negSeam_pullback_diff_mem_norm_range hS
-    (d₁ := a - c₀res.1)
-    (c := TateCohomology.negSeamLift hS ā.1 - xW')
+    (d₁ := a - c₀res.val)
+    (c := TateCohomology.negSeamLift hS ā.val - xW')
     (by
       rw [ha_def, map_sub, TateCohomology.negSeamPullback_spec hS ā, hc₀,
         TateCohomology.negSeamNorm, map_sub])
@@ -114,14 +114,14 @@ theorem tateH0Class_negSeamPullback_eq
       rw [map_sub, map_sub, TateCohomology.negSeamLift_g_mk, sub_eq_zero, hā_def]
       rfl)
   -- Step 2: a norm has trivial `Ĥ⁰`-class, so the two cokernel classes agree.
-  have hmem : (a - c₀res.1) ∈ S.X₁.ρ.invariants := sub_mem ha_inv c₀res.2
-  have hcok := TateCohomology.negSeam_cokernel_pi_norm_range (a - c₀res.1) hmem hw
+  have hmem : (a - c₀res.val) ∈ S.X₁.ρ.invariants := sub_mem ha_inv c₀res.property
+  have hcok := TateCohomology.negSeam_cokernel_pi_norm_range (a - c₀res.val) hmem hw
   have key : (cokernel.π (TateCohomology.tateH0Norm S.X₁)).hom
         ((groupCohomology.H0Iso S.X₁).inv.hom ⟨a, ha_inv⟩)
       = (cokernel.π (TateCohomology.tateH0Norm S.X₁)).hom
         ((groupCohomology.H0Iso S.X₁).inv.hom c₀res) := by
     rw [← sub_eq_zero, ← map_sub, ← map_sub]
-    have heq : (⟨a, ha_inv⟩ : S.X₁.ρ.invariants) - c₀res = ⟨a - c₀res.1, hmem⟩ := by
+    have heq : (⟨a, ha_inv⟩ : S.X₁.ρ.invariants) - c₀res = ⟨a - c₀res.val, hmem⟩ := by
       apply Subtype.ext; rfl
     rw [heq]
     exact hcok
@@ -151,7 +151,7 @@ theorem tateH0Class_negSeamPullback_unSurjColumn_eq
             (((Rep.coinvariantsMk k (G ⧸ U.toSubgroup)).app (unLayerRep A'' U)).hom
               ((unNormImageRepHom A A'' j U).hom xW')) = 0)
     (c₀res : (unResidualRep A A'' j U).ρ.invariants)
-    (hc₀ : (unSurjColumn A A'' j U).f.hom c₀res.1
+    (hc₀ : (unSurjColumn A A'' j U).f.hom c₀res.val
             = (unLayerRep A U).ρ.norm xW') :
     groupCohomology.tateH0Class (unSurjColumn A A'' j U).X₁
         ⟨TateCohomology.negSeamPullback (unSurjColumn_shortExact A A'' j U h)

@@ -203,7 +203,7 @@ theorem quotientToInvariants_res_restrictionQuotientMap_ρ_coe
     (((Rep.res (restrictionQuotientMap H V) (Rep.quotientToInvariants A V)).ρ c x :
         (Rep.quotientToInvariants A V).V) : A.V)
       = (((Rep.quotientToInvariants (Rep.res H.subtype A) (V.subgroupOf H)).ρ c
-          ⟨(x : A.V), invariants_le_res x.2⟩ :
+          ⟨(x : A.V), invariants_le_res x.property⟩ :
           (Rep.quotientToInvariants (Rep.res H.subtype A) (V.subgroupOf H)).V) : A.V) := by
   induction c using QuotientGroup.induction_on with
   | H h => rfl
@@ -371,7 +371,7 @@ theorem deflationHomology_transition_bridge_layer
           (Rep.quotientToInvariants (Rep.res H.subtype A) ((V : Subgroup G).subgroupOf H))
         (Subgroup.comap (MulEquiv.refl (↥H ⧸ (restrictionONS H V : Subgroup H))).toMonoidHom
           (quotOfQuot (restrictionONS H V : Subgroup H) (restrictionONS H U : Subgroup H)))
-        ⟨(x : A.V), invariants_le_res x.2⟩ :
+        ⟨(x : A.V), invariants_le_res x.property⟩ :
         (Rep.quotientToInvariants (Rep.res H.subtype A) ((V : Subgroup G).subgroupOf H)).V) : A.V))
     · rw [normEndo_apply, normEndo_apply, Submodule.coe_sum, Submodule.coe_sum]
       refine Finset.sum_equiv (Equiv.subtypeEquivRight fun a => by rw [hW])

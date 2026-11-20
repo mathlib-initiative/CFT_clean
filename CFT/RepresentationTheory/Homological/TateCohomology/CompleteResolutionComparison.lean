@@ -395,7 +395,7 @@ private theorem CompleteResolution.nullHomotopyPos (P Q : CompleteResolution k H
   let hom : ∀ i j : ℤ, P.complex.X i ⟶ Q.complex.X j := fun i j =>
     if hj : j = i + 1 then
       if hi : 0 ≤ i then
-        eqToHom (by rw [Int.toNat_of_nonneg hi]) ≫ (S i.toNat).1.2 ≫
+        eqToHom (by rw [Int.toNat_of_nonneg hi]) ≫ (S i.toNat).val.2 ≫
           eqToHom (by rw [hj, Int.toNat_of_nonneg hi])
       else if hi2 : i = -1 then
         eqToHom (by rw [hi2]) ≫ sm1 ≫
@@ -416,13 +416,13 @@ private theorem CompleteResolution.nullHomotopyPos (P Q : CompleteResolution k H
       dite_eq_left (show (-1 : ℤ) = -1 from rfl)]
     simp only [eqToHom_refl, Category.id_comp, Category.comp_id]
   -- `prevD` slot value `hom m (m+1) = s_m`.
-  have hd : ∀ m : ℕ, hom (m : ℤ) ((m : ℤ) + 1) = (S m).1.2 := by
+  have hd : ∀ m : ℕ, hom (m : ℤ) ((m : ℤ) + 1) = (S m).val.2 := by
     intro m
     dsimp only [hom]
     rw [dite_eq_left rfl, dite_eq_left (Int.natCast_nonneg m)]
     simp only [Int.toNat_natCast, eqToHom_refl, Category.id_comp, Category.comp_id]
   -- `dNext` slot value `hom (m-1) m = prev_m`.
-  have hp : ∀ m : ℕ, hom ((m : ℤ) - 1) (m : ℤ) = (S m).1.1 := by
+  have hp : ∀ m : ℕ, hom ((m : ℤ) - 1) (m : ℤ) = (S m).val.1 := by
     intro m
     cases m with
     | zero => exact hseam
@@ -447,7 +447,7 @@ private theorem CompleteResolution.nullHomotopyPos (P Q : CompleteResolution k H
   have r2 : (ComplexShape.down ℤ).Rel (n + 1) n := by simp only [ComplexShape.down_Rel]
   rw [dNext_eq hom r1, prevD_eq hom r2]
   obtain ⟨m, rfl⟩ : ∃ m : ℕ, (m : ℤ) = n := ⟨n.toNat, Int.toNat_of_nonneg hn⟩
-  rw [hd m, hp m, (S m).2]
+  rw [hd m, hp m, (S m).property]
   abel
 
 -- attribute [local instance] Fintype.ofFinite
@@ -1071,7 +1071,7 @@ private theorem CompleteResolution.nullHomotopyNeg [Finite H] (P Q : CompleteRes
         -- `Q_{negSucc (m+1)}`).  The cocycle hypothesis is the invariant carried
         -- by `prev.2` (the previous step's null-homotopy relation).
         let up_new : P.complex.X (Int.negSucc (m + 1))
-            ⟶ Q.complex.X (Int.negSucc (m + 1) + 1) := prev.1.2
+            ⟶ Q.complex.X (Int.negSucc (m + 1) + 1) := prev.val.2
         let ls := P.liftStepDual (Q.complex.X (Int.negSucc (m + 1)))
             (Q.free (Int.negSucc (m + 1))).1 (Int.negSucc (m + 1))
             (h.f (Int.negSucc (m + 1))
@@ -1079,9 +1079,9 @@ private theorem CompleteResolution.nullHomotopyNeg [Finite H] (P Q : CompleteRes
             (by
               change P.complex.d (Int.negSucc m) (Int.negSucc m - 1) ≫
                   (h.f (Int.negSucc m - 1)
-                    - prev.1.2 ≫ Q.complex.d (Int.negSucc m) (Int.negSucc m - 1)) = 0
+                    - prev.val.2 ≫ Q.complex.d (Int.negSucc m) (Int.negSucc m - 1)) = 0
               rw [Preadditive.comp_sub, ← h.comm (Int.negSucc m) (Int.negSucc m - 1),
-                ← Category.assoc, prev.2, Preadditive.sub_comp, Category.assoc,
+                ← Category.assoc, prev.property, Preadditive.sub_comp, Category.assoc,
                 Q.complex.d_comp_d, Limits.comp_zero, sub_zero, sub_self])
         ⟨(up_new, ls.choose), ls.choose_spec⟩)
       m
@@ -1092,7 +1092,7 @@ private theorem CompleteResolution.nullHomotopyNeg [Finite H] (P Q : CompleteRes
       if hi : i ≤ -1 then
         eqToHom (congrArg P.complex.X (show i = Int.negSucc ((-1 - i).toNat) from by
             rw [Int.negSucc_eq, Int.toNat_of_nonneg (sub_nonneg.mpr hi)]; ring)) ≫
-          (S (-1 - i).toNat).1.1 ≫
+          (S (-1 - i).toNat).val.1 ≫
           eqToHom (congrArg Q.complex.X (show Int.negSucc ((-1 - i).toNat) + 1 = j from by
             rw [hj, Int.negSucc_eq, Int.toNat_of_nonneg (sub_nonneg.mpr hi)]; ring))
       else 0
@@ -1104,7 +1104,7 @@ private theorem CompleteResolution.nullHomotopyNeg [Finite H] (P Q : CompleteRes
     dsimp only [hom]
     rw [dite_eq_right (fun hj => hij hj.symm)]
   -- `prevD` slot: the seam-side value `up_m`.
-  have hd : ∀ m : ℕ, hom (Int.negSucc m) (Int.negSucc m + 1) = (S m).1.1 := by
+  have hd : ∀ m : ℕ, hom (Int.negSucc m) (Int.negSucc m + 1) = (S m).val.1 := by
     intro m
     have hm : ((-1 : ℤ) - Int.negSucc m).toNat = m := by
       rw [show (-1 : ℤ) - Int.negSucc m = (m : ℤ) from by rw [Int.negSucc_eq]; ring]
@@ -1116,7 +1116,7 @@ private theorem CompleteResolution.nullHomotopyNeg [Finite H] (P Q : CompleteRes
     rw [hm]
   -- `dNext` slot: the new frontier value `low_m`, identified across the recursion
   -- step with `up_{m+1} = (S (m+1)).1.1` (definitional, no `heq` needed).
-  have hp : ∀ m : ℕ, hom (Int.negSucc m - 1) (Int.negSucc m) = (S m).1.2 := by
+  have hp : ∀ m : ℕ, hom (Int.negSucc m - 1) (Int.negSucc m) = (S m).val.2 := by
     intro m
     have hm' : ((-1 : ℤ) - (Int.negSucc m - 1)).toNat = m + 1 := by
       rw [show (-1 : ℤ) - (Int.negSucc m - 1) = ((m + 1 : ℕ) : ℤ) from by
@@ -1137,7 +1137,7 @@ private theorem CompleteResolution.nullHomotopyNeg [Finite H] (P Q : CompleteRes
     simp only [ComplexShape.down_Rel]; ring
   have r2 : (ComplexShape.down ℤ).Rel (Int.negSucc m + 1) (Int.negSucc m) := by
     simp only [ComplexShape.down_Rel]
-  rw [dNext_eq hom r1, prevD_eq hom r2, hp m, hd m, (S m).2]
+  rw [dNext_eq hom r1, prevD_eq hom r2, hp m, hd m, (S m).property]
   abel
 
 /-- **Null-homotopy of a chain map covering the zero augmentation.**  A chain

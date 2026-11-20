@@ -106,7 +106,7 @@ noncomputable def SFT (A : Rep ℤ G) : ShortComplex (Rep ℤ G) :=
       apply (forget₂ (Rep ℤ G) (ModuleCat ℤ)).map_injective
       rw [Functor.map_comp, Functor.map_zero]
       ext x
-      simp [(Submodule.Quotient.mk_eq_zero _).2 x.2])
+      simp [(Submodule.Quotient.mk_eq_zero _).2 x.property])
 
 -- Transparent wrapper (`ShortComplex.mk` of `Rep.subtype`/`Rep.mkQ`):
 -- tagged so proofs need no defeq marker to see through it (port standard rule 2).

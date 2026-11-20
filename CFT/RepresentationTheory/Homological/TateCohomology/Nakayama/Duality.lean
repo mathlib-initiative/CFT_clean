@@ -338,7 +338,7 @@ noncomputable def phi0Descend (A Q : Rep k G) [Q.ρ.IsTrivial] :
     ↥(((Rep.ihom A).obj Q).ρ.invariants) →ₗ[k]
       (A.ρ.Coinvariants →ₗ[k] Q.V) where
   toFun f := Representation.Coinvariants.lift A.ρ f.val (fun x => by
-    have h := (Representation.linHom.mem_invariants_iff_comm f.val x).1 (f.2 x)
+    have h := (Representation.linHom.mem_invariants_iff_comm f.val x).1 (f.property x)
     rw [h, Representation.isTrivial_def Q.ρ x, LinearMap.id_comp])
   map_add' f g := by
     apply Representation.Coinvariants.hom_ext
@@ -416,7 +416,7 @@ lemma phi0Pairing_comp_norm (A Q : Rep k G) [Q.ρ.IsTrivial] :
   have hnorm : A.ρ.norm a = 0 := by
     have hz : (normCoinvariantsToInvariants A).hom (Representation.Coinvariants.mk A.ρ a) = 0 := by
       rw [ha]
-      have h2 := ((phi0KerCompare A).hom y).2
+      have h2 := ((phi0KerCompare A).hom y).property
       rwa [LinearMap.mem_ker] at h2
     have h3 := congrArg Subtype.val hz
     simp only [normCoinvariantsToInvariants, ModuleCat.hom_ofHom,
@@ -443,7 +443,7 @@ any lift `a`. Proved by unfolding `phi0Pairing`. Fully proved. -/
 lemma phi0Pairing_apply (A Q : Rep k G) [Q.ρ.IsTrivial]
     (f : ↥(((Rep.ihom A).obj Q).ρ.invariants))
     (y : ↥(kernel (tateH0Norm A))) (a : A.V)
-    (ha : Representation.Coinvariants.mk A.ρ a = ((phi0KerCompare A).hom y).1) :
+    (ha : Representation.Coinvariants.mk A.ρ a = ((phi0KerCompare A).hom y).val) :
     phi0Pairing A Q f y = phi0Descend A Q f (Representation.Coinvariants.mk A.ρ a) := by
   simp only [phi0Pairing, LinearMap.coe_comp, Function.comp_apply, LinearMap.lcomp_apply]
   rw [ha]
@@ -466,7 +466,7 @@ lemma phi0Pairing_eq_zero_kills_kerNorm (A Q : Rep k G) [Q.ρ.IsTrivial]
   have hmem := LinearMap.mem_ker.mpr hz0
   set y := (tateCohomologyNegOneIso A).hom
       ((tateCohomologyNegOneIsoKerNorm A).inv ⟨_, hmem⟩) with hy
-  have hcompare : ((phi0KerCompare A).hom y).1 = Representation.Coinvariants.mk A.ρ a := by
+  have hcompare : ((phi0KerCompare A).hom y).val = Representation.Coinvariants.mk A.ρ a := by
     unfold phi0KerCompare
     rw [ModuleCat.comp_apply, hy, ModuleCat.inv_hom_apply, ModuleCat.hom_inv_apply]
   have hval := phi0Pairing_apply A Q f y a hcompare.symm
@@ -490,8 +490,8 @@ lemma exists_norm_preimage_of_kills_kerNorm (A Q : Rep k G) [Q.ρ.IsTrivial]
     (f : ↥(((Rep.ihom A).obj Q).ρ.invariants))
     (hf : ∀ a : A.V, A.ρ.norm a = 0 →
         phi0Descend A Q f (Representation.Coinvariants.mk A.ρ a) = 0) :
-    ∃ g : ((Rep.ihom A).obj Q).V, ((Rep.ihom A).obj Q).ρ.norm g = f.1 := by
-  let φ : A.V →ₗ[k] Q.V := f.1
+    ∃ g : ((Rep.ihom A).obj Q).V, ((Rep.ihom A).obj Q).ρ.norm g = f.val := by
+  let φ : A.V →ₗ[k] Q.V := f.val
   have hle : LinearMap.ker A.ρ.norm ≤ LinearMap.ker φ := fun a ha =>
     LinearMap.mem_ker.2 ((phi0Descend_apply_mk A Q f a).symm.trans
       (hf a (LinearMap.mem_ker.1 ha)))
@@ -531,23 +531,23 @@ lemma phi0Pairing_norm_eq_zero (A Q : Rep k G) [Q.ρ.IsTrivial]
     (y : ↥(kernel (tateH0Norm A))) :
     Q.ρ.norm (phi0Pairing A Q f y) = 0 := by
   obtain ⟨a, ha⟩ := Representation.Coinvariants.mk_surjective A.ρ
-    ((phi0KerCompare A).hom y).1
+    ((phi0KerCompare A).hom y).val
   have hnorm : A.ρ.norm a = 0 := by
     have hz : (normCoinvariantsToInvariants A).hom (Representation.Coinvariants.mk A.ρ a) = 0 := by
       rw [ha]
-      have h2 := ((phi0KerCompare A).hom y).2
+      have h2 := ((phi0KerCompare A).hom y).property
       rwa [LinearMap.mem_ker] at h2
     have h3 := congrArg Subtype.val hz
     simp only [normCoinvariantsToInvariants, ModuleCat.hom_ofHom,
       ZeroMemClass.coe_zero] at h3
     exact h3
   rw [phi0Pairing_apply A Q f y a ha]
-  let φ : A.V →ₗ[k] Q.V := f.1
+  let φ : A.V →ₗ[k] Q.V := f.val
   rw [phi0Descend_apply_mk]
   have key : Q.ρ.norm (φ a) = φ (A.ρ.norm a) := by
     simp only [Representation.norm, LinearMap.sum_apply, map_sum]
     refine Finset.sum_congr rfl fun g _ => ?_
-    have h := (Representation.linHom.mem_invariants_iff_comm φ g).1 (f.2 g)
+    have h := (Representation.linHom.mem_invariants_iff_comm φ g).1 (f.property g)
     exact (LinearMap.congr_fun h a).symm
   rw [key, hnorm, map_zero]
 
@@ -599,7 +599,7 @@ lemma phi0KerCompare_hom_negOneClass (A : Rep k G) (a : A.V)
                     rw [TateCohomology.tateNorm_eq', ModuleCat.hom_comp, ModuleCat.hom_comp,
                       ModuleCat.hom_ofHom, LinearMap.comp_apply, LinearMap.comp_apply,
                       ModuleCat.hom_inv_apply, ha, map_zero]
-                  exact LinearMap.mem_ker.mpr h⟩))))).1
+                  exact LinearMap.mem_ker.mpr h⟩))))).val
       = Representation.Coinvariants.mk A.ρ a := by
   rw [phi0KerCompare_eq_kernelTateToKerNorm]
   rw [← ModuleCat.comp_apply ((TateCohomology.tateCohomologyNegOneIso A).hom)
@@ -661,7 +661,7 @@ theorem phi0KerCompare_hom_seam_negOneClass (A : Rep k G)
           (TateCohomology.tateNegOneClass A a ha) = ā ∧
       ((phi0KerCompare A).hom
           ((TateCohomology.tateCohomologyNegOneIso A).hom.hom
-            (TateCohomology.tateNegOneClass A a ha))).1
+            (TateCohomology.tateNegOneClass A a ha))).val
         = Representation.Coinvariants.mk A.ρ a := by
   obtain ⟨a, ha, hseam⟩ := TateCohomology.shiftDown_tateδ_negOne_seam_inversion A ā
   refine ⟨a, ha, hseam, ?_⟩
@@ -872,7 +872,7 @@ noncomputable def phi0GeneralTransported (A Q : Rep k G) [Q.ρ.IsTrivial] :
             (LinearMap.ker Q.ρ.norm).subtype).codRestrict
           (LinearMap.ker (normCoinvariantsToInvariants Q).hom)
           (fun c => by
-            have hc : Q.ρ.norm (c : Q.V) = 0 := LinearMap.mem_ker.1 c.2
+            have hc : Q.ρ.norm (c : Q.V) = 0 := LinearMap.mem_ker.1 c.property
             exact LinearMap.mem_ker.2 (Subtype.ext hc))
   -- corestricted evaluation pairing `phi0Pairing`, bilinear into `ker N_G`
   let P : ↥(((Rep.ihom A).obj Q).ρ.invariants) →ₗ[k]
@@ -1094,29 +1094,29 @@ coinvariants `(ℚ/ℤ)_G`). Both norms are `∑_g ρ g = #G • id`; concretely
 noncomputable def qzKerNormEquiv :
     LinearMap.ker ((QZMod (G := G)).ρ.norm) ≃ₗ[ℤ]
       LinearMap.ker (TateCohomology.normCoinvariantsToInvariants (QZMod (G := G))).hom where
-  toFun x := ⟨Representation.Coinvariants.mk (QZMod (G := G)).ρ x.1, by
+  toFun x := ⟨Representation.Coinvariants.mk (QZMod (G := G)).ρ x.val, by
     refine Subtype.ext ?_
-    change (QZMod (G := G)).ρ.norm x.1 = (0 : (QZMod (G := G)).ρ.invariants).1
-    rw [LinearMap.mem_ker.1 x.2]; rfl⟩
+    change (QZMod (G := G)).ρ.norm x.val = (0 : (QZMod (G := G)).ρ.invariants).val
+    rw [LinearMap.mem_ker.1 x.property]; rfl⟩
   map_add' x y := Subtype.ext (map_add (Representation.Coinvariants.mk _) _ _)
   map_smul' c x := Subtype.ext (map_smul (Representation.Coinvariants.mk _) _ _)
-  invFun c := ⟨qzCoinvEquiv.symm c.1, by
+  invFun c := ⟨qzCoinvEquiv.symm c.val, by
     refine LinearMap.mem_ker.2 ?_
     have hmk : Representation.Coinvariants.mk (QZMod (G := G)).ρ
-        (qzCoinvEquiv.symm c.1) = c.1 := qzCoinvEquiv.apply_symm_apply c.1
-    change (QZMod (G := G)).ρ.norm (qzCoinvEquiv.symm c.1) = 0
-    have hval : (QZMod (G := G)).ρ.norm (qzCoinvEquiv.symm c.1)
+        (qzCoinvEquiv.symm c.val) = c.val := qzCoinvEquiv.apply_symm_apply c.val
+    change (QZMod (G := G)).ρ.norm (qzCoinvEquiv.symm c.val) = 0
+    have hval : (QZMod (G := G)).ρ.norm (qzCoinvEquiv.symm c.val)
         = ((TateCohomology.normCoinvariantsToInvariants (QZMod (G := G))).hom
             (Representation.Coinvariants.mk (QZMod (G := G)).ρ
-              (qzCoinvEquiv.symm c.1))).1 := rfl
-    rw [hval, hmk, LinearMap.mem_ker.1 c.2]; rfl⟩
-  left_inv x := Subtype.ext (qzCoinvEquiv.symm_apply_apply x.1)
-  right_inv c := Subtype.ext (qzCoinvEquiv.apply_symm_apply c.1)
+              (qzCoinvEquiv.symm c.val))).val := rfl
+    rw [hval, hmk, LinearMap.mem_ker.1 c.property]; rfl⟩
+  left_inv x := Subtype.ext (qzCoinvEquiv.symm_apply_apply x.val)
+  right_inv c := Subtype.ext (qzCoinvEquiv.apply_symm_apply c.val)
 
 @[simp] lemma qzKerNormEquiv_apply_coe
     (x : LinearMap.ker ((QZMod (G := G)).ρ.norm)) :
-    (qzKerNormEquiv x).1
-      = Representation.Coinvariants.mk (QZMod (G := G)).ρ x.1 := rfl
+    (qzKerNormEquiv x).val
+      = Representation.Coinvariants.mk (QZMod (G := G)).ρ x.val := rfl
 
 /-- **`Ĥ⁻¹(G, ℚ/ℤ)` as the norm-kernel of the trivial module `ℚ/ℤ`**
 (`tate-nakayama-1-1-1-1-2-2-1-1`; blueprint.tex `tn:duality-QZ`, Case i = 0,
@@ -1524,15 +1524,15 @@ lemma evalPairingShiftDown_family_const (A : Rep ℤ G)
     (hf : f ∈ (((Rep.ihom A).obj (QZMod (G := G))).ρ).invariants)
     (ā : @Representation.invariants ℤ G (shiftDownShortComplex A).X₁.V _ _ _
         (shiftDownShortComplex A).X₁.hV2 (shiftDownShortComplex A).X₁.ρ) :
-    (fun σ => f ((Limits.kernel.ι (normHom A)).hom ā.1 σ))
-      = fun _ => f ((Limits.kernel.ι (normHom A)).hom ā.1 1) := by
+    (fun σ => f ((Limits.kernel.ι (normHom A)).hom ā.val σ))
+      = fun _ => f ((Limits.kernel.ι (normHom A)).hom ā.val 1) := by
   -- The underlying induced family `y = (kernel.ι (normHom A)).hom ā.1 : G → A`.
-  set y := (Limits.kernel.ι (normHom A)).hom ā.1 with hy
+  set y := (Limits.kernel.ι (normHom A)).hom ā.val with hy
   -- `y` is `(ind A).ρ`-invariant: the kernel inclusion is equivariant and `ā` is invariant.
   have hyinv : ∀ σ : G, (TateCohomology.ind A).ρ σ y = y := by
     intro σ
-    have h1 := Rep.hom_comm_apply (shiftDownShortComplex A).f σ ā.1
-    rw [ā.2 σ] at h1
+    have h1 := Rep.hom_comm_apply (shiftDownShortComplex A).f σ ā.val
+    rw [ā.property σ] at h1
     exact h1.symm
   -- Induced-action formula: `y σ = A.ρ σ (y 1)`.
   have hyeval : ∀ σ : G, y σ = A.ρ σ (y 1) := by
@@ -1614,7 +1614,7 @@ theorem tateNakayama_A_seam_family {k : Type} [CommRing k] [DecidableEq G]
           (shiftDownShortComplex A).X₃).hom.hom
         (TateCohomology.tateNegOneClass A c hc))
     with hκ
-  have hval1 : κ.1 = Representation.Coinvariants.mk
+  have hval1 : κ.val = Representation.Coinvariants.mk
       (shiftDownShortComplex A).X₃.ρ c := by
     have h := TateCohomology.tateCohomologyNegOneIsoKerNorm_moduleCatHomologyClass
       (shiftDownShortComplex A).X₃ c hc
@@ -1645,7 +1645,7 @@ theorem tateNakayama_A_seam_family {k : Type} [CommRing k] [DecidableEq G]
   have hf : (shiftDownShortComplex A).f.hom
         (TateCohomology.negSeamPullback hSE κ - y₁)
       = Representation.norm (shiftDownShortComplex A).X₂.ρ
-          (TateCohomology.negSeamLift hSE κ.1 - s) := by
+          (TateCohomology.negSeamLift hSE κ.val - s) := by
     rw [map_sub, TateCohomology.negSeamPullback_spec, map_sub, TateCohomology.negSeamNorm]
     refine congrArg₂ _ rfl ?_
     change (Limits.kernel.ι (normHom A)).hom y₁
@@ -1654,8 +1654,8 @@ theorem tateNakayama_A_seam_family {k : Type} [CommRing k] [DecidableEq G]
     exact (norm_ind_single A c).symm
   have hg : Representation.Coinvariants.mk (shiftDownShortComplex A).X₃.ρ
         ((shiftDownShortComplex A).g.hom
-          (TateCohomology.negSeamLift hSE κ.1 - s)) = 0 := by
-    rw [map_sub, map_sub, TateCohomology.negSeamLift_g_mk hSE κ.1]
+          (TateCohomology.negSeamLift hSE κ.val - s)) = 0 := by
+    rw [map_sub, map_sub, TateCohomology.negSeamLift_g_mk hSE κ.val]
     have hgs : (shiftDownShortComplex A).g.hom s = c := by
       rw [hs]
       change (normHom A).hom (Pi.single (1 : G) c) = c
@@ -1665,7 +1665,7 @@ theorem tateNakayama_A_seam_family {k : Type} [CommRing k] [DecidableEq G]
     exact sub_self _
   obtain ⟨w, hw⟩ := TateCohomology.negSeam_pullback_diff_mem_norm_range hSE
     (d₁ := TateCohomology.negSeamPullback hSE κ - y₁)
-    (c := TateCohomology.negSeamLift hSE κ.1 - s) hf hg
+    (c := TateCohomology.negSeamLift hSE κ.val - s) hf hg
   have hmem : (TateCohomology.negSeamPullback hSE κ - y₁)
       ∈ @Representation.invariants k G
         (shiftDownShortComplex A).X₁.V _ _ _
@@ -1756,7 +1756,7 @@ The remaining *seam half* — that the down-shift connecting map `TateCohomology
 lemma tateCohomologyNegOneIsoKerNorm_tateNegOneClass_QZMod (c : (QZMod (G := G)).V)
     (hc : Representation.norm (QZMod (G := G)).ρ c = 0) :
     ((TateCohomology.tateCohomologyNegOneIsoKerNorm (QZMod (G := G))).hom.hom
-        (TateCohomology.tateNegOneClass (QZMod (G := G)) c hc)).1
+        (TateCohomology.tateNegOneClass (QZMod (G := G)) c hc)).val
       = Representation.Coinvariants.mk (QZMod (G := G)).ρ c := by
   have h := TateCohomology.tateCohomologyNegOneIsoKerNorm_moduleCatHomologyClass
     (QZMod (G := G)) c hc
@@ -1833,7 +1833,7 @@ theorem tateNakayama_QZMod_seam_transport [DecidableEq G] (c : (QZMod (G := G)).
                   (shiftDownShortComplex (QZMod (G := G))).X₁)).hom
                 ((groupCohomology.H0Iso (shiftDownShortComplex (QZMod (G := G))).X₁).inv.hom
                   ⟨y₁, hy₁inv⟩))
-        ∧ ((TateCohomology.tateCohomologyNegOneIsoKerNorm (QZMod (G := G))).hom.hom z).1
+        ∧ ((TateCohomology.tateCohomologyNegOneIsoKerNorm (QZMod (G := G))).hom.hom z).val
           = Representation.Coinvariants.mk (QZMod (G := G)).ρ c := by
   refine ⟨TateCohomology.tateNegOneClass (shiftDownShortComplex (QZMod (G := G))).X₃ c hc,
     ?_, ?_⟩
@@ -1878,14 +1878,14 @@ theorem evalPairingShiftDown_QZMod_codomain_collapse [DecidableEq G] (A : Rep �
     (ā : @Representation.invariants ℤ G (shiftDownShortComplex A).X₁.V _ _ _
         (shiftDownShortComplex A).X₁.hV2 (shiftDownShortComplex A).X₁.ρ)
     (hc : Representation.norm (QZMod (G := G)).ρ
-        (f ((Limits.kernel.ι (normHom A)).hom ā.1 1)) = 0)
+        (f ((Limits.kernel.ι (normHom A)).hom ā.val 1)) = 0)
     (y₁ : (shiftDownShortComplex (QZMod (G := G))).X₁.V)
     (hy₁inv : y₁ ∈ @Representation.invariants ℤ G
         (shiftDownShortComplex (QZMod (G := G))).X₁.V _ _ _
         (shiftDownShortComplex (QZMod (G := G))).X₁.hV2
         (shiftDownShortComplex (QZMod (G := G))).X₁.ρ)
     (hy₁ : (Limits.kernel.ι (normHom (QZMod (G := G)))).hom y₁
-        = fun σ => f ((Limits.kernel.ι (normHom A)).hom ā.1 σ)) :
+        = fun σ => f ((Limits.kernel.ι (normHom A)).hom ā.val σ)) :
     ∃ z : tateCohomology (shiftDownShortComplex (QZMod (G := G))).X₃ (-1),
       (TateCohomology.δ (shiftDownShortComplex_shortExact (QZMod (G := G))) (-1)).hom z
           = (TateCohomology.tateCohomologyIsoNormQuotient
@@ -1894,18 +1894,19 @@ theorem evalPairingShiftDown_QZMod_codomain_collapse [DecidableEq G] (A : Rep �
                   (shiftDownShortComplex (QZMod (G := G))).X₁)).hom
                 ((groupCohomology.H0Iso (shiftDownShortComplex (QZMod (G := G))).X₁).inv.hom
                   ⟨y₁, hy₁inv⟩))
-        ∧ ((TateCohomology.tateCohomologyNegOneIsoKerNorm (QZMod (G := G))).hom.hom z).1
+        ∧ ((TateCohomology.tateCohomologyNegOneIsoKerNorm (QZMod (G := G))).hom.hom z).val
             = Representation.Coinvariants.mk (QZMod (G := G)).ρ
-              (f ((Limits.kernel.ι (normHom A)).hom ā.1 1))
+              (f ((Limits.kernel.ι (normHom A)).hom ā.val 1))
         ∧ ∀ c' : (QZMod (G := G)).V,
             Representation.Coinvariants.mk (QZMod (G := G)).ρ c'
-                = ((TateCohomology.tateCohomologyNegOneIsoKerNorm (QZMod (G := G))).hom.hom z).1
-            → c' = f ((Limits.kernel.ι (normHom A)).hom ā.1 1) := by
+                = ((TateCohomology.tateCohomologyNegOneIsoKerNorm (QZMod (G := G))).hom.hom z).val
+            → c' = f ((Limits.kernel.ι (normHom A)).hom ā.val 1) := by
   -- The cup family is constant with value `c = f(a₁)`.
   rw [evalPairingShiftDown_family_const A f hf ā] at hy₁
   -- Feed the constant family into the QZMod-side seam transport.
   obtain ⟨z, hseam, hval⟩ :=
-    tateNakayama_QZMod_seam_transport (f ((Limits.kernel.ι (normHom A)).hom ā.1 1)) hc y₁ hy₁inv hy₁
+    tateNakayama_QZMod_seam_transport (f ((Limits.kernel.ι (normHom A)).hom ā.val 1)) hc y₁ hy₁inv
+        hy₁
   refine ⟨z, hseam, hval, ?_⟩
   -- Scalar collapse: `Coinvariants.mk QZMod.ρ` is injective (trivial module).
   intro c' hc'
@@ -1932,10 +1933,10 @@ lemma invariantsBilin_evalPairingShiftDown_iota (A : Rep ℤ G)
           (shiftDownShortComplex (QZMod (G := G))).X₁ (evalPairingShiftDown A) ⟨f, hf⟩ ā :
             @Representation.invariants ℤ G (shiftDownShortComplex (QZMod (G := G))).X₁.V _ _ _
               (shiftDownShortComplex (QZMod (G := G))).X₁.hV2
-              (shiftDownShortComplex (QZMod (G := G))).X₁.ρ).1)
-      = fun σ => f ((Limits.kernel.ι (normHom A)).hom ā.1 σ) := by
+              (shiftDownShortComplex (QZMod (G := G))).X₁.ρ).val)
+      = fun σ => f ((Limits.kernel.ι (normHom A)).hom ā.val σ) := by
   rw [groupCohomology.invariantsBilin_coe]
-  exact evalPairingShiftDown_iota_hom_tmul A f ā.1
+  exact evalPairingShiftDown_iota_hom_tmul A f ā.val
 
 /-- **`invariantsCup(φ')` as `invariantsBilin` on `H0Iso` representatives**
 (`tate-nakayama-1-1-1-1-1-2-3-3-2`; blueprint.tex `tn:duality-QZ`, "Case i = 0",
@@ -1989,8 +1990,8 @@ lemma invariantsCup_evalPairingShiftDown_H0Iso_iota (A : Rep ℤ G)
               (groupCohomology.H0Iso (shiftDownShortComplex A).X₁).inv ā)) :
             @Representation.invariants ℤ G (shiftDownShortComplex (QZMod (G := G))).X₁.V _ _ _
               (shiftDownShortComplex (QZMod (G := G))).X₁.hV2
-              (shiftDownShortComplex (QZMod (G := G))).X₁.ρ).1)
-      = fun σ => f ((Limits.kernel.ι (normHom A)).hom ā.1 σ) := by
+              (shiftDownShortComplex (QZMod (G := G))).X₁.ρ).val)
+      = fun σ => f ((Limits.kernel.ι (normHom A)).hom ā.val σ) := by
   rw [invariantsCup_evalPairingShiftDown_H0Iso, Iso.inv_hom_id_apply, Iso.inv_hom_id_apply]
   exact invariantsBilin_evalPairingShiftDown_iota A f hf ā
 
@@ -2042,13 +2043,13 @@ invariants `≅ A` identification). -/
 lemma invariant_ind_family {k : Type} [CommRing k] (A : Rep k G)
     (ā : @Representation.invariants k G (shiftDownShortComplex A).X₁.V _ _ _
         (shiftDownShortComplex A).X₁.hV2 (shiftDownShortComplex A).X₁.ρ) :
-    (Limits.kernel.ι (normHom A)).hom ā.1
-      = fun τ => A.ρ τ ((Limits.kernel.ι (normHom A)).hom ā.1 1) := by
+    (Limits.kernel.ι (normHom A)).hom ā.val
+      = fun τ => A.ρ τ ((Limits.kernel.ι (normHom A)).hom ā.val 1) := by
   funext τ
-  have hinv : (ind A).ρ τ ((shiftDownShortComplex A).f.hom ā.1)
-      = (shiftDownShortComplex A).f.hom ā.1 := by
-    have hcomm := Rep.hom_comm_apply (shiftDownShortComplex A).f τ ā.1
-    rw [ā.2 τ] at hcomm
+  have hinv : (ind A).ρ τ ((shiftDownShortComplex A).f.hom ā.val)
+      = (shiftDownShortComplex A).f.hom ā.val := by
+    have hcomm := Rep.hom_comm_apply (shiftDownShortComplex A).f τ ā.val
+    rw [ā.property τ] at hcomm
     exact hcomm.symm
   have h2 := congrFun hinv τ
   rw [TateCohomology.ind_ρ_apply, inv_mul_cancel] at h2
@@ -2092,24 +2093,24 @@ theorem phi0KerCompare_seam_cup_bridge {k : Type} [CommRing k] [DecidableEq G]
             ((groupCohomology.H0Iso (shiftDownShortComplex A).X₁).inv.hom ā) ∧
       Representation.Coinvariants.mk A.ρ a
         = Representation.Coinvariants.mk A.ρ
-            ((Limits.kernel.ι (normHom A)).hom ā.1 1) := by
+            ((Limits.kernel.ι (normHom A)).hom ā.val 1) := by
   have hfam := invariant_ind_family A ā
   -- `N_G a₁ = 0`, since the family `ι(ā)` lies in `ker ν` and `a₁ = ι(ā)(1)`.
-  have ha : Representation.norm A.ρ ((Limits.kernel.ι (normHom A)).hom ā.1 1) = 0 := by
-    have hcond : (normHom A).hom ((Limits.kernel.ι (normHom A)).hom ā.1) = 0 := by
+  have ha : Representation.norm A.ρ ((Limits.kernel.ι (normHom A)).hom ā.val 1) = 0 := by
+    have hcond : (normHom A).hom ((Limits.kernel.ι (normHom A)).hom ā.val) = 0 := by
       have h := Limits.kernel.condition (normHom A)
-      have h2 : ((Limits.kernel.ι (normHom A)) ≫ normHom A).hom ā.1 = 0 := by
+      have h2 : ((Limits.kernel.ι (normHom A)) ≫ normHom A).hom ā.val = 0 := by
         rw [h, Rep.zero_hom, Representation.IntertwiningMap.coe_zero, Pi.zero_apply]
       rw [Rep.hom_comp] at h2
       exact h2
     rw [TateCohomology.normHom_hom_apply] at hcond
     rw [Representation.norm, LinearMap.sum_apply, ← hcond]
     exact Finset.sum_congr rfl (fun σ _ => (congrFun hfam σ).symm)
-  refine ⟨(Limits.kernel.ι (normHom A)).hom ā.1 1, ha, ?_, rfl⟩
+  refine ⟨(Limits.kernel.ι (normHom A)).hom ā.val 1, ha, ?_, rfl⟩
   -- The A-level seam identity gives `δ(-1)(tateNegOneClass a₁) = ā_tate` after the
   -- injective norm-quotient iso; `tateH0ToTateZero = cokernel.π ≫ normQuotientIso⁻¹`.
   have hseam := tateNakayama_A_seam_family A
-    ((Limits.kernel.ι (normHom A)).hom ā.1 1) ha ā.1 ā.2 hfam
+    ((Limits.kernel.ι (normHom A)).hom ā.val 1) ha ā.val ā.property hfam
   have hinj : Function.Injective
       (TateCohomology.tateCohomologyIsoNormQuotient (shiftDownShortComplex A).X₁).hom.hom :=
     (ModuleCat.mono_iff_injective _).1 inferInstance
@@ -2131,7 +2132,7 @@ private theorem invariantsCup_evalPairingShiftDown_phi0Pairing_of_mk [DecidableE
     (a : A.V) (ha : @Representation.norm ℤ G A.V _ _ _ _ A.hV2 A.ρ a = 0)
     (hmk : Representation.Coinvariants.mk A.ρ a
         = Representation.Coinvariants.mk A.ρ
-            ((Limits.kernel.ι (normHom A)).hom ā.1 1)) :
+            ((Limits.kernel.ι (normHom A)).hom ā.val 1)) :
       phi0Pairing A (QZMod (G := G)) F
           ((TateCohomology.tateCohomologyNegOneIso A).hom.hom
             (TateCohomology.tateNegOneClass A a ha))
@@ -2139,14 +2140,14 @@ private theorem invariantsCup_evalPairingShiftDown_phi0Pairing_of_mk [DecidableE
             (((groupCohomology.H0Iso (shiftDownShortComplex (QZMod (G := G))).X₁).hom
               (groupCohomology.invariantsCup ((Rep.ihom A).obj QZMod) (shiftDownShortComplex A).X₁
                 (shiftDownShortComplex (QZMod (G := G))).X₁ (evalPairingShiftDown A)
-                ((groupCohomology.H0Iso ((Rep.ihom A).obj (QZMod (G := G)))).inv ⟨F.1, F.2⟩
+                ((groupCohomology.H0Iso ((Rep.ihom A).obj (QZMod (G := G)))).inv ⟨F.val, F.property⟩
                   ⊗ₜ[ℤ]
                   (groupCohomology.H0Iso (shiftDownShortComplex A).X₁).inv ā)) :
                 @Representation.invariants ℤ G (shiftDownShortComplex (QZMod (G := G))).X₁.V _ _ _
                   (shiftDownShortComplex (QZMod (G := G))).X₁.hV2
-                  (shiftDownShortComplex (QZMod (G := G))).X₁.ρ).1) 1 := by
+                  (shiftDownShortComplex (QZMod (G := G))).X₁.ρ).val) 1 := by
   rw [phi0Pairing_seam_value A (QZMod (G := G)) F a ha, hmk]
-  have hcup := congrFun (invariantsCup_evalPairingShiftDown_H0Iso_iota A F.1 F.2 ā) 1
+  have hcup := congrFun (invariantsCup_evalPairingShiftDown_H0Iso_iota A F.val F.property ā) 1
   rw [hcup, phi0Descend_apply_mk]
 
 -- Linter kept off: `[DecidableEq G]` is part of the port-source statement; dropping it would
@@ -2189,12 +2190,12 @@ theorem invariantsCup_evalPairingShiftDown_eq_phi0Pairing [DecidableEq G] (A : R
             (((groupCohomology.H0Iso (shiftDownShortComplex (QZMod (G := G))).X₁).hom
               (groupCohomology.invariantsCup ((Rep.ihom A).obj QZMod) (shiftDownShortComplex A).X₁
                 (shiftDownShortComplex (QZMod (G := G))).X₁ (evalPairingShiftDown A)
-                ((groupCohomology.H0Iso ((Rep.ihom A).obj (QZMod (G := G)))).inv ⟨F.1, F.2⟩
+                ((groupCohomology.H0Iso ((Rep.ihom A).obj (QZMod (G := G)))).inv ⟨F.val, F.property⟩
                   ⊗ₜ[ℤ]
                   (groupCohomology.H0Iso (shiftDownShortComplex A).X₁).inv ā)) :
                 @Representation.invariants ℤ G (shiftDownShortComplex (QZMod (G := G))).X₁.V _ _ _
                   (shiftDownShortComplex (QZMod (G := G))).X₁.hV2
-                  (shiftDownShortComplex (QZMod (G := G))).X₁.ρ).1) 1 := by
+                  (shiftDownShortComplex (QZMod (G := G))).X₁.ρ).val) 1 := by
   obtain ⟨a, ha, hδ, hmk⟩ := phi0KerCompare_seam_cup_bridge A ā
   exact ⟨a, ha, hδ, invariantsCup_evalPairingShiftDown_phi0Pairing_of_mk A F ā a ha hmk⟩
 
@@ -2420,7 +2421,7 @@ lemma evalPairingShiftDown_QZ_trailing_transport_value [DecidableEq G] (A : Rep 
     (ā : @Representation.invariants ℤ G (shiftDownShortComplex A).X₁.V _ _ _
         (shiftDownShortComplex A).X₁.hV2 (shiftDownShortComplex A).X₁.ρ)
     (hc : Representation.norm (QZMod (G := G)).ρ
-        (f ((Limits.kernel.ι (normHom A)).hom ā.1 1)) = 0) :
+        (f ((Limits.kernel.ι (normHom A)).hom ā.val 1)) = 0) :
     (TateCohomology.tateH0ToTateZero (shiftDownShortComplex (QZMod (G := G))).X₁ ≫
         eqToHom (show tateCohomology
               (shiftDownShortComplex (QZMod (G := G))).X₁ (0 + 0)
@@ -2442,7 +2443,7 @@ lemma evalPairingShiftDown_QZ_trailing_transport_value [DecidableEq G] (A : Rep 
             = tateCohomology (QZMod (G := G)) (0 + -1) by norm_num)).hom
           ((TateCohomology.tateCohomologyNegOneIsoKerNorm (QZMod (G := G))).inv.hom
             ⟨Representation.Coinvariants.mk (QZMod (G := G)).ρ
-                (f ((Limits.kernel.ι (normHom A)).hom ā.1 1)),
+                (f ((Limits.kernel.ι (normHom A)).hom ā.val 1)),
               LinearMap.mem_ker.2 (Subtype.ext (by
                 simp only [TateCohomology.normCoinvariantsToInvariants, ModuleCat.hom_ofHom,
                   ZeroMemClass.coe_zero]
@@ -2460,12 +2461,13 @@ lemma evalPairingShiftDown_QZ_trailing_transport_value [DecidableEq G] (A : Rep 
   rw [← hw] at hy₁
   -- Feed the invariant representative into the codomain-collapse seam transport.
   obtain ⟨z, hseam, hval2, -⟩ := evalPairingShiftDown_QZMod_codomain_collapse A f hf ā hc
-    ((groupCohomology.H0Iso (shiftDownShortComplex (QZMod (G := G))).X₁).hom w).1
-    ((groupCohomology.H0Iso (shiftDownShortComplex (QZMod (G := G))).X₁).hom w).2 hy₁
+    ((groupCohomology.H0Iso (shiftDownShortComplex (QZMod (G := G))).X₁).hom w).val
+    ((groupCohomology.H0Iso (shiftDownShortComplex (QZMod (G := G))).X₁).hom w).property hy₁
   -- `(H0Iso)⁻¹` cancels the representative `⟨(H0Iso w).1, (H0Iso w).2⟩ = w`.
   have hww : (groupCohomology.H0Iso (shiftDownShortComplex (QZMod (G := G))).X₁).inv.hom
-        ⟨((groupCohomology.H0Iso (shiftDownShortComplex (QZMod (G := G))).X₁).hom w).1,
-         ((groupCohomology.H0Iso (shiftDownShortComplex (QZMod (G := G))).X₁).hom w).2⟩ = w :=
+        ⟨((groupCohomology.H0Iso (shiftDownShortComplex (QZMod (G := G))).X₁).hom w).val,
+         ((groupCohomology.H0Iso (shiftDownShortComplex (QZMod (G := G))).X₁).hom w).property⟩ = w
+             :=
     Iso.hom_inv_id_apply _ w
   -- `tateH0ToTateZero (QZ₋₁)` on `w` is `TateCohomology.δ (-1) z` (definition + seam).
   have hT : (TateCohomology.tateH0ToTateZero (shiftDownShortComplex (QZMod (G := G))).X₁).hom w
@@ -2475,13 +2477,13 @@ lemma evalPairingShiftDown_QZ_trailing_transport_value [DecidableEq G] (A : Rep 
   -- `z` is the norm-kernel iso applied to `⟨mk c, _⟩`.
   have hzeq : (TateCohomology.tateCohomologyNegOneIsoKerNorm (QZMod (G := G))).inv.hom
         ⟨Representation.Coinvariants.mk (QZMod (G := G)).ρ
-            (f ((Limits.kernel.ι (normHom A)).hom ā.1 1)),
+            (f ((Limits.kernel.ι (normHom A)).hom ā.val 1)),
           LinearMap.mem_ker.2 (Subtype.ext (by
             simp only [TateCohomology.normCoinvariantsToInvariants, ModuleCat.hom_ofHom,
               ZeroMemClass.coe_zero]
             exact hc))⟩ = z := by
     have hsub : (⟨Representation.Coinvariants.mk (QZMod (G := G)).ρ
-            (f ((Limits.kernel.ι (normHom A)).hom ā.1 1)),
+            (f ((Limits.kernel.ι (normHom A)).hom ā.val 1)),
           LinearMap.mem_ker.2 (Subtype.ext (by
             simp only [TateCohomology.normCoinvariantsToInvariants, ModuleCat.hom_ofHom,
               ZeroMemClass.coe_zero]
@@ -2535,7 +2537,7 @@ lemma phi0GeneralTransportedQZ_scalar_eq (A : Rep ℤ G)
               (fun n => isZero_tateCohomology_ind_full _ n) (-1)).inv ≫
             (TateCohomology.tateCohomologyNegOneIso A).hom).hom
           ((groupCohomology.H0Iso (shiftDownShortComplex A).X₁).inv ā))
-      = f ((Limits.kernel.ι (normHom A)).hom ā.1 1) := by
+      = f ((Limits.kernel.ι (normHom A)).hom ā.val 1) := by
   classical
   obtain ⟨a, ha, hδ, hval⟩ := invariantsCup_evalPairingShiftDown_eq_phi0Pairing A ⟨f, hf⟩ ā
   rw [Iso.inv_hom_id_apply, s2_evalPairingShiftDown_negOneClass A ā a ha hδ, hval,
@@ -2566,7 +2568,7 @@ lemma phi0GeneralTransportedQZ_apply_tmul_eq [DecidableEq G] (A : Rep ℤ G)
     (ā : @Representation.invariants ℤ G (shiftDownShortComplex A).X₁.V _ _ _
         (shiftDownShortComplex A).X₁.hV2 (shiftDownShortComplex A).X₁.ρ)
     (hc : Representation.norm (QZMod (G := G)).ρ
-        (f ((Limits.kernel.ι (normHom A)).hom ā.1 1)) = 0) :
+        (f ((Limits.kernel.ι (normHom A)).hom ā.val 1)) = 0) :
     (phi0GeneralTransportedQZ A).hom
         ((groupCohomology.H0Iso ((Rep.ihom A).obj (QZMod (G := G)))).inv ⟨f, hf⟩ ⊗ₜ[ℤ]
           (groupCohomology.H0Iso (shiftDownShortComplex A).X₁).inv ā)
@@ -2574,7 +2576,7 @@ lemma phi0GeneralTransportedQZ_apply_tmul_eq [DecidableEq G] (A : Rep ℤ G)
             = tateCohomology (QZMod (G := G)) (0 + -1) by norm_num)).hom
           ((TateCohomology.tateCohomologyNegOneIsoKerNorm (QZMod (G := G))).inv.hom
             ⟨Representation.Coinvariants.mk (QZMod (G := G)).ρ
-                (f ((Limits.kernel.ι (normHom A)).hom ā.1 1)),
+                (f ((Limits.kernel.ι (normHom A)).hom ā.val 1)),
               LinearMap.mem_ker.2 (Subtype.ext (by
                 simp only [TateCohomology.normCoinvariantsToInvariants, ModuleCat.hom_ofHom,
                   ZeroMemClass.coe_zero]

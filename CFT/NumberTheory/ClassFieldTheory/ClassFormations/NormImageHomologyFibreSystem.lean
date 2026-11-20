@@ -119,20 +119,20 @@ consuming it. -/
 @[implicit_reducible]
 noncomputable def normImageHomologyDiagram (U : OpenNormalSubgroup G) (n : ℕ) [NeZero n] :
     normImageHomIndex U ⥤ ModuleCat.{u} k where
-  obj V := groupHomology (layerNormImageRep (A := A) (V.2)) n
+  obj V := groupHomology (layerNormImageRep (A := A) (V.property)) n
   map {V W} f :=
     groupHomology.map (MonoidHom.id (G ⧸ U.toSubgroup))
-      (layerNormImageTowerIncl (A := A) (leOfHom f) (W.2)) n
+      (layerNormImageTowerIncl (A := A) (leOfHom f) (W.property)) n
   map_id V := by
-    rw [show layerNormImageTowerIncl (A := A) (leOfHom (𝟙 V)) (V.2)
-          = 𝟙 (layerNormImageRep (A := A) (V.2))
-        from layerNormImageTowerIncl_self (V.2), groupHomology.map_id]
+    rw [show layerNormImageTowerIncl (A := A) (leOfHom (𝟙 V)) (V.property)
+          = 𝟙 (layerNormImageRep (A := A) (V.property))
+        from layerNormImageTowerIncl_self (V.property), groupHomology.map_id]
   map_comp {V₁ V₂ V₃} f g := by
     rw [← groupHomology.map_id_comp,
-      show layerNormImageTowerIncl (A := A) (leOfHom f) (V₂.2)
-            ≫ layerNormImageTowerIncl (A := A) (leOfHom g) (V₃.2)
-          = layerNormImageTowerIncl (A := A) (leOfHom (f ≫ g)) (V₃.2)
-        from layerNormImageTowerIncl_comp (A := A) (leOfHom f) (leOfHom g) (V₃.2)]
+      show layerNormImageTowerIncl (A := A) (leOfHom f) (V₂.property)
+            ≫ layerNormImageTowerIncl (A := A) (leOfHom g) (V₃.property)
+          = layerNormImageTowerIncl (A := A) (leOfHom (f ≫ g)) (V₃.property)
+        from layerNormImageTowerIncl_comp (A := A) (leOfHom f) (leOfHom g) (V₃.property)]
 
 /-! ## The limit cone from the universal-norms carrier -/
 
@@ -145,7 +145,7 @@ theorem normImageHomologyDiagram_map (U : OpenNormalSubgroup G) (n : ℕ) [NeZer
     {V W : normImageHomIndex U} (f : V ⟶ W) :
     (normImageHomologyDiagram (A := A) U n).map f
       = groupHomology.map (MonoidHom.id (G ⧸ U.toSubgroup))
-          (layerNormImageTowerIncl (A := A) (leOfHom f) W.2) n :=
+          (layerNormImageTowerIncl (A := A) (leOfHom f) W.property) n :=
   rfl
 
 /-- **The universal-norm-to-tower compatibility square** (`\label{cf:universal-norms-lc}`,
@@ -179,15 +179,15 @@ noncomputable def layerUniversalNormsCone (U : OpenNormalSubgroup G) (n : ℕ) [
   π :=
     { app := fun V =>
         groupHomology.map (MonoidHom.id (G ⧸ U.toSubgroup))
-          (layerUniversalNormsToNormImage (A := A) V.2) n
+          (layerUniversalNormsToNormImage (A := A) V.property) n
       naturality := fun V W f => by
         refine (Category.id_comp _).trans ?_
         rw [normImageHomologyDiagram_map]
-        have hmap := groupHomology.map_id_comp (layerUniversalNormsToNormImage (A := A) V.2)
-          (layerNormImageTowerIncl (A := A) (leOfHom f) W.2) n
-        rw [show layerUniversalNormsToNormImage (A := A) V.2
-                ≫ layerNormImageTowerIncl (A := A) (leOfHom f) W.2
-              = layerUniversalNormsToNormImage (A := A) W.2
+        have hmap := groupHomology.map_id_comp (layerUniversalNormsToNormImage (A := A) V.property)
+          (layerNormImageTowerIncl (A := A) (leOfHom f) W.property) n
+        rw [show layerUniversalNormsToNormImage (A := A) V.property
+                ≫ layerNormImageTowerIncl (A := A) (leOfHom f) W.property
+              = layerUniversalNormsToNormImage (A := A) W.property
             from Rep.hom_ext (by ext x; rfl)] at hmap
         exact hmap }
 

@@ -137,34 +137,34 @@ iso with the identity-on-underlying-vectors coefficient map, matched by
 -- blueprint.tex foundations:inf-res
 theorem tateInflationTransport_eq (U₀ : OpenNormalSubgroup G)
     (V : ({V : OpenNormalSubgroup G // V ≤ U₀})ᵒᵖ)
-    (hVU₀ : (V.unop.1 : Subgroup G) ≤ (U₀ : Subgroup G)) :
+    (hVU₀ : (V.unop.val : Subgroup G) ≤ (U₀ : Subgroup G)) :
     (tateCohomologyIsoOfCompatiblePair
-        (QuotientGroup.quotientQuotientEquivQuotient (V.unop.1 : Subgroup G)
+        (QuotientGroup.quotientQuotientEquivQuotient (V.unop.val : Subgroup G)
             (U₀ : Subgroup G) hVU₀).symm
-        (infTransCoeffIso A (V.unop.1 : Subgroup G) (U₀ : Subgroup G) hVU₀) 1).hom
+        (infTransCoeffIso A (V.unop.val : Subgroup G) (U₀ : Subgroup G) hVU₀) 1).hom
       ≫ tateInflationMapH1 (A := A) hVU₀
-      = tateInflationTateOne (Rep.quotientToInvariants A (V.unop.1 : Subgroup G))
-          (quotOfQuot (V.unop.1 : Subgroup G) (U₀ : Subgroup G)) := by
+      = tateInflationTateOne (Rep.quotientToInvariants A (V.unop.val : Subgroup G))
+          (quotOfQuot (V.unop.val : Subgroup G) (U₀ : Subgroup G)) := by
   -- The ordinary (group-cohomology) degree-1 inflation-transport core.
   have mid :
       groupCohomology.map
-          (QuotientGroup.quotientQuotientEquivQuotient (V.unop.1 : Subgroup G)
+          (QuotientGroup.quotientQuotientEquivQuotient (V.unop.val : Subgroup G)
               (U₀ : Subgroup G) hVU₀).symm.toMonoidHom
-          (infTransCoeffIso A (V.unop.1 : Subgroup G) (U₀ : Subgroup G) hVU₀).hom 1
+          (infTransCoeffIso A (V.unop.val : Subgroup G) (U₀ : Subgroup G) hVU₀).hom 1
         ≫ inflationMap (A := A) hVU₀ 1
-      = canonicalInf (Rep.quotientToInvariants A (V.unop.1 : Subgroup G))
-          (quotOfQuot (V.unop.1 : Subgroup G) (U₀ : Subgroup G)) 1 := by
+      = canonicalInf (Rep.quotientToInvariants A (V.unop.val : Subgroup G))
+          (quotOfQuot (V.unop.val : Subgroup G) (U₀ : Subgroup G)) 1 := by
     -- The per-layer left iso equals the compatible-pair change-of-group map.
     have hgmap :
         (layerInfResLeftIso (A := A) hVU₀ 1).hom
           = groupCohomology.map
-              (QuotientGroup.quotientQuotientEquivQuotient (V.unop.1 : Subgroup G)
+              (QuotientGroup.quotientQuotientEquivQuotient (V.unop.val : Subgroup G)
                   (U₀ : Subgroup G) hVU₀).symm.toMonoidHom
-              (infTransCoeffIso A (V.unop.1 : Subgroup G) (U₀ : Subgroup G) hVU₀).hom 1 := by
+              (infTransCoeffIso A (V.unop.val : Subgroup G) (U₀ : Subgroup G) hVU₀).hom 1 := by
       rw [layerInfResLeftIso, groupCohomologyIsoOfCompatiblePair_hom]
       refine groupCohomology.map_congr
         (show (layerQuotQuotEquiv hVU₀).symm.toMonoidHom
-            = (QuotientGroup.quotientQuotientEquivQuotient (V.unop.1 : Subgroup G)
+            = (QuotientGroup.quotientQuotientEquivQuotient (V.unop.val : Subgroup G)
                 (U₀ : Subgroup G) hVU₀).symm.toMonoidHom
           from rfl) ?_ 1
       rw [compatResSymmHom_hom_toLinearMap]
@@ -178,22 +178,22 @@ theorem tateInflationTransport_eq (U₀ : OpenNormalSubgroup G)
   -- with the degree index displayed as the ℤ-literal `1` (defeq to `↑(1 : ℕ)`).
   have hk :
       (tateCohomologyIsoOfCompatiblePair
-            (QuotientGroup.quotientQuotientEquivQuotient (V.unop.1 : Subgroup G)
+            (QuotientGroup.quotientQuotientEquivQuotient (V.unop.val : Subgroup G)
                 (U₀ : Subgroup G) hVU₀).symm
-            (infTransCoeffIso A (V.unop.1 : Subgroup G) (U₀ : Subgroup G) hVU₀) (1 : ℤ)).hom
+            (infTransCoeffIso A (V.unop.val : Subgroup G) (U₀ : Subgroup G) hVU₀) (1 : ℤ)).hom
         ≫ (tateCohomologyIsoGroupCohomology
             (Rep.quotientToInvariants A (U₀ : Subgroup G)) 1).hom
       = (tateCohomologyIsoGroupCohomology
-            (Rep.quotientToInvariants (Rep.quotientToInvariants A (V.unop.1 : Subgroup G))
-              (quotOfQuot (V.unop.1 : Subgroup G) (U₀ : Subgroup G))) 1).hom
+            (Rep.quotientToInvariants (Rep.quotientToInvariants A (V.unop.val : Subgroup G))
+              (quotOfQuot (V.unop.val : Subgroup G) (U₀ : Subgroup G))) 1).hom
         ≫ groupCohomology.map
-            (QuotientGroup.quotientQuotientEquivQuotient (V.unop.1 : Subgroup G)
+            (QuotientGroup.quotientQuotientEquivQuotient (V.unop.val : Subgroup G)
                 (U₀ : Subgroup G) hVU₀).symm.toMonoidHom
-            (infTransCoeffIso A (V.unop.1 : Subgroup G) (U₀ : Subgroup G) hVU₀).hom 1 :=
+            (infTransCoeffIso A (V.unop.val : Subgroup G) (U₀ : Subgroup G) hVU₀).hom 1 :=
     tateCohomologyIsoOfCompatiblePair_hom_comp_isoGroupCohomology
-      (QuotientGroup.quotientQuotientEquivQuotient (V.unop.1 : Subgroup G)
+      (QuotientGroup.quotientQuotientEquivQuotient (V.unop.val : Subgroup G)
           (U₀ : Subgroup G) hVU₀).symm
-      (infTransCoeffIso A (V.unop.1 : Subgroup G) (U₀ : Subgroup G) hVU₀) 1
+      (infTransCoeffIso A (V.unop.val : Subgroup G) (U₀ : Subgroup G) hVU₀) 1
   rw [tateInflationMapH1, tateInflationTateOne, ← Category.assoc, hk]
   simp only [Category.assoc]
   rw [reassoc_of% mid]
@@ -265,9 +265,9 @@ Given explicitly here (no existential wrapper) as leg 1 of discharging
 @[implicit_reducible]
 noncomputable def layerDeflationTateZero
     (V : ({V : OpenNormalSubgroup G // V ≤ U₀})ᵒᵖ)
-    (hVU₀ : (V.unop.1 : Subgroup G) ≤ (U₀ : Subgroup G)) :
+    (hVU₀ : (V.unop.val : Subgroup G) ≤ (U₀ : Subgroup G)) :
     (_root_.tateCohomologyFunctor (0 : ℤ)).obj
-        (Rep.quotientToInvariants S.X₃ (V.unop.1 : Subgroup G)) ⟶
+        (Rep.quotientToInvariants S.X₃ (V.unop.val : Subgroup G)) ⟶
       (_root_.tateCohomologyFunctor (0 : ℤ)).obj
         (Rep.quotientToInvariants S.X₃ (U₀ : Subgroup G)) :=
   tateProfiniteTransition S.X₃ hVU₀ 0 (le_refl (0 : ℤ))
@@ -305,8 +305,8 @@ transport packaged inside `layerDeflationTateZero = tateProfiniteTransition` and
 -- blueprint.tex foundations:tate-les
 theorem layerδ_eq_deflation_comp
     (V : ({V : OpenNormalSubgroup G // V ≤ U₀})ᵒᵖ)
-    (hVU₀ : (V.unop.1 : Subgroup G) ≤ (U₀ : Subgroup G)) :
-    TateCohomology.δ (layerShortExact S hS U₀ h₁ h₂ h₃ V.unop.1 V.unop.2) 0
+    (hVU₀ : (V.unop.val : Subgroup G) ≤ (U₀ : Subgroup G)) :
+    TateCohomology.δ (layerShortExact S hS U₀ h₁ h₂ h₃ V.unop.val V.unop.property) 0
       = layerDeflationTateZero S U₀ V hVU₀
         ≫ (TateCohomology.δ (layerShortExact S hS U₀ h₁ h₂ h₃ U₀ le_rfl) 0
             ≫ tateInflationMapH1 (A := S.X₁) hVU₀) := by
@@ -314,45 +314,45 @@ theorem layerδ_eq_deflation_comp
   -- short exact: below `U₀` the action of `U₀` is trivial, so it is isomorphic
   -- (identity on underlying vectors, via `infTransCoeffLinearEquiv`) to the
   -- `U₀`-layer sequence `S^{U₀}`, short exact by `layerShortExact` at `U₀`.
-  have hT' := doubleLayerShortExact S hS U₀ h₁ h₂ h₃ V.unop.1 hVU₀
+  have hT' := doubleLayerShortExact S hS U₀ h₁ h₂ h₃ V.unop.val hVU₀
   -- The general finite-group deflate–boundary–inflate `0 → 1` square specialised
   -- to the finite group `G ⧸ V` with normal subgroup `P = U₀/V`.
   -- blueprint.tex profinite-cohom:tate-les
   -- blueprint.tex foundations:tate-les
   have key := tateδ_comp_deflationTateZero_inflation
-    (hT := layerShortExact S hS U₀ h₁ h₂ h₃ V.unop.1 V.unop.2)
-    (P := quotOfQuot (V.unop.1 : Subgroup G) (U₀ : Subgroup G)) (hT' := hT')
+    (hT := layerShortExact S hS U₀ h₁ h₂ h₃ V.unop.val V.unop.property)
+    (P := quotOfQuot (V.unop.val : Subgroup G) (U₀ : Subgroup G)) (hT' := hT')
   -- Sublemma A: the δ-leg naturality across the third-iso compatible pair, with the degree
   -- index normalised to `1` and the coefficient objects written in the `infTransCoeffIso`
   -- form of Sublemma B (`tateInflationTransport_eq`), so the syntactic rewrites line up.
   have hA' :
       (tateCohomologyIsoOfCompatiblePair
-            (QuotientGroup.quotientQuotientEquivQuotient (V.unop.1 : Subgroup G)
+            (QuotientGroup.quotientQuotientEquivQuotient (V.unop.val : Subgroup G)
                 (U₀ : Subgroup G) hVU₀).symm
-            (TateCohomology.infTransCoeffIso S.X₃ (V.unop.1 : Subgroup G) (U₀ : Subgroup G)
+            (TateCohomology.infTransCoeffIso S.X₃ (V.unop.val : Subgroup G) (U₀ : Subgroup G)
               hVU₀) 0).hom
           ≫ TateCohomology.δ (layerShortExact S hS U₀ h₁ h₂ h₃ U₀ le_rfl) 0
         = TateCohomology.δ hT' 0
           ≫ (tateCohomologyIsoOfCompatiblePair
-              (QuotientGroup.quotientQuotientEquivQuotient (V.unop.1 : Subgroup G)
+              (QuotientGroup.quotientQuotientEquivQuotient (V.unop.val : Subgroup G)
                   (U₀ : Subgroup G) hVU₀).symm
-              (TateCohomology.infTransCoeffIso S.X₁ (V.unop.1 : Subgroup G) (U₀ : Subgroup G)
+              (TateCohomology.infTransCoeffIso S.X₁ (V.unop.val : Subgroup G) (U₀ : Subgroup G)
                 hVU₀) 1).hom :=
     TateCohomology.tateCohomologyIsoOfCompatiblePair_δ_naturality
-      (QuotientGroup.quotientQuotientEquivQuotient (V.unop.1 : Subgroup G)
+      (QuotientGroup.quotientQuotientEquivQuotient (V.unop.val : Subgroup G)
           (U₀ : Subgroup G) hVU₀).symm
       (layerShortExact S hS U₀ h₁ h₂ h₃ U₀ le_rfl) hT'
-      (TateCohomology.infTransCoeffIso S.X₁ (V.unop.1 : Subgroup G) (U₀ : Subgroup G) hVU₀)
-      (TateCohomology.infTransCoeffIso S.X₂ (V.unop.1 : Subgroup G) (U₀ : Subgroup G) hVU₀)
-      (TateCohomology.infTransCoeffIso S.X₃ (V.unop.1 : Subgroup G) (U₀ : Subgroup G) hVU₀)
+      (TateCohomology.infTransCoeffIso S.X₁ (V.unop.val : Subgroup G) (U₀ : Subgroup G) hVU₀)
+      (TateCohomology.infTransCoeffIso S.X₂ (V.unop.val : Subgroup G) (U₀ : Subgroup G) hVU₀)
+      (TateCohomology.infTransCoeffIso S.X₃ (V.unop.val : Subgroup G) (U₀ : Subgroup G) hVU₀)
       (infTransCoeffIso_hom_naturality S.X₁ S.X₂ S.f hVU₀)
       (infTransCoeffIso_hom_naturality S.X₂ S.X₃ S.g hVU₀) 0
   -- Rewrite the goal LHS by the general square, unfold `layerDeflationTateZero` into
   -- `deflationTateZero ≫ transport₀`, then match the two transport legs.
   rw [key, layerDeflationTateZero, tateProfiniteTransition_eq, deflation_apply_zero,
     Category.assoc]
-  refine congrArg (deflationTateZero (Rep.quotientToInvariants S.X₃ (V.unop.1 : Subgroup G))
-      (quotOfQuot (V.unop.1 : Subgroup G) (U₀ : Subgroup G)) ≫ ·) ?_
+  refine congrArg (deflationTateZero (Rep.quotientToInvariants S.X₃ (V.unop.val : Subgroup G))
+      (quotOfQuot (V.unop.val : Subgroup G) (U₀ : Subgroup G)) ≫ ·) ?_
   rw [← Category.assoc, hA']
   exact ((Category.assoc _ _ _).trans
     (congrArg (TateCohomology.δ hT' 0 ≫ ·) (tateInflationTransport_eq S.X₁ U₀ V hVU₀))).symm

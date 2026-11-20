@@ -276,7 +276,7 @@ theorem thetaGeTwoPrimaryMap_injective_free (A C : Rep ℤ G) [Module.Finite ℤ
   set χ := Φ (x : TateDisc (homRep A C) i) with hχ
   -- `x ∈ primaryComponent p` gives `pᵏ • ↑x = 0`, hence the character `χ = Φ(↑x)` is
   -- `pᵏ`-torsion (`Φ` is the `AddMonoidHom` `thetaGeTwoCtsHom`).
-  obtain ⟨k, hk⟩ := (AddCommGroup.mem_primaryComponent).mp x.2
+  obtain ⟨k, hk⟩ := (AddCommGroup.mem_primaryComponent).mp x.property
   have hΦeq : ∀ z, thetaGeTwoCtsHom A C fmC hCd i hi hj eTgt hTgtπ z = Φ z :=
     fun z => thetaGeTwoCtsHom_apply A C fmC hCd i hi hj eTgt hTgtπ z
   have hχtors : (p ^ k) • χ = 0 := by
@@ -449,7 +449,7 @@ theorem thetaGeTwoPrimaryMap_surjective_free (A C : Rep ℤ G) [Module.Finite �
   -- `Ψ xq` vanishes on `↑y ∈ H`: `↑y` is `m`-divisible (`H` is the `p`-Sylow),
   -- and `m • (Ψ xq) = 0` since `m • xq = 0`.
   have hmem : eTgt (↑y) ∈ abelianProfinitePSylow p ↑(tateProfinite A (2 - i)) := by
-    have h2 := AddSubgroup.mem_comap.mp y.2
+    have h2 := AddSubgroup.mem_comap.mp y.property
     rwa [AddEquiv.coe_toAddMonoidHom] at h2
   obtain ⟨w, hw⟩ := (mem_abelianProfinitePSylow.mp hmem) m hmpos0 hpm0
   have hy_eq : (↑y : Additive ↑(tateProfiniteProfiniteGrp A (2 - i) hj))
@@ -834,11 +834,11 @@ noncomputable def pSylowComapCtsMap (f : M ⟶ N) (p : ℕ) (n : ℤ) (hn : n �
         change eTgtN (Additive.ofMul
             ((tateProfiniteProfiniteGrpMap f n hn) (Additive.toMul (x : _)))) ∈ _
         rw [eTgt_tateProfiniteProfiniteGrpMap f n hn eTgtM hTgtπM eTgtN hTgtπN (x : _)]
-        exact map_mem_pSylow (tateProfiniteMap M N f n) p (AddSubgroup.mem_comap.mp x.2)),
+        exact map_mem_pSylow (tateProfiniteMap M N f n) p (AddSubgroup.mem_comap.mp x.property)),
     by
       apply Continuous.subtype_mk
       exact ((tateProfiniteProfiniteGrpMap f n hn).hom.continuous_toFun).comp
-        continuous_subtype_val⟩
+        continuous_subtypeVal⟩
 
 end Lower
 
@@ -903,10 +903,10 @@ theorem tateProfiniteConnectingProfiniteGrpMap_comp_π (S : ShortComplex (Rep �
     (V : {V : OpenNormalSubgroup G // V ≤ U₀}) :
     tateProfiniteConnectingProfiniteGrpMap S hSE U₀ h₁ h₂ h₃ n (n + 1) hn rfl ≫ limit.π
         (tateProfiniteFiniteDiagram S.X₁ (n + 1) (by omega)
-          ⋙ forget₂ FiniteGrp ProfiniteGrp) V.1
+          ⋙ forget₂ FiniteGrp ProfiniteGrp) V.val
       = limit.π
           (tateProfiniteFiniteDiagram S.X₃ n (by omega)
-            ⋙ forget₂ FiniteGrp ProfiniteGrp) V.1
+            ⋙ forget₂ FiniteGrp ProfiniteGrp) V.val
         ≫ (forget₂ FiniteGrp ProfiniteGrp).map
             (tateProfiniteConnectingFiniteLayerMap S hSE U₀ h₁ h₂ h₃ n hn V) := by
   rw [tateProfiniteConnectingProfiniteGrpMap, eqToHom_refl, Category.comp_id]
@@ -970,34 +970,34 @@ theorem eTgt_tateProfiniteConnectingProfiniteGrpMap (S : ShortComplex (Rep ℤ G
   -- **Key.** Equality holds after every projection at the trivializing subfamily `{V ≤ U₀}`:
   -- both sides project to the same finite-layer Tate boundary of the common projection of `a`.
   have hkey : ∀ V : {V : OpenNormalSubgroup G // V ≤ U₀},
-      limit.π D₁ V.1 (φ (Additive.toMul a))
-        = limit.π D₁ V.1 (Additive.toMul (eTgt₁.symm
+      limit.π D₁ V.val (φ (Additive.toMul a))
+        = limit.π D₁ V.val (Additive.toMul (eTgt₁.symm
             ((tateProfiniteδNeg S hSE U₀ h₁ h₂ h₃ n hn).hom (eTgt₃ a)))) := by
     intro V
-    set δU := TateCohomology.δ (layerShortExact S hSE U₀ h₁ h₂ h₃ V.1 V.2) n with hδU
+    set δU := TateCohomology.δ (layerShortExact S hSE U₀ h₁ h₂ h₃ V.val V.property) n with hδU
     -- LHS layer: the characterisation `tateProfiniteConnectingProfiniteGrpMap_comp_π`.
     have hLHS := congrArg (fun t => t (Additive.toMul a))
       (tateProfiniteConnectingProfiniteGrpMap_comp_π S hSE U₀ h₁ h₂ h₃ n hn V)
     simp only [ProfiniteGrp.comp_apply] at hLHS
     -- Source-layer limit projection equals the transported layer projection `tateProfiniteπ`.
-    have hMπ : limit.π D₃ V.1 (Additive.toMul a)
-        = tateProfiniteπ S.X₃ n (by omega) V.1 (eTgt₃ a) := by
-      have h := hTgtπ₃ V.1 (Additive.toMul a)
+    have hMπ : limit.π D₃ V.val (Additive.toMul a)
+        = tateProfiniteπ S.X₃ n (by omega) V.val (eTgt₃ a) := by
+      have h := hTgtπ₃ V.val (Additive.toMul a)
       rw [ofMul_toMul] at h
       exact h.symm
     -- Target-layer limit projection of the `eTgt₁.symm`-transported target.
-    have hNπ : limit.π D₁ V.1 (Additive.toMul (eTgt₁.symm
+    have hNπ : limit.π D₁ V.val (Additive.toMul (eTgt₁.symm
             ((tateProfiniteδNeg S hSE U₀ h₁ h₂ h₃ n hn).hom (eTgt₃ a))))
-        = tateProfiniteπ S.X₁ (n + 1) (by omega) V.1
+        = tateProfiniteπ S.X₁ (n + 1) (by omega) V.val
             ((tateProfiniteδNeg S hSE U₀ h₁ h₂ h₃ n hn).hom (eTgt₃ a)) := by
-      have h := hTgtπ₁ V.1 (Additive.toMul (eTgt₁.symm
+      have h := hTgtπ₁ V.val (Additive.toMul (eTgt₁.symm
         ((tateProfiniteδNeg S hSE U₀ h₁ h₂ h₃ n hn).hom (eTgt₃ a))))
       rw [ofMul_toMul, AddEquiv.apply_symm_apply] at h
       exact h.symm
     -- Per-layer connecting compatibility of `tateProfiniteδNeg` (`tateProfiniteδNeg_comp_π`).
-    have hcomp : tateProfiniteπ S.X₁ (n + 1) (by omega) V.1
+    have hcomp : tateProfiniteπ S.X₁ (n + 1) (by omega) V.val
           ((tateProfiniteδNeg S hSE U₀ h₁ h₂ h₃ n hn).hom (eTgt₃ a))
-        = δU.hom (tateProfiniteπ S.X₃ n (by omega) V.1 (eTgt₃ a)) := by
+        = δU.hom (tateProfiniteπ S.X₃ n (by omega) V.val (eTgt₃ a)) := by
       have h := congrArg (fun m => ModuleCat.Hom.hom m (eTgt₃ a))
         (tateProfiniteδNeg_comp_π S hSE U₀ h₁ h₂ h₃ n hn V)
       simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at h
@@ -1064,11 +1064,11 @@ noncomputable def pSylowComapConnectingCtsMap (S : ShortComplex (Rep ℤ G))
         rw [eTgt_tateProfiniteConnectingProfiniteGrpMap S hSE U₀ h₁ h₂ h₃ n m hn hm
           eTgt₃ hTgtπ₃ eTgt₁ hTgtπ₁ (x : _)]
         exact map_mem_pSylow (tateProfiniteδNeg S hSE U₀ h₁ h₂ h₃ n hn ≫ eqToHom (by subst hm; rfl))
-          p (AddSubgroup.mem_comap.mp x.2)),
+          p (AddSubgroup.mem_comap.mp x.property)),
     by
       apply Continuous.subtype_mk
       set φ := tateProfiniteConnectingProfiniteGrpMap S hSE U₀ h₁ h₂ h₃ n m hn hm
-      exact φ.hom.continuous_toFun.comp continuous_subtype_val⟩
+      exact φ.hom.continuous_toFun.comp continuous_subtypeVal⟩
 
 end LowerConnecting
 

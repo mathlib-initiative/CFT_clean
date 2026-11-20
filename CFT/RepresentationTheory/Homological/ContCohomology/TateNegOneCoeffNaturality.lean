@@ -89,7 +89,7 @@ noncomputable def coeffMapNormKer {A B : Rep k G} (f : A ⟶ B) :
     (fun x => by
       have hx : Representation.norm A.ρ (x : A.V) = 0 :=
         LinearMap.mem_ker.1
-          (show (x : A.V) ∈ LinearMap.ker (Representation.norm A.ρ) from x.2)
+          (show (x : A.V) ∈ LinearMap.ker (Representation.norm A.ρ) from x.property)
       change f.hom ((normKer A).subtype x) ∈ LinearMap.ker (Representation.norm B.ρ)
       rw [LinearMap.mem_ker, ← coeffMap_hom_norm]
       simp only [Submodule.subtype_apply, hx, map_zero])

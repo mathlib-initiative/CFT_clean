@@ -155,8 +155,8 @@ the `flexProdTopology` subspace topology, bundled as a `TopCat`.  (Mirror of
 @[implicit_reducible]
 noncomputable def productFibreObj (hlc : IsLevelCompact A) (V : OpenNormalSubgroup G)
     (a₀ : augSub A V) (Wj : {W : OpenNormalSubgroup G // W ≤ V}) : TopCat.{u} :=
-  letI : TopologicalSpace (flexProd A V Wj.1) := flexProdTopology hlc V Wj.1
-  TopCat.of ↥(flexFV Wj.2 ⁻¹' {a₀})
+  letI : TopologicalSpace (flexProd A V Wj.val) := flexProdTopology hlc V Wj.val
+  TopCat.of ↥(flexFV Wj.property ⁻¹' {a₀})
 
 /-- **The fibre is closed** in the compact product `Ã_W`: it is the preimage of
 the point `a₀` under the continuous coset-sum assembly `f_W = flexFV h`
@@ -198,12 +198,12 @@ theorem productFibreMap_mem {V : OpenNormalSubgroup G} (a₀ : augSub A V)
 noncomputable def productFibreHom (hlc : IsLevelCompact A) (V : OpenNormalSubgroup G)
     (a₀ : augSub A V) {W₁ W₂ : {W : OpenNormalSubgroup G // W ≤ V}} (h : W₁ ≤ W₂) :
     productFibreObj hlc V a₀ W₁ ⟶ productFibreObj hlc V a₀ W₂ :=
-  letI : TopologicalSpace (flexProd A V W₁.1) := flexProdTopology hlc V W₁.1
-  letI : TopologicalSpace (flexProd A V W₂.1) := flexProdTopology hlc V W₂.1
+  letI : TopologicalSpace (flexProd A V W₁.val) := flexProdTopology hlc V W₁.val
+  letI : TopologicalSpace (flexProd A V W₂.val) := flexProdTopology hlc V W₂.val
   TopCat.ofHom
     { toFun := fun y =>
-        ⟨productTransition V (Subtype.coe_le_coe.mpr h) y.1,
-          productFibreMap_mem a₀ (Subtype.coe_le_coe.mpr h) W₂.2 y.2⟩
+        ⟨productTransition V (Subtype.coe_le_coe.mpr h) y.val,
+          productFibreMap_mem a₀ (Subtype.coe_le_coe.mpr h) W₂.property y.property⟩
       continuous_toFun :=
         ((productTransition_continuous hlc V (Subtype.coe_le_coe.mpr h)).comp
           continuous_induced_dom).subtype_mk _ }
@@ -222,14 +222,14 @@ noncomputable def productFibreFunctor (hlc : IsLevelCompact A) (V : OpenNormalSu
     intro y
     apply Subtype.ext
     funext σ
-    exact layerNormTransition_self (y.1 σ)
+    exact layerNormTransition_self (y.val σ)
   map_comp {W₁ W₂ W₃} f g := by
     apply TopCat.ext
     intro y
     apply Subtype.ext
     funext σ
     exact (layerNormTransition_comp (Subtype.coe_le_coe.mpr (leOfHom f))
-      (Subtype.coe_le_coe.mpr (leOfHom g)) (y.1 σ)).symm
+      (Subtype.coe_le_coe.mpr (leOfHom g)) (y.val σ)).symm
 
 /-- **The fibre object is a compact space**: a closed subset
 (`productFibreSet_isClosed`) of the compact product `Ã_W`
@@ -238,10 +238,10 @@ noncomputable def productFibreFunctor (hlc : IsLevelCompact A) (V : OpenNormalSu
 theorem productFibreObj_compactSpace (hlc : IsLevelCompact A) (V : OpenNormalSubgroup G)
     (a₀ : augSub A V) (Wj : {W : OpenNormalSubgroup G // W ≤ V}) :
     CompactSpace ((productFibreFunctor hlc V a₀).obj Wj) := by
-  let tD : TopologicalSpace (flexProd A V Wj.1) := flexProdTopology hlc V Wj.1
-  have : @CompactSpace _ tD := flexProd_compactSpace hlc V Wj.1
-  have hcompact : @IsCompact _ tD (flexFV Wj.2 ⁻¹' {a₀}) :=
-    (productFibreSet_isClosed hlc V a₀ Wj.2).isCompact
+  let tD : TopologicalSpace (flexProd A V Wj.val) := flexProdTopology hlc V Wj.val
+  have : @CompactSpace _ tD := flexProd_compactSpace hlc V Wj.val
+  have hcompact : @IsCompact _ tD (flexFV Wj.property ⁻¹' {a₀}) :=
+    (productFibreSet_isClosed hlc V a₀ Wj.property).isCompact
   exact isCompact_iff_compactSpace.mp hcompact
 
 /-- **The fibre object is Hausdorff**: a subspace of the Hausdorff product `Ã_W`
@@ -250,9 +250,9 @@ theorem productFibreObj_compactSpace (hlc : IsLevelCompact A) (V : OpenNormalSub
 theorem productFibreObj_t2Space (hlc : IsLevelCompact A) (V : OpenNormalSubgroup G)
     (a₀ : augSub A V) (Wj : {W : OpenNormalSubgroup G // W ≤ V}) :
     T2Space ((productFibreFunctor hlc V a₀).obj Wj) := by
-  let tD : TopologicalSpace (flexProd A V Wj.1) := flexProdTopology hlc V Wj.1
-  have : @T2Space _ tD := flexProd_t2Space hlc V Wj.1
-  exact inferInstanceAs (T2Space ↥(flexFV Wj.2 ⁻¹' {a₀}))
+  let tD : TopologicalSpace (flexProd A V Wj.val) := flexProdTopology hlc V Wj.val
+  have : @T2Space _ tD := flexProd_t2Space hlc V Wj.val
+  exact inferInstanceAs (T2Space ↥(flexFV Wj.property ⁻¹' {a₀}))
 
 /-! ## Per-fibre nonemptiness (from an augmentation-limit element) -/
 
@@ -267,9 +267,9 @@ theorem productFibreObj_nonempty (V : OpenNormalSubgroup G)
     {x : ∀ W' : (OpenNormalSubgroup G)ᵒᵈ, Rep.quotientToInvariants A
         (OrderDual.ofDual W').toSubgroup}
     (hx : x ∈ augLimit A) (Wj : {W : OpenNormalSubgroup G // W ≤ V}) :
-    (flexFV Wj.2 ⁻¹'
+    (flexFV Wj.property ⁻¹'
         {(⟨x (OrderDual.toDual V), hx.2 (OrderDual.toDual V)⟩ : augSub A V)}).Nonempty :=
-  flexFV_fibre_nonempty hx Wj.2
+  flexFV_fibre_nonempty hx Wj.property
 
 /-! ## The Kőnig coherent section and the blueprint conclusion -/
 
@@ -284,9 +284,9 @@ Hausdorff fibres over `{W ≤ V}` admits a coherent section: a family
 theorem productFibre_coherent_section (hlc : IsLevelCompact A) (V : OpenNormalSubgroup G)
     (a₀ : augSub A V)
     (hne : ∀ Wj : {W : OpenNormalSubgroup G // W ≤ V},
-        (flexFV Wj.2 ⁻¹' {a₀}).Nonempty) :
-    ∃ s : ∀ Wj : {W : OpenNormalSubgroup G // W ≤ V}, flexProd A V Wj.1,
-      (∀ Wj, flexFV Wj.2 (s Wj) = a₀) ∧
+        (flexFV Wj.property ⁻¹' {a₀}).Nonempty) :
+    ∃ s : ∀ Wj : {W : OpenNormalSubgroup G // W ≤ V}, flexProd A V Wj.val,
+      (∀ Wj, flexFV Wj.property (s Wj) = a₀) ∧
         ∀ {W₁ W₂ : {W : OpenNormalSubgroup G // W ≤ V}}
           (h : (W₁ : OpenNormalSubgroup G) ≤ W₂),
           productTransition V h (s W₁) = s W₂ := by
@@ -301,7 +301,7 @@ theorem productFibre_coherent_section (hlc : IsLevelCompact A) (V : OpenNormalSu
       (fun Wj => (hne Wj).to_subtype)
       (fun {_W₁ _W₂} f => ((productFibreFunctor hlc V a₀).map f).hom.continuous)
   obtain ⟨s, hs⟩ := hsec
-  refine ⟨fun Wj => (s Wj).1, fun Wj => (s Wj).2, ?_⟩
+  refine ⟨fun Wj => (s Wj).val, fun Wj => (s Wj).property, ?_⟩
   intro W₁ W₂ h
   exact congrArg Subtype.val (hs (homOfLE (Subtype.coe_le_coe.mp h)))
 
@@ -314,7 +314,7 @@ and `a₀ = ∑_σ (σ − 1) a_σ`.  See module header for the proof outline. -
 theorem productFibre_assembly (hlc : IsLevelCompact A) (V : OpenNormalSubgroup G)
     (a₀ : augSub A V)
     (hne : ∀ Wj : {W : OpenNormalSubgroup G // W ≤ V},
-        (flexFV Wj.2 ⁻¹' {a₀}).Nonempty) :
+        (flexFV Wj.property ⁻¹' {a₀}).Nonempty) :
     ∃ a : G ⧸ V.toSubgroup → Rep.quotientToInvariants A V.toSubgroup,
       (∀ σ, a σ ∈ layerUniversalNorms A V) ∧
         (∑ σ : G ⧸ V.toSubgroup, ((Rep.quotientToInvariants A V.toSubgroup).ρ σ (a σ) - a σ))

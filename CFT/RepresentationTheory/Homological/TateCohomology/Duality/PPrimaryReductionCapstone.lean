@@ -86,10 +86,10 @@ a profinite incarnation equivalence with the `p`-Sylow subgroup itself. -/
 def restrictComapEquiv {X Y : Type*} [AddGroup X] [AddGroup Y]
     (e : X ≃+ Y) (S : AddSubgroup Y) :
     ↥(S.comap e.toAddMonoidHom) ≃+ ↥S where
-  toFun x := ⟨e x, by have := x.2; rwa [AddSubgroup.mem_comap] at this⟩
+  toFun x := ⟨e x, by have := x.property; rwa [AddSubgroup.mem_comap] at this⟩
   invFun y := ⟨e.symm y, by
     rw [AddSubgroup.mem_comap, AddEquiv.coe_toAddMonoidHom, AddEquiv.apply_symm_apply]
-    exact y.2⟩
+    exact y.property⟩
   left_inv x := by ext; simp
   right_inv y := by ext; simp
   map_add' x x' := Subtype.ext (map_add e _ _)
@@ -126,7 +126,7 @@ theorem coeffPPrimaryIsoProf_coe [Module.Finite ℤ A] (hA : IsDiscrete A)
 theorem aSidePPrimaryIsoDisc_coe [Module.Finite ℤ A] (hA : IsDiscrete A)
     (j : ℤ) (hj : 1 ≤ j)
     (y : AddCommGroup.primaryComponent (TateDisc A j) p) :
-    (@aSidePPrimaryIsoDisc _ _ _ _ _ _ p hp A (homRep_finite_hV2 A) hA j hj y).1
+    (@aSidePPrimaryIsoDisc _ _ _ _ _ _ p hp A (homRep_finite_hV2 A) hA j hj y).val
       = (tateProfiniteMap A (quotientByPrimeToPTorsion p hp A)
           (quotientMap p hp A) j).hom ((y : TateDisc A j)) :=
   rfl

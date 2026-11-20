@@ -89,7 +89,7 @@ noncomputable def mixedLayerProj (_A : Rep.{u} k G) (Gₚ : ClosedSubgroup G)
   ((quotientProj h).comp (layerImage Gₚ.toSubgroup V).subtype).codRestrict
     (layerImage Gₚ.toSubgroup U) (fun x => by
       rw [← layerImage_quotientProj h Gₚ.toSubgroup]
-      exact Subgroup.mem_map_of_mem _ x.2)
+      exact Subgroup.mem_map_of_mem _ x.property)
 
 omit [TopologicalSpace k] [DiscreteTopology k] [IsTopologicalGroup G] [CompactSpace G]
   [T2Space G] [TotallyDisconnectedSpace G] in

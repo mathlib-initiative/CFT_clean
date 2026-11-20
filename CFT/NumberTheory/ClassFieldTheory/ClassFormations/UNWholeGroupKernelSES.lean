@@ -78,7 +78,7 @@ def invSubMap {A B : Rep k G} (f : A ⟶ B) (U : OpenSubgroup G) :
   toFun a := ⟨f.hom (a : A), by
     rw [mem_invSub]
     intro u
-    rw [← Rep.hom_comm_apply, (mem_invSub.mp a.2) u]⟩
+    rw [← Rep.hom_comm_apply, (mem_invSub.mp a.property) u]⟩
   map_add' a b := by
     apply Subtype.ext
     change f.hom ((a : A) + (b : A)) = f.hom (a : A) + f.hom (b : A)
@@ -138,7 +138,7 @@ theorem mem_range_invSubMap_iff {A' : Rep k G} {i : A' ⟶ A}
       apply hmono
       change i.hom (A'.ρ (u : G) b) = i.hom b
       rw [Rep.hom_comm_apply, show i.hom b = (y : A) from hb]
-      exact (mem_invSub.mp y.2) u
+      exact (mem_invSub.mp y.property) u
     exact ⟨⟨b, hbU⟩, by apply Subtype.ext; rw [invSubMap_val]; exact hb⟩
 
 /-! ## The induced level topology on `A'` -/

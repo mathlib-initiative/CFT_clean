@@ -87,20 +87,20 @@ named `groupHomology.cycles`/`groupHomology.cyclesMap` (the functoriality fields
 noncomputable def residualCyclesDiagram (F : FlexibleFamily A)
     (U : OpenNormalSubgroup G) (n : ℕ) :
     normImageHomIndex U ⥤ ModuleCat.{u} k where
-  obj V := groupHomology.cycles (residualNormImageRep F V.2) n
+  obj V := groupHomology.cycles (residualNormImageRep F V.property) n
   map {V W} f :=
     groupHomology.cyclesMap (MonoidHom.id (G ⧸ U.toSubgroup))
-      (residualNormImageTowerIncl F (leOfHom f) W.2) n
+      (residualNormImageTowerIncl F (leOfHom f) W.property) n
   map_id V := by
-    rw [show residualNormImageTowerIncl F (leOfHom (𝟙 V)) V.2
-          = 𝟙 (residualNormImageRep F V.2)
-        from residualNormImageTowerIncl_self F V.2]
+    rw [show residualNormImageTowerIncl F (leOfHom (𝟙 V)) V.property
+          = 𝟙 (residualNormImageRep F V.property)
+        from residualNormImageTowerIncl_self F V.property]
     rw [groupHomology.cyclesMap_id]
   map_comp {V₁ V₂ V₃} f g := by
-    rw [show residualNormImageTowerIncl F (leOfHom (f ≫ g)) V₃.2
-          = residualNormImageTowerIncl F (leOfHom f) V₂.2
-              ≫ residualNormImageTowerIncl F (leOfHom g) V₃.2
-        from (residualNormImageTowerIncl_comp F (leOfHom f) (leOfHom g) V₃.2).symm]
+    rw [show residualNormImageTowerIncl F (leOfHom (f ≫ g)) V₃.property
+          = residualNormImageTowerIncl F (leOfHom f) V₂.property
+              ≫ residualNormImageTowerIncl F (leOfHom g) V₃.property
+        from (residualNormImageTowerIncl_comp F (leOfHom f) (leOfHom g) V₃.property).symm]
     rw [groupHomology.cyclesMap_id_comp]
 
 omit [TotallyDisconnectedSpace G] in
@@ -111,7 +111,7 @@ theorem residualCyclesDiagram_map (F : FlexibleFamily A)
     {V W : normImageHomIndex U} (f : V ⟶ W) :
     (residualCyclesDiagram F U n).map f
       = groupHomology.cyclesMap (MonoidHom.id (G ⧸ U.toSubgroup))
-          (residualNormImageTowerIncl F (leOfHom f) W.2) n :=
+          (residualNormImageTowerIncl F (leOfHom f) W.property) n :=
   rfl
 
 omit [TotallyDisconnectedSpace G] in
@@ -123,8 +123,8 @@ theorem residualCyclesDiagram_map_comp_iCycles (F : FlexibleFamily A)
     (U : OpenNormalSubgroup G) (n : ℕ)
     {V W : normImageHomIndex U} (f : V ⟶ W) :
     (residualCyclesDiagram F U n).map f
-        ≫ (groupHomology.inhomogeneousChains (residualNormImageRep F W.2)).iCycles n
-      = (groupHomology.inhomogeneousChains (residualNormImageRep F V.2)).iCycles n
+        ≫ (groupHomology.inhomogeneousChains (residualNormImageRep F W.property)).iCycles n
+      = (groupHomology.inhomogeneousChains (residualNormImageRep F V.property)).iCycles n
           ≫ (residualChainsTermDiagram F U n).map f := by
   rw [residualCyclesDiagram_map, residualChainsTermDiagram_map]
   exact HomologicalComplex.cyclesMap_i _ n
@@ -149,12 +149,12 @@ noncomputable def residualCyclesCone (F : FlexibleFamily A)
   π :=
     { app := fun V =>
         groupHomology.cyclesMap (MonoidHom.id (G ⧸ U.toSubgroup))
-          (residualUniversalNormsToNormImage F hlc V.2) n
+          (residualUniversalNormsToNormImage F hlc V.property) n
       naturality := fun V W f => by
         have e1 := groupHomology.cyclesMap_id_comp
-          (residualUniversalNormsToNormImage F hlc V.2)
-          (residualNormImageTowerIncl F (leOfHom f) W.2) n
-        have e2 := residualUniversalNormsToNormImage_comp_towerIncl F hlc (leOfHom f) W.2
+          (residualUniversalNormsToNormImage F hlc V.property)
+          (residualNormImageTowerIncl F (leOfHom f) W.property) n
+        have e2 := residualUniversalNormsToNormImage_comp_towerIncl F hlc (leOfHom f) W.property
         refine (Category.id_comp _).trans ?_
         rw [residualCyclesDiagram_map]
         exact e2 ▸ e1 }
@@ -166,7 +166,7 @@ theorem residualCyclesCone_app (F : FlexibleFamily A) (hlc : IsLevelCompact A)
     (U : OpenNormalSubgroup G) (n : ℕ) (V : normImageHomIndex U) :
     (residualCyclesCone F hlc U n).π.app V
       = groupHomology.cyclesMap (MonoidHom.id (G ⧸ U.toSubgroup))
-          (residualUniversalNormsToNormImage F hlc V.2) n :=
+          (residualUniversalNormsToNormImage F hlc V.property) n :=
   rfl
 
 omit [TotallyDisconnectedSpace G] in
@@ -177,7 +177,7 @@ theorem residualCyclesCone_app_comp_iCycles (F : FlexibleFamily A)
     (hlc : IsLevelCompact A) (U : OpenNormalSubgroup G) (n : ℕ)
     (V : normImageHomIndex U) :
     (residualCyclesCone F hlc U n).π.app V
-        ≫ (groupHomology.inhomogeneousChains (residualNormImageRep F V.2)).iCycles n
+        ≫ (groupHomology.inhomogeneousChains (residualNormImageRep F V.property)).iCycles n
       = (groupHomology.inhomogeneousChains (layerUniversalNormsRep A U)).iCycles n
           ≫ (residualChainsTermCone F hlc U n).π.app V :=
   HomologicalComplex.cyclesMap_i _ n
@@ -190,7 +190,7 @@ analogue of `chainsTermCone_comm_d`. -/
 theorem residualChainsTermCone_comm_d (F : FlexibleFamily A) (hlc : IsLevelCompact A)
     (U : OpenNormalSubgroup G) (n : ℕ) (V : normImageHomIndex U) :
     (residualChainsTermCone F hlc U n).π.app V
-        ≫ (groupHomology.inhomogeneousChains (residualNormImageRep F V.2)).d n
+        ≫ (groupHomology.inhomogeneousChains (residualNormImageRep F V.property)).d n
             ((ComplexShape.down ℕ).next n)
       = (groupHomology.inhomogeneousChains (layerUniversalNormsRep A U)).d n
             ((ComplexShape.down ℕ).next n)
@@ -199,9 +199,9 @@ theorem residualChainsTermCone_comm_d (F : FlexibleFamily A) (hlc : IsLevelCompa
   -- (not `res id …`) so that `.comm`'s type mentions the same differential as the
   -- goal and no heavy unification is triggered.
   (show groupHomology.inhomogeneousChains (layerUniversalNormsRep A U)
-        ⟶ groupHomology.inhomogeneousChains (residualNormImageRep F V.2)
+        ⟶ groupHomology.inhomogeneousChains (residualNormImageRep F V.property)
       from groupHomology.chainsMap (MonoidHom.id (G ⧸ U.toSubgroup))
-        (residualUniversalNormsToNormImage F hlc V.2)).comm n ((ComplexShape.down ℕ).next n)
+        (residualUniversalNormsToNormImage F hlc V.property)).comm n ((ComplexShape.down ℕ).next n)
 
 /-! ## `groupHomology.cycles (UN_U A) n` is the residual limit -/
 
@@ -223,13 +223,13 @@ noncomputable def residualCyclesToChainsCone
   pt := s.pt
   π :=
     { app := fun V => s.π.app V
-        ≫ (groupHomology.inhomogeneousChains (residualNormImageRep F V.2)).iCycles n
+        ≫ (groupHomology.inhomogeneousChains (residualNormImageRep F V.property)).iCycles n
       naturality := fun V W f => by
         refine (Category.id_comp _).trans ?_
         have h := residualCyclesDiagram_map_comp_iCycles F U n f
         have hw := s.w f
         refine Eq.trans (congrArg (· ≫ (groupHomology.inhomogeneousChains
-          (residualNormImageRep F W.2)).iCycles n) hw.symm) ?_
+          (residualNormImageRep F W.property)).iCycles n) hw.symm) ?_
         refine Eq.trans (Category.assoc _ _ _) ?_
         refine Eq.trans (congrArg (s.π.app V ≫ ·) h) ?_
         exact (Category.assoc _ _ _).symm }
@@ -252,7 +252,7 @@ theorem residualCyclesChainLift_fac (s : Limits.Cone (residualCyclesDiagram F U 
     (V : normImageHomIndex U) :
     residualCyclesChainLift F hlc U n s ≫ (residualChainsTermCone F hlc U n).π.app V
       = s.π.app V
-          ≫ (groupHomology.inhomogeneousChains (residualNormImageRep F V.2)).iCycles n :=
+          ≫ (groupHomology.inhomogeneousChains (residualNormImageRep F V.property)).iCycles n :=
   (residualChainsTermConeIsLimit F hlc U n).fac (residualCyclesToChainsCone F U n s) V
 
 omit [TotallyDisconnectedSpace G] in
@@ -272,7 +272,7 @@ theorem residualCyclesChainLift_comp_d (s : Limits.Cone (residualCyclesDiagram F
     (residualChainsTermCone_comm_d F hlc U n V).symm) ?_
   refine Eq.trans (Category.assoc _ _ _).symm ?_
   refine Eq.trans (congrArg (· ≫ (groupHomology.inhomogeneousChains
-    (residualNormImageRep F V.2)).d n (residualCycM n))
+    (residualNormImageRep F V.property)).d n (residualCycM n))
     (residualCyclesChainLift_fac F hlc U n s V)) ?_
   refine Eq.trans (Category.assoc _ _ _) ?_
   refine Eq.trans (congrArg (s.π.app V ≫ ·)
@@ -319,7 +319,7 @@ noncomputable def residualCyclesConeIsLimit :
   lift s := residualCyclesLift F hlc U n s
   fac s V := by
     refine (cancel_mono
-      ((groupHomology.inhomogeneousChains (residualNormImageRep F V.2)).iCycles n)).1 ?_
+      ((groupHomology.inhomogeneousChains (residualNormImageRep F V.property)).iCycles n)).1 ?_
     refine Eq.trans (Category.assoc _ _ _) ?_
     refine Eq.trans (congrArg (residualCyclesLift F hlc U n s ≫ ·)
       (residualCyclesCone_app_comp_iCycles F hlc U n V)) ?_
@@ -340,7 +340,7 @@ noncomputable def residualCyclesConeIsLimit :
         (residualCyclesCone_app_comp_iCycles F hlc U n V).symm) ?_
       refine Eq.trans (Category.assoc _ _ _).symm ?_
       exact congrArg (· ≫ (groupHomology.inhomogeneousChains
-        (residualNormImageRep F V.2)).iCycles n) (hg V)
+        (residualNormImageRep F V.property)).iCycles n) (hg V)
     exact ((residualChainsTermConeIsLimit F hlc U n).uniq (residualCyclesToChainsCone F U n s)
       (g ≫ (groupHomology.inhomogeneousChains (layerUniversalNormsRep A U)).iCycles n)
       hcond).trans (residualCyclesLift_iCycles F hlc U n s).symm

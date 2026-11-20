@@ -112,7 +112,7 @@ omit [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G] [TotallyDiscon
 /-- Every element of `N = U.map (mk' U)` is the trivial coset in `G ⧸ U`. -/
 theorem coe_map_mk'_self_eq_one (U : Subgroup G) [U.Normal]
     (u : ↥(U.map (QuotientGroup.mk' U))) : (u : G ⧸ U) = 1 := by
-  obtain ⟨g, hg, hgu⟩ := u.2
+  obtain ⟨g, hg, hgu⟩ := u.property
   rw [← hgu]
   exact (QuotientGroup.eq_one_iff g).mpr hg
 
@@ -332,7 +332,7 @@ noncomputable def domainEvalBridge (U : OpenNormalSubgroup G)
   letI : DecidableEq (G ⧸ (U : Subgroup G)) := Classical.decEq _
   -- `U` acts trivially on `A = ℤ` (from `hAU`; automatic for the trivial rep).
   have htriv : ∀ (u : (U : Subgroup G)) (a : Rep.trivial ℤ G ℤ),
-      (Rep.trivial ℤ G ℤ).ρ (u : G) a = a := fun u a => hAU a (u : G) u.2
+      (Rep.trivial ℤ G ℤ).ρ (u : G) a = a := fun u a => hAU a (u : G) u.property
   -- **Factor 1+2** (single-quotient `Γ`-rep coefficient-eval iso, identity on vectors):
   -- `Hom(ℤ,C)^U ≅ Hom((ℤ)^U, C^U) ≅ Hom(ℤ_Γ, C^U)`.
   refine (_root_.tateCohomologyFunctor 0).mapIso
@@ -462,13 +462,13 @@ theorem cofinalDomainPrefix_eq (U : OpenNormalSubgroup G)
                 (le_refl _)).symm
             (TateCohomology.infTransCoeffIso C (U : Subgroup G) (U : Subgroup G) (le_refl _)) 0).hom
       = ((tateCohomologyFunctor 0).mapIso
-            (homFixedRepIso (Rep.trivial ℤ G ℤ) C U (fun u a => hAU a (u : G) u.2)
+            (homFixedRepIso (Rep.trivial ℤ G ℤ) C U (fun u a => hAU a (u : G) u.property)
               ≪≫ ihomPreIso (trivialQuotInvIso (U : Subgroup G)).symm
                   (Rep.quotientToInvariants C (U : Subgroup G)))).hom
         ≫ (ClassFieldTheory.tateZeroEvalIso (Rep.quotientToInvariants C
             (U : Subgroup G))).hom := by
   have htriv' : ∀ (u : (U : Subgroup G)) (a : Rep.trivial ℤ G ℤ),
-      (Rep.trivial ℤ G ℤ).ρ (u : G) a = a := fun u a => hAU a (u : G) u.2
+      (Rep.trivial ℤ G ℤ).ρ (u : G) a = a := fun u a => hAU a (u : G) u.property
   -- Abbreviations for the residual coefficient and the eval reduction morphism `fA`.
   set N : Subgroup (G ⧸ (U : Subgroup G)) :=
     (U : Subgroup G).map (QuotientGroup.mk' (U : Subgroup G)) with hNdef

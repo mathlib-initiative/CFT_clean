@@ -219,19 +219,19 @@ noncomputable def normSurjFibreFunctor (A A'' : Rep.{u} k G) (j : A ⟶ A'')
     letI tU : TopologicalSpace (Rep.quotientToInvariants A U.toSubgroup) := flexFactorTopology hA U
     TopCat.ofHom
       { toFun := fun y =>
-          ⟨layerNormTransition (A := A) (leOfHom f) y.1,
-            normSurjFibreMap_mem A A'' j (leOfHom f) y.2⟩
+          ⟨layerNormTransition (A := A) (leOfHom f) y.val,
+            normSurjFibreMap_mem A A'' j (leOfHom f) y.property⟩
         continuous_toFun :=
           ((continuous_layerNormTransition hA (leOfHom f)).comp
-            continuous_subtype_val).subtype_mk _ }
+            continuous_subtypeVal).subtype_mk _ }
   map_id U := by
     apply TopCat.ext
     intro y
-    exact Subtype.ext (layerNormTransition_self (A := A) y.1)
+    exact Subtype.ext (layerNormTransition_self (A := A) y.val)
   map_comp {V₁ V₂ V₃} f g := by
     apply TopCat.ext
     intro y
-    exact Subtype.ext (layerNormTransition_comp (leOfHom f) (leOfHom g) y.1).symm
+    exact Subtype.ext (layerNormTransition_comp (leOfHom f) (leOfHom g) y.val).symm
 
 attribute [implicit_reducible] normSurjFibreFunctor
 
@@ -286,7 +286,7 @@ theorem exists_layerNormLimit_j_preimage (A A'' : Rep.{u} k G) (j : A ⟶ A'')
   obtain ⟨s, hs⟩ := hsec
   set x : ∀ i : (OpenNormalSubgroup G)ᵒᵈ,
       Rep.quotientToInvariants A (OrderDual.ofDual i).toSubgroup :=
-    fun i => (s (OrderDual.ofDual i)).1 with hx
+    fun i => (s (OrderDual.ofDual i)).val with hx
   have hmem : x ∈ layerNormLimit A := by
     rw [layerNormLimit, mem_AddInvLim]
     intro i j' h
@@ -298,7 +298,7 @@ theorem exists_layerNormLimit_j_preimage (A A'' : Rep.{u} k G) (j : A ⟶ A'')
       hcoh
   refine ⟨⟨x, hmem⟩, ?_⟩
   intro i
-  have hfib := (s (OrderDual.ofDual i)).2
+  have hfib := (s (OrderDual.ofDual i)).property
   simp only [normSurjFibreSet, Set.mem_ofPred_eq] at hfib
   simpa only [hx, normLimitForward, OrderDual.toDual_ofDual] using hfib
 

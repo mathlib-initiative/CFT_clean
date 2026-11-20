@@ -107,25 +107,25 @@ noncomputable def homLayerCoeffReductionIso {k : Type} [CommRing k] (A C : Rep k
     refine
       { toFun := fun x =>
           ⟨LinearMap.codRestrict (invariants (C.ρ.comp W'.subtype))
-              (x.1 ∘ₗ (invariants (A.ρ.comp W'.subtype)).subtype)
+              (x.val ∘ₗ (invariants (A.ρ.comp W'.subtype)).subtype)
               (fun a s => by
                 -- forward corestriction: `x.1 a ∈ C^W` (uses `x` fixed by `s ∈ W ≤ U`)
-                have ha : A.ρ ((s : G))⁻¹ a.1 = a.1 :=
-                  a.2 ⟨(s : G)⁻¹, W'.inv_mem s.2⟩
+                have ha : A.ρ ((s : G))⁻¹ a.val = a.val :=
+                  a.property ⟨(s : G)⁻¹, W'.inv_mem s.property⟩
                 have hxlin :
-                    C.ρ (s : G) ∘ₗ (x.1 : ↑A.V →ₗ[k] ↑C.V) ∘ₗ A.ρ ((s : G))⁻¹ =
-                      (x.1 : ↑A.V →ₗ[k] ↑C.V) := x.2 ⟨(s : G), hWU s.2⟩
-                have hxa := LinearMap.congr_fun hxlin a.1
+                    C.ρ (s : G) ∘ₗ (x.val : ↑A.V →ₗ[k] ↑C.V) ∘ₗ A.ρ ((s : G))⁻¹ =
+                      (x.val : ↑A.V →ₗ[k] ↑C.V) := x.property ⟨(s : G), hWU s.property⟩
+                have hxa := LinearMap.congr_fun hxlin a.val
                 rw [LinearMap.comp_apply, LinearMap.comp_apply, ha] at hxa
                 exact hxa),
             fun t => by
               -- `Ū`-invariance of the corestricted hom (uses `x` fixed by `u ∈ U`)
-              obtain ⟨u, huU, hut⟩ := t.2
+              obtain ⟨u, huU, hut⟩ := t.property
               refine LinearMap.ext fun a => Subtype.ext ?_
               have hxlin :
-                  C.ρ (u : G) ∘ₗ (x.1 : ↑A.V →ₗ[k] ↑C.V) ∘ₗ A.ρ ((u : G))⁻¹ =
-                    (x.1 : ↑A.V →ₗ[k] ↑C.V) := x.2 ⟨u, huU⟩
-              have hxa := LinearMap.congr_fun hxlin a.1
+                  C.ρ (u : G) ∘ₗ (x.val : ↑A.V →ₗ[k] ↑C.V) ∘ₗ A.ρ ((u : G))⁻¹ =
+                    (x.val : ↑A.V →ₗ[k] ↑C.V) := x.property ⟨u, huU⟩
+              have hxa := LinearMap.congr_fun hxlin a.val
               rw [LinearMap.comp_apply, LinearMap.comp_apply] at hxa
               simp only [MonoidHom.comp_apply, Subgroup.coe_subtype, ← hut,
                 QuotientGroup.mk'_apply]
@@ -133,16 +133,16 @@ noncomputable def homLayerCoeffReductionIso {k : Type} [CommRing k] (A C : Rep k
         map_add' := fun x y => by ext; rfl,
         map_smul' := fun c x => by ext; rfl,
         invFun := fun φ =>
-            ⟨(invariants (C.ρ.comp W'.subtype)).subtype ∘ₗ φ.1 ∘ₗ
+            ⟨(invariants (C.ρ.comp W'.subtype)).subtype ∘ₗ φ.val ∘ₗ
                 LinearMap.id.codRestrict (invariants (A.ρ.comp W'.subtype))
-                  (fun a s => hW a (s : G) s.2),
+                  (fun a s => hW a (s : G) s.property),
               fun s => by
                 -- `U`-invariance of the extended hom (uses `Ū`-invariance of `φ`)
                 refine LinearMap.ext fun a => ?_
                 have hmem : (QuotientGroup.mk (s : G) : G ⧸ W') ∈ Ū :=
-                  Subgroup.mem_map.2 ⟨(s : G), s.2, rfl⟩
-                have hφ := LinearMap.congr_fun (φ.2 ⟨QuotientGroup.mk (s : G), hmem⟩)
-                  (⟨a, fun w => hW a (w : G) w.2⟩ :
+                  Subgroup.mem_map.2 ⟨(s : G), s.property, rfl⟩
+                have hφ := LinearMap.congr_fun (φ.property ⟨QuotientGroup.mk (s : G), hmem⟩)
+                  (⟨a, fun w => hW a (w : G) w.property⟩ :
                     invariants (A.ρ.comp W'.subtype))
                 have hφ' := congrArg Subtype.val hφ
                 simp only [LinearMap.comp_apply, Submodule.coe_subtype]
@@ -177,10 +177,10 @@ lemma homLayerCoeffReductionIso_symm_hom_apply_coe {k : Type} [CommRing k] (A C 
     letI : (U : Subgroup G).Normal := U.isNormal'
     letI : (W : Subgroup G).Normal := W.isNormal'
     (show A.V →ₗ[k] C.V from
-        ((homLayerCoeffReductionIso A C U W hW hWU).symm.hom.hom φ).1) b
+        ((homLayerCoeffReductionIso A C U W hW hWU).symm.hom.hom φ).val) b
       = (((show (Rep.quotientToInvariants A (W : Subgroup G)).V →ₗ[k]
             (Rep.quotientToInvariants C (W : Subgroup G)).V
-          from (φ.1 : _)) ⟨b, fun s => hW b (s : G) s.2⟩).1 : C.V) := rfl
+          from (φ.val : _)) ⟨b, fun s => hW b (s : G) s.property⟩).val : C.V) := rfl
 
 open TateCohomology in
 /-- **Coefficient-reduction cohomology iso at a general `U`** (`tn:nakayama-tate`,

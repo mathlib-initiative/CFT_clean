@@ -119,7 +119,7 @@ theorem tateδLESNeg_comp_flexibilityLimitπ (A' A A'' : Rep k G) (i : A' ⟶ A)
       = (flexibility hA'' (univNormFamily A'')
             (fun V => layerUniversalNorms_isClosed hA'' V) hn).hom
         ≫ (unUnivNormFamily A'').flexibilityLimitπ n hn U.obj
-        ≫ unSurjColumnδFlex' A' A A'' i j hij hexact hmono U.obj U.2 n := by
+        ≫ unSurjColumnδFlex' A' A A'' i j hij hexact hmono U.obj U.property n := by
   have := unNormImageSurjProperty_ι_initial A A'' j h
   -- Unfold to the explicit flexibility/`limit.lift`/cofinality composite, then
   -- name the target-side legs so the core rewrites never touch the source
@@ -136,7 +136,7 @@ theorem tateδLESNeg_comp_flexibilityLimitπ (A' A A'' : Rep k G) (i : A' ⟶ A)
   have key : limit.lift ((unNormImageSurjProperty A A'' j).ι ⋙ diag) cone
         ≫ cofinal.hom ≫ limit.π diag U.obj
       = (unUnivNormFamily A'').flexibilityLimitπ n hn U.obj
-        ≫ unSurjColumnδFlex' A' A A'' i j hij hexact hmono U.obj U.2 n :=
+        ≫ unSurjColumnδFlex' A' A A'' i j hij hexact hmono U.obj U.property n :=
     (congrArg (limit.lift ((unNormImageSurjProperty A A'' j).ι ⋙ diag) cone ≫ ·)
         (initial_limitIso_hom_π (unNormImageSurjProperty A A'' j).ι diag U)).trans
       (limit.lift_π cone U)
@@ -146,7 +146,7 @@ theorem tateδLESNeg_comp_flexibilityLimitπ (A' A A'' : Rep k G) (i : A' ⟶ A)
   have tail : limit.lift ((unNormImageSurjProperty A A'' j).ι ⋙ diag) cone
         ≫ cofinal.hom ≫ flexTgt.inv ≫ flexTgt.hom ≫ limit.π diag U.obj
       = (unUnivNormFamily A'').flexibilityLimitπ n hn U.obj
-        ≫ unSurjColumnδFlex' A' A A'' i j hij hexact hmono U.obj U.2 n :=
+        ≫ unSurjColumnδFlex' A' A A'' i j hij hexact hmono U.obj U.property n :=
     (congrArg (limit.lift ((unNormImageSurjProperty A A'' j).ι ⋙ diag) cone
         ≫ cofinal.hom ≫ ·)
       (Iso.inv_hom_id_assoc flexTgt (limit.π diag U.obj))).trans key
@@ -181,7 +181,7 @@ theorem tateδLES_comp_flexibilityLimitπ (A' A A'' : Rep k G) (i : A' ⟶ A) (j
       = (flexibility hA'' (univNormFamily A'')
             (fun V => layerUniversalNorms_isClosed hA'' V) hn).hom
         ≫ (unUnivNormFamily A'').flexibilityLimitπ n hn U.obj
-        ≫ unSurjColumnδFlex' A' A A'' i j hij hexact hmono U.obj U.2 n := by
+        ≫ unSurjColumnδFlex' A' A A'' i j hij hexact hmono U.obj U.property n := by
   rw [tateδLES_of_lt A' A A'' i j hij hexact hmono hA' hA hA'' hi hj h n hn hn1]
   exact tateδLESNeg_comp_flexibilityLimitπ A' A A'' i j hij hexact hmono
     hA' hA hA'' hi hj h n hn hn1 U

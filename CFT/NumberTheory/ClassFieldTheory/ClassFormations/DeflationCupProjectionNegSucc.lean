@@ -294,7 +294,7 @@ theorem deflation_tateNegClass_fiberwise_int (π : Γ' →* Γ)
                   (Rep.quotientToInvariants (Rep.res π A) π.ker)) tbar : (Rep.res π A))
               = ∑ τ : {τ : Fin (m + 1) → Γ' //
                     (fun i => QuotientGroup.mk' π.ker (τ i)) = tbar},
-                  ((x : (Fin (m + 1) → Γ') → (Rep.res π A)) τ.1 : (Rep.res π A)) := by
+                  ((x : (Fin (m + 1) → Γ') → (Rep.res π A)) τ.val : (Rep.res π A)) := by
   exact ContinuousCohomology.deflation_tateNegClass_fiberwise' (Rep.res π A) π.ker m x hx hq
 
 section
@@ -330,7 +330,7 @@ theorem tateSurjDeflation_tateNegClass_fiberwise_relabel (π : Γ' →* Γ)
             tbar : (Rep.res π A))
           = ∑ τ : {τ : Fin (m + 1) → Γ' //
                 (fun i => QuotientGroup.mk' π.ker (τ i)) = tbar},
-              ((x : (Fin (m + 1) → Γ') → (Rep.res π A)) τ.1 : (Rep.res π A))) :
+              ((x : (Fin (m + 1) → Γ') → (Rep.res π A)) τ.val : (Rep.res π A))) :
     ∃ (xbar : Rep.EquivariantValueFun A (Fin (m + 1) → Γ))
       (hxbar : TateCohomology.IsCompleteResolutionCocycle A m xbar),
       (tateSurjDeflation π hπ A (Int.negSucc m) hq).hom
@@ -339,7 +339,7 @@ theorem tateSurjDeflation_tateNegClass_fiberwise_relabel (π : Γ' →* Γ)
       ∧ ∀ tbar : Fin (m + 1) → Γ,
           ((xbar : (Fin (m + 1) → Γ) → A) tbar : A)
             = ∑ τ : {τ : Fin (m + 1) → Γ' // (fun i => π (τ i)) = tbar},
-                ((x : (Fin (m + 1) → Γ') → (Rep.res π A)) τ.1 : A) := by
+                ((x : (Fin (m + 1) → Γ') → (Rep.res π A)) τ.val : A) := by
   -- Compatible-pair relabel `.inv` of the deflated class along `(kerQuotEquiv, resFixedTrivIso)`.
   obtain ⟨xbar, hxbar, hrelabel, hxbarval⟩ :=
     tateCohomologyIsoOfCompatiblePair_negSucc_inv_tateNegClass
@@ -392,7 +392,7 @@ theorem tateSurjDeflation_tateNegClass_fiberwise (π : Γ' →* Γ)
       ∧ ∀ tbar : Fin (m + 1) → Γ,
           ((xbar : (Fin (m + 1) → Γ) → A) tbar : A)
             = ∑ τ : {τ : Fin (m + 1) → Γ' // (fun i => π (τ i)) = tbar},
-                ((x : (Fin (m + 1) → Γ') → (Rep.res π A)) τ.1 : A) := by
+                ((x : (Fin (m + 1) → Γ') → (Rep.res π A)) τ.val : A) := by
   -- Subgroup fibre-sum deflation leg for the normal subgroup `ker π` (diamond-owned).
   obtain ⟨xbar₀, hxbar₀, hdefl₀, hX₀⟩ :=
     deflation_tateNegClass_fiberwise_int π A m hq x hx
@@ -468,7 +468,7 @@ theorem pull_tateNegCupCochain (π : Γ' →* Γ) (A B C : Rep ℤ Γ) (φ : A �
     (xbar : (Fin j → Γ) → A)
     (hX : ∀ tbar : Fin j → Γ,
         (xbar tbar : A)
-          = ∑ τ : {τ : Fin j → Γ' // (fun i => π (τ i)) = tbar}, (x τ.1 : A))
+          = ∑ τ : {τ : Fin j → Γ' // (fun i => π (τ i)) = tbar}, (x τ.val : A))
     (y : (Fin (j + (q + 1)) → Γ) → B) :
     groupCohomology.pull π (𝟙 (Rep.res π C)) (q + 1)
         (tateNegCupCochain A B C φ j q xbar y)
@@ -485,11 +485,11 @@ theorem pull_tateNegCupCochain (π : Γ' →* Γ) (A B C : Rep ℤ Γ) (φ : A �
   set ARG : Fin (j + (q + 1)) → Γ :=
     Fin.append (fun i => tbar i.rev) (fun i => π (σ i)) with hARG
   have harg : ∀ τ : {τ : Fin j → Γ' // (fun i => π (τ i)) = tbar},
-      (fun i => π ((Fin.append (fun k => (τ.1) k.rev) σ : Fin (j + (q + 1)) → Γ') i)) = ARG := by
+      (fun i => π ((Fin.append (fun k => (τ.val) k.rev) σ : Fin (j + (q + 1)) → Γ') i)) = ARG := by
     intro τ; funext i
     rw [hARG]
     induction i using Fin.addCases with
-    | left l => simp only [Fin.append_left]; exact congrArg (fun f => f l.rev) τ.2
+    | left l => simp only [Fin.append_left]; exact congrArg (fun f => f l.rev) τ.property
     | right r => simp only [Fin.append_right]
   simp only [harg]
   -- Collect the `A`-slot fibre sum, factoring the constant `B`-slot through `φ`.
@@ -524,7 +524,7 @@ theorem deflCupProj_negSucc_cochain (π : Γ' →* Γ) (hπ : Function.Surjectiv
     (xbar : (Fin (m + 1) → Γ) → A)
     (hX : ∀ tbar : Fin (m + 1) → Γ,
         (xbar tbar : A)
-          = ∑ τ : {τ : Fin (m + 1) → Γ' // (fun i => π (τ i)) = tbar}, (x τ.1 : A))
+          = ∑ τ : {τ : Fin (m + 1) → Γ' // (fun i => π (τ i)) = tbar}, (x τ.val : A))
     (βc : (Fin ((m + 1) + q) → Γ) → B) :
     groupCohomology.Phi (Rep.res π C) q
         (tateNegCupCochain (Rep.res π A) (Rep.res π B) (Rep.res π C)

@@ -165,7 +165,7 @@ theorem indUnitCoeff_hom_apply (x : A.V) :
   refine Finset.sum_congr rfl fun q _ => ?_
   conv_lhs => rw [← Quotient.out_eq q]
   rw [Quotient.liftOn_mk]
-  have hv : (((Rep.resCoindAdjunction k K.subtype).unit.app A).hom x).1 (Quotient.out q)
+  have hv : (((Rep.resCoindAdjunction k K.subtype).unit.app A).hom x).val (Quotient.out q)
       = A.ρ (Quotient.out q) x := by
     simp only [Adjunction.mkOfHomEquiv_unit_app]
     rfl

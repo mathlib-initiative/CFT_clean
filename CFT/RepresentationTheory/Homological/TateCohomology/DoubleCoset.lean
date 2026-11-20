@@ -274,7 +274,7 @@ theorem corNormRaw_eq_sum_dcTerm_zero [Fintype (G ⧸ V)]
             (A.ρ (dcRep U V q) (a : A)) := by
   classical
   set aa : A := (a : A) with haa
-  have hVinv : ∀ v : G, v ∈ V → A.ρ v aa = aa := fun v hv => a.2 ⟨v, hv⟩
+  have hVinv : ∀ v : G, v ∈ V → A.ρ v aa = aa := fun v hv => a.property ⟨v, hv⟩
   -- Membership characterisation of the conjugate subgroup `σ V σ⁻¹`.
   have hmem_conj : ∀ g σ : G, g ∈ conjSubgroup V σ ↔ σ⁻¹ * g * σ ∈ V := by
     intro g σ

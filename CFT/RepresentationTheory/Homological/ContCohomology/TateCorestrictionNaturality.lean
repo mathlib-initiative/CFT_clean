@@ -544,7 +544,7 @@ private lemma corInvariants_corLayer_cosetSum (U : Subgroup G) [U.Normal] (hUH :
   set xv : A.V := ((wL : (Rep.quotientToInvariants A U).V) : A.V) with hxv
   have hxinv : ∀ g : G, g ∈ H → A.ρ g xv = xv := by
     intro g hg
-    have hk := (Representation.mem_invariants _ _).1 wL.2
+    have hk := (Representation.mem_invariants _ _).1 wL.property
       (⟨QuotientGroup.mk' U g, ⟨g, hg, rfl⟩⟩ : ↥(corLayerSubgroup H U))
     have hk' := congrArg (fun z => ((z : (Rep.quotientToInvariants A U).V) : A.V)) hk
     simpa [hxv, fixedRep_rho_coe, Rep.coe_res_obj_ρ'] using hk'
@@ -648,7 +648,7 @@ private lemma corInvariants_doubleLayer_cosetSum
     have hgmem : (QuotientGroup.mk' N' (QuotientGroup.mk' V g))
         ∈ corLayerSubgroup (corLayerSubgroup H V) N' :=
       ⟨QuotientGroup.mk' V g, ⟨g, hg, rfl⟩, rfl⟩
-    have hk := (Representation.mem_invariants _ _).1 wR.2
+    have hk := (Representation.mem_invariants _ _).1 wR.property
       (⟨_, hgmem⟩ : ↥(corLayerSubgroup (corLayerSubgroup H V) N'))
     have hk' := congrArg
       (fun z => (((z : (Rep.quotientToInvariants (Rep.quotientToInvariants A V) N').V) :

@@ -175,7 +175,7 @@ theorem unSurjColumnδCone_π_app_continuous (A' A A'' : Rep k G) (i : A' ⟶ A)
       ⇑((unSurjColumnδCone A' A A'' i j hij hexact hmono n hn hn1).π.app U).hom := by
   have hπ := unUnivNormFamily_flexibilityLimitπ_continuous hlcA'' n hn U.obj
   have hflex := unSurjColumnδFlex'_continuous A' A A'' i j hij hexact hmono
-    hlcA' hlcA hlcA'' hi hj U.obj U.2 n
+    hlcA' hlcA hlcA'' hi hj U.obj U.property n
   -- `(cone).π.app U = flexibilityLimitπ_U ≫ unSurjColumnδFlex'_U` definitionally, and
   -- ModuleCat composition `(f ≫ g).hom = g.hom.comp f.hom` unfolds to the function
   -- composition definitionally, so `Continuous.comp` closes the goal up to defeq.

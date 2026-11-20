@@ -156,18 +156,18 @@ noncomputable def unSurjColumnδCone (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A 
   π :=
     { app := fun U =>
         (unUnivNormFamily A'').flexibilityLimitπ n hn U.obj
-          ≫ unSurjColumnδFlex' A' A A'' i j hij hexact hmono U.obj U.2 n
+          ≫ unSurjColumnδFlex' A' A A'' i j hij hexact hmono U.obj U.property n
       naturality := by
         intro X Y f
         have h : X.obj ≤ Y.obj := leOfHom f.hom
         have hnat := unSurjColumnδFlex'_naturality A' A A'' i j hij hexact hmono
-          h X.2 Y.2 n hn hn1
+          h X.property Y.property n hn hn1
         have hπ := (unUnivNormFamily A'').flexibilityLimitπ_comp_transition n hn h
         refine (Category.id_comp _).trans ?_
         change (unUnivNormFamily A'').flexibilityLimitπ n hn Y.obj
-              ≫ unSurjColumnδFlex' A' A A'' i j hij hexact hmono Y.obj Y.2 n
+              ≫ unSurjColumnδFlex' A' A A'' i j hij hexact hmono Y.obj Y.property n
             = ((unUnivNormFamily A'').flexibilityLimitπ n hn X.obj
-                ≫ unSurjColumnδFlex' A' A A'' i j hij hexact hmono X.obj X.2 n)
+                ≫ unSurjColumnδFlex' A' A A'' i j hij hexact hmono X.obj X.property n)
               ≫ (unResidualFamily A' A A'' i j hij).transition h (n + 1) hn1
         rw [Category.assoc, ← hnat, ← Category.assoc, hπ] }
 

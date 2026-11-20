@@ -128,7 +128,7 @@ noncomputable def aSidePSylowQMap (j : ℤ) :
       (abelianProfinitePSylow p ↥(tateProfinite A j)).subtype).codRestrict
     _ (fun x => map_mem_abelianProfinitePSylow
         (tateProfiniteMap A (quotientByPrimeToPTorsion p hp A)
-          (quotientMap p hp A) j).hom.toAddMonoidHom p x.2)
+          (quotientMap p hp A) j).hom.toAddMonoidHom p x.property)
 
 omit [TotallyDisconnectedSpace G] in
 @[simp]
@@ -315,7 +315,8 @@ theorem aSidePSylowQMap_surjective_seam [Module.Finite ℤ A.V] (hA : IsDiscrete
   have hδ : (tateProfiniteδSeam (primeToPTorsionSES p hp A) hSE U₀ h₁ h₂ h₃).hom
       (y : ↥(tateProfinite (quotientByPrimeToPTorsion p hp A) 0)) = 0 := by
     have hmem := map_mem_abelianProfinitePSylow
-      (tateProfiniteδSeam (primeToPTorsionSES p hp A) hSE U₀ h₁ h₂ h₃).hom.toAddMonoidHom p y.2
+      (tateProfiniteδSeam (primeToPTorsionSES p hp A) hSE U₀ h₁ h₂ h₃).hom.toAddMonoidHom p
+          y.property
     have hbot' : abelianProfinitePSylow p
         ↥(tateProfinite (primeToPTorsionSES p hp A).X₁ 1) = ⊥ := hbot
     rw [hbot', AddSubgroup.mem_bot] at hmem
@@ -327,7 +328,7 @@ theorem aSidePSylowQMap_surjective_seam [Module.Finite ℤ A.V] (hA : IsDiscrete
   -- `w ∈ Ĥ⁰(G,A)` with `q_* w = ↑y` directly — no separate retraction correction
   -- is needed.
   obtain ⟨w, hwmem, hwval⟩ := tateProfiniteδSeam_pSylow_ker_le_range
-    (primeToPTorsionSES p hp A) hSE U₀ h₁ h₂ h₃ p hp y.2 hδ
+    (primeToPTorsionSES p hp A) hSE U₀ h₁ h₂ h₃ p hp y.property hδ
   refine ⟨⟨w, hwmem⟩, ?_⟩
   apply Subtype.ext
   rw [aSidePSylowQMap_coe]

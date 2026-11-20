@@ -106,7 +106,7 @@ theorem primaryComponent_subsingleton_of_smul {X : Type*} [AddCommGroup X]
   suffices h : ∀ z : ↥(AddCommGroup.primaryComponent X p), (z : X) = 0 by
     exact Subtype.ext ((h a).trans (h b).symm)
   intro z
-  obtain ⟨k, hk⟩ := (AddCommGroup.mem_primaryComponent).mp z.2
+  obtain ⟨k, hk⟩ := (AddCommGroup.mem_primaryComponent).mp z.property
   have h1 : addOrderOf (z : X) ∣ p ^ k := addOrderOf_dvd_of_nsmul_eq_zero hk
   have h2 : addOrderOf (z : X) ∣ n := addOrderOf_dvd_of_nsmul_eq_zero (hn _)
   have hcop : Nat.Coprime (p ^ k) n :=
@@ -257,7 +257,7 @@ theorem primaryComponentMap_normFiltrationQuotAddHom_val (A : Rep ℤ G) (p : �
     primaryComponentMap (normFiltrationQuotAddHom A hlm) p (g.val l) = g.val m := by
   apply Subtype.ext
   rw [primaryComponentMap_coe]
-  exact (mem_invLimPrimary_iff_qm _ p _).mp g.2 l m (normFiltration_mono A hlm)
+  exact (mem_invLimPrimary_iff_qm _ p _).mp g.property l m (normFiltration_mono A hlm)
 
 /-- **Injectivity half of Step 2.** If every transition map below `U₁` is bijective on
 `p`-primary components, a thread is determined by its value at `U₁`: every `V` has the

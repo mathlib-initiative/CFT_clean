@@ -71,7 +71,7 @@ variable [((V.comap (QuotientGroup.mk' K)).subgroupOf (U.comap (QuotientGroup.mk
 @[implicit_reducible]
 def deflationPreimageHom :
     (U.comap (QuotientGroup.mk' K)) →* U where
-  toFun x := ⟨QuotientGroup.mk' K x.1, Subgroup.mem_comap.mp x.2⟩
+  toFun x := ⟨QuotientGroup.mk' K x.val, Subgroup.mem_comap.mp x.property⟩
   map_one' := by ext; simp
   map_mul' x y := by ext; simp
 
@@ -93,16 +93,16 @@ theorem deflationLayerHom_surjective :
     Function.Surjective (deflationLayerHom K U V) := by
   intro y
   induction y using QuotientGroup.induction_on with | H u =>
-  obtain ⟨g, hg⟩ := QuotientGroup.mk'_surjective K u.1
+  obtain ⟨g, hg⟩ := QuotientGroup.mk'_surjective K u.val
   refine ⟨⟨g, ?_⟩, ?_⟩
-  · rw [Subgroup.mem_comap, hg]; exact u.2
+  · rw [Subgroup.mem_comap, hg]; exact u.property
   · rw [deflationLayerHom_apply]
     congr 1
     ext
     exact hg
 
 @[simp] theorem deflationPreimageHom_coe (x : U.comap (QuotientGroup.mk' K)) :
-    ((deflationPreimageHom K U x : U) : Γ ⧸ K) = QuotientGroup.mk' K x.1 := rfl
+    ((deflationPreimageHom K U x : U) : Γ ⧸ K) = QuotientGroup.mk' K x.val := rfl
 
 omit [((V.comap (QuotientGroup.mk' K)).subgroupOf (U.comap (QuotientGroup.mk' K))).Normal] in
 theorem deflationLayerHom_ker :
@@ -173,7 +173,7 @@ induced quotient representation. -/
 theorem fixedRep_rho_coe_val (g : Γ)
     (x : Representation.invariants (D.ρ.comp K.subtype)) :
     (((Rep.quotientToInvariants D K).ρ (QuotientGroup.mk' K g) x :
-        Representation.invariants (D.ρ.comp K.subtype)) : D) = D.ρ g x.1 := rfl
+        Representation.invariants (D.ρ.comp K.subtype)) : D) = D.ρ g x.val := rfl
 
 /-- `deflationLayerQuotEquiv` sends the class of `deflationLayerHom x` (in `↥U ⧸ V`)
 to the class of `x` (in `↥Ũ ⧸ Ṽ`): the inverse identity for the first-iso construction. -/
@@ -213,13 +213,13 @@ theorem deflationCoeff_memK
       (((D.ρ.comp (U.comap (QuotientGroup.mk' K)).subtype).comp
         ((V.comap (QuotientGroup.mk' K)).subgroupOf
           (U.comap (QuotientGroup.mk' K))).subtype))) :
-    y.1 ∈ Representation.invariants (D.ρ.comp K.subtype) := by
+    y.val ∈ Representation.invariants (D.ρ.comp K.subtype) := by
   intro k
-  have hkU : (k : Γ) ∈ U.comap (QuotientGroup.mk' K) := le_comap_mk' K U k.2
+  have hkU : (k : Γ) ∈ U.comap (QuotientGroup.mk' K) := le_comap_mk' K U k.property
   have hkV : (⟨(k : Γ), hkU⟩ : U.comap (QuotientGroup.mk' K)) ∈
       (V.comap (QuotientGroup.mk' K)).subgroupOf (U.comap (QuotientGroup.mk' K)) := by
-    rw [Subgroup.mem_subgroupOf]; exact le_comap_mk' K V k.2
-  simpa using y.2 ⟨⟨(k : Γ), hkU⟩, hkV⟩
+    rw [Subgroup.mem_subgroupOf]; exact le_comap_mk' K V k.property
+  simpa using y.property ⟨⟨(k : Γ), hkU⟩, hkV⟩
 
 omit [(V.subgroupOf U).Normal]
   [((V.comap (QuotientGroup.mk' K)).subgroupOf (U.comap (QuotientGroup.mk' K))).Normal] in
@@ -229,7 +229,7 @@ theorem deflationCoeff_memOuter
       (((D.ρ.comp (U.comap (QuotientGroup.mk' K)).subtype).comp
         ((V.comap (QuotientGroup.mk' K)).subgroupOf
           (U.comap (QuotientGroup.mk' K))).subtype))) :
-    (⟨y.1, deflationCoeff_memK K U V D y⟩ :
+    (⟨y.val, deflationCoeff_memK K U V D y⟩ :
         Representation.invariants (D.ρ.comp K.subtype)) ∈
       Representation.invariants
         (((Rep.quotientToInvariants D K).ρ.comp U.subtype).comp (V.subgroupOf U).subtype) := by
@@ -237,18 +237,18 @@ theorem deflationCoeff_memOuter
   apply Subtype.ext
   obtain ⟨b, hb⟩ := QuotientGroup.mk'_surjective K ((t : U) : Γ ⧸ K)
   have hbU : b ∈ U.comap (QuotientGroup.mk' K) := by
-    rw [Subgroup.mem_comap, hb]; exact (t : U).2
+    rw [Subgroup.mem_comap, hb]; exact (t : U).property
   have hbV : b ∈ V.comap (QuotientGroup.mk' K) := by
     rw [Subgroup.mem_comap, hb]
-    have := t.2; rw [Subgroup.mem_subgroupOf] at this; exact this
+    have := t.property; rw [Subgroup.mem_subgroupOf] at this; exact this
   have hbVU : (⟨b, hbU⟩ : U.comap (QuotientGroup.mk' K)) ∈
       (V.comap (QuotientGroup.mk' K)).subgroupOf (U.comap (QuotientGroup.mk' K)) := by
     rw [Subgroup.mem_subgroupOf]; exact hbV
-  have hy := y.2 ⟨⟨b, hbU⟩, hbVU⟩
+  have hy := y.property ⟨⟨b, hbU⟩, hbVU⟩
   have hcoe : ((t : U) : Γ ⧸ K) = QuotientGroup.mk' K b := hb.symm
-  change (((Rep.quotientToInvariants D K).ρ ((t : U) : Γ ⧸ K)) ⟨y.1, _⟩ :
-      Representation.invariants (D.ρ.comp K.subtype)).1 = y.1
-  rw [hcoe, fixedRep_rho_coe_val K D b ⟨y.1, deflationCoeff_memK K U V D y⟩]
+  change (((Rep.quotientToInvariants D K).ρ ((t : U) : Γ ⧸ K)) ⟨y.val, _⟩ :
+      Representation.invariants (D.ρ.comp K.subtype)).val = y.val
+  rw [hcoe, fixedRep_rho_coe_val K D b ⟨y.val, deflationCoeff_memK K U V D y⟩]
   simpa using hy
 
 omit [(V.subgroupOf U).Normal]
@@ -258,21 +258,21 @@ omit [(V.subgroupOf U).Normal]
 theorem deflationCoeff_memRHS
     (z : Representation.invariants
       (((Rep.quotientToInvariants D K).ρ.comp U.subtype).comp (V.subgroupOf U).subtype)) :
-    (z.1.1 : D) ∈ Representation.invariants
+    (z.val.val : D) ∈ Representation.invariants
       (((D.ρ.comp (U.comap (QuotientGroup.mk' K)).subtype).comp
         ((V.comap (QuotientGroup.mk' K)).subgroupOf
           (U.comap (QuotientGroup.mk' K))).subtype)) := by
   intro s
   have hsV : ((s : U.comap (QuotientGroup.mk' K)) : Γ) ∈ V.comap (QuotientGroup.mk' K) := by
-    have := s.2; rw [Subgroup.mem_subgroupOf] at this; exact this
+    have := s.property; rw [Subgroup.mem_subgroupOf] at this; exact this
   have hclsU : (QuotientGroup.mk' K ((s : U.comap (QuotientGroup.mk' K)) : Γ)) ∈ U :=
-    (s : U.comap (QuotientGroup.mk' K)).2
+    (s : U.comap (QuotientGroup.mk' K)).property
   have hclsV : (QuotientGroup.mk' K ((s : U.comap (QuotientGroup.mk' K)) : Γ)) ∈ V := hsV
   have htVU : (⟨QuotientGroup.mk' K ((s : U.comap (QuotientGroup.mk' K)) : Γ), hclsU⟩ : U) ∈
       V.subgroupOf U := by rw [Subgroup.mem_subgroupOf]; exact hclsV
-  have hz := z.2 ⟨⟨_, hclsU⟩, htVU⟩
-  change D.ρ ((s : U.comap (QuotientGroup.mk' K)) : Γ) z.1.1 = z.1.1
-  rw [← fixedRep_rho_coe_val K D ((s : U.comap (QuotientGroup.mk' K)) : Γ) z.1]
+  have hz := z.property ⟨⟨_, hclsU⟩, htVU⟩
+  change D.ρ ((s : U.comap (QuotientGroup.mk' K)) : Γ) z.val.val = z.val.val
+  rw [← fixedRep_rho_coe_val K D ((s : U.comap (QuotientGroup.mk' K)) : Γ) z.val]
   exact congrArg Subtype.val hz
 
 /-- **Coefficient identification (linear).** The underlying `ℤ`-linear identity-on-`D`
@@ -288,8 +288,8 @@ noncomputable def deflationLayerCoeffLinearEquiv :
           (U.comap (QuotientGroup.mk' K))).subtype))
       ≃ₗ[k] Representation.invariants
         (((Rep.quotientToInvariants D K).ρ.comp U.subtype).comp (V.subgroupOf U).subtype) where
-  toFun y := ⟨⟨y.1, deflationCoeff_memK K U V D y⟩, deflationCoeff_memOuter K U V D y⟩
-  invFun z := ⟨z.1.1, deflationCoeff_memRHS K U V D z⟩
+  toFun y := ⟨⟨y.val, deflationCoeff_memK K U V D y⟩, deflationCoeff_memOuter K U V D y⟩
+  invFun z := ⟨z.val.val, deflationCoeff_memRHS K U V D z⟩
   map_add' _ _ := by apply Subtype.ext; apply Subtype.ext; rfl
   map_smul' _ _ := by apply Subtype.ext; apply Subtype.ext; rfl
   left_inv _ := by apply Subtype.ext; rfl
@@ -302,8 +302,8 @@ omit [(V.subgroupOf U).Normal]
       (((D.ρ.comp (U.comap (QuotientGroup.mk' K)).subtype).comp
         ((V.comap (QuotientGroup.mk' K)).subgroupOf
           (U.comap (QuotientGroup.mk' K))).subtype))) :
-    (((deflationLayerCoeffLinearEquiv K U V D y).1 :
-        Representation.invariants (D.ρ.comp K.subtype)).1 : D) = y.1 := rfl
+    (((deflationLayerCoeffLinearEquiv K U V D y).val :
+        Representation.invariants (D.ρ.comp K.subtype)).val : D) = y.val := rfl
 
 /-- **The deflation coefficient isomorphism** of the parent deliverable (1):
 `Rep.res (deflationLayerQuotEquiv K U V).toMonoidHom (layerCoeff D Ũ Ṽ) ≅
@@ -478,9 +478,9 @@ theorem res_invariants_le :
       Representation.invariants
         ((Rep.res V.subtype A).ρ.comp (W.subgroupOf V).subtype) := by
   intro a ha w
-  have hwU : ((w : V) : G) ∈ U := hVU (w : V).2
+  have hwU : ((w : V) : G) ∈ U := hVU (w : V).property
   exact ha ⟨⟨((w : V) : G), hwU⟩, by
-    have := w.2; rw [Subgroup.mem_subgroupOf] at this ⊢; simpa using this⟩
+    have := w.property; rw [Subgroup.mem_subgroupOf] at this ⊢; simpa using this⟩
 
 /-- The coefficient morphism `C^W|_{V/W} ⟶ C^W` underlying restriction: the
 `V/W`-equivariant identity-on-vectors inclusion.  Plain-`Subgroup` analogue of

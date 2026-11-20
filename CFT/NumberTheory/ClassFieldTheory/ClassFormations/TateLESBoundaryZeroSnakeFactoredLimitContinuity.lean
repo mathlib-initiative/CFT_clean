@@ -265,7 +265,8 @@ theorem unSnakeδFactoredLimit_leg2_continuous (A' A A'' : Rep k G) (i : A' ⟶ 
     refine continuous_iInf_dom (i := U) ?_
     exact continuous_induced_dom
   -- the per-`U` δ̄_U datum.
-  have hδ := unSnakeδFactored_U_continuous A' A A'' i j hij hexact hmono hA' hA'' hA hi hj U.obj U.2
+  have hδ := unSnakeδFactored_U_continuous A' A A'' i j hij hexact hmono hA' hA'' hA hi hj U.obj
+      U.property
   -- compose: `δ̄_U ∘ π^src_U` is continuous.
   have hcomp := @Continuous.comp _ _ _ (unSnakeSrcRestrLimitTopology A A'' j hA'')
     (unLayerLayerTopology hA'' U.obj (-1))

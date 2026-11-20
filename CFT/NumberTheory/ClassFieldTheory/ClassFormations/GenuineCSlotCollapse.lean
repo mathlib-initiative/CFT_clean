@@ -86,8 +86,8 @@ lemma genuineCVpar_action_coe (g : G)
     letI : (V : Subgroup G).Normal := V.isNormal'
     (((Rep.quotientToInvariants (Rep.quotientToInvariants C (V : Subgroup G))
           ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G)))).ρ
-        (QuotientGroup.mk (QuotientGroup.mk g)) x).1.1 : C.V)
-      = C.ρ g (x.1.1 : C.V) := rfl
+        (QuotientGroup.mk (QuotientGroup.mk g)) x).val.val : C.V)
+      = C.ρ g (x.val.val : C.V) := rfl
 
 omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
 /-- **Membership in `ker q̄` from `W`-membership.**  For `w ∈ W`, the double coset
@@ -192,15 +192,15 @@ noncomputable def genuineCSlotCollapse :
     Subgroup.Normal.map (W).isNormal' _ (QuotientGroup.mk'_surjective _)
   refine Rep.mkIso (Representation.Equiv.mk
     { toFun := fun x =>
-        ⟨⟨⟨(x.1.1 : C.V), fun v => x.1.2 ⟨v.1, hVW v.2⟩⟩,
+        ⟨⟨⟨(x.val.val : C.V), fun v => x.val.property ⟨v.val, hVW v.property⟩⟩,
             fun n => by
-              obtain ⟨v, hv, hvn⟩ := Subgroup.mem_map.1 n.2
+              obtain ⟨v, hv, hvn⟩ := Subgroup.mem_map.1 n.property
               apply Subtype.ext
               change ((Rep.quotientToInvariants C (V : Subgroup G)).ρ (n : G ⧸ (V : Subgroup G))
-                ⟨(x.1.1 : C.V), _⟩ : C.V) = (x.1.1 : C.V)
+                ⟨(x.val.val : C.V), _⟩ : C.V) = (x.val.val : C.V)
               rw [show (n : G ⧸ (V : Subgroup G)) = QuotientGroup.mk v from hvn.symm]
-              change C.ρ v (x.1.1 : C.V) = (x.1.1 : C.V)
-              exact x.1.2 ⟨v, hVW hv⟩⟩,
+              change C.ρ v (x.val.val : C.V) = (x.val.val : C.V)
+              exact x.val.property ⟨v, hVW hv⟩⟩,
           fun t => by
             obtain ⟨g, hg⟩ : ∃ g : G, (t : (G ⧸ (V : Subgroup G)) ⧸
                 ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G)))) =
@@ -210,34 +210,34 @@ noncomputable def genuineCSlotCollapse :
               obtain ⟨g, hgq⟩ := QuotientGroup.mk'_surjective _ q0
               exact ⟨g, by rw [← hq0, ← hgq]; rfl⟩
             have hgW : g ∈ (W : Subgroup G) :=
-              mem_W_of_mk_mk_mem_ker_cofinalNonposReducedQuot V W hVW g (hg ▸ t.2)
+              mem_W_of_mk_mk_mem_ker_cofinalNonposReducedQuot V W hVW g (hg ▸ t.property)
             apply Subtype.ext
             apply Subtype.ext
             change ((Rep.quotientToInvariants (Rep.quotientToInvariants C (V : Subgroup G))
                 ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G)))).ρ
               (t : (G ⧸ (V : Subgroup G)) ⧸
                 ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G))))
-              ⟨⟨(x.1.1 : C.V), _⟩, _⟩).1.1 = (x.1.1 : C.V)
+              ⟨⟨(x.val.val : C.V), _⟩, _⟩).val.val = (x.val.val : C.V)
             rw [hg]
-            exact (genuineCVpar_action_coe C V g _).trans (x.1.2 ⟨g, hgW⟩)⟩
+            exact (genuineCVpar_action_coe C V g _).trans (x.val.property ⟨g, hgW⟩)⟩
       map_add' := fun x y => rfl
       map_smul' := fun r x => rfl
       invFun := fun z =>
-        ⟨⟨(z.1.1.1 : C.V), fun w => by
-              have hmem := mem_ker_cofinalNonposReducedQuot_of_mem_W V W hVW w.1 w.2
-              exact (genuineCVpar_action_coe C V w.1 z.1).symm.trans
-                (congrArg (fun u => (u.1.1 : C.V))
-                  (z.2 ⟨QuotientGroup.mk (QuotientGroup.mk w.1), hmem⟩))⟩,
+        ⟨⟨(z.val.val.val : C.V), fun w => by
+              have hmem := mem_ker_cofinalNonposReducedQuot_of_mem_W V W hVW w.val w.property
+              exact (genuineCVpar_action_coe C V w.val z.val).symm.trans
+                (congrArg (fun u => (u.val.val : C.V))
+                  (z.property ⟨QuotientGroup.mk (QuotientGroup.mk w.val), hmem⟩))⟩,
           fun n => by
-            obtain ⟨w, hw, hwn⟩ := Subgroup.mem_map.1 n.2
+            obtain ⟨w, hw, hwn⟩ := Subgroup.mem_map.1 n.property
             apply Subtype.ext
             change ((Rep.quotientToInvariants C (W : Subgroup G)).ρ (n : G ⧸ (W : Subgroup G))
-              ⟨(z.1.1.1 : C.V), _⟩ : C.V) = (z.1.1.1 : C.V)
+              ⟨(z.val.val.val : C.V), _⟩ : C.V) = (z.val.val.val : C.V)
             rw [show (n : G ⧸ (W : Subgroup G)) = QuotientGroup.mk w from hwn.symm]
             have hmem := mem_ker_cofinalNonposReducedQuot_of_mem_W V W hVW w hw
-            exact (genuineCVpar_action_coe C V w z.1).symm.trans
-              (congrArg (fun u => (u.1.1 : C.V))
-                (z.2 ⟨QuotientGroup.mk (QuotientGroup.mk w), hmem⟩))⟩
+            exact (genuineCVpar_action_coe C V w z.val).symm.trans
+              (congrArg (fun u => (u.val.val : C.V))
+                (z.property ⟨QuotientGroup.mk (QuotientGroup.mk w), hmem⟩))⟩
       left_inv := fun x => rfl
       right_inv := fun z => rfl } ?_)
   -- equivariance across `kerQuotEquiv q̄`: on underlying `C`-vectors both actions are `C.ρ g`.
@@ -249,7 +249,7 @@ noncomputable def genuineCSlotCollapse :
   apply Subtype.ext
   apply Subtype.ext
   apply Subtype.ext
-  change C.ρ g (x.1.1 : C.V) = C.ρ g (x.1.1 : C.V)
+  change C.ρ g (x.val.val : C.V) = C.ρ g (x.val.val : C.V)
   rfl
 
 omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
@@ -266,7 +266,7 @@ lemma genuineCSlotCollapse_hom_apply_coe
             ((W : Subgroup G).map (QuotientGroup.mk' (W : Subgroup G))))).V) :
     letI : (V : Subgroup G).Normal := V.isNormal'
     letI : (W : Subgroup G).Normal := W.isNormal'
-    (((genuineCSlotCollapse C V W hVW).hom.hom x).1.1.1 : C.V) = (x.1.1 : C.V) :=
+    (((genuineCSlotCollapse C V W hVW).hom.hom x).val.val.val : C.V) = (x.val.val : C.V) :=
   rfl
 
 omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
@@ -283,7 +283,7 @@ lemma genuineCSlotCollapse_inv_apply_coe
         (cofinalNonposReducedQuot W V hVW).ker).V) :
     letI : (V : Subgroup G).Normal := V.isNormal'
     letI : (W : Subgroup G).Normal := W.isNormal'
-    (((genuineCSlotCollapse C V W hVW).inv.hom z).1.1 : C.V) = (z.1.1.1 : C.V) :=
+    (((genuineCSlotCollapse C V W hVW).inv.hom z).val.val : C.V) = (z.val.val.val : C.V) :=
   rfl
 
 end CSlot

@@ -133,10 +133,10 @@ lemma mem_invariants_mapMk' (M : Rep k H) (W : Subgroup H) [W.Normal]
     y ∈ Representation.invariants
       ((Rep.quotientToInvariants M W).ρ.comp ((W.map (QuotientGroup.mk' W)).subtype)) := by
   intro s
-  obtain ⟨w, hw, hwv⟩ := s.2
-  have hs1 : (s.1 : H ⧸ W) = 1 := by
+  obtain ⟨w, hw, hwv⟩ := s.property
+  have hs1 : (s.val : H ⧸ W) = 1 := by
     rw [← hwv, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]; exact hw
-  change (Rep.quotientToInvariants M W).ρ s.1 y = y
+  change (Rep.quotientToInvariants M W).ρ s.val y = y
   rw [hs1, map_one]; rfl
 
 /-- The underlying linear identification of the (C) coefficient reconciliation:
@@ -151,10 +151,10 @@ noncomputable def residualCoeffReconLinearEquiv (M : Rep k H) (U K : Subgroup H)
         ((Rep.quotientToInvariants M U).ρ.comp ((U.map (QuotientGroup.mk' U)).subtype)) ≃ₗ[k]
       Representation.invariants
         ((Rep.quotientToInvariants M K).ρ.comp ((K.map (QuotientGroup.mk' K)).subtype)) where
-  toFun x := ⟨⟨x.1.1, fun s => x.1.2 ⟨s.1, hUK s.2⟩⟩,
-    mem_invariants_mapMk' M K ⟨x.1.1, fun s => x.1.2 ⟨s.1, hUK s.2⟩⟩⟩
-  invFun y := ⟨⟨y.1.1, fun s => hfix y.1.1 s.1 s.2⟩,
-    mem_invariants_mapMk' M U ⟨y.1.1, fun s => hfix y.1.1 s.1 s.2⟩⟩
+  toFun x := ⟨⟨x.val.val, fun s => x.val.property ⟨s.val, hUK s.property⟩⟩,
+    mem_invariants_mapMk' M K ⟨x.val.val, fun s => x.val.property ⟨s.val, hUK s.property⟩⟩⟩
+  invFun y := ⟨⟨y.val.val, fun s => hfix y.val.val s.val s.property⟩,
+    mem_invariants_mapMk' M U ⟨y.val.val, fun s => hfix y.val.val s.val s.property⟩⟩
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
   left_inv _ := Subtype.ext (Subtype.ext rfl)
@@ -176,8 +176,8 @@ noncomputable def residualCoeffReconLinearMap (M : Rep k H) (U K : Subgroup H)
         ((Rep.quotientToInvariants M U).ρ.comp ((U.map (QuotientGroup.mk' U)).subtype)) →ₗ[k]
       Representation.invariants
         ((Rep.quotientToInvariants M K).ρ.comp ((K.map (QuotientGroup.mk' K)).subtype)) where
-  toFun x := ⟨⟨x.1.1, fun s => x.1.2 ⟨s.1, hUK s.2⟩⟩,
-    mem_invariants_mapMk' M K ⟨x.1.1, fun s => x.1.2 ⟨s.1, hUK s.2⟩⟩⟩
+  toFun x := ⟨⟨x.val.val, fun s => x.val.property ⟨s.val, hUK s.property⟩⟩,
+    mem_invariants_mapMk' M K ⟨x.val.val, fun s => x.val.property ⟨s.val, hUK s.property⟩⟩⟩
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
 
@@ -249,9 +249,9 @@ residual layer by the identity on vectors of `M`. -/
       Subgroup.Normal.map (U).isNormal' _ (QuotientGroup.mk'_surjective _)
     letI : ((K : Subgroup G).map (QuotientGroup.mk' (K : Subgroup G))).Normal :=
       Subgroup.Normal.map (K).isNormal' _ (QuotientGroup.mk'_surjective _)
-    ((((residualCoeffReconIso M U K hUK hfix).hom.hom x).1
-        : (Rep.quotientToInvariants M (K : Subgroup G))).1 : M)
-      = ((x.1 : (Rep.quotientToInvariants M (U : Subgroup G))).1 : M) :=
+    ((((residualCoeffReconIso M U K hUK hfix).hom.hom x).val
+        : (Rep.quotientToInvariants M (K : Subgroup G))).val : M)
+      = ((x.val : (Rep.quotientToInvariants M (U : Subgroup G))).val : M) :=
   rfl
 
 omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
@@ -272,9 +272,9 @@ lemma residualCoeffReconIso_inv_coe {k : Type} [CommRing k] (M : Rep k G)
       Subgroup.Normal.map (U).isNormal' _ (QuotientGroup.mk'_surjective _)
     letI : ((K : Subgroup G).map (QuotientGroup.mk' (K : Subgroup G))).Normal :=
       Subgroup.Normal.map (K).isNormal' _ (QuotientGroup.mk'_surjective _)
-    ((((residualCoeffReconIso M U K hUK hfix).inv.hom y).1
-        : (Rep.quotientToInvariants M (U : Subgroup G))).1 : M)
-      = ((y.1 : (Rep.quotientToInvariants M (K : Subgroup G))).1 : M) :=
+    ((((residualCoeffReconIso M U K hUK hfix).inv.hom y).val
+        : (Rep.quotientToInvariants M (U : Subgroup G))).val : M)
+      = ((y.val : (Rep.quotientToInvariants M (K : Subgroup G))).val : M) :=
   rfl
 
 /-- **(C-side) coefficient reconciliation iso** for the class module `C`:
@@ -367,9 +367,9 @@ residual layer maps to the K-native residual layer by the identity on vectors of
       Subgroup.Normal.map (U).isNormal' _ (QuotientGroup.mk'_surjective _)
     letI : ((K : Subgroup G).map (QuotientGroup.mk' (K : Subgroup G))).Normal :=
       Subgroup.Normal.map (K).isNormal' _ (QuotientGroup.mk'_surjective _)
-    ((((residualCoeffReconMorphism M U K hUK).hom x).1
-        : (Rep.quotientToInvariants M (K : Subgroup G))).1 : M)
-      = ((x.1 : (Rep.quotientToInvariants M (U : Subgroup G))).1 : M) :=
+    ((((residualCoeffReconMorphism M U K hUK).hom x).val
+        : (Rep.quotientToInvariants M (K : Subgroup G))).val : M)
+      = ((x.val : (Rep.quotientToInvariants M (U : Subgroup G))).val : M) :=
   rfl
 
 /-- **(C-side) forward coefficient reconciliation MORPHISM** for the class module `C`:
@@ -420,9 +420,9 @@ and `residualCoeffReconMorphism_hom_coe`). -/
       Subgroup.Normal.map (U).isNormal' _ (QuotientGroup.mk'_surjective _)
     letI : ((K : Subgroup G).map (QuotientGroup.mk' (K : Subgroup G))).Normal :=
       Subgroup.Normal.map (K).isNormal' _ (QuotientGroup.mk'_surjective _)
-    ((((residualCoeffReconMorphismC C U K hUK).hom x).1
-        : (Rep.quotientToInvariants C (K : Subgroup G))).1 : C)
-      = ((x.1 : (Rep.quotientToInvariants C (U : Subgroup G))).1 : C) :=
+    ((((residualCoeffReconMorphismC C U K hUK).hom x).val
+        : (Rep.quotientToInvariants C (K : Subgroup G))).val : C)
+      = ((x.val : (Rep.quotientToInvariants C (U : Subgroup G))).val : C) :=
   rfl
 
 /-- **(A-side) coefficient reconciliation iso** for the class module `A`:

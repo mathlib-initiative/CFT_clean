@@ -131,22 +131,22 @@ noncomputable def layerBridgeCoeffLin :
     (doublyLayeredCoeffRelabel A H hVU).V →ₗ[k]
       (singleLayerCoeff (U := U) A H).V where
   toFun x :=
-    ⟨(x.1.1 : A.V), by
+    ⟨(x.val.val : A.V), by
       -- MEMBERSHIP: `x.1.1` is fixed by every `u ∈ U.subgroupOf H`.
       intro u
       -- Transport `u` into `W = (quotOfQuot V U).subgroupOf (corLayerSubgroup H V)`
       -- via `corLayerEquiv` and `corLayerEquiv_map_layer`.
-      have hmem : (QuotientGroup.mk u.1 : ↥H ⧸ V.subgroupOf H)
+      have hmem : (QuotientGroup.mk u.val : ↥H ⧸ V.subgroupOf H)
           ∈ (U.subgroupOf H).map (QuotientGroup.mk' (V.subgroupOf H)) :=
-        ⟨u.1, u.2, rfl⟩
-      have hW : corLayerEquiv H V (QuotientGroup.mk u.1)
+        ⟨u.val, u.property, rfl⟩
+      have hW : corLayerEquiv H V (QuotientGroup.mk u.val)
           ∈ (quotOfQuot V U).subgroupOf (corLayerSubgroup H V) := by
         rw [← corLayerEquiv_map_layer H V U hVU]
         exact Subgroup.mem_map_of_mem _ hmem
       -- Apply `x`'s invariance at that `W`-element; the action evaluates to
       -- `A.ρ (H.subtype u.1)` on `x.1.1` (via `subtype_comp_corLayerEquiv` /
       -- `restrictionQuotientMap`, all definitionally).
-      have key := x.2 ⟨corLayerEquiv H V (QuotientGroup.mk u.1), hW⟩
+      have key := x.property ⟨corLayerEquiv H V (QuotientGroup.mk u.val), hW⟩
       exact congrArg Subtype.val key
       ⟩
   map_add' x y := Subtype.ext rfl
@@ -188,7 +188,7 @@ noncomputable def layerBridgeCoeffIncl :
 @[simp]
 theorem layerBridgeCoeffIncl_hom_apply_coe (x : (doublyLayeredCoeffRelabel A H hVU).V) :
     (((layerBridgeCoeffIncl A H hVU).hom.toLinearMap x : (singleLayerCoeff A H).V) : A.V)
-      = ((x.1 : (Rep.quotientToInvariants A V).V) : A.V) :=
+      = ((x.val : (Rep.quotientToInvariants A V).V) : A.V) :=
   rfl
 
 /-- **The layer bridge Tate morphism** `Tate(doubly-layered) ⟶ Tate(single-layer)`

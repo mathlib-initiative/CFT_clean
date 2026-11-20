@@ -161,7 +161,7 @@ theorem layerImage_eq_range :
     exact ⟨⟨g, hg⟩, rfl⟩
   · rintro ⟨g, rfl⟩
     rw [layerImage, Subgroup.mem_map]
-    exact ⟨(g : G), g.2, rfl⟩
+    exact ⟨(g : G), g.property, rfl⟩
 
 /-- The group isomorphism `Q ≅ layerImage Gₚ V` where
 `Q := ↥Gₚ ⧸ (V.subgroupOf Gₚ)`, obtained from the second-isomorphism iso
@@ -499,7 +499,7 @@ theorem mixedTargetGroupContEquiv_apply (V : OpenNormalSubgroup G)
     (hz : (z : G ⧸ (V : Subgroup G)) = QuotientGroup.mk (h : G)) :
     mixedTargetGroupContEquiv Gₚ V z = QuotientGroup.mk h := by
   have hmem : (QuotientGroup.mk (h : G) : G ⧸ (V : Subgroup G))
-      ∈ layerImage Gₚ.toSubgroup V := hz ▸ z.2
+      ∈ layerImage Gₚ.toSubgroup V := hz ▸ z.property
   have hzeq : z = ⟨QuotientGroup.mk (h : G), hmem⟩ := Subtype.ext hz
   have hsymm : (mixedTargetGroupContEquiv Gₚ V).symm (QuotientGroup.mk h)
       = (⟨QuotientGroup.mk (h : G), hmem⟩ : layerImage Gₚ.toSubgroup V) := by

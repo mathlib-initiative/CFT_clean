@@ -96,7 +96,7 @@ theorem zeroTateCoord_invariant (z : finiteLayerCycles A C V 0)
     (g' : G ⧸ (V : Subgroup G)) :
     (Rep.quotientToInvariants (homRep A C) (V : Subgroup G)).ρ g' (zeroTateCoord A C V z)
       = zeroTateCoord A C V z :=
-  ((deflZeroCyclesEquivIso A C V).hom.hom z).2 g'
+  ((deflZeroCyclesEquivIso A C V).hom.hom z).property g'
 
 omit [TotallyDisconnectedSpace G] [Module.Finite ℤ A] in
 theorem zeroTateCoord_add (z z' : finiteLayerCycles A C V 0) :
@@ -154,7 +154,7 @@ theorem finiteLayerCupCochainZero_mem_cocycles
     ← TensorProduct.tmul_sub]
   -- The `yVrep` bracket vanishes by its degree-2 cocycle identity.
   rw [(mem_cocycles₂_def (yVrep : (G ⧸ (V : Subgroup G)) × (G ⧸ (V : Subgroup G)) →
-        Rep.quotientToInvariants A (V : Subgroup G))).1 yVrep.2 g h j,
+        Rep.quotientToInvariants A (V : Subgroup G))).1 yVrep.property g h j,
     TensorProduct.tmul_zero, map_zero]
 
 /-- **Deliverable 1: the additive `i = 0` finite-layer cup cochain map.**  For a

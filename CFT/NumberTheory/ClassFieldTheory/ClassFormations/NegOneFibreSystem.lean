@@ -109,7 +109,7 @@ theorem augSub_isClosed (hlc : IsLevelCompact A) (U : OpenNormalSubgroup G) :
         fun a => layerNormTransition_self a] at hb
       rwa [flexFU_coe]
     · rintro ⟨a, rfl⟩
-      exact (flexFU U a).2
+      exact (flexFU U a).property
   rw [hset]
   exact (isCompact_range hcont).isClosed
 
@@ -289,19 +289,19 @@ noncomputable def negOneFibreFunctor (hlc : IsLevelCompact A) (z : tateNegOneLim
       flexFactorTopology hlc U
     TopCat.ofHom
       { toFun := fun y =>
-          ⟨normKerTransition (A := A) (leOfHom f) y.1, negOneFibreMap_mem (leOfHom f) y.2⟩
+          ⟨normKerTransition (A := A) (leOfHom f) y.val, negOneFibreMap_mem (leOfHom f) y.property⟩
         continuous_toFun := by
           -- continuity checked on underlying `C^U`-values through the induced topologies
           have hfin : Continuous (fun y : ↥(negOneFibreSet z V) =>
-              ((normKerTransition (A := A) (leOfHom f) y.1 : normKer A U)
+              ((normKerTransition (A := A) (leOfHom f) y.val : normKer A U)
                 : Rep.quotientToInvariants A U.toSubgroup)) := by
             have hcomp : (fun y : ↥(negOneFibreSet z V) =>
-                  ((normKerTransition (A := A) (leOfHom f) y.1 : normKer A U)
+                  ((normKerTransition (A := A) (leOfHom f) y.val : normKer A U)
                     : Rep.quotientToInvariants A U.toSubgroup))
                 = (fun a : Rep.quotientToInvariants A V.toSubgroup =>
                     layerNormTransition (A := A) (leOfHom f) a)
                   ∘ (fun y : ↥(negOneFibreSet z V) =>
-                      (y.1 : Rep.quotientToInvariants A V.toSubgroup)) := by
+                      (y.val : Rep.quotientToInvariants A V.toSubgroup)) := by
               funext y; rw [Function.comp_apply, normKerTransition_coe]
             rw [hcomp]
             exact (continuous_layerNormTransition hlc (leOfHom f)).comp
@@ -311,13 +311,13 @@ noncomputable def negOneFibreFunctor (hlc : IsLevelCompact A) (z : tateNegOneLim
     apply TopCat.ext
     intro y
     exact Subtype.ext (Subtype.ext
-      (layerNormTransition_self (A := A) (y.1 : Rep.quotientToInvariants A U.toSubgroup)))
+      (layerNormTransition_self (A := A) (y.val : Rep.quotientToInvariants A U.toSubgroup)))
   map_comp {V₁ V₂ V₃} f g := by
     apply TopCat.ext
     intro y
     exact Subtype.ext (Subtype.ext
       (layerNormTransition_comp (leOfHom f) (leOfHom g)
-        (y.1 : Rep.quotientToInvariants A V₁.toSubgroup)).symm)
+        (y.val : Rep.quotientToInvariants A V₁.toSubgroup)).symm)
 
 -- `Functor.mk` of the known object map `negOneFibreObj` and the known morphism map
 -- (`normKerTransition` restricted to fibres): tagged so a section of the fibre system is read

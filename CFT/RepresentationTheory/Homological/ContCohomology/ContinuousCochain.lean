@@ -419,7 +419,7 @@ theorem contCochainPost_surjective (π : M ⟶ N)
   -- chosen preimages so `z` also lands in `M^V`.
   classical
   intro Y
-  obtain ⟨U, hc, hv⟩ := mem_contCochainSubmodule.mp Y.2
+  obtain ⟨U, hc, hv⟩ := mem_contCochainSubmodule.mp Y.property
   -- `Q = G/U` is finite because `U` is open in the compact group `G`.
   have hQfin : Finite (G ⧸ (U : Subgroup G)) :=
     Subgroup.quotient_finite_of_isOpen (U : Subgroup G) U.isOpen
@@ -428,11 +428,11 @@ theorem contCochainPost_surjective (π : M ⟶ N)
   have hg₀π : ∀ y : N, π.hom.toLinearMap (g₀ y) = y := fun y => Function.surjInv_eq hπ y
   -- `z''` factors through `(G/U)^n`; define the lift on coset data, then pull back
   set w : (Fin n → G ⧸ (U : Subgroup G)) → M :=
-    fun c => g₀ (Y.1 (fun i => (c i).out)) with hw
+    fun c => g₀ (Y.val (fun i => (c i).out)) with hw
   set z : (Fin n → G) → M := fun σ => w (fun i => QuotientGroup.mk (σ i)) with hz
   -- `z''` is constant on the cell of `σ`: `z'' (fun i ↦ (⟦σ i⟧).out) = z'' σ`.
-  have hcell : ∀ σ : Fin n → G, Y.1 (fun i => (QuotientGroup.mk (σ i) :
-      G ⧸ (U : Subgroup G)).out) = Y.1 σ := by
+  have hcell : ∀ σ : Fin n → G, Y.val (fun i => (QuotientGroup.mk (σ i) :
+      G ⧸ (U : Subgroup G)).out) = Y.val σ := by
     intro σ
     have hmem : ∀ i, (σ i)⁻¹ * (QuotientGroup.mk (σ i) : G ⧸ (U : Subgroup G)).out ∈ U :=
       fun i => QuotientGroup.eq.mp (Quotient.out_eq' _).symm
@@ -607,7 +607,7 @@ theorem canonicalChainInf_mem (U : OpenNormalSubgroup G) (n : ℕ)
     exact QuotientGroup.mk_mul_of_mem (σ i) (hu i)
   · -- values lie in `M^U`: `c (…) : invariants (M.ρ.comp U.subtype)` is fixed by `U`
     intro σ g hg
-    exact (c (fun i => QuotientGroup.mk (σ i))).2 ⟨g, hg⟩
+    exact (c (fun i => QuotientGroup.mk (σ i))).property ⟨g, hg⟩
 
 /-- The **pullback cocone leg**: the chain map `C^•(G ⧸ U, M^U) ⟶ C^•(G, M)`
 into the *continuous* cochain complex, given degreewise by the pullback
@@ -971,7 +971,7 @@ theorem contCochain_mem_range_contCochainInflation (n : ℕ)
   -- Build the finite-layer cochain `c : (G ⧸ U₀)^n → M^{U₀}` by picking coset
   -- representatives; constancy makes the value independent of the choice, and
   -- value-fixedness places it in the invariants `M^{U₀}`.
-  refine ⟨fun x => ⟨f.val (fun i => (x i).out), fun g => hv _ (g : G) g.2⟩, ?_⟩
+  refine ⟨fun x => ⟨f.val (fun i => (x i).out), fun g => hv _ (g : G) g.property⟩, ?_⟩
   -- The `U₀`-leg applied to `c` recovers `f`.
   apply Subtype.ext
   funext σ

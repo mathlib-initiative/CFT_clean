@@ -111,11 +111,11 @@ theorem unSnakeSourceToFixed_range (U : OpenNormalSubgroup G) :
   constructor
   · rintro ⟨z, rfl⟩
     rw [unSnakeSourceToFixed_apply]
-    refine ⟨((unSnakeSourceIsoKer A'' U).hom.hom z : ↥(layerUniversalNorms A'' U)).2, ?_⟩
+    refine ⟨((unSnakeSourceIsoKer A'' U).hom.hom z : ↥(layerUniversalNorms A'' U)).property, ?_⟩
     -- `isoKer.hom z ∈ ker(unLayerNorm)`, so `layerNorm A'' U (its value) = 0`.
     have hker : unLayerNorm A'' U
         ((unSnakeSourceIsoKer A'' U).hom.hom z : ↥(layerUniversalNorms A'' U)) = 0 :=
-      ((unSnakeSourceIsoKer A'' U).hom.hom z).2
+      ((unSnakeSourceIsoKer A'' U).hom.hom z).property
     have hval : ((layerNorm A'' U
           (((unSnakeSourceIsoKer A'' U).hom.hom z : ↥(layerUniversalNorms A'' U))
             : Rep.quotientToInvariants A'' U.toSubgroup)
@@ -225,19 +225,19 @@ norm agrees with the finite-layer norm `layerNorm` on underlying values
 -- blueprint.tex cf:tate-les-lc(i) (honest source element as a norm-kernel element)
 noncomputable def unSnakeNormKer (U : OpenNormalSubgroup G) (z : ↥(unSnakeSource A'' U)) :
     ↥(ContinuousCohomology.normKer (layerUniversalNormsRep A'' U)) :=
-  ⟨((unSnakeSourceIsoKer A'' U).hom.hom z).1, by
+  ⟨((unSnakeSourceIsoKer A'' U).hom.hom z).val, by
     set x := (unSnakeSourceIsoKer A'' U).hom.hom z with hx
     rw [ContinuousCohomology.normKer, LinearMap.mem_ker]
-    have hker : unLayerNorm A'' U x.1 = 0 := x.2
-    have hln0 : ((layerNorm A'' U (x.1.1 : Rep.quotientToInvariants A'' U.toSubgroup)
+    have hker : unLayerNorm A'' U x.val = 0 := x.property
+    have hln0 : ((layerNorm A'' U (x.val.val : Rep.quotientToInvariants A'' U.toSubgroup)
           : Rep.quotientToInvariants A'' U.toSubgroup) : A'') = 0 := by
-      rw [← unLayerNorm_coe A'' U x.1, hker]; rfl
-    have hln : layerNorm A'' U (x.1.1 : Rep.quotientToInvariants A'' U.toSubgroup) = 0 := by
+      rw [← unLayerNorm_coe A'' U x.val, hker]; rfl
+    have hln : layerNorm A'' U (x.val.val : Rep.quotientToInvariants A'' U.toSubgroup) = 0 := by
       apply Subtype.ext
       exact hln0.trans (ZeroMemClass.coe_zero _).symm
     apply Subtype.ext
-    change (Representation.norm ((univNormFamily A'').residualRep U).ρ x.1).1 = _
-    rw [(univNormFamily A'').residualRep_norm_coe U x.1, hln]
+    change (Representation.norm ((univNormFamily A'').residualRep U).ρ x.val).val = _
+    rw [(univNormFamily A'').residualRep_norm_coe U x.val, hln]
     rfl⟩
 
 omit [TotallyDisconnectedSpace G] in
@@ -245,7 +245,7 @@ omit [TotallyDisconnectedSpace G] in
 element `unSnakeNormKer` (API for `unSnakeSourceToFixed`/`unSnakeNormKer`). -/
 theorem unSnakeSourceToFixed_eq_comp_normKer (U : OpenNormalSubgroup G) :
     ⇑(unSnakeSourceToFixed A'' U)
-      = Subtype.val ∘ fun z => ((unSnakeNormKer A'' U z).1 : ↥(layerUniversalNorms A'' U)) :=
+      = Subtype.val ∘ fun z => ((unSnakeNormKer A'' U z).val : ↥(layerUniversalNorms A'' U)) :=
   rfl
 
 /-- **The presentation short-complex morphism**
@@ -270,20 +270,20 @@ morphism `γ` commutes with the differentials (`γ.comm₂₃`) and the value li
 -- blueprint.tex cf:tate-les-lc(i) (honest source → degree `-1` cycles bridge `φ`)
 noncomputable def unSnakeCycleLift (U : OpenNormalSubgroup G) (z : ↥(unSnakeSource A'' U)) :
     ↥(unLayerCycles A'' U (-1)) :=
-  ⟨(unSnakeScNegOneMor A'' U).τ₂.hom (unSnakeNormKer A'' U z).1, by
+  ⟨(unSnakeScNegOneMor A'' U).τ₂.hom (unSnakeNormKer A'' U z).val, by
     have hv0 : (normShortComplex (layerUniversalNormsRep A'' U)).g.hom
-        (unSnakeNormKer A'' U z).1 = 0 := by
-      have hmem : (unSnakeNormKer A'' U z).1 ∈
+        (unSnakeNormKer A'' U z).val = 0 := by
+      have hmem : (unSnakeNormKer A'' U z).val ∈
           LinearMap.ker (Representation.norm (layerUniversalNormsRep A'' U).ρ) :=
-        (unSnakeNormKer A'' U z).2
+        (unSnakeNormKer A'' U z).property
       exact LinearMap.mem_ker.mp hmem
     rw [LinearMap.mem_ker]
     change ((tateComplex (layerUniversalNormsRep A'' U)).sc (-1)).g.hom
-        ((unSnakeScNegOneMor A'' U).τ₂.hom (unSnakeNormKer A'' U z).1) = 0
+        ((unSnakeScNegOneMor A'' U).τ₂.hom (unSnakeNormKer A'' U z).val) = 0
     have hc := congrArg
       (fun f : (normShortComplex (layerUniversalNormsRep A'' U)).X₂ ⟶
           ((tateComplex (layerUniversalNormsRep A'' U)).sc (-1)).X₃ =>
-        f.hom (unSnakeNormKer A'' U z).1)
+        f.hom (unSnakeNormKer A'' U z).val)
       (unSnakeScNegOneMor A'' U).comm₂₃
     simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at hc
     rw [hc, hv0, map_zero]⟩
@@ -314,11 +314,11 @@ theorem unLayerHomologyEquiv_unSnakeQ (U : OpenNormalSubgroup G)
   -- `isoSc'`/`ConnectData` defeq, see the annotation).  Not circular: no step uses the theorem.
   -- The underlying norm-kernel value of `z` and its coinvariant class.
   set a : ((univNormFamily A'').residualRep U) :=
-    (((unSnakeSourceIsoKer A'' U).hom.hom z).1 : ((univNormFamily A'').residualRep U))
+    (((unSnakeSourceIsoKer A'' U).hom.hom z).val : ((univNormFamily A'').residualRep U))
     with hadef
   -- `a` lies in the norm kernel (from `unSnakeNormKer`).
   have ha_norm : Representation.norm ((univNormFamily A'').residualRep U).ρ a = 0 :=
-    LinearMap.mem_ker.1 (unSnakeNormKer A'' U z).2
+    LinearMap.mem_ker.1 (unSnakeNormKer A'' U z).property
   -- Package it as `N_G [a] = 0` in the invariants (the hypothesis shape used by the
   -- two degree-`(-1)` presentation reconciliation lemmas).
   have hv : (normCoinvariantsToInvariants ((univNormFamily A'').residualRep U)).hom
@@ -372,11 +372,11 @@ theorem unLayerHomologyEquiv_unSnakeQ (U : OpenNormalSubgroup G)
         (unSnakeCycleLift A'' U z).val
       = (unSnakeNormKer A'' U z).val := by
     change (tateComplexScNegOneIso (layerUniversalNormsRep A'' U)).hom.τ₂.hom
-        ((unSnakeScNegOneMor A'' U).τ₂.hom (unSnakeNormKer A'' U z).1)
-      = (unSnakeNormKer A'' U z).1
-    have hstep : (unSnakeScNegOneMor A'' U).τ₂.hom (unSnakeNormKer A'' U z).1
+        ((unSnakeScNegOneMor A'' U).τ₂.hom (unSnakeNormKer A'' U z).val)
+      = (unSnakeNormKer A'' U z).val
+    have hstep : (unSnakeScNegOneMor A'' U).τ₂.hom (unSnakeNormKer A'' U z).val
         = (tateComplexScNegOneIso (layerUniversalNormsRep A'' U)).inv.τ₂.hom
-            (unSnakeNormKer A'' U z).1 := by
+            (unSnakeNormKer A'' U z).val := by
       simp only [unSnakeScNegOneMor, ShortComplex.comp_τ₂, ModuleCat.comp_apply]
       rfl
     rw [hstep, ← ModuleCat.comp_apply, hiso, ModuleCat.id_apply]
@@ -410,7 +410,7 @@ theorem unSnakeCycleLift_continuous (hA'' : IsLevelCompact A'')
   -- Subtype.val (hA''.topology U)` and `Subtype.val ((unSnakeNormKer z).1) =
   -- unSnakeSourceToFixed z`, this is exactly the inducing map of the honest-source
   -- topology (`continuous_induced_dom`).
-  have hcoeff : @Continuous _ _ tS tCoeff (fun z => (unSnakeNormKer A'' U z).1) := by
+  have hcoeff : @Continuous _ _ tS tCoeff (fun z => (unSnakeNormKer A'' U z).val) := by
     refine continuous_induced_rng.mpr ?_
     rw [← unSnakeSourceToFixed_eq_comp_normKer]
     exact continuous_induced_dom
@@ -423,19 +423,19 @@ theorem unSnakeCycleLift_continuous (hA'' : IsLevelCompact A'')
   refine hcoeff.congr (fun z => ?_)
   -- On the `c`-coordinate, the term-inclusion `τ₂` is `chainsIso₀ M .inv` (the `isoSc'`
   -- middle component is the identity), whose value at every coordinate is the coefficient.
-  change ((unSnakeNormKer A'' U z).1 : (layerUniversalNormsRep A'' U).V)
+  change ((unSnakeNormKer A'' U z).val : (layerUniversalNormsRep A'' U).V)
       = Finsupp.addEquivFunOnFinite
-          ((unSnakeScNegOneMor A'' U).τ₂.hom (unSnakeNormKer A'' U z).1) c
-  have hτ : (unSnakeScNegOneMor A'' U).τ₂.hom (unSnakeNormKer A'' U z).1
+          ((unSnakeScNegOneMor A'' U).τ₂.hom (unSnakeNormKer A'' U z).val) c
+  have hτ : (unSnakeScNegOneMor A'' U).τ₂.hom (unSnakeNormKer A'' U z).val
       = (groupHomology.chainsIso₀ (layerUniversalNormsRep A'' U)).inv.hom
-          (unSnakeNormKer A'' U z).1 := by
+          (unSnakeNormKer A'' U z).val := by
     simp only [unSnakeScNegOneMor, ShortComplex.comp_τ₂, ModuleCat.hom_comp,
       LinearMap.comp_apply, ContinuousCohomology.tateComplexScNegOneIso]
     rfl
   rw [hτ]
-  change ((unSnakeNormKer A'' U z).1 : (layerUniversalNormsRep A'' U).V)
+  change ((unSnakeNormKer A'' U z).val : (layerUniversalNormsRep A'' U).V)
       = (groupHomology.chainsIso₀ (layerUniversalNormsRep A'' U)).inv.hom
-          (unSnakeNormKer A'' U z).1 c
+          (unSnakeNormKer A'' U z).val c
   simp only [groupHomology.chainsIso₀, LinearEquiv.toModuleIso_inv, ModuleCat.hom_ofHom,
     LinearEquiv.coe_coe, Finsupp.uniqueLinearEquiv_symm_apply_apply]
 

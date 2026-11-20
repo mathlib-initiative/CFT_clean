@@ -238,7 +238,7 @@ theorem range_homRepGen (A : Rep ℤ G) [Module.Finite ℤ A] :
   simp only [homRepGen, Set.mem_range]
   constructor
   · rintro ⟨i, rfl⟩
-    exact ((homRepGenSet A).equivFin.symm i).2
+    exact ((homRepGenSet A).equivFin.symm i).property
   · intro hx
     exact ⟨(homRepGenSet A).equivFin ⟨x, hx⟩, by simp⟩
 
@@ -280,13 +280,13 @@ and `f` being `U`-fixed gives `C.ρ w (f aᵢ) = f aᵢ`. -/
 -- blueprint.tex dual:topological-pairing (a) (f aᵢ ∈ C^W)
 theorem homRep_layer_apply_mem (A C : Rep ℤ G) [Module.Finite ℤ A] (hA : IsDiscrete A)
     (U : OpenSubgroup G) (f : invSub (homRep A C) U) (i : Fin (homRepRank A)) :
-    homRepApply A C f.1 (homRepGen A i)
+    homRepApply A C f.val (homRepGen A i)
       ∈ invSub C (homRepW A hA U) := by
   rw [mem_invSub]
   intro w
-  obtain ⟨hwU, hwV⟩ := OpenSubgroup.mem_inf.mp w.2
+  obtain ⟨hwU, hwV⟩ := OpenSubgroup.mem_inf.mp w.property
   -- `f` is `U`-fixed: `(homRep A C).ρ w f = f`.
-  have hf := (mem_invSub.mp f.2) ⟨(w : G), hwU⟩
+  have hf := (mem_invSub.mp f.property) ⟨(w : G), hwU⟩
   have key := congrArg (fun z => homRepApply A C z (homRepGen A i)) hf
   simp only [homRepApply_rho] at key
   -- `w⁻¹ ∈ V` fixes the generator `aᵢ`.
@@ -305,7 +305,7 @@ noncomputable def homRepEv (A C : Rep ℤ G) [Module.Finite ℤ A] (hA : IsDiscr
     (U : OpenSubgroup G) :
     invSub (homRep A C) U →+ (Fin (homRepRank A) → invSub C (homRepW A hA U)) where
   toFun f := fun i =>
-    ⟨homRepApply A C f.1 (homRepGen A i),
+    ⟨homRepApply A C f.val (homRepGen A i),
       homRep_layer_apply_mem A C hA U f i⟩
   map_zero' := by
     funext i; exact Subtype.ext (by simp)
@@ -316,7 +316,7 @@ noncomputable def homRepEv (A C : Rep ℤ G) [Module.Finite ℤ A] (hA : IsDiscr
 theorem homRepEv_apply_coe (A C : Rep ℤ G) [Module.Finite ℤ A] (hA : IsDiscrete A)
     (U : OpenSubgroup G) (f : invSub (homRep A C) U) (i : Fin (homRepRank A)) :
     ((homRepEv A C hA U f i : invSub C (homRepW A hA U)) : C)
-      = homRepApply A C f.1 (homRepGen A i) :=
+      = homRepApply A C f.val (homRepGen A i) :=
   rfl
 
 /-- The evaluation embedding is injective: two `U`-fixed homs agreeing on the
@@ -329,16 +329,16 @@ theorem homRepEv_injective (A C : Rep ℤ G) [Module.Finite ℤ A] (hA : IsDiscr
   -- spans `A`, so `f.1 = g.1` by `LinearMap.ext_on_range`.  The final `ext_on_range`
   -- step is applied with the `Module ℤ` instance fully `@`-pinned to `A.hV2`/`C.hV2`
   -- (the internal-hom carrier's module) to avoid the `AddCommGroup.toIntModule` diamond.
-  have hEq : ∀ i, homRepApply A C f.1 (homRepGen A i)
-      = homRepApply A C g.1 (homRepGen A i) :=
+  have hEq : ∀ i, homRepApply A C f.val (homRepGen A i)
+      = homRepApply A C g.val (homRepGen A i) :=
     fun i => Subtype.ext_iff.mp (congr_fun h i)
   -- `homRepGen` spans `A`, so equality on the generators forces `f.1 = g.1`.
   -- `homRepApply _ _ f.1 a` is by definition `DFunLike.coe (F := homRepLM A C) f.1 a`,
   -- and `↑(homRep A C)` is defeq to the `A.hV2`/`C.hV2`-pinned `homRepLM A C`, so the
   -- per-generator equalities `hEq` feed directly into `LinearMap.ext_on_range`.
-  have key : (f.1 : homRepLM A C) = (g.1 : homRepLM A C) :=
+  have key : (f.val : homRepLM A C) = (g.val : homRepLM A C) :=
     @LinearMap.ext_on_range ℤ ℤ ↑A ↑C _ _ A.hV2 _ _ C.hV2 (RingHom.id ℤ)
-      (Fin (homRepRank A)) (homRepGen A) f.1 g.1 (homRepGen_span A) hEq
+      (Fin (homRepRank A)) (homRepGen A) f.val g.val (homRepGen_span A) hEq
   exact Subtype.ext key
 
 /-- **The per-layer topology on `Hom(A,C)^U`** (`dual:topological-pairing`(a)):
@@ -440,7 +440,7 @@ noncomputable def homRepEvSet (A C : Rep ℤ G) [Module.Finite ℤ A]
         (∑ i, n i • homRepGen A i) = 0 → (∑ i, n i • c i) = 0) ∧
     (∀ (u : U) (i : Fin (homRepRank A)) (m : Fin (homRepRank A) → ℤ),
         A.ρ (u : G)⁻¹ (homRepGen A i) = (∑ j, m j • homRepGen A j) →
-        sigmaMap C (u : G) (homRepW_conj_mem A hA U u.2) (∑ j, m j • c j) = c i) }
+        sigmaMap C (u : G) (homRepW_conj_mem A hA U u.property) (∑ j, m j • c j) = c i) }
 
 omit [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
 /-- **Lifting along the generators**: values `cᵢ ∈ C` satisfying every ℤ-linear relation of
@@ -510,9 +510,9 @@ theorem homRepEv_range_eq (A C : Rep ℤ G) [Module.Finite ℤ A]
   constructor
   · -- Forward: `c = ev f` satisfies both clauses.
     rintro ⟨f, rfl⟩
-    set F : ↑A →+ ↑C := (f.1 : homRepLM A C).toAddMonoidHom with hF
-    have hap : ∀ x, homRepApply A C f.1 x = F x := fun x =>
-      (congrFun (LinearMap.toAddMonoidHom_coe (f.1 : homRepLM A C)) x).symm
+    set F : ↑A →+ ↑C := (f.val : homRepLM A C).toAddMonoidHom with hF
+    have hap : ∀ x, homRepApply A C f.val x = F x := fun x =>
+      (congrFun (LinearMap.toAddMonoidHom_coe (f.val : homRepLM A C)) x).symm
     refine ⟨?_, ?_⟩
     · -- linear relations
       intro n hn
@@ -529,7 +529,7 @@ theorem homRepEv_range_eq (A C : Rep ℤ G) [Module.Finite ℤ A]
       rw [sigmaMap_apply]
       push_cast
       simp only [homRepEv_apply_coe, hap]
-      have hf := (mem_invSub.mp f.2) u
+      have hf := (mem_invSub.mp f.property) u
       have key := congrArg (fun z => homRepApply A C z (homRepGen A i)) hf
       simp only [homRepApply_rho, hap] at key
       have hs : (∑ j, m j • F (homRepGen A j))
@@ -638,7 +638,7 @@ theorem homRepEv_isClosed_set (A C : Rep ℤ G) [Module.Finite ℤ A]
     rw [Set.ofPred_forall]; refine isClosed_iInter (fun m => isClosed_setOf_imp _ ?_)
     exact isClosed_eq
       ((hC.continuous_sigmaMap (homRepW A hA U) (homRepW A hA U) (u : G)
-          (homRepW_conj_mem A hA U u.2)).comp
+          (homRepW_conj_mem A hA U u.property)).comp
         (continuous_finsetSum _ (fun j _ => (continuous_zsmul (m j)).comp (continuous_apply j))))
       (continuous_apply i)
 

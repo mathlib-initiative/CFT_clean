@@ -135,11 +135,11 @@ private theorem exists_pow_nsmul_primaryComponent_eq_zero {T : Type*} [AddCommGr
     ∃ b : ℕ, ∀ y : ↥(AddCommGroup.primaryComponent T p), p ^ b • y = 0 := by
   have : Fintype ↥(AddCommGroup.primaryComponent T p) := Fintype.ofFinite _
   set expo : ↥(AddCommGroup.primaryComponent T p) → ℕ :=
-    fun y => (AddCommGroup.mem_primaryComponent.1 y.2).choose with hexpo
+    fun y => (AddCommGroup.mem_primaryComponent.1 y.property).choose with hexpo
   refine ⟨Finset.univ.sup expo, ?_⟩
   intro y
   have hy : p ^ (expo y) • (↑y : T) = 0 :=
-    (AddCommGroup.mem_primaryComponent.1 y.2).choose_spec
+    (AddCommGroup.mem_primaryComponent.1 y.property).choose_spec
   have hle : expo y ≤ Finset.univ.sup expo := Finset.le_sup (Finset.mem_univ y)
   obtain ⟨d, hd⟩ := Nat.le.dest hle
   have hbase : p ^ (expo y + d) • (↑y : T) = 0 := by
@@ -171,7 +171,7 @@ theorem thetaOnePrimaryMap_injective_free (A C : Rep ℤ G) [Module.Finite ℤ A
   have htor : IsAddTorsion (TateDisc A 1) :=
     isTorsion_tateProfinite_general A (by norm_num)
   -- `↑x` is `p`-power torsion.
-  obtain ⟨k, hk⟩ := AddCommGroup.mem_primaryComponent.1 x.2
+  obtain ⟨k, hk⟩ := AddCommGroup.mem_primaryComponent.1 x.property
   -- The full continuous character `χ = θ₁(↑x)`.
   set χ := thetaOneCts A C fmC hCd (↑x : TateDisc (homRep A C) 1) with hχdef
   -- `χ` is `p`-power torsion: `p^k • χ = 0`.

@@ -353,7 +353,7 @@ theorem inflCupSurj_inflBridge (π : Γ' →* Γ) (hπ : Function.Surjective π)
       (resFixedTrivIso π (kerQuotEquiv π hπ) (kerQuotEquiv_mk π hπ) Z).hom 2 y with hc₂
   -- Both inflations produce the cochain `σ ↦ y (π ∘ σ)` (the ℤ-relabel `kerQuotEquiv`
   -- and the trivial-kernel coefficient descent both act as the identity on values).
-  have hcoch : (fun σ => (c₂ (fun i => QuotientGroup.mk (σ i))).1)
+  have hcoch : (fun σ => (c₂ (fun i => QuotientGroup.mk (σ i))).val)
       = groupCohomology.pull π (𝟙 (Rep.res π Z)) 2 y := by
     funext σ
     rw [hc₂, groupCohomology.pull_apply, groupCohomology.pull_apply]
@@ -364,7 +364,7 @@ theorem inflCupSurj_inflBridge (π : Γ' →* Γ) (hπ : Function.Surjective π)
   have hc₂d : inhomogeneousCochains.d ((Rep.res π Z).quotientToInvariants π.ker) 2 c₂ = 0 :=
     groupCohomology.d_pull_eq_zero _ _ 2 y hy
   have hinfl : inhomogeneousCochains.d (Rep.res π Z) 2
-      (fun σ => (c₂ (fun i => QuotientGroup.mk (σ i))).1) = 0 := by
+      (fun σ => (c₂ (fun i => QuotientGroup.mk (σ i))).val) = 0 := by
     rw [hcoch]; exact groupCohomology.d_pull_eq_zero π (𝟙 (Rep.res π Z)) 2 y hy
   -- Coefficient-iso `κ.hom` on the class sends it to the class of `c₂`.
   have e_pair : (deflCoeffIso π hπ Z 2).hom.hom (groupCohomology.tateCocycleClass Z 2 y hy)
@@ -376,7 +376,7 @@ theorem inflCupSurj_inflBridge (π : Γ' →* Γ) (hπ : Function.Surjective π)
   have e_inf : (tateInf2 (Rep.res π Z) π.ker).hom
         (groupCohomology.tateCocycleClass ((Rep.res π Z).quotientToInvariants π.ker) 2 c₂ hc₂d)
       = groupCohomology.tateCocycleClass (Rep.res π Z) 2
-          (fun σ => (c₂ (fun i => QuotientGroup.mk (σ i))).1) hinfl :=
+          (fun σ => (c₂ (fun i => QuotientGroup.mk (σ i))).val) hinfl :=
     tateInf2_tateCocycleClass (Rep.res π Z) π.ker c₂ hc₂d hinfl
   rw [e_pair, e_inf, tateSurjInflation_tateCocycleClass]
   -- The two cochains coincide (`hcoch`), so the classes agree.
@@ -609,11 +609,11 @@ is induced by the identity on invariants, and `(Rep.res π A)^{Γ'} = A^Γ`. -/
 noncomputable def resInvariantToInvariant {k : Type} [CommRing k] {H₁ H₂ : Type}
     [Group H₁] [Group H₂] (π : H₁ →* H₂) (hπ : Function.Surjective π)
     (A : Rep k H₂) (α : (Rep.res π A).ρ.invariants) : A.ρ.invariants :=
-  ⟨α.1, by
+  ⟨α.val, by
     rw [Representation.mem_invariants]
     intro γ
     obtain ⟨g', rfl⟩ := hπ γ
-    exact α.2 g'⟩
+    exact α.property g'⟩
 
 /-- **Underlying vector of `resInvariantToInvariant`**: the same vector.  The API consumers use
 instead of unfolding the definition. -/
@@ -765,7 +765,7 @@ private theorem d_const_invariant_eq_zero {G : Type} [Group G] (A : Rep ℤ G)
     (inhomogeneousCochains.d A 0).hom (fun _ => (x : A)) = 0 := by
   ext g
   simp only [inhomogeneousCochains.d, ModuleCat.hom_ofHom, LinearMap.coe_mk, AddHom.coe_mk,
-    x.2 (g 0), Pi.zero_apply (M := fun _ => A), Fin.sum_univ_succ, Fin.sum_univ_zero,
+    x.property (g 0), Pi.zero_apply (M := fun _ => A), Fin.sum_univ_succ, Fin.sum_univ_zero,
     add_zero, Fin.val_zero, zero_add, pow_one, neg_one_smul, add_neg_cancel]
 
 set_option backward.isDefEq.respectTransparency false in

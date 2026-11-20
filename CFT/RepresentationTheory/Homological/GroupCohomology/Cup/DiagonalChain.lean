@@ -164,7 +164,7 @@ private lemma fin_append_congr_left {α : Type*} {n n' m : ℕ} (a : Fin n → �
     (hJ : (J : ℕ) = (J' : ℕ)) (ha : ∀ (v : ℕ) (h : v < n) (h' : v < n'), a ⟨v, h⟩ = a' ⟨v, h'⟩) :
     Fin.append a t J = Fin.append a' t J' := by
   subst hn
-  have haa : a = a' := funext fun v => ha v.1 v.2 v.2
+  have haa : a = a' := funext fun v => ha v.val v.isLt v.isLt
   rw [haa, (Fin.ext hJ : J = J')]
 
 /-- `Fin.append` congruence across an arity equality of the back block. -/
@@ -173,7 +173,7 @@ private lemma fin_append_congr_right {α : Type*} {a b b' : ℕ} (v : Fin a → 
     (hJ : (J : ℕ) = (J' : ℕ)) (hw : ∀ (u : ℕ) (h : u < b) (h' : u < b'), w ⟨u, h⟩ = w' ⟨u, h'⟩) :
     Fin.append v w J = Fin.append v w' J' := by
   subst hb
-  have hww : w = w' := funext fun u => hw u.1 u.2 u.2
+  have hww : w = w' := funext fun u => hw u.val u.isLt u.isLt
   rw [hww, (Fin.ext hJ : J = J')]
 
 /-- `Fin.append` congruence across arity equalities of both blocks. -/
@@ -184,8 +184,8 @@ private lemma fin_append_congr {α : Type*} {n n' m m' : ℕ} (a : Fin n → α)
     (ht : ∀ (v : ℕ) (h : v < m) (h' : v < m'), t (Fin.mk v h) = t' (Fin.mk v h')) :
     Fin.append a t J = Fin.append a' t' J' := by
   subst hn; subst hm
-  have haa : a = a' := funext fun v => ha v.1 v.2 v.2
-  have htt : t = t' := funext fun v => ht v.1 v.2 v.2
+  have haa : a = a' := funext fun v => ha v.val v.isLt v.isLt
+  have htt : t = t' := funext fun v => ht v.val v.isLt v.isLt
   rw [haa, htt, (Fin.ext hJ : J = J')]
 
 /-- `Fin.insertNth` congruence across an arity equality. -/
@@ -196,7 +196,7 @@ private lemma fin_insertNth_congr {α : Type*} {n n' : ℕ} (p : Fin (n + 1)) (p
     (Fin.insertNth p x f : Fin (n + 1) → α) J = (Fin.insertNth p' x f' : Fin (n' + 1) → α) J' := by
   subst hn
   have hpp : p = p' := Fin.ext hp
-  have hff : f = f' := funext fun v => hf v.1 v.2 v.2
+  have hff : f = f' := funext fun v => hf v.val v.isLt v.isLt
   have hJJ : J = J' := Fin.ext hJ
   rw [hpp, hff, hJJ]
 
@@ -230,7 +230,7 @@ private lemma fin_insertNth_append_congr_right {α : Type*} {a b b' : ℕ} (P : 
     (Fin.insertNth (α := fun _ => α) P τ (Fin.append v w) J : α)
       = (Fin.insertNth (α := fun _ => α) P' τ (Fin.append v w') J' : α) := by
   subst hb
-  have hww : w = w' := funext fun u => hw u.1 u.2 u.2
+  have hww : w = w' := funext fun u => hw u.val u.isLt u.isLt
   rw [hww, (Fin.ext hP : P = P'), (Fin.ext hJ : J = J')]
 
 

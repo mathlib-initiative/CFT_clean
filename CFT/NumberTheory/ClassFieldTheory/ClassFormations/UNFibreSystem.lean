@@ -106,7 +106,7 @@ theorem mem_unFibreSet {a : universalNorms A} {U : OpenNormalSubgroup G}
 theorem exists_layerNorm_eq (a : universalNorms A) (U : OpenNormalSubgroup G) :
     ∃ y : Rep.quotientToInvariants A U.toSubgroup,
       ((layerNorm A U y : Rep.quotientToInvariants A U.toSubgroup) : A) = (a : A) := by
-  have hm : (a : A) ∈ normImage A U := mem_universalNorms.mp a.2 U
+  have hm : (a : A) ∈ normImage A U := mem_universalNorms.mp a.property U
   rw [normImage, Submodule.mem_map] at hm
   obtain ⟨w, hw, hwa⟩ := hm
   rw [LinearMap.mem_range] at hw
@@ -183,18 +183,18 @@ noncomputable def unFibreFunctor (hlc : IsLevelCompact A) (a : universalNorms A)
     letI tU : TopologicalSpace (Rep.quotientToInvariants A U.toSubgroup) := flexFactorTopology hlc U
     TopCat.ofHom
       { toFun := fun y =>
-          ⟨layerNormTransition (A := A) (leOfHom f) y.1, unFibreMap_mem (leOfHom f) y.2⟩
+          ⟨layerNormTransition (A := A) (leOfHom f) y.val, unFibreMap_mem (leOfHom f) y.property⟩
         continuous_toFun :=
           ((continuous_layerNormTransition hlc (leOfHom f)).comp
-            continuous_subtype_val).subtype_mk _ }
+            continuous_subtypeVal).subtype_mk _ }
   map_id U := by
     apply TopCat.ext
     intro y
-    exact Subtype.ext (layerNormTransition_self (A := A) y.1)
+    exact Subtype.ext (layerNormTransition_self (A := A) y.val)
   map_comp {V₁ V₂ V₃} f g := by
     apply TopCat.ext
     intro y
-    exact Subtype.ext (layerNormTransition_comp (leOfHom f) (leOfHom g) y.1).symm
+    exact Subtype.ext (layerNormTransition_comp (leOfHom f) (leOfHom g) y.val).symm
 
 /-! ## Per-object König inputs -/
 

@@ -95,11 +95,11 @@ theorem layerUniversalNorms_le_map_layerNormTransition (hlc : IsLevelCompact A)
   have hιne : Nonempty ι := ⟨⟨V, le_refl _⟩⟩
   set t : ι → Set (Rep.quotientToInvariants A V.toSubgroup) := fun W =>
     {b | layerNormTransition (A := A) hVU b = a} ∩
-      (LinearMap.range (layerNormTransition (A := A) W.2) : Set _) with ht
+      (LinearMap.range (layerNormTransition (A := A) W.property) : Set _) with ht
   -- membership facts about `t`
   have hmemt : ∀ (W : ι) (b), b ∈ t W ↔
       layerNormTransition (A := A) hVU b = a ∧
-        ∃ c, layerNormTransition (A := A) W.2 c = b := by
+        ∃ c, layerNormTransition (A := A) W.property c = b := by
     intro W b
     simp only [ht, Set.mem_inter_iff, Set.mem_ofPred_eq, SetLike.mem_coe, LinearMap.mem_range]
   -- each fibre is nonempty
@@ -112,13 +112,13 @@ theorem layerUniversalNorms_le_map_layerNormTransition (hlc : IsLevelCompact A)
     refine ⟨?_, c, rfl⟩
     rw [layerNormTransition_comp hWV hVU c, hc]
   -- the family is antitone in `W`, hence directed downward (cofiltered)
-  have hanti : ∀ {W₁ W₂ : ι}, W₁.1 ≤ W₂.1 → t W₁ ⊆ t W₂ := by
+  have hanti : ∀ {W₁ W₂ : ι}, W₁.val ≤ W₂.val → t W₁ ⊆ t W₂ := by
     rintro ⟨W₁, hW₁⟩ ⟨W₂, hW₂⟩ (h : W₁ ≤ W₂) b hb
     rw [hmemt] at hb ⊢
     obtain ⟨hfib, c, hc⟩ := hb
     exact ⟨hfib, layerNormTransition (A := A) h c, by rw [layerNormTransition_comp h hW₂, hc]⟩
   have htd : Directed (· ⊇ ·) t := fun W₁ W₂ =>
-    ⟨⟨W₁.1 ⊓ W₂.1, le_trans inf_le_left W₁.2⟩, hanti inf_le_left, hanti inf_le_right⟩
+    ⟨⟨W₁.val ⊓ W₂.val, le_trans inf_le_left W₁.property⟩, hanti inf_le_left, hanti inf_le_right⟩
   -- each fibre is closed, hence compact in the compact layer `C^V`
   have htcl : ∀ W : ι, @IsClosed _ tV (t W) := by
     intro W
@@ -129,8 +129,8 @@ theorem layerUniversalNorms_le_map_layerNormTransition (hlc : IsLevelCompact A)
       rw [this]
       exact (isClosed_singleton (x := a)).preimage hcont
     have hrange : @IsClosed _ tV
-        (LinearMap.range (layerNormTransition (A := A) W.2) : Set _) :=
-      layerNormImage_isClosed hlc W.2
+        (LinearMap.range (layerNormTransition (A := A) W.property) : Set _) :=
+      layerNormImage_isClosed hlc W.property
     exact hfib.inter hrange
   have htc : ∀ W : ι, @IsCompact _ tV (t W) := fun W => (htcl W).isCompact
   -- Cantor's intersection theorem: the cofiltered limit is nonempty

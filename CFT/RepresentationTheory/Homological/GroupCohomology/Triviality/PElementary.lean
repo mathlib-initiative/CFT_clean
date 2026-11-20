@@ -167,20 +167,20 @@ theorem subsingleton_invariants_iff_fixedPoints (M : Rep ℤ G) :
   constructor
   · intro h
     refine ⟨fun x y => ?_⟩
-    have hx : (x.1 : M.V) ∈ M.ρ.invariants :=
-      (mem_fixedPoints_iff_mem_invariants M x.1).mp x.2
-    have hy : (y.1 : M.V) ∈ M.ρ.invariants :=
-      (mem_fixedPoints_iff_mem_invariants M y.1).mp y.2
-    have := Subsingleton.elim (⟨x.1, hx⟩ : M.ρ.invariants) ⟨y.1, hy⟩
+    have hx : (x.val : M.V) ∈ M.ρ.invariants :=
+      (mem_fixedPoints_iff_mem_invariants M x.val).mp x.property
+    have hy : (y.val : M.V) ∈ M.ρ.invariants :=
+      (mem_fixedPoints_iff_mem_invariants M y.val).mp y.property
+    have := Subsingleton.elim (⟨x.val, hx⟩ : M.ρ.invariants) ⟨y.val, hy⟩
     exact Subtype.ext (congrArg Subtype.val this)
   · intro h
     refine ⟨fun x y => ?_⟩
-    have hx : (x.1 : M.V) ∈ MulAction.fixedPoints G M.V :=
-      (mem_fixedPoints_iff_mem_invariants M x.1).mpr x.2
-    have hy : (y.1 : M.V) ∈ MulAction.fixedPoints G M.V :=
-      (mem_fixedPoints_iff_mem_invariants M y.1).mpr y.2
+    have hx : (x.val : M.V) ∈ MulAction.fixedPoints G M.V :=
+      (mem_fixedPoints_iff_mem_invariants M x.val).mpr x.property
+    have hy : (y.val : M.V) ∈ MulAction.fixedPoints G M.V :=
+      (mem_fixedPoints_iff_mem_invariants M y.val).mpr y.property
     have := Subsingleton.elim
-      (⟨x.1, hx⟩ : MulAction.fixedPoints G M.V) ⟨y.1, hy⟩
+      (⟨x.val, hx⟩ : MulAction.fixedPoints G M.V) ⟨y.val, hy⟩
     exact Subtype.ext (congrArg Subtype.val this)
 
 /-- **The `p`-nilpotence hammer.**  A `G`-module `M : Rep ℤ G` with `p·M = 0`
@@ -682,9 +682,9 @@ private lemma mem_range_invCoprodIncl (hpA : ∀ a : A.V, (p : ℤ) • a = 0)
   constructor
   · rintro ⟨x, rfl⟩ i
     rw [invCoprodIncl_apply]
-    exact (x i).2
+    exact (x i).property
   · intro hy
-    refine ⟨DFinsupp.mk y.support (fun i => ⟨y i.1, hy i.1⟩), ?_⟩
+    refine ⟨DFinsupp.mk y.support (fun i => ⟨y i.val, hy i.val⟩), ?_⟩
     refine DFinsupp.ext fun j => ?_
     rw [invCoprodIncl_apply]
     by_cases hj : j ∈ y.support
@@ -846,7 +846,7 @@ lemma genFpG_val_apply (τ : G) :
       (regularFpG (G := G) p).V) τ = 1 := by
   classical
   change ((TateCohomology.indNormLift (Rep.trivial ℤ G (ZMod p))
-      (Representation.Coinvariants.mk _ (Pi.single (1 : G) (1 : ZMod p)))).1) τ = 1
+      (Representation.Coinvariants.mk _ (Pi.single (1 : G) (1 : ZMod p)))).val) τ = 1
   rw [TateCohomology.indNormLift_mk, TateCohomology.norm_ind_apply,
     Finset.sum_eq_single τ]
   · simp [inv_mul_cancel]
@@ -863,7 +863,7 @@ on the values is trivial, `G`-invariance of `y : (ind (trivial 𝔽_p))^G` force
 lemma invariants_regularFpG_const
     (y : (regularFpG (G := G) p).ρ.invariants) (τ : G) :
     (y : (regularFpG (G := G) p).V) τ = (y : (regularFpG (G := G) p).V) 1 := by
-  have h := congrFun ((Representation.mem_invariants _ _).1 y.2 τ) τ
+  have h := congrFun ((Representation.mem_invariants _ _).1 y.property τ) τ
   -- `h : y (τ⁻¹ * τ) = y τ` definitionally; finish by `congrArg`.
   exact h.symm.trans
     (congrArg (fun z : G => (y : (regularFpG (G := G) p).V) z) (inv_mul_cancel τ))

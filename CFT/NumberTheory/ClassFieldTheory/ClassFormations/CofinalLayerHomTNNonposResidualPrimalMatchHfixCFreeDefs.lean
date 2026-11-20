@@ -103,22 +103,23 @@ noncomputable def layerCompatMorOfTrivial {k : Type} [CommRing k]
     (eQ : (H₁ ⧸ S₁) ≃* (H₂ ⧸ S₂))
     (hcompat : ∀ z : H₁, eQ (QuotientGroup.mk z) = QuotientGroup.mk (e z))
     (hfix : ∀ (x : (Rep.quotientToInvariants D S₁).V) (s : H₂), s ∈ S₂ →
-      B.ρ s (φ.hom x.1) = φ.hom x.1) :
+      B.ρ s (φ.hom x.val) = φ.hom x.val) :
     Rep.quotientToInvariants D S₁ ⟶ Rep.res eQ.toMonoidHom (Rep.quotientToInvariants B S₂) :=
   Rep.ofHom <| LinearMap.intertwiningMap_of_isIntertwiningMap _ _
-    ({ toFun := fun x => ⟨φ.hom x.1, fun s => hfix x (s : H₂) s.2⟩
-       map_add' := fun x y => Subtype.ext (map_add φ.hom x.1 y.1)
-       map_smul' := fun c x => Subtype.ext (map_smul φ.hom c x.1) } :
+    ({ toFun := fun x => ⟨φ.hom x.val, fun s => hfix x (s : H₂) s.property⟩
+       map_add' := fun x y => Subtype.ext (map_add φ.hom x.val y.val)
+       map_smul' := fun c x => Subtype.ext (map_smul φ.hom c x.val) } :
       (Rep.quotientToInvariants D S₁).V →ₗ[k] (Rep.res eQ.toMonoidHom
           (Rep.quotientToInvariants B S₂)).V) <| by
     intro g x
     refine QuotientGroup.induction_on g fun z => ?_
     apply Subtype.ext
-    have hc := Rep.hom_comm_apply φ z x.1
+    have hc := Rep.hom_comm_apply φ z x.val
     -- `hc : φ.hom (D.ρ z x.1) = (res e B).ρ z (φ.hom x.1) = B.ρ (e z) (φ.hom x.1)`
-    change φ.hom ((Rep.quotientToInvariants D S₁).ρ (QuotientGroup.mk z) x).1
+    change φ.hom ((Rep.quotientToInvariants D S₁).ρ (QuotientGroup.mk z) x).val
         = ((Rep.quotientToInvariants B S₂).ρ (eQ.toMonoidHom (QuotientGroup.mk z))
-            ⟨φ.hom x.1, fun s => hfix x (s : H₂) s.2⟩ : (Rep.quotientToInvariants B S₂).V).1
+            ⟨φ.hom x.val, fun s => hfix x (s : H₂) s.property⟩ : (Rep.quotientToInvariants B
+                S₂).V).val
     rw [show eQ.toMonoidHom (QuotientGroup.mk z) = QuotientGroup.mk (e z) from hcompat z]
     exact hc
 
@@ -131,11 +132,11 @@ lemma layerCompatMorOfTrivial_hom_apply_coe {k : Type} [CommRing k]
     (eQ : (H₁ ⧸ S₁) ≃* (H₂ ⧸ S₂))
     (hcompat : ∀ z : H₁, eQ (QuotientGroup.mk z) = QuotientGroup.mk (e z))
     (hfix : ∀ (x : (Rep.quotientToInvariants D S₁).V) (s : H₂), s ∈ S₂ →
-      B.ρ s (φ.hom x.1) = φ.hom x.1)
+      B.ρ s (φ.hom x.val) = φ.hom x.val)
     (x : (Rep.quotientToInvariants D S₁).V) :
     (((layerCompatMorOfTrivial e φ S₂ S₁ eQ hcompat hfix).hom x :
       (Rep.quotientToInvariants B S₂).V) : B.V)
-      = φ.hom x.1 := rfl
+      = φ.hom x.val := rfl
 
 -- Pin the coefficient reps to universe `0` (`G : Type`) to avoid the ihom-carrier
 -- `max`-universe blowup (ELABORATION.md technique 6), as in the Route-1 module.
@@ -231,10 +232,10 @@ noncomputable def collapseReindexA (V W : OpenNormalSubgroup G)
   letI : (V : Subgroup G).Normal := V.isNormal'
   letI : ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G))).Normal :=
     Subgroup.Normal.map V.isNormal' _ (QuotientGroup.mk'_surjective _)
-  ⟨⟨a.1, fun g => hfixA a.1 (g : G) g.2⟩,
+  ⟨⟨a.val, fun g => hfixA a.val (g : G) g.property⟩,
     fun t => by
       apply Subtype.ext
-      obtain ⟨u', hu', hval'⟩ := t.2
+      obtain ⟨u', hu', hval'⟩ := t.property
       have hval'' : (((V : Subgroup G).map
           (QuotientGroup.mk' (V : Subgroup G))).subtype) t = 1 := by
         rw [show (((V : Subgroup G).map
@@ -250,7 +251,7 @@ definition (`PORT_STANDARD.md` §3 rule 3). -/
 lemma collapseReindexA_coe_coe (V W : OpenNormalSubgroup G)
     (hVW : (W : Subgroup G) ≤ (V : Subgroup G))
     (hfixA : IsFixedBy A (V : Subgroup G)) (a : (Rep.quotientToInvariants A (W : Subgroup G)).V) :
-    ((collapseReindexA A V W hVW hfixA a).1.1 : A.V) = a.1 :=
+    ((collapseReindexA A V W hVW hfixA a).val.val : A.V) = a.val :=
   rfl
 
 omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
@@ -302,13 +303,13 @@ lemma residualNonposHomCollapseCoeffMor_hom_apply_coe
         ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G)))).hV2
     (((show (Rep.quotientToInvariants A (W : Subgroup G)).V →ₗ[ℤ] (Rep.quotientToInvariants C
         (W : Subgroup G)).V
-          from (residualNonposHomCollapseCoeffMor A C V W hVW hfixA).hom x1) a).1)
+          from (residualNonposHomCollapseCoeffMor A C V W hVW hfixA).hom x1) a).val)
       = (((show (Rep.quotientToInvariants (Rep.quotientToInvariants A (V : Subgroup G))
                 ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G)))).V →ₗ[ℤ]
               (Rep.quotientToInvariants (Rep.quotientToInvariants C (V : Subgroup G))
                 ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G)))).V
             from x1)
-          (collapseReindexA A V W hVW hfixA a)).1).1 :=
+          (collapseReindexA A V W hVW hfixA a)).val).val :=
   rfl
 
 /-- `(Rep.quotientToInvariants M S).ρ (mk' S g)` acts as `M.ρ g` on underlying `M`-vectors (`rfl`;
@@ -370,7 +371,7 @@ lemma residualNonposHomCollapseCoeffMor_image_Wfixed
               ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G)))).V →ₗ[ℤ]
             (Rep.quotientToInvariants (Rep.quotientToInvariants C (V : Subgroup G))
               ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G)))).V
-          from x1) (collapseReindexA A V W hVW hfixA a)).1.2 ⟨u, hu⟩
+          from x1) (collapseReindexA A V W hVW hfixA a)).val.property ⟨u, hu⟩
 
 /-- `s ∈ quotOfQuot W V` acts as the identity on the fixed layer `A^W` when `A` is
 fixed by `V ⊇ W` (generic `k`, avoids the `k = ℤ` fixed-layer module diamond;
@@ -470,12 +471,12 @@ noncomputable def residualNonposHomLayerCompatMor (V W : OpenNormalSubgroup G)
       -- `A^W.ρ s = 1` (needs only `hfixA`) and the C-image is `V`-fixed, so the honest
       -- `φ.hom x.1` is `s`-fixed in `ihom(A^W)(C^W)` (generic-`k` routing, no `hfixC`).
       refine ihomFixedOfImageFixed
-        ((residualNonposHomCollapseCoeffMor A C V W hVW hfixA).hom x.1) s
+        ((residualNonposHomCollapseCoeffMor A C V W hVW hfixA).hom x.val) s
         (fixedRepTrivOfFixedBy A hfixA s ⟨u, hu, hval⟩) (fun a => ?_)
       -- goal: `(Rep.quotientToInvariants C W).ρ s (φ.hom x.1 a) = φ.hom x.1 a`; `s = mk' W u`, `u
       -- ∈ V`
       rw [show s = QuotientGroup.mk' (W : Subgroup G) u from hval.symm]
-      exact residualNonposHomCollapseCoeffMor_image_Wfixed A C V W hVW hfixA x.1 a u hu)
+      exact residualNonposHomCollapseCoeffMor_image_Wfixed A C V W hVW hfixA x.val a u hu)
 
 -- Transparent wrapper (`PORT_STANDARD.md` §5): `layerCompatMorOfTrivial` at fixed arguments
 -- (four `letI` normality instances, the compatibility witness `rfl` and the image-fixedness

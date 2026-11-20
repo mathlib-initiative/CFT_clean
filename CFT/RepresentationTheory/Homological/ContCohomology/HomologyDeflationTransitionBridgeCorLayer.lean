@@ -125,9 +125,9 @@ theorem corLayerBridgeCoeff_hom_apply_coe (A : Rep k G) (hVU : V ≤ U)
           (Rep.res (restrictionQuotientMap H V) (Rep.quotientToInvariants A V))
           (((quotOfQuot V U).subgroupOf (corLayerSubgroup H V)).comap
             (corLayerEquiv H V).toMonoidHom))).V) :
-    ((((corLayerBridgeCoeff H A hVU).hom.hom.toLinearMap x).1 :
+    ((((corLayerBridgeCoeff H A hVU).hom.hom.toLinearMap x).val :
         (Rep.quotientToInvariants A V).V) : A.V)
-      = ((x.1 : (Rep.quotientToInvariants A V).V) : A.V) :=
+      = ((x.val : (Rep.quotientToInvariants A V).V) : A.V) :=
   rfl
 
 end CorLayerFactor

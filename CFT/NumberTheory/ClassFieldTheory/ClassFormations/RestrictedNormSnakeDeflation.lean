@@ -256,7 +256,7 @@ private lemma norm_normToInvariants_coe {H : Type u} [Group H] [Finite H]
   refine Fintype.sum_bijective
     (fun τ : P => (⟨g₀ * (τ : H), by
       show ((g₀ * (τ : H) : H) : H ⧸ P) = (g₀ : H ⧸ P)
-      rw [QuotientGroup.mk_mul, (QuotientGroup.eq_one_iff _).2 τ.2, mul_one]⟩ :
+      rw [QuotientGroup.mk_mul, (QuotientGroup.eq_one_iff _).2 τ.property, mul_one]⟩ :
         {h : H // (QuotientGroup.mk h : H ⧸ P) = QuotientGroup.mk g₀}))
     ?_ (fun τ => A'.ρ g₀ (A'.ρ (τ : H) x))
     (fun h => A'.ρ (h : H) x) (fun τ => ?_)
@@ -274,11 +274,11 @@ omit [Finite ↥(quotOfQuot V.toSubgroup U.toSubgroup)] [Finite (G ⧸ V.toSubgr
 /-- Underlying-vector value of the `subrepUD`-norm (specialisation of
 `norm_subrepresentation_coe`). -/
 lemma subrepUD_norm_coe (y : (subrepUD h SU hU).V) :
-    ((Representation.norm (subrepUD h SU hU).ρ y).1
+    ((Representation.norm (subrepUD h SU hU).ρ y).val
         : (Rep.quotientToInvariants (Rep.quotientToInvariants A V.toSubgroup)
             (quotOfQuot V.toSubgroup U.toSubgroup)).V)
       = Representation.norm (Rep.quotientToInvariants (Rep.quotientToInvariants A V.toSubgroup)
-          (quotOfQuot V.toSubgroup U.toSubgroup)).ρ y.1 :=
+          (quotOfQuot V.toSubgroup U.toSubgroup)).ρ y.val :=
   norm_subrepresentation_coe (Rep.quotientToInvariants (Rep.quotientToInvariants A V.toSubgroup)
       (quotOfQuot V.toSubgroup U.toSubgroup)) (SUdown h SU) (SUdown_invariant h SU hU) y
 
@@ -319,7 +319,7 @@ theorem restrictedH0CoeffNorm_mapsTo_normKer :
     -- `N_{G/V} x = Representation.norm (Rep.quotientToInvariants A V).ρ x`, and it vanishes because
     -- `z = ⟦x⟧` lies in the source norm kernel (`hz`).
     have hsrc : Representation.norm (Rep.quotientToInvariants A V.toSubgroup).ρ
-        (x.1 : (Rep.quotientToInvariants A V.toSubgroup).V) = 0 := by
+        (x.val : (Rep.quotientToInvariants A V.toSubgroup).V) = 0 := by
       have h2 : Representation.norm (Rep.subrepresentation (Rep.quotientToInvariants A
           V.toSubgroup) SV hV).ρ x
           = 0 := congrArg Subtype.val hz
@@ -329,11 +329,11 @@ theorem restrictedH0CoeffNorm_mapsTo_normKer :
     -- Identify the underlying `B^Q`-vector `y = restrictedCoeffNormLE ⟦x⟧` with the
     -- honest coefficient norm `normToInvariants B Q x` (both are `normEndo B Q x`).
     have hyeq : (((restrictedCoeffNormLE h SV SU hV hU hcompat).hom
-            (Representation.Coinvariants.mk _ x)).1
+            (Representation.Coinvariants.mk _ x)).val
           : (Rep.quotientToInvariants (Rep.quotientToInvariants A V.toSubgroup)
               (quotOfQuot V.toSubgroup U.toSubgroup)).V)
         = normToInvariants (Rep.quotientToInvariants A V.toSubgroup)
-            (quotOfQuot V.toSubgroup U.toSubgroup) (x.1 : (Rep.quotientToInvariants A
+            (quotOfQuot V.toSubgroup U.toSubgroup) (x.val : (Rep.quotientToInvariants A
                 V.toSubgroup).V) := by
       apply Subtype.ext
       rw [normToInvariants_coe, restrictedCoeffNormLE_coe]
@@ -352,7 +352,7 @@ theorem restrictedH0CoeffNorm_mapsTo_normKer :
     apply Subtype.ext
     rw [ZeroMemClass.coe_zero]
     exact (norm_normToInvariants_coe (Rep.quotientToInvariants A V.toSubgroup)
-      (quotOfQuot V.toSubgroup U.toSubgroup) (x.1 : (Rep.quotientToInvariants A
+      (quotOfQuot V.toSubgroup U.toSubgroup) (x.val : (Rep.quotientToInvariants A
           V.toSubgroup).V)).trans hsrc
 
 include hcompat in
@@ -536,11 +536,11 @@ lemma restrictedH0CoeffNorm_conjLeg_coe
           ((restrictedCoeffNormLE h SV SU hV hU hcompat).hom
             (Representation.Coinvariants.mk _ x)) : ↥SU)
         : (Rep.quotientToInvariants A U.toSubgroup).V) : A)
-      = ((layerNormTransition (A := A) h x.1 : (Rep.quotientToInvariants A U.toSubgroup).V) :
+      = ((layerNormTransition (A := A) h x.val : (Rep.quotientToInvariants A U.toSubgroup).V) :
           A) := by
   rw [restrictedInfTransCoeffIso_hom_hom_apply, restrictedInfTransCoeffLinearEquiv_coe]
   exact (congrArg Subtype.val (restrictedCoeffNormLE_coe h SV SU hV hU hcompat x)).trans
-    (normEndo_quotOfQuot_coe (A := A) h x.1)
+    (normEndo_quotOfQuot_coe (A := A) h x.val)
 
 /-!
 ### Presentation-level Ĥ⁻¹/Ĥ⁰ deflation leg compatibility (kernel-leg ↔ interior norm)
@@ -619,16 +619,16 @@ theorem restrictedH0CoeffNorm_normCoinvariantsToInvariants_coe
                     (Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) SV
                         hV).ρ x))).val.val.val
           : (Rep.quotientToInvariants A V.toSubgroup))
-        = (layerNorm A V x.1 : (Rep.quotientToInvariants A V.toSubgroup)) := by
+        = (layerNorm A V x.val : (Rep.quotientToInvariants A V.toSubgroup)) := by
   classical
   rw [restrictedH0CoeffNorm_apply_mk]
   -- underlying `B^Q`-vector `y = restrictedCoeffNormLE ⟦x⟧` is `normToInvariants B Q x`
   have hyeq : (((restrictedCoeffNormLE h SV SU hV hU hcompat).hom
-          (Representation.Coinvariants.mk _ x)).1
+          (Representation.Coinvariants.mk _ x)).val
         : (Rep.quotientToInvariants (Rep.quotientToInvariants A V.toSubgroup)
             (quotOfQuot V.toSubgroup U.toSubgroup)).V)
       = normToInvariants (Rep.quotientToInvariants A V.toSubgroup)
-          (quotOfQuot V.toSubgroup U.toSubgroup) (x.1 : (Rep.quotientToInvariants A
+          (quotOfQuot V.toSubgroup U.toSubgroup) (x.val : (Rep.quotientToInvariants A
               V.toSubgroup).V) := by
     apply Subtype.ext
     rw [normToInvariants_coe, restrictedCoeffNormLE_coe]
@@ -643,7 +643,7 @@ theorem restrictedH0CoeffNorm_normCoinvariantsToInvariants_coe
   refine (@norm_normToInvariants_coe k _ (G ⧸ V.toSubgroup) _
     _ (Rep.quotientToInvariants A V.toSubgroup)
     (quotOfQuot V.toSubgroup U.toSubgroup) _ _ _
-    (x.1 : (Rep.quotientToInvariants A V.toSubgroup).V)).trans ?_
+    (x.val : (Rep.quotientToInvariants A V.toSubgroup).V)).trans ?_
   rw [layerNorm]
 
 include hcompat in
@@ -673,7 +673,7 @@ theorem restrictedH0CoeffNorm_normCoinvariantsToInvariants_conj_coe
                         hV).ρ x))).val
             : ↥SU)
           : (Rep.quotientToInvariants A U.toSubgroup)) : A)
-        = ((layerNorm A V x.1 : (Rep.quotientToInvariants A V.toSubgroup)) : A) := by
+        = ((layerNorm A V x.val : (Rep.quotientToInvariants A V.toSubgroup)) : A) := by
   -- `restrictedInfTransCoeffLinearEquiv` is the identity on underlying `A`-vectors
   -- (`restrictedInfTransCoeffLinearEquiv_coe` + `infTransCoeffLinearEquiv`'s
   -- underlying map `x ↦ x.1.1`), so the conjugated leg has the same `A`-vector as
@@ -682,11 +682,11 @@ theorem restrictedH0CoeffNorm_normCoinvariantsToInvariants_conj_coe
   rw [restrictedH0CoeffNorm_apply_mk]
   -- underlying `B^Q`-vector `y = restrictedCoeffNormLE ⟦x⟧` is `normToInvariants B Q x`
   have hyeq : (((restrictedCoeffNormLE h SV SU hV hU hcompat).hom
-          (Representation.Coinvariants.mk _ x)).1
+          (Representation.Coinvariants.mk _ x)).val
         : (Rep.quotientToInvariants (Rep.quotientToInvariants A V.toSubgroup)
             (quotOfQuot V.toSubgroup U.toSubgroup)).V)
       = normToInvariants (Rep.quotientToInvariants A V.toSubgroup)
-          (quotOfQuot V.toSubgroup U.toSubgroup) (x.1 : (Rep.quotientToInvariants A
+          (quotOfQuot V.toSubgroup U.toSubgroup) (x.val : (Rep.quotientToInvariants A
               V.toSubgroup).V) := by
     apply Subtype.ext
     rw [normToInvariants_coe, restrictedCoeffNormLE_coe]
@@ -695,12 +695,12 @@ theorem restrictedH0CoeffNorm_normCoinvariantsToInvariants_conj_coe
         ((restrictedCoeffNormLE h SV SU hV hU hcompat).hom
           (Representation.Coinvariants.mk _ x))).val.val
         : (Rep.quotientToInvariants A V.toSubgroup))
-      = layerNorm A V x.1 := by
+      = layerNorm A V x.val := by
     rw [subrepUD_norm_coe, hyeq]
     refine (@norm_normToInvariants_coe k _ (G ⧸ V.toSubgroup) _
       _ (Rep.quotientToInvariants A V.toSubgroup)
       (quotOfQuot V.toSubgroup U.toSubgroup) _ _ _
-      (x.1 : (Rep.quotientToInvariants A V.toSubgroup).V)).trans ?_
+      (x.val : (Rep.quotientToInvariants A V.toSubgroup).V)).trans ?_
     rw [layerNorm]
   -- `restrictedInfTransCoeffLinearEquiv` / `infTransCoeffLinearEquiv` are identity on
   -- `A`-vectors, so the conjugated leg's `A`-vector is `Subtype.val` of `hkey`.
@@ -878,11 +878,11 @@ theorem restrictedH0CoeffNormNormKer_comp :
           ((restrictedCoeffNormLE hVU SV SU hV hU hcompatVU).hom
             (Representation.Coinvariants.mk _
                 x)) : ↥SU) : (Rep.quotientToInvariants A U.toSubgroup).V)
-        = layerNormTransition (A := A) hVU x.1 :=
+        = layerNormTransition (A := A) hVU x.val :=
       Subtype.ext (restrictedH0CoeffNorm_conjLeg_coe hVU SV SU hV hU hcompatVU x)
     -- LHS `A`-vector: `N_{W/U} (N_{U/V} x) = N_{W/V} x`.
     rw [restrictedH0CoeffNorm_conjLeg_coe hUW SU SW hU hW hcompatUW, ha1,
-      layerNormTransition_comp hVU hUW x.1]
+      layerNormTransition_comp hVU hUW x.val]
     -- RHS `A`-vector: `N_{W/V} x`.
     rw [restrictedH0CoeffNorm_conjLeg_coe (hVU.trans hUW) SV SW hV hW hcompatVW]
 
@@ -937,7 +937,7 @@ lemma restrictedInvToCoinv_hom_apply
     (restrictedInvToCoinv SV hV).hom t
       = Representation.Coinvariants.mk
           ((Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) SV hV).ρ.comp
-            (quotOfQuot V.toSubgroup U.toSubgroup).subtype) t.1 :=
+            (quotOfQuot V.toSubgroup U.toSubgroup).subtype) t.val :=
   rfl
 
 include hcompat in
@@ -968,8 +968,8 @@ lemma restrictedInvCoeffNormLE_coe
         : (Rep.quotientToInvariants (Rep.quotientToInvariants A V.toSubgroup)
             (quotOfQuot V.toSubgroup U.toSubgroup)).V) : Rep.quotientToInvariants A V.toSubgroup)
       = normEndo (Rep.quotientToInvariants A V.toSubgroup) (quotOfQuot V.toSubgroup U.toSubgroup)
-          (t.1 : Rep.quotientToInvariants A V.toSubgroup) :=
-  restrictedCoeffNormLE_coe h SV SU hV hU hcompat t.1
+          (t.val : Rep.quotientToInvariants A V.toSubgroup) :=
+  restrictedCoeffNormLE_coe h SV SU hV hU hcompat t.val
 
 include hcompat in
 /-- **The objectwise invariants deflation leg** `restrictedInvCoeffNorm`
@@ -1153,7 +1153,7 @@ lemma restrictedInvCoeffNormLE_naturality_f :
             (subrepUD h D.SU₂ D.hU₂) => φ.hom x) D.coeff_naturality_f
   refine Rep.hom_ext ?_
   ext t
-  exact (key t.1).symm
+  exact (key t.val).symm
 
 omit [Finite (G ⧸ V.toSubgroup)]
   [Finite ((G ⧸ V.toSubgroup) ⧸ quotOfQuot V.toSubgroup U.toSubgroup)] in
@@ -1176,7 +1176,7 @@ lemma restrictedInvCoeffNormLE_naturality_g :
             (subrepUD h D.SU₃ D.hU₃) => φ.hom x) D.coeff_naturality_g
   refine Rep.hom_ext ?_
   ext t
-  exact (key t.1).symm
+  exact (key t.val).symm
 
 /-- **The invariants identity-inclusion row** `restrictedInvInclRow`: the
 morphism of short complexes `(mk D.fV D.gV D.zeroV).map (·^{G/V})

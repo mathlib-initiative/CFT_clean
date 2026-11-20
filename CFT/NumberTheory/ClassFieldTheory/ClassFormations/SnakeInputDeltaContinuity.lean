@@ -155,7 +155,7 @@ theorem moduleCat_snakeInput_δ_continuous
   have hPcompact : CompactSpace ↥P :=
     isCompact_iff_compactSpace.mp hPclosed.isCompact
   -- === `q : P → source`, continuous surjection ===============================
-  set q : ↥P → D.L₀.X₃ := fun p => p.1.1 with hq_def
+  set q : ↥P → D.L₀.X₃ := fun p => p.val.1 with hq_def
   have hq_cont : Continuous q :=
     (continuous_fst.comp continuous_induced_dom)
   have hq_surj : Function.Surjective q := by
@@ -166,21 +166,21 @@ theorem moduleCat_snakeInput_δ_continuous
     IsQuotientMap.of_surjective_continuous hq_surj hq_cont
   -- === The continuous representative map `Φ : P → target` ====================
   -- `D.v₁₂.τ₂ x₂ ∈ range (D.L₂.f)` for `(x₃, x₂) ∈ P`.
-  have hmem : ∀ p : ↥P, D.v₁₂.τ₂.hom p.1.2 ∈ Set.range ⇑D.L₂.f.hom := by
+  have hmem : ∀ p : ↥P, D.v₁₂.τ₂.hom p.val.2 ∈ Set.range ⇑D.L₂.f.hom := by
     intro p
     -- `D.L₂.g (D.v₁₂.τ₂ x₂) = D.v₁₂.τ₃ (D.L₁.g x₂) = D.v₁₂.τ₃ (D.v₀₁.τ₃ x₃) = 0`.
-    have hg0 : D.L₂.g.hom (D.v₁₂.τ₂.hom p.1.2) = 0 := by
-      have hcomm := congrArg (fun φ : D.L₁.X₂ ⟶ D.L₂.X₃ => φ.hom p.1.2) D.v₁₂.comm₂₃
+    have hg0 : D.L₂.g.hom (D.v₁₂.τ₂.hom p.val.2) = 0 := by
+      have hcomm := congrArg (fun φ : D.L₁.X₂ ⟶ D.L₂.X₃ => φ.hom p.val.2) D.v₁₂.comm₂₃
       simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at hcomm
       -- hcomm : D.L₂.g (D.v₁₂.τ₂ x₂) = D.v₁₂.τ₃ (D.L₁.g x₂)
       rw [hcomm]
-      have hgx₂ := p.2
+      have hgx₂ := p.property
       rw [Set.mem_ofPred_eq] at hgx₂
       rw [hgx₂]
-      have hww := congrArg (fun φ : D.L₀.X₃ ⟶ D.L₂.X₃ => φ.hom p.1.1) D.w₀₂_τ₃
+      have hww := congrArg (fun φ : D.L₀.X₃ ⟶ D.L₂.X₃ => φ.hom p.val.1) D.w₀₂_τ₃
       simpa only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_zero,
         LinearMap.zero_apply] using hww
-    exact (hexact2 (D.v₁₂.τ₂.hom p.1.2)).mp hg0
+    exact (hexact2 (D.v₁₂.τ₂.hom p.val.2)).mp hg0
   -- `D.L₂.f` is a continuous injection from a compact space into a Hausdorff one, hence a closed
   -- embedding; continuity of a map into `D.L₂.X₁` is therefore continuity of its composite
   -- with `D.L₂.f` (`Topology.IsEmbedding.continuous_iff`).
@@ -197,9 +197,9 @@ theorem moduleCat_snakeInput_δ_continuous
   -- === `Φ = δ ∘ q` by the representative snake formula ========================
   have hΦq : ∀ p : ↥P, Φ p = D.δ.hom (q p) := by
     intro p
-    have hx₂ := p.2
+    have hx₂ := p.property
     rw [Set.mem_ofPred_eq] at hx₂
-    have hrepr := D.δ_apply p.1.1 p.1.2 (x₁ p) hx₂ (hx₁_spec p)
+    have hrepr := D.δ_apply p.val.1 p.val.2 (x₁ p) hx₂ (hx₁_spec p)
     rw [hΦ_def, hq_def]
     exact hrepr.symm
   -- === Descend through the quotient map ======================================

@@ -162,7 +162,7 @@ theorem bijective_nsmul_quotientToInvariants (U : Subgroup G) [U.Normal] {m : �
       rw [Representation.mem_invariants]
       intro g
       have hy : (A.ρ.comp U.subtype) g (y : A.V) = (y : A.V) := by
-        have := y.2; rw [Representation.mem_invariants] at this; exact this g
+        have := y.property; rw [Representation.mem_invariants] at this; exact this g
       apply hbijA.injective
       change m • ((A.ρ.comp U.subtype) g a) = m • a
       rw [← map_nsmul, hae, hy]

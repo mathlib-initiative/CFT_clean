@@ -138,9 +138,9 @@ with the upper level `U` fixed and the lower level `W` varying over `{W ≤ V}`.
 noncomputable def transitionColumnZeroSystem :
     residualLimitIndex V ⥤ ModuleCat.{u} k where
   obj W := ModuleCat.of k
-    (Rep.quotientToInvariants A' U.toSubgroup ⧸ transitionNormImage A' (W.2.trans hVU))
+    (Rep.quotientToInvariants A' U.toSubgroup ⧸ transitionNormImage A' (W.property.trans hVU))
   map {W' W} f := ModuleCat.ofHom
-    (transitionColumnZeroLevelMap (A' := A') hVU (leOfHom f) W.2)
+    (transitionColumnZeroLevelMap (A' := A') hVU (leOfHom f) W.property)
   map_id W := by
     apply ModuleCat.hom_ext
     exact Submodule.mapQ_id _
@@ -157,7 +157,8 @@ residual Tate quotient `Ĥ⁰(Γ_W, (A')^W) = (A')^U / N_{U/W}(A')^W`. -/
 @[simp] theorem transitionColumnZeroSystem_obj (W : residualLimitIndex V) :
     (transitionColumnZeroSystem (A' := A') hVU).obj W
       = ModuleCat.of k
-          (Rep.quotientToInvariants A' U.toSubgroup ⧸ transitionNormImage A' (W.2.trans hVU)) :=
+          (Rep.quotientToInvariants A' U.toSubgroup ⧸ transitionNormImage A' (W.property.trans hVU))
+              :=
   rfl
 
 /-! ## The `A''`-column residual-Tate inverse system `W ↦ Ĥ⁻¹(Γ_W, (A'')^W)` -/
@@ -275,7 +276,7 @@ noncomputable def transitionColumnNegOneNormKerMap {W' W U : OpenNormalSubgroup 
   toFun x := ⟨layerNormTransition (A := A'') hW'W x.val, by
     rw [mem_repNormKer_transitionLayerRep hWU, layerNormTransition_comp hW'W hWU x.val,
       ← mem_repNormKer_transitionLayerRep (hW'W.trans hWU)]
-    exact x.2⟩
+    exact x.property⟩
   map_add' x y := Subtype.ext (map_add (layerNormTransition (A := A'') hW'W) x.val y.val)
   map_smul' c x := Subtype.ext (map_smul (layerNormTransition (A := A'') hW'W) c x.val)
 
@@ -328,10 +329,10 @@ with the upper level `U` fixed and the lower level `W` varying over `{W ≤ V}`.
 noncomputable def transitionColumnNegOneSystem :
     residualLimitIndex V ⥤ ModuleCat.{u} k where
   obj W := ModuleCat.of k
-    (repNormKerRep (transitionLayerRep A'' W.1 U) ⧸
-      repAugInNormKer (transitionLayerRep A'' W.1 U))
+    (repNormKerRep (transitionLayerRep A'' W.val U) ⧸
+      repAugInNormKer (transitionLayerRep A'' W.val U))
   map {W' W} f := ModuleCat.ofHom
-    (transitionColumnNegOneLevelMap (A'' := A'') hVU (leOfHom f) W.2)
+    (transitionColumnNegOneLevelMap (A'' := A'') hVU (leOfHom f) W.property)
   map_id W := by
     apply ModuleCat.hom_ext
     refine LinearMap.ext fun x => ?_
@@ -356,8 +357,8 @@ domain of `transitionDelta … (W.2.trans hVU) …`. -/
 @[simp] theorem transitionColumnNegOneSystem_obj (W : residualLimitIndex V) :
     (transitionColumnNegOneSystem (A'' := A'') hVU).obj W
       = ModuleCat.of k
-          (repNormKerRep (transitionLayerRep A'' W.1 U) ⧸
-            repAugInNormKer (transitionLayerRep A'' W.1 U)) :=
+          (repNormKerRep (transitionLayerRep A'' W.val U) ⧸
+            repAugInNormKer (transitionLayerRep A'' W.val U)) :=
   rfl
 
 end ClassFieldTheory

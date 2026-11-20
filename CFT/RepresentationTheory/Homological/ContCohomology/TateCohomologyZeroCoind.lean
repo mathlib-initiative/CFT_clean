@@ -299,7 +299,7 @@ noncomputable def corRepProdEquiv :
       have hcalc : corRep H q * ((H.subtype h) * corRep H q)⁻¹ = ((h : G))⁻¹ := by
         rw [Subgroup.coe_subtype]; group
       rw [hcalc]
-      exact H.inv_mem h.2
+      exact H.inv_mem h.property
     apply Prod.ext
     · apply Subtype.ext
       simp only
@@ -327,7 +327,7 @@ lemma shEval1_norm_le :
   intro x hx
   obtain ⟨f, rfl⟩ := hx
   -- Witness: the coset sum `∑_q f (corRep q)`.
-  refine ⟨∑ q : Quotient (QuotientGroup.rightRel H), (f.1 : G → B) (corRep H q), ?_⟩
+  refine ⟨∑ q : Quotient (QuotientGroup.rightRel H), (f.val : G → B) (corRep H q), ?_⟩
   apply Subtype.ext
   rw [shEval1_coe_apply]
   simp only [tateNormToInvariants, LinearMap.codRestrict_apply, Representation.norm,
@@ -337,16 +337,17 @@ lemma shEval1_norm_le :
   -- Each coset-norm term uses the coinduction condition
   -- `B.ρ h (f (corRep q)) = f (H.subtype h * corRep q)`.
   have hstep : ∀ (h : ↥H) (q : Quotient (QuotientGroup.rightRel H)),
-      B.ρ h ((f.1 : G → B) (corRep H q))
-        = (f.1 : G → B) ((H.subtype h) * corRep H q) := fun h q => (f.2 h (corRep H q)).symm
+      B.ρ h ((f.val : G → B) (corRep H q))
+        = (f.val : G → B) ((H.subtype h) * corRep H q) := fun h q => (f.property h (corRep H
+            q)).symm
   -- Each coinduced-norm term at `1` is `f g`.
   have hcoind : ∀ g : G,
-      (((Rep.coind H.subtype B).ρ g) f : G → B) 1 = (f.1 : G → B) g := by
+      (((Rep.coind H.subtype B).ρ g) f : G → B) 1 = (f.val : G → B) g := by
     intro g
     simp [Representation.coind, LinearMap.funLeft]
   simp only [hstep, hcoind]
   -- Reindex the target `G`-sum by the coset decomposition, then match term by term.
-  conv_rhs => rw [← Equiv.sum_comp (corRepProdEquiv H) (fun g => (f.1 : G → B) g),
+  conv_rhs => rw [← Equiv.sum_comp (corRepProdEquiv H) (fun g => (f.val : G → B) g),
     Fintype.sum_prod_type]
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl (fun h _ => Finset.sum_congr rfl (fun q _ => ?_))
@@ -411,7 +412,7 @@ omit [Finite G] [Finite ↥H] in
 /-- `shEval1 H B` is the corestriction of `shEval1Underlying H B` to invariants. -/
 @[simp] lemma shEval1_coe_eq_shEval1Underlying
     (x : (Rep.coind H.subtype B).ρ.invariants) :
-    (TateCohomology.shEval1 H B x : B) = shEval1Underlying H B x.1 := rfl
+    (TateCohomology.shEval1 H B x : B) = shEval1Underlying H B x.val := rfl
 
 section ScZeroTauTwo
 
@@ -988,18 +989,18 @@ theorem coeffInvariantsMap_coindResTrace_eq (A : Rep.{u} k G) (H : Subgroup G)
   classical
   ext x
   -- `x.1 : G → A` is a constant function: `x.1 g = x.1 1`.
-  have hconst : ∀ g : G, (x.1.1 : G → A.V) g = (x.1.1 : G → A.V) 1 := by
+  have hconst : ∀ g : G, (x.val.val : G → A.V) g = (x.val.val : G → A.V) 1 := by
     intro g
-    have hg := (Representation.mem_invariants _ _).1 x.2 g⁻¹
+    have hg := (Representation.mem_invariants _ _).1 x.property g⁻¹
     have h2 := congrArg
-      (fun z : ((Rep.res H.subtype A).ρ).coindV H.subtype => z.1 g) hg
-    have hact : (((Rep.coind H.subtype (Rep.res H.subtype A)).ρ g⁻¹) x.1).1 g
-        = x.1.1 (g * g⁻¹) := rfl
+      (fun z : ((Rep.res H.subtype A).ρ).coindV H.subtype => z.val g) hg
+    have hact : (((Rep.coind H.subtype (Rep.res H.subtype A)).ρ g⁻¹) x.val).val g
+        = x.val.val (g * g⁻¹) := rfl
     rw [hact, mul_inv_cancel] at h2
     exact h2.symm
   -- Underlying value of the trace on `x.1` is the coset sum (API lemma at the definition,
   -- `CFT/Foundations/TateChangeOfGroup.lean`, so nothing here unfolds `coindResTrace`).
-  have htrace := TateCohomology.coindResTrace_hom_apply A H (x.1 : _)
+  have htrace := TateCohomology.coindResTrace_hom_apply A H (x.val : _)
   -- Value of `corInvariants` on `shEval1 x` (likewise its API lemma at the definition).
   have hcor := TateCohomology.corInvariants_coe_apply' A H
     (TateCohomology.shEval1 H (Rep.res H.subtype A) x)

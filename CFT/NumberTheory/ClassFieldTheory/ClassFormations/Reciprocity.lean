@@ -780,7 +780,7 @@ theorem nakayamaTateOneLayer_triv (A : Rep ℤ G) [Module.Finite ℤ A] (hA : Is
   rw [nakayamaTateOneLayer]
   exact fun u a => (exists_openNormal_isFixedBy A hA (by
     convert (inferInstance : Module.Finite ℤ A) using 2
-    exact Subsingleton.elim _ _)).choose_spec a (u : G) u.2
+    exact Subsingleton.elim _ _)).choose_spec a (u : G) u.property
 
 open ContinuousCohomology in
 /-- **`cf:nakayama-tate-profinite`, degree `i = 1` (underlying `AddEquiv`).**
@@ -877,7 +877,7 @@ theorem finite_tateProfiniteOne (A : Rep ℤ G) [Module.Finite ℤ A] [Module.Fr
     convert (inferInstance : Module.Finite ℤ A) using 2
     exact Subsingleton.elim _ _)
   have htriv : ∀ (u : (U₀ : Subgroup G)) (a : A), A.ρ (u : G) a = a :=
-    fun u a => hU₀ a u u.2
+    fun u a => hU₀ a u u.property
   let : (U₀ : Subgroup G).Normal := U₀.isNormal'
   -- The quotient `G ⧸ U₀` is finite (open subgroup of a profinite group).
   have : Finite (G ⧸ (U₀ : Subgroup G)) :=

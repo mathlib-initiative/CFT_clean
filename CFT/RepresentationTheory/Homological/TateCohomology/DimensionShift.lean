@@ -457,7 +457,7 @@ attribute [implicit_reducible] extendNeOne
 @[simp] lemma restrictNeOne_single_one (a : k) :
     restrictNeOne (MonoidAlgebra.single (1 : G) a) = 0 := by
   ext i
-  simp [restrictNeOne, Finsupp.lsubtypeDomain_apply, MonoidAlgebra.coeff_single, Ne.symm i.2]
+  simp [restrictNeOne, Finsupp.lsubtypeDomain_apply, MonoidAlgebra.coeff_single, Ne.symm i.property]
 
 @[simp] lemma extendNeOne_single (i : ({1}ᶜ : Set G)) (a : k) :
     extendNeOne (Finsupp.single i a) = MonoidAlgebra.single (i : G) a := by

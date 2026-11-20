@@ -100,7 +100,7 @@ theorem isZero_groupCohomology_fixedRep_res_of_h1trivial
   have hV''open : IsOpen (((V : Subgroup ↥(W : Subgroup G)).map (W : Subgroup G).subtype :
       Subgroup G) : Set G) := by
     rw [Subgroup.coe_map]
-    exact hWopen.isOpenMap_subtype_val _ hVopen
+    exact hWopen.isOpenMap_subtypeVal _ hVopen
   let V'' : OpenSubgroup G :=
     ⟨(V : Subgroup ↥(W : Subgroup G)).map (W : Subgroup G).subtype, hV''open⟩
   -- `subgroupOf` round-trip: `(V.map W.subtype).comap W.subtype = V` (subtype injective).

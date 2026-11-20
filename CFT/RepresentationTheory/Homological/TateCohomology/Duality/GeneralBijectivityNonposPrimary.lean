@@ -163,7 +163,7 @@ noncomputable def sylowComapUpperRestrict {M N : Rep ℤ G}
       rw [AddSubgroup.mem_comap, AddEquiv.coe_toAddMonoidHom]
       have hmemM : eM (x : Additive ↥(homRepProfiniteGrp M C hlcM iM hiM))
           ∈ tateHomRepPSylow M C p iM := by
-        have hx := x.2
+        have hx := x.property
         rw [AddSubgroup.mem_comap, AddEquiv.coe_toAddMonoidHom] at hx
         exact hx
       have hmemN : φ (eM (x : Additive ↥(homRepProfiniteGrp M C hlcM iM hiM)))
@@ -540,7 +540,7 @@ theorem thetaLeZeroPrimaryMap_injective_free (A C : Rep ℤ G) [Module.Finite �
     intro m hm_pos hm_ndvd
     have hxmem : eSrc (↑x : Additive ↥(homRepProfiniteGrp A C hlc i hi))
         ∈ abelianProfinitePSylow p ↥(tateProfinite (homRep A C) i) := by
-      have h := x.2
+      have h := x.property
       rw [AddSubgroup.mem_comap, AddEquiv.coe_toAddMonoidHom] at h
       exact h
     rw [mem_abelianProfinitePSylow] at hxmem

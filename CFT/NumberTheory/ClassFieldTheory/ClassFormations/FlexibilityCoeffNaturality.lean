@@ -177,8 +177,8 @@ map `fixedRepMap A A'' j U` (the unfolding point of `univNormLayerMap`, i.e.
 -- blueprint.tex cf:tate-les-lc(i) (`N_U(j)` on underlying values)
 theorem univNormLayerMap_hom_coe (A A'' : Rep k G) (j : A ⟶ A'')
     (U : OpenNormalSubgroup G) (v : (univNormFamily A).residualRep U) :
-    ((univNormLayerMap A A'' j U).hom.toLinearMap v).1
-      = (fixedRepMap A A'' j U.toSubgroup).hom.toLinearMap v.1 :=
+    ((univNormLayerMap A A'' j U).hom.toLinearMap v).val
+      = (fixedRepMap A A'' j U.toSubgroup).hom.toLinearMap v.val :=
   rfl
 
 omit [TotallyDisconnectedSpace G] in
@@ -311,8 +311,8 @@ theorem residualLayerMap_hom_coe (A' A A'' : Rep k G) (i : A' ⟶ A)
     (hmono : Function.Injective i.hom.toLinearMap)
     (U : OpenNormalSubgroup G)
     (v : (flexibleFamilyResidual A' A A'' i j hij hexact hmono).residualRep U) :
-    ((residualLayerMap A' A A'' i j hij hexact hmono U).hom.toLinearMap v).1
-      = (fixedRepMap A' A i U.toSubgroup).hom.toLinearMap v.1 :=
+    ((residualLayerMap A' A A'' i j hij hexact hmono U).hom.toLinearMap v).val
+      = (fixedRepMap A' A i U.toSubgroup).hom.toLinearMap v.val :=
   unSurjColumnResidualLayerRepIso_hom_coe A' A A'' i j hij hexact hmono U v
 
 omit [TotallyDisconnectedSpace G] in

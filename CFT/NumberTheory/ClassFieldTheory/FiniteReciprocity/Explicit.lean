@@ -65,7 +65,7 @@ variable (C : Rep ℤ G) (c : cocycles₂ C)
 This is the representative appearing on the right-hand side of the explicit
 formula `ρ(σ̄) = Σ_τ c(τ, σ) mod N_G C` of `thm:finrec-explicit`. -/
 -- blueprint.tex thm:finrec-explicit (the sum `Σ_τ c(τ,σ)`)
-noncomputable def cocycleColumnSum (σ : G) : C.V := ∑ τ : G, c.1 (τ, σ)
+noncomputable def cocycleColumnSum (σ : G) : C.V := ∑ τ : G, c.val (τ, σ)
 
 omit [DecidableEq G] in
 /-- **`Σ_τ c(τ, σ) ∈ Cᴳ`**: the column sum is `G`-invariant.  This is the
@@ -81,19 +81,19 @@ lemma cocycleColumnSum_isInvariant (σ g : G) :
   rw [map_sum]
   -- Per-term cocycle relation, from `mem_cocycles₂_def` at `(g, τ, σ)`.
   have hrel : ∀ τ : G,
-      C.ρ g (c.1 (τ, σ)) = c.1 (g * τ, σ) - c.1 (g, τ * σ) + c.1 (g, τ) := by
+      C.ρ g (c.val (τ, σ)) = c.val (g * τ, σ) - c.val (g, τ * σ) + c.val (g, τ) := by
     intro τ
-    have h := (mem_cocycles₂_def (A := C) c.1).1 c.2 g τ σ
+    have h := (mem_cocycles₂_def (A := C) c.val).1 c.property g τ σ
     apply eq_of_sub_eq_zero
-    rw [show C.ρ g (c.1 (τ, σ)) - (c.1 (g * τ, σ) - c.1 (g, τ * σ) + c.1 (g, τ))
-          = C.ρ g (c.1 (τ, σ)) - c.1 (g * τ, σ) + c.1 (g, τ * σ) - c.1 (g, τ) from by abel]
+    rw [show C.ρ g (c.val (τ, σ)) - (c.val (g * τ, σ) - c.val (g, τ * σ) + c.val (g, τ))
+          = C.ρ g (c.val (τ, σ)) - c.val (g * τ, σ) + c.val (g, τ * σ) - c.val (g, τ) from by abel]
     exact h
   rw [Finset.sum_congr rfl (fun τ _ => hrel τ)]
   rw [Finset.sum_add_distrib, Finset.sum_sub_distrib]
   -- Reindex `Σ_τ c(gτ,σ) = Σ_τ c(τ,σ)` and `Σ_τ c(g, τσ) = Σ_τ c(g, τ)`.
-  have h1 : ∑ τ : G, c.1 (g * τ, σ) = ∑ τ : G, c.1 (τ, σ) :=
+  have h1 : ∑ τ : G, c.val (g * τ, σ) = ∑ τ : G, c.val (τ, σ) :=
     Fintype.sum_equiv (Equiv.mulLeft g) _ _ (fun _ => rfl)
-  have h2 : ∑ τ : G, c.1 (g, τ * σ) = ∑ τ : G, c.1 (g, τ) :=
+  have h2 : ∑ τ : G, c.val (g, τ * σ) = ∑ τ : G, c.val (g, τ) :=
     Fintype.sum_equiv (Equiv.mulRight σ) _ _ (fun _ => rfl)
   rw [h1, h2]
   abel
@@ -338,7 +338,7 @@ noncomputable def singleOneCycle (σ : G) :
 
 omit [Finite G] [DecidableEq G] in
 @[simp] lemma singleOneCycle_coe (σ : G) :
-    (singleOneCycle (G := G) σ).1 = Finsupp.single σ (1 : ℤ) := rfl
+    (singleOneCycle (G := G) σ).val = Finsupp.single σ (1 : ℤ) := rfl
 
 omit [DecidableEq G] in
 /-- **Concrete `-2 → -1` seam bottom value on `z_σ` (`finrec-3-3-2-1-1-3`).**
@@ -351,7 +351,7 @@ explicit `σ`-cycle has underlying coinvariants class `[augElt σ⁻¹] = [σ⁻
 lemma negTwoSeamBottomMap_singleOneCycle (σ : G) :
     (TateCohomology.negTwoSeamBottomMap
         (TateCohomology.splittingSes1_shortExact (G := G))
-        (singleOneCycle σ)).1
+        (singleOneCycle σ)).val
       = ((Rep.coinvariantsMk ℤ G).app (TateCohomology.splitAugIdeal (G := G))).hom
           (TateCohomology.augElt σ⁻¹) := by
   -- `negTwoSeamBottomMap _ z = ⟨mk (negTwoSeamPullback _ z), _⟩` by definition; the
@@ -365,7 +365,7 @@ lemma negTwoSeamBottomMap_singleOneCycle (σ : G) :
     change Finsupp.mapRange.linearMap
         (TateCohomology.splittingSes1 (G := G)).g.hom.toLinearMap
         (Finsupp.single σ (MonoidAlgebra.single (1 : G) (1 : ℤ)))
-      = (singleOneCycle (G := G) σ).1
+      = (singleOneCycle (G := G) σ).val
     rw [singleOneCycle_coe, Finsupp.mapRange.linearMap_apply, Finsupp.mapRange_single]
     congr 1
     change (TateCohomology.splittingAug (G := G)).hom (MonoidAlgebra.single (1 : G) (1 : ℤ)) = 1
@@ -394,7 +394,7 @@ map yields the coinvariants class `[augElt σ] = [σ − 1]` exactly.  Immediate
 lemma negTwoSeamBottomMap_singleOneCycle_inv (σ : G) :
     (TateCohomology.negTwoSeamBottomMap
         (TateCohomology.splittingSes1_shortExact (G := G))
-        (singleOneCycle σ⁻¹)).1
+        (singleOneCycle σ⁻¹)).val
       = ((Rep.coinvariantsMk ℤ G).app (TateCohomology.splitAugIdeal (G := G))).hom
           (TateCohomology.augElt σ) := by
   rw [negTwoSeamBottomMap_singleOneCycle, inv_inv]
@@ -412,7 +412,7 @@ noncomputable def h1CycleSingle (σ : G) :
 
 omit [Finite G] [DecidableEq G] in
 @[simp] lemma h1CycleSingle_coe (σ : G) :
-    (h1CycleSingle (G := G) σ).1 = Finsupp.single σ (1 : ℤ) := rfl
+    (h1CycleSingle (G := G) σ).val = Finsupp.single σ (1 : ℤ) := rfl
 
 omit [Finite G] [DecidableEq G] in
 /-- **H₁ representative of `σ̄`** (`thm:finrec-explicit`, blueprint.tex §sec:finrec /
@@ -578,7 +578,7 @@ lemma recipAbelianizationIso_inv_ofMul_eq_tateNegClass (σ : G) :
       ← groupHomology.cyclesMk₁_eq, groupHomology.iCycles_mk]
     change Finsupp.single (fun _ : Fin 1 => σ⁻¹) (1 : ℤ)
       = (groupHomology.chainsIso₁ (Rep.trivial ℤ G ℤ)).inv.hom
-          ((h1CycleSingle σ⁻¹ : groupHomology.cycles₁ (Rep.trivial ℤ G ℤ)).1)
+          ((h1CycleSingle σ⁻¹ : groupHomology.cycles₁ (Rep.trivial ℤ G ℤ)).val)
     rw [h1CycleSingle_coe]
     change Finsupp.single (fun _ : Fin 1 => σ⁻¹) (1 : ℤ)
       = (Finsupp.domLCongr (Equiv.funUnique (Fin 1) G)).symm (Finsupp.single σ⁻¹ (1 : ℤ))
@@ -1722,7 +1722,7 @@ noncomputable def deltaThreeKer (a : ℚ) (n : ℤ) (hn : (n : ℚ) = Fintype.ca
 omit [DecidableEq G] in
 /-- The underlying coinvariants class of `deltaThreeKer` is `[(S2).g (1 ⊗ ā)]`. -/
 lemma deltaThreeKer_coe (a : ℚ) (n : ℤ) (hn : (n : ℚ) = Fintype.card G * a) :
-    (deltaThreeKer a n hn).1 = Representation.Coinvariants.mk (sTwo (G := G)).X₃.ρ
+    (deltaThreeKer a n hn).val = Representation.Coinvariants.mk (sTwo (G := G)).X₃.ρ
       ((sTwo (G := G)).g.hom (deltaThreeLift a)) :=
   rfl
 
@@ -1730,7 +1730,7 @@ omit [DecidableEq G] in
 /-- The underlying coinvariants class of `deltaThreeKer`, in the `Rep.coinvariantsMk` spelling
 its definition uses: `[(S2).g (1 ⊗ ā)]`. -/
 lemma deltaThreeKer_val (a : ℚ) (n : ℤ) (hn : (n : ℚ) = Fintype.card G * a) :
-    (deltaThreeKer a n hn).1 = ((Rep.coinvariantsMk ℤ G).app (sTwo (G := G)).X₃).hom
+    (deltaThreeKer a n hn).val = ((Rep.coinvariantsMk ℤ G).app (sTwo (G := G)).X₃).hom
       ((sTwo (G := G)).g.hom (deltaThreeLift a)) :=
   rfl
 
@@ -1792,22 +1792,22 @@ theorem deltaFive_augIdealCocycle :
     funext σ; rw [Function.comp_apply, hg σ, augIdealCocycle_apply]
   -- `f ∘ c = d₁₂ y`: `(∂b)(σ,τ) = σ·b_τ − b_{στ} + b_σ = (c(σ,τ), 0)` (`splittingRhoMap_bElt`)
   -- and `i(c(σ,τ)) = (c(σ,τ), 0)` (`splittingIncl_hom_apply`).
-  have hx : (TateCohomology.splittingSes2 C c).f.hom ∘ (fun p : G × G => c.1 p)
+  have hx : (TateCohomology.splittingSes2 C c).f.hom ∘ (fun p : G × G => c.val p)
       = d₁₂ (TateCohomology.splittingSes2 C c).X₂ y := by
     funext p
     obtain ⟨σ, τ⟩ := p
-    change (TateCohomology.splittingIncl C c).hom (c.1 (σ, τ))
+    change (TateCohomology.splittingIncl C c).hom (c.val (σ, τ))
         = d₁₂ (TateCohomology.splittingSes2 C c).X₂ y (σ, τ)
     rw [TateCohomology.splittingIncl_hom_apply, d₁₂_hom_apply]
-    change ((c.1 (σ, τ), 0) : TateCohomology.SplittingCarrier C)
+    change ((c.val (σ, τ), 0) : TateCohomology.SplittingCarrier C)
         = TateCohomology.splittingRhoMap C c σ (TateCohomology.bElt C c τ)
           - TateCohomology.bElt C c (σ * τ) + TateCohomology.bElt C c σ
     rw [TateCohomology.splittingRhoMap_bElt]
     abel
   -- Ordinary connecting map on representatives (`groupCohomology.δ₁_apply`).
-  have hδ := groupCohomology.δ₁_apply hS augIdealCocycle y hy (fun p => c.1 p) hx
+  have hδ := groupCohomology.δ₁_apply hS augIdealCocycle y hy (fun p => c.val p) hx
   -- The resulting `2`-cocycle representative is `c` (subtype proof-irrelevance).
-  have hcc : (⟨fun p => c.1 p, groupCohomology.mem_cocycles₂_of_comp_eq_d₁₂ hS hx⟩ :
+  have hcc : (⟨fun p => c.val p, groupCohomology.mem_cocycles₂_of_comp_eq_d₁₂ hS hx⟩ :
         cocycles₂ (TateCohomology.splittingSes2 C c).X₁) = c := Subtype.ext rfl
   rw [hcc] at hδ
   -- Positive-degree comparison intertwining `tateδ` with `groupCohomology.δ`.
@@ -2421,19 +2421,19 @@ lemma negSeamBottomMap_eq_of_data {k : Type} [CommRing k] {H : Type} [Group H] [
     {S : ShortComplex (Rep k H)} (hS : S.ShortExact)
     (ā : LinearMap.ker (TateCohomology.normCoinvariantsToInvariants S.X₃).hom)
     (b : S.X₂) (a : S.X₁) (ha : a ∈ S.X₁.ρ.invariants)
-    (hb : Representation.Coinvariants.mk S.X₃.ρ (S.g.hom b) = ā.1)
+    (hb : Representation.Coinvariants.mk S.X₃.ρ (S.g.hom b) = ā.val)
     (hfa : S.f.hom a = S.X₂.ρ.norm b) :
     TateCohomology.negSeamBottomMap hS ā
       = (cokernel.π (TateCohomology.tateH0Norm S.X₁)).hom
           ((groupCohomology.H0Iso S.X₁).inv.hom ⟨a, ha⟩) := by
   obtain ⟨w, hw⟩ := TateCohomology.negSeam_pullback_diff_mem_norm_range hS
     (d₁ := TateCohomology.negSeamPullback hS ā - a)
-    (c := TateCohomology.negSeamLift hS ā.1 - b)
+    (c := TateCohomology.negSeamLift hS ā.val - b)
     (by
       rw [map_sub, TateCohomology.negSeamPullback_spec hS ā, hfa, map_sub,
         TateCohomology.negSeamNorm])
     (by
-      rw [map_sub, map_sub, TateCohomology.negSeamLift_g_mk hS ā.1, hb, sub_self])
+      rw [map_sub, map_sub, TateCohomology.negSeamLift_g_mk hS ā.val, hb, sub_self])
   have hmem : (TateCohomology.negSeamPullback hS ā - a) ∈ S.X₁.ρ.invariants :=
     sub_mem (TateCohomology.negSeamPullback_mem_invariants hS ā) ha
   have hkey := TateCohomology.negSeam_cokernel_pi_norm_range (S := S) _ hmem hw
@@ -3050,7 +3050,7 @@ lemma norm_bElt_eq (σ : G) :
   rw [hnorm]
   have hterm : ∀ g : G, TateCohomology.splittingRhoMap C c g (TateCohomology.bElt C c σ)
       = TateCohomology.bElt C c (g * σ) - TateCohomology.bElt C c g
-          + ((c.1 (g, σ), 0) : TateCohomology.SplittingCarrier C) :=
+          + ((c.val (g, σ), 0) : TateCohomology.SplittingCarrier C) :=
     fun g => by rw [TateCohomology.splittingRhoMap_bElt]
   rw [Finset.sum_congr rfl (fun g _ => hterm g)]
   simp only [Finset.sum_add_distrib, Finset.sum_sub_distrib]
@@ -3106,7 +3106,7 @@ theorem deltaTwo_columnSum (σ : G) :
       = ā := rfl
   rw [hcomb]
   -- (3) `ā.1 = [augElt σ]`: cancel `…IsoKerNorm.hom` against `augEltCoinvKer = ….inv [augElt σ]`.
-  have ha1 : ā.1 = ((Rep.coinvariantsMk ℤ G).app (TateCohomology.splitAugIdeal (G := G))).hom
+  have ha1 : ā.val = ((Rep.coinvariantsMk ℤ G).app (TateCohomology.splitAugIdeal (G := G))).hom
       (TateCohomology.augElt σ) := by
     rw [hā, show augNegOneClass (G := G) σ = augEltCoinvKer (G := G) σ from rfl, augEltCoinvKer,
       Iso.inv_hom_id_apply]

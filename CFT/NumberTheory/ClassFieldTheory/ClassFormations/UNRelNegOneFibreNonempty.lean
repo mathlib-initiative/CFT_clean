@@ -81,7 +81,7 @@ theorem exists_layerUniversalNorms_negOneRep (hlcA'' : IsLevelCompact A'')
   -- Lift the coherent Tate thread `z` to a coherent norm-kernel thread `c`.
   obtain ⟨c, hc⟩ := tateNegOneDiag_surjective hlcA'' z
   -- The `W`-component of `c`, packaged as a norm-kernel element.
-  refine ⟨⟨c.val (OrderDual.toDual W), c.2.2 (OrderDual.toDual W)⟩, ?_, ?_⟩
+  refine ⟨⟨c.val (OrderDual.toDual W), c.property.2 (OrderDual.toDual W)⟩, ?_, ?_⟩
   · -- class equals the target component `z_W = z.val (toDual W)`
     have hval := congrArg (fun t => t.val (OrderDual.toDual W)) hc
     rw [tateNegOneDiag_val_apply] at hval
@@ -90,7 +90,7 @@ theorem exists_layerUniversalNorms_negOneRep (hlcA'' : IsLevelCompact A'')
     rw [mem_layerUniversalNorms]
     rintro ⟨V, hVW⟩
     -- coherence of `c` in `layerNormLimit`: `N_{W/V}(c_V) = c_W`
-    have hcoh := ((mem_layerNormLimit A'').mp c.2.1)
+    have hcoh := ((mem_layerNormLimit A'').mp c.property.1)
       (i := OrderDual.toDual W) (j := OrderDual.toDual V)
       (OrderDual.toDual_le_toDual.mpr hVW)
     exact ⟨c.val (OrderDual.toDual V), hcoh⟩
@@ -124,7 +124,7 @@ theorem exists_layerUniversalNorms_negOneRep_coherent (hlcA'' : IsLevelCompact A
   -- Lift the coherent Tate thread `z` to a coherent norm-kernel thread `c`.
   obtain ⟨c, hc⟩ := tateNegOneDiag_surjective hlcA'' z
   -- The `W`-component of `c`, packaged as a norm-kernel element; `c_W = wW` is `rfl`.
-  refine ⟨c, ⟨c.val (OrderDual.toDual W), c.2.2 (OrderDual.toDual W)⟩, rfl, ?_, ?_⟩
+  refine ⟨c, ⟨c.val (OrderDual.toDual W), c.property.2 (OrderDual.toDual W)⟩, rfl, ?_, ?_⟩
   · -- class equals the target component `z_W = z.val (toDual W)`
     have hval := congrArg (fun t => t.val (OrderDual.toDual W)) hc
     rw [tateNegOneDiag_val_apply] at hval
@@ -132,7 +132,7 @@ theorem exists_layerUniversalNorms_negOneRep_coherent (hlcA'' : IsLevelCompact A
   · -- value is a per-layer universal norm: an `N_{W/V}`-norm for every `V ⊆ W`
     rw [mem_layerUniversalNorms]
     rintro ⟨V, hVW⟩
-    have hcoh := ((mem_layerNormLimit A'').mp c.2.1)
+    have hcoh := ((mem_layerNormLimit A'').mp c.property.1)
       (i := OrderDual.toDual W) (j := OrderDual.toDual V)
       (OrderDual.toDual_le_toDual.mpr hVW)
     exact ⟨c.val (OrderDual.toDual V), hcoh⟩

@@ -449,7 +449,7 @@ theorem finiteLayerDualityPairing₂_eq_cofinalHomSidePos
   have : Module.Free ℤ (Rep.quotientToInvariants A (U : Subgroup G)) :=
     module_free_fixedRep A (U : Subgroup G)
   have htriv : ∀ (u : (U : Subgroup G)) (a : A), A.ρ (u : G) a = a :=
-    fun u a => hAU a u u.2
+    fun u a => hAU a u u.property
   have hn : ((U.toOpenSubgroup : OpenSubgroup G) : Subgroup G).index ≠ 0 :=
     Subgroup.index_ne_zero_of_finite
   -- NT side: unfold the pos cofinal layer NT `MulEquiv` character to the concrete

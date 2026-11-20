@@ -363,16 +363,16 @@ noncomputable def layerCompatIsoOfTrivial {k : Type} [CommRing k]
     (htriv₁ : ∀ (v : D.V) (s : H₁), s ∈ S₁ → D.ρ s v = v) :
     Rep.res eQ.toMonoidHom (Rep.quotientToInvariants B S₂) ≅ Rep.quotientToInvariants D S₁ :=
   Rep.mkIso (Representation.Equiv.mk
-    { toFun := fun x => ⟨φ.hom.hom x.1, fun s => htriv₁ _ (s : H₁) s.2⟩
-      invFun := fun y => ⟨φ.inv.hom y.1, fun s => htriv₂ _ (s : H₂) s.2⟩
-      map_add' := fun x y => Subtype.ext (map_add φ.hom.hom x.1 y.1)
-      map_smul' := fun c x => Subtype.ext (map_smul φ.hom.hom c x.1)
+    { toFun := fun x => ⟨φ.hom.hom x.val, fun s => htriv₁ _ (s : H₁) s.property⟩
+      invFun := fun y => ⟨φ.inv.hom y.val, fun s => htriv₂ _ (s : H₂) s.property⟩
+      map_add' := fun x y => Subtype.ext (map_add φ.hom.hom x.val y.val)
+      map_smul' := fun c x => Subtype.ext (map_smul φ.hom.hom c x.val)
       left_inv := fun x => Subtype.ext (by
-        have h := ConcreteCategory.congr_hom φ.hom_inv_id x.1
+        have h := ConcreteCategory.congr_hom φ.hom_inv_id x.val
         simpa only [Rep.hom_comp, Rep.hom_id, Representation.IntertwiningMap.comp_apply,
           Representation.IntertwiningMap.id_apply] using h)
       right_inv := fun y => Subtype.ext (by
-        have h := ConcreteCategory.congr_hom φ.inv_hom_id y.1
+        have h := ConcreteCategory.congr_hom φ.inv_hom_id y.val
         simpa only [Rep.hom_comp, Rep.hom_id, Representation.IntertwiningMap.comp_apply,
           Representation.IntertwiningMap.id_apply] using h) }
     (by
@@ -380,11 +380,12 @@ noncomputable def layerCompatIsoOfTrivial {k : Type} [CommRing k]
       refine QuotientGroup.induction_on g fun z => ?_
       refine LinearMap.ext fun x => ?_
       apply Subtype.ext
-      have hc := Rep.hom_comm_apply φ.hom z x.1
-      change φ.hom.hom ((Rep.quotientToInvariants B S₂).ρ (eQ.toMonoidHom (QuotientGroup.mk z)) x).1
-          = D.ρ z (φ.hom.hom x.1)
+      have hc := Rep.hom_comm_apply φ.hom z x.val
+      change φ.hom.hom ((Rep.quotientToInvariants B S₂).ρ (eQ.toMonoidHom (QuotientGroup.mk z))
+          x).val
+          = D.ρ z (φ.hom.hom x.val)
       rw [show eQ.toMonoidHom (QuotientGroup.mk z) = QuotientGroup.mk (e z) from hcompat z]
-      change φ.hom.hom (B.ρ (e z) x.1) = _
+      change φ.hom.hom (B.ρ (e z) x.val) = _
       rw [← hc]
       rfl))
 
@@ -399,8 +400,8 @@ lemma layerCompatIsoOfTrivial_hom_hom_apply_coe {k : Type} [CommRing k]
     (htriv₂ : ∀ (v : B.V) (s : H₂), s ∈ S₂ → B.ρ s v = v)
     (htriv₁ : ∀ (v : D.V) (s : H₁), s ∈ S₁ → D.ρ s v = v)
     (x : (Rep.quotientToInvariants B S₂).V) :
-    ((layerCompatIsoOfTrivial e φ S₂ S₁ eQ hcompat htriv₂ htriv₁).hom.hom x).1
-      = φ.hom.hom x.1 := rfl
+    ((layerCompatIsoOfTrivial e φ S₂ S₁ eQ hcompat htriv₂ htriv₁).hom.hom x).val
+      = φ.hom.hom x.val := rfl
 
 /-- **Residual A-side layer coefficient iso** (`φQ` input to the general deflation
 transport lemma), the `k = ℤ` instantiation of `layerCompatIsoOfTrivial` at the

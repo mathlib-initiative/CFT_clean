@@ -792,14 +792,14 @@ theorem natCard_ker_normCoinvariants_eq (A : Rep k G) (N D : A.V →+ A.V)
   classical
   set nrm := (normCoinvariantsToInvariants A).hom with hnrm
   have hval : ∀ y : A.V,
-      ((nrm (Representation.Coinvariants.mk A.ρ y)).1 : A.V) = A.ρ.norm y := fun _ => rfl
+      ((nrm (Representation.Coinvariants.mk A.ρ y)).val : A.V) = A.ρ.norm y := fun _ => rfl
   have hmem : ∀ x : N.ker,
       Representation.Coinvariants.mk A.ρ (x : A.V) ∈ LinearMap.ker nrm := by
     intro x
     rw [LinearMap.mem_ker]
     apply Subtype.ext
     rw [hval, ZeroMemClass.coe_zero, ← hN]
-    exact AddMonoidHom.mem_ker.1 x.2
+    exact AddMonoidHom.mem_ker.1 x.property
   let φ : N.ker →+ LinearMap.ker nrm :=
     { toFun := fun x => ⟨Representation.Coinvariants.mk A.ρ (x : A.V), hmem x⟩
       map_zero' := Subtype.ext (map_zero (Representation.Coinvariants.mk A.ρ))
@@ -808,7 +808,7 @@ theorem natCard_ker_normCoinvariants_eq (A : Rep k G) (N D : A.V →+ A.V)
     rintro ⟨c, hc⟩
     obtain ⟨y, rfl⟩ := Representation.Coinvariants.mk_surjective A.ρ c
     have hy : N y = 0 := by
-      have hz : ((nrm (Representation.Coinvariants.mk A.ρ y)).1 : A.V) = 0 := by
+      have hz : ((nrm (Representation.Coinvariants.mk A.ρ y)).val : A.V) = 0 := by
         rw [(LinearMap.mem_ker).1 hc]; rfl
       rw [hval] at hz; rw [hN]; exact hz
     exact ⟨⟨y, AddMonoidHom.mem_ker.2 hy⟩, by apply Subtype.ext; rfl⟩

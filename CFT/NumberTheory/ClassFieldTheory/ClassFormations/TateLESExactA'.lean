@@ -178,7 +178,7 @@ noncomputable def tateLESA'Iso (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶ A'
       (limMap (unTateδLeg A' A A'' i j hij hexact hmono n hn hn1))
       (limit.π (unTateMiddleF₁ A' A A'' i j hij (n + 1) hn1) U)
       (limit.π (unTateMiddleF₃ A A'' j n hn) U)
-      (unSurjColumnδFlex' A' A A'' i j hij hexact hmono U.obj U.2 n)
+      (unSurjColumnδFlex' A' A A'' i j hij hexact hmono U.obj U.property n)
       ((unUnivNormFamily A'').flexibilityLimitπ n hn U.obj)
       (limit.lift _ (unSurjColumnδCone A' A A'' i j hij hexact hmono n hn hn1))
       (by rw [limMap_π, unTateδLeg_app]; rfl) (hpre₃ U)

@@ -111,7 +111,7 @@ theorem tateProfiniteSeamZeroDelta_mem_primaryComponent (hp : p.Prime)
           ((_root_.tateCohomologyFunctor (0 : ℤ)).obj
             (Rep.quotientToInvariants S.X₃ (U₀ : Subgroup G))) p := by
     rw [← abelianProfinitePSylow_eq_primaryComponent hp]
-    exact map_mem_abelianProfinitePSylow _ p y.2
+    exact map_mem_abelianProfinitePSylow _ p y.property
   -- The seam value equals `δ_fixed(π(y))`.
   have hval : (tateProfiniteSeamZeroDelta S hS U₀ h₁ h₂ h₃ p y : ↥(tateProfinite S.X₁ 1))
       = (tateProfiniteδPSeamFixedLayer S hS U₀ h₁ h₂ h₃).hom.toAddMonoidHom
@@ -145,7 +145,7 @@ noncomputable def seamZeroPSylowComapHom (hp : p.Prime)
         ((abelianProfinitePSylow p ↥(tateProfinite S.X₃ 0)).comap
           eTgtA.toAddMonoidHom).subtype).codRestrict
         (abelianProfinitePSylow p ↥(tateProfinite S.X₃ 0))
-        (fun x => AddSubgroup.mem_comap.mp x.2))).codRestrict
+        (fun x => AddSubgroup.mem_comap.mp x.property))).codRestrict
     (AddCommGroup.primaryComponent (TateDisc S.X₁ 1) p)
     (fun _ => tateProfiniteSeamZeroDelta_mem_primaryComponent S hS U₀ h₁ h₂ h₃ p hp _)
 
@@ -165,7 +165,7 @@ theorem seamZeroPSylowComapHom_apply_coe (hp : p.Prime)
     ((seamZeroPSylowComapHom S hS U₀ h₁ h₂ h₃ p hp eTgtA hTgtπA x : TateDisc S.X₁ 1))
       = tateProfiniteSeamZeroDelta S hS U₀ h₁ h₂ h₃ p
           ⟨eTgtA (x : Additive ↥(tateProfiniteProfiniteGrp S.X₃ 0 (le_refl (0 : ℤ)))),
-            AddSubgroup.mem_comap.mp x.2⟩ :=
+            AddSubgroup.mem_comap.mp x.property⟩ :=
   rfl
 
 omit [TotallyDisconnectedSpace G] [Module.Finite ℤ S.X₁] [Module.Finite ℤ S.X₂] in
@@ -233,8 +233,8 @@ noncomputable def seamZeroPSylowComapCtsMap (hp : p.Prime)
         (fun x : ↥((abelianProfinitePSylow p ↥(tateProfinite S.X₃ 0)).comap eTgtA.toAddMonoidHom) =>
           (tateProfiniteπ S.X₃ 0 (le_refl (0 : ℤ)) U₀).hom.toAddMonoidHom
             (eTgtA (x : Additive ↥(tateProfiniteProfiniteGrp S.X₃ 0 (le_refl (0 : ℤ)))))) :=
-      ((hcont'.comp continuous_toMul).comp continuous_subtype_val).congr fun x =>
-        (hTgtπA U₀ (Additive.toMul x.1)).symm
+      ((hcont'.comp continuous_toMul).comp continuous_subtypeVal).congr fun x =>
+        (hTgtπA U₀ (Additive.toMul x.val)).symm
     -- (3) The fixed-layer boundary out of the discrete layer is continuous.
     have : @DiscreteTopology
         ↥((_root_.tateCohomologyFunctor (0 : ℤ)).obj

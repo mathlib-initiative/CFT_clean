@@ -126,15 +126,15 @@ coefficient of `z ∈ (G →₀ S.X₃)` along the chosen set-theoretic section 
 degree lower than `negSeamLift`. -/
 -- blueprint.tex thm:finrec-explicit (δ, deg -2 → -1); foundations:cochain-complex
 noncomputable def negTwoSeamLift (z : cycles₁ S.X₃) : G →₀ S.X₂ :=
-  z.1.sum fun g x => single g (negSeamSection hS x)
+  z.val.sum fun g x => single g (negSeamSection hS x)
 
 omit [Finite G] in
 /-- Pushing `negTwoSeamLift` back down along `S.g` (termwise) recovers `z`, since
 the section splits `S.g`. -/
 lemma negTwoSeamLift_mapRange_g (z : cycles₁ S.X₃) :
-    Finsupp.mapRange.linearMap S.g.hom.toLinearMap (negTwoSeamLift hS z) = z.1 := by
+    Finsupp.mapRange.linearMap S.g.hom.toLinearMap (negTwoSeamLift hS z) = z.val := by
   rw [negTwoSeamLift, map_finsuppSum]
-  conv_rhs => rw [← Finsupp.sum_single z.1]
+  conv_rhs => rw [← Finsupp.sum_single z.val]
   refine Finsupp.sum_congr fun g _ => ?_
   rw [Finsupp.mapRange.linearMap_apply, Finsupp.mapRange_single]
   congr 1
@@ -170,7 +170,7 @@ fact that unlocks the pull-back along `S.f` in step 3. -/
 lemma negTwoSeamDiff_g_eq_zero (z : cycles₁ S.X₃) :
     S.g.hom (negTwoSeamDiff hS z) = 0 := by
   rw [negTwoSeamDiff, negTwoSeam_g_d₁₀, negTwoSeamLift_mapRange_g hS z]
-  exact (LinearMap.mem_ker.1 z.2)
+  exact (LinearMap.mem_ker.1 z.property)
 
 /-- **Pull-back along `S.f`.** Since `d₁₀ c` is killed by `S.g` it lies in the
 image of the mono `S.f` (`negSeam_exact`); a `Classical`-chosen preimage gives
@@ -338,7 +338,7 @@ omit [Finite G] in
 `d` (`S.f d = d₁₀ c`) computes the same coinvariant class as the canonical recipe.
 This packages independence of the `Classical` choices and lift. -/
 lemma negTwoSeamPullback_mk_eq (z : cycles₁ S.X₃) {c : G →₀ S.X₂} {d : S.X₁}
-    (hcg : Finsupp.mapRange.linearMap S.g.hom.toLinearMap c = z.1)
+    (hcg : Finsupp.mapRange.linearMap S.g.hom.toLinearMap c = z.val)
     (hfd : S.f.hom d = (d₁₀ S.X₂).hom c) :
     Representation.Coinvariants.mk S.X₁.ρ d
       = Representation.Coinvariants.mk S.X₁.ρ (negTwoSeamPullback hS z) := by
@@ -417,7 +417,7 @@ lemma negTwoSeamBottomMap_ker_H1π_le :
   intro z hz
   rw [LinearMap.mem_ker] at hz ⊢
   -- `z` is a `1`-boundary: `z.1 = d₂₁ y`.
-  have hb : z.1 ∈ groupHomology.boundaries₁ S.X₃ :=
+  have hb : z.val ∈ groupHomology.boundaries₁ S.X₃ :=
     (groupHomology.H1π_eq_zero_iff z).1 hz
   obtain ⟨y, hy⟩ := hb
   -- Lift `y` termwise; then `d₂₁ (lift y)` is a lift of `z` with vanishing `d₁₀`.
@@ -601,7 +601,7 @@ mutually-inverse `restrictionXIso`/`restrictionLEIso` degree components. -/
 -- blueprint.tex foundations:tate-def (Def. 1.11): `Ĥ⁻² ≅ H₁`, cycles/`chainsIso₁` level.
 theorem negTwoCyclesIsoCycles₁_inv_iCycles (A : Rep k G) (z : groupHomology.cycles₁ A) :
     ((tateComplex A).iCycles (-2)).hom ((negTwoCyclesIsoCycles₁ A).inv.hom z)
-      = (chainsIso₁ A).inv.hom z.1 := by
+      = (chainsIso₁ A).inv.hom z.val := by
   have key : (negTwoCyclesIsoCycles₁ A).inv ≫ (tateComplex A).iCycles (-2)
       = (groupHomology.shortComplexH1 A).moduleCatLeftHomologyData.i ≫ (chainsIso₁ A).inv := by
     simp only [negTwoCyclesIsoCycles₁, Iso.trans_inv, Iso.symm_inv, Category.assoc,
@@ -678,7 +678,7 @@ theorem tateδ_negTwo_bridge (z : groupHomology.cycles₁ S.X₃) :
   -- goal: NegOneKerNorm.hom (TateCohomology.δ(-2) (homologyπ(-2) c)) = negTwoSeamBottomMap hS z
   -- === The explicit generator cochain `x₃` from the cycle `c`. ===
   set v : (tateComplex S.X₃).X (-2) := ((tateComplex S.X₃).iCycles (-2)).hom c with hv
-  have hviso : v = (chainsIso₁ S.X₃).inv.hom z.1 := by
+  have hviso : v = (chainsIso₁ S.X₃).inv.hom z.val := by
     rw [hv, hc]; exact negTwoCyclesIsoCycles₁_inv_iCycles S.X₃ z
   have hvd : ((tateComplex S.X₃).d (-2) (-1)).hom v = 0 := by
     rw [hv, ← ModuleCat.comp_apply, HomologicalComplex.iCycles_d]; simp
@@ -721,17 +721,17 @@ theorem tateδ_negTwo_bridge (z : groupHomology.cycles₁ S.X₃) :
     apply ModuleCat.hom_ext; apply LinearMap.ext_ring
     apply (ModuleCat.mono_iff_injective (chainsIso₁ S.X₃).hom).1 inferInstance
     have hL : (chainsIso₁ S.X₃).hom.hom
-          ((((tateComplexFunctor k G).map S.g).f (-2)).hom (x₂.hom (1 : k))) = z.1 := by
+          ((((tateComplexFunctor k G).map S.g).f (-2)).hom (x₂.hom (1 : k))) = z.val := by
       have hh := congrArg (fun m => (ModuleCat.Hom.hom m) (x₂.hom (1 : k))) hnatg
       refine hh.trans ?_
       change (groupHomology.chainsMap₁ (MonoidHom.id G) S.g).hom
-          ((chainsIso₁ S.X₂).hom.hom (x₂.hom (1 : k))) = z.1
+          ((chainsIso₁ S.X₂).hom.hom (x₂.hom (1 : k))) = z.val
       rw [hchain₂]
       change Finsupp.mapRange.linearMap S.g.hom.toLinearMap
-          (Finsupp.lmapDomain S.X₂ k (MonoidHom.id G) (negTwoSeamLift hS z)) = z.1
+          (Finsupp.lmapDomain S.X₂ k (MonoidHom.id G) (negTwoSeamLift hS z)) = z.val
       rw [MonoidHom.coe_id, Finsupp.lmapDomain_id, LinearMap.id_apply]
       exact negTwoSeamLift_mapRange_g hS z
-    have hR : (chainsIso₁ S.X₃).hom.hom (x₃.hom (1 : k)) = z.1 := by
+    have hR : (chainsIso₁ S.X₃).hom.hom (x₃.hom (1 : k)) = z.val := by
       rw [hx₃1, hviso, ← ModuleCat.comp_apply, Iso.inv_hom_id, ModuleCat.id_apply]
     erw [hL, hR]
   -- `hx₁' : x₁ ≫ d(-1) 0 = 0` (norm kills the pull-back class).

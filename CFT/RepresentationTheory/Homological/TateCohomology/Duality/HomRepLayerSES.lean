@@ -187,9 +187,9 @@ theorem layerQ_exists_killedBy [Module.Finite ℤ A.V] (U : OpenNormalSubgroup G
     (Rep.epi_iff_surjective (cokernel.π (qStarU p hp A C U))).mp inferInstance x
   -- Underlying vector `yv := y.1` and its `U`-invariance (`y.2`); `y` itself is
   -- kept folded so the `n • y` in the goal keeps its `(F.obj (Hom A C))` type.
-  set yv : (homRep A C).V := y.1 with hyv_def
+  set yv : (homRep A C).V := y.val with hyv_def
   have hyfix : ∀ u : (U : Subgroup G), (homRep A C).ρ (u : G) yv = yv :=
-    fun u => y.2 u
+    fun u => y.property u
   -- `n • yv ∈ range q*` because `coker q*` is killed by `n`.
   have hmem : n • yv ∈ qStarRange p hp A C := by
     have h0 : (n • (Submodule.Quotient.mk yv : cokerQStar p hp A C)) = 0 := hkill _

@@ -104,7 +104,7 @@ limit form a system of types along the transition maps of the source diagram. -/
 def limitFibreSystem {P Q : J ⥤ ModuleCat.{u} R} (φ : P ⟶ Q) (x : ↑(limit Q)) : J ⥤ Type u where
   obj V := { y : P.obj V // (φ.app V) y = limit.π Q V x }
   map {V W} f := TypeCat.ofHom fun y =>
-    ⟨P.map f y.1, by rw [NatTrans.naturality_apply φ f y.1, y.2, limit.w_apply]⟩
+    ⟨P.map f y.val, by rw [NatTrans.naturality_apply φ f y.val, y.property, limit.w_apply]⟩
   map_id V := by ext y; simp
   map_comp f g := by ext y; simp
 
@@ -112,7 +112,7 @@ omit [IsCofiltered J] in
 @[simp]
 theorem limitFibreSystem_map_val {P Q : J ⥤ ModuleCat.{u} R} (φ : P ⟶ Q) (x : ↑(limit Q))
     {V W : J} (f : V ⟶ W) (y : (limitFibreSystem φ x).obj V) :
-    ((limitFibreSystem φ x).map f y).1 = P.map f y.1 :=
+    ((limitFibreSystem φ x).map f y).val = P.map f y.val :=
   rfl
 
 /-- **Kőnig lifting through a natural transformation.** Let `φ : P ⟶ Q` be a natural
@@ -147,20 +147,20 @@ theorem exists_limMap_eq_of_compact_fibres {P Q : J ⥤ ModuleCat.{u} R} (φ : P
     intro V W f
     let := top V
     let := top W
-    exact Continuous.subtype_mk ((cont_map f).comp continuous_subtype_val) _
+    exact Continuous.subtype_mk ((cont_map f).comp continuous_subtypeVal) _
   obtain ⟨σ, hσ⟩ := nonempty_sections_of_compact_t2_cofiltered_system G topG compactG t2G
     (fun V => (ne V).elim fun y hy => ⟨⟨y, hy⟩⟩) contG
   -- Assemble the section into an element of `limit P`.
   let e := Types.isLimitEquivSections
     (isLimitOfPreserves (forget (ModuleCat.{u} R)) (limit.isLimit P))
-  have hsec : (fun V => (σ V).1) ∈ (P ⋙ forget (ModuleCat.{u} R)).sections :=
+  have hsec : (fun V => (σ V).val) ∈ (P ⋙ forget (ModuleCat.{u} R)).sections :=
     fun f => (limitFibreSystem_map_val φ x f _).symm.trans (congrArg Subtype.val (hσ f))
-  refine ⟨e.symm ⟨fun V => (σ V).1, hsec⟩, Concrete.limit_ext Q _ _ fun V => ?_⟩
-  have hπ : limit.π P V (e.symm ⟨fun V => (σ V).1, hsec⟩) = (σ V).1 :=
+  refine ⟨e.symm ⟨fun V => (σ V).val, hsec⟩, Concrete.limit_ext Q _ _ fun V => ?_⟩
+  have hπ : limit.π P V (e.symm ⟨fun V => (σ V).val, hsec⟩) = (σ V).val :=
     Types.isLimitEquivSections_symm_apply
-      (isLimitOfPreserves (forget (ModuleCat.{u} R)) (limit.isLimit P)) ⟨fun V => (σ V).1, hsec⟩ V
+      (isLimitOfPreserves (forget (ModuleCat.{u} R)) (limit.isLimit P)) ⟨fun V => (σ V).val, hsec⟩ V
   rw [limMap_π_apply, hπ]
-  exact (σ V).2
+  exact (σ V).property
 
 -- blueprint.tex cf:flexibility (varprojlim exactness on compact groups)
 omit [IsCofiltered J] in

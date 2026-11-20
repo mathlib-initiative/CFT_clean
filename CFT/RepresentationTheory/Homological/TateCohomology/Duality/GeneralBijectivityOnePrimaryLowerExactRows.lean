@@ -382,7 +382,7 @@ theorem exact_seamPSylowComapCtsMap_at_A (S : ShortComplex (Rep ℤ G)) (hSE : S
       rw [ZeroMemClass.coe_zero, seamPSylowComapCtsMap_apply_coe] at h
       exact h
     have hx : eTgt₃ (b : Additive ↥(tateProfiniteProfiniteGrp S.X₃ 0 (le_refl (0 : ℤ))))
-        ∈ abelianProfinitePSylow p ↥(tateProfinite S.X₃ 0) := AddSubgroup.mem_comap.mp b.2
+        ∈ abelianProfinitePSylow p ↥(tateProfinite S.X₃ 0) := AddSubgroup.mem_comap.mp b.property
     obtain ⟨w, hw_mem, hw_eq⟩ :=
       tateProfiniteδSeam_pSylow_ker_le_range S hSE U₀ h₁ h₂ h₃ p hp hx hval
     have hmem : eTgt₂.symm w

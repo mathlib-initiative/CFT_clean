@@ -323,8 +323,8 @@ instance finite_total_fiber (n : ℕ) :
     Finite ↥(ComplexShape.π (ComplexShape.up ℕ) (ComplexShape.up ℕ)
       (ComplexShape.up ℕ) ⁻¹' {n}) :=
   Finite.of_injective (β := Fin (n + 1))
-    (fun x => ⟨x.1.1, by
-      have hx : x.1.1 + x.1.2 = n := x.2
+    (fun x => ⟨x.val.1, by
+      have hx : x.val.1 + x.val.2 = n := x.property
       omega⟩)
     (by
       rintro ⟨⟨a, b⟩, hab⟩ ⟨⟨a', b'⟩, hab'⟩ h
@@ -976,7 +976,7 @@ noncomputable def innerTruncProjMap (K : HomologicalComplex C (ComplexShape.up �
             intro i hi
             simp only [embLE] at hi
             have : (i : ℕ) = q' := hi
-            have := i.2; omega)
+            have := i.isLt; omega)
         rw [hz.eq_of_tgt ((K.stupidTrunc (embLE N)).d q q') 0, comp_zero, comp_zero]
     · -- q > N: source zero already at degree q
       rw [dite_eq_right hq, dite_eq_right (by omega : ¬ q' ≤ N), zero_comp, comp_zero]
@@ -1006,7 +1006,7 @@ noncomputable def innerTruncProj (N : ℕ) :
           intro i hi
           simp only [embLE] at hi
           have : (i : ℕ) = q := hi
-          have := i.2; omega)
+          have := i.isLt; omega)
       apply hz.eq_of_tgt
 
 attribute [implicit_reducible] innerTruncProj

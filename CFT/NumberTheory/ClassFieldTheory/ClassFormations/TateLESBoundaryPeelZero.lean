@@ -131,7 +131,7 @@ theorem tateδLESZero_comp_π (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶ A''
         ≫ (univNormFamily A'').flexibilityLimitπ (-1) (le_refl (-1))
             ((unNormImageSurjProperty A A'' j).ι.obj V)
         ≫ unSnakeδFactored_U A' A A'' i j hij hexact hmono
-            ((unNormImageSurjProperty A A'' j).ι.obj V) V.2
+            ((unNormImageSurjProperty A A'' j).ι.obj V) V.property
         ≫ unSnakeTargetLayerToTateZero A' A A'' i j hij hexact hmono
             ((unNormImageSurjProperty A A'' j).ι.obj V)
         ≫ (profiniteLayerTateZeroIso A'
@@ -145,7 +145,7 @@ theorem tateδLESZero_comp_π (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶ A''
       = (univNormFamily A'').flexibilityLimitπ (-1) (le_refl (-1))
             ((unNormImageSurjProperty A A'' j).ι.obj V)
         ≫ unSnakeδFactored_U A' A A'' i j hij hexact hmono
-            ((unNormImageSurjProperty A A'' j).ι.obj V) V.2 := by
+            ((unNormImageSurjProperty A A'' j).ι.obj V) V.property := by
     -- `Functor.Initial` is a `Prop`, so the cofinality-iso instance baked into
     -- `unSnakeδFactoredLimit` and the one synthesised for the peel lemmas agree
     -- only up to proof irrelevance; `rw` (syntactic) misses that, so we peel in
@@ -175,7 +175,7 @@ theorem tateδLESZero_comp_π (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶ A''
         ≫ (univNormFamily A'').flexibilityLimitπ (-1) (le_refl (-1))
             ((unNormImageSurjProperty A A'' j).ι.obj V)
         ≫ unSnakeδFactored_U A' A A'' i j hij hexact hmono
-            ((unNormImageSurjProperty A A'' j).ι.obj V) V.2
+            ((unNormImageSurjProperty A A'' j).ι.obj V) V.property
         ≫ unSnakeTargetLayerToTateZero A' A A'' i j hij hexact hmono
             ((unNormImageSurjProperty A A'' j).ι.obj V)
         ≫ (profiniteLayerTateZeroIso A'

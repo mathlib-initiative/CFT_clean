@@ -86,9 +86,9 @@ if `y ∈ ((B^Δ)^{Γ/Δ})` then `y.1.1 ∈ B^Γ`.  This is the degree-`0` conte
 `(B^Δ)^{Γ/Δ} = B^Γ`. -/
 -- blueprint.tex rem:finrec-inflation-lean ((B^Δ)^{Γ/Δ} ⊆ B^Γ on vectors)
 lemma mem_invariants_of_mem_quotientToInvariants
-    (y : (B₀.quotientToInvariants H₀).ρ.invariants) : (y.1.1 : B₀) ∈ B₀.ρ.invariants := by
+    (y : (B₀.quotientToInvariants H₀).ρ.invariants) : (y.val.val : B₀) ∈ B₀.ρ.invariants := by
   intro g
-  have h := congrArg Subtype.val (y.2 (QuotientGroup.mk' H₀ g))
+  have h := congrArg Subtype.val (y.property (QuotientGroup.mk' H₀ g))
   simpa [Rep.quotientToInvariants, QuotientGroup.mk'_apply,
     Representation.ofQuotient_coe_apply, Representation.subrepresentation_apply,
     LinearMap.coe_restrict_apply] using h
@@ -96,13 +96,13 @@ lemma mem_invariants_of_mem_quotientToInvariants
 omit [H₀.Normal] in
 /-- A `Γ`-invariant of `B` is in particular `Δ`-invariant (`H ≤ G`). -/
 lemma mem_invariants_comp_of_mem_invariants (x : B₀.ρ.invariants) :
-    (x.1 : B₀) ∈ Representation.invariants (B₀.ρ.comp H₀.subtype) := fun s => x.2 s.1
+    (x.val : B₀) ∈ Representation.invariants (B₀.ρ.comp H₀.subtype) := fun s => x.property s.val
 
 /-- A `Γ`-invariant of `B`, viewed inside `B^Δ`, is fixed by all of `Γ/Δ`, i.e.
 lies in `(B^Δ)^{Γ/Δ}`. -/
 -- blueprint.tex rem:finrec-inflation-lean (B^Γ ⊆ (B^Δ)^{Γ/Δ} on vectors)
 lemma mem_quotientToInvariants_of_mem_invariants (x : B₀.ρ.invariants) :
-    (⟨x.1, mem_invariants_comp_of_mem_invariants B₀ H₀ x⟩ :
+    (⟨x.val, mem_invariants_comp_of_mem_invariants B₀ H₀ x⟩ :
         Representation.invariants (B₀.ρ.comp H₀.subtype)) ∈
       (B₀.quotientToInvariants H₀).ρ.invariants := by
   intro g
@@ -111,7 +111,7 @@ lemma mem_quotientToInvariants_of_mem_invariants (x : B₀.ρ.invariants) :
     apply Subtype.ext
     simpa [Rep.quotientToInvariants, QuotientGroup.mk'_apply,
       Representation.ofQuotient_coe_apply, Representation.subrepresentation_apply,
-      LinearMap.coe_restrict_apply] using x.2 g
+      LinearMap.coe_restrict_apply] using x.property g
 
 /-- The forward linear map of the degree-`0` invariants identification
 `(B^Δ)^{Γ/Δ} → B^Γ`, `y ↦ y.1.1`, built via `codRestrict`. -/
@@ -280,7 +280,7 @@ theorem normSubmodule_infl_le :
     rw [map_sum]
     refine Fintype.sum_bijective (fun τ : H => (⟨g₀ * (τ : G), by
         show ((g₀ * (τ : G) : G) : G ⧸ H) = (g₀ : G ⧸ H)
-        rw [QuotientGroup.mk_mul, (QuotientGroup.eq_one_iff _).2 τ.2, mul_one]⟩ :
+        rw [QuotientGroup.mk_mul, (QuotientGroup.eq_one_iff _).2 τ.property, mul_one]⟩ :
           {h : G // (QuotientGroup.mk h : G ⧸ H) = QuotientGroup.mk g₀}))
       ?_ (fun τ => B.ρ g₀ (B.ρ (τ : G) x)) (fun h => B.ρ (h : G) x) (fun τ => ?_)
     · constructor
@@ -442,10 +442,10 @@ theorem tateInf2_tateCocycleClass
     (c₂ : (Fin 2 → G ⧸ H) → (B.quotientToInvariants H))
     (hc : inhomogeneousCochains.d (B.quotientToInvariants H) 2 c₂ = 0)
     (hinfl : inhomogeneousCochains.d B 2
-        (fun σ => (c₂ (fun i => QuotientGroup.mk (σ i))).1) = 0) :
+        (fun σ => (c₂ (fun i => QuotientGroup.mk (σ i))).val) = 0) :
     (tateInf2 B H).hom (groupCohomology.tateCocycleClass (B.quotientToInvariants H) 2 c₂ hc)
       = groupCohomology.tateCocycleClass B 2
-          (fun σ => (c₂ (fun i => QuotientGroup.mk (σ i))).1) hinfl := by
+          (fun σ => (c₂ (fun i => QuotientGroup.mk (σ i))).val) hinfl := by
   -- The coefficient inclusion `B^Δ ↪ B` underlying `TateCohomology.inf B H 2`.  We
   -- extract it from `TateCohomology.inf` itself (rather than re-elaborating
   -- `Rep.ofHom …`, which triggers the `ℤ`-module diamond), keeping it defeq to
@@ -460,7 +460,7 @@ theorem tateInf2_tateCocycleClass
       (groupCohomology.cocyclesMap (QuotientGroup.mk' H) φ 2)
           (groupCohomology.cocyclesMk c₂ hc)
         = groupCohomology.cocyclesMk
-            (fun σ => (c₂ (fun i => QuotientGroup.mk (σ i))).1) hinfl := by
+            (fun σ => (c₂ (fun i => QuotientGroup.mk (σ i))).val) hinfl := by
     apply (ModuleCat.mono_iff_injective (groupCohomology.iCocycles B 2)).1 inferInstance
     rw [← ModuleCat.comp_apply, HomologicalComplex.cyclesMap_i, ModuleCat.comp_apply,
       groupCohomology.iCocycles_mk, groupCohomology.iCocycles_mk]
@@ -921,13 +921,13 @@ theorem infl_cup (z : ↑(cokernel (tateH0Norm B)))
   have hx0 : (inhomogeneousCochains.d B 0).hom (fun _ => (b : B)) = 0 := by
     ext g
     simp only [inhomogeneousCochains.d, ModuleCat.hom_ofHom, LinearMap.coe_mk, AddHom.coe_mk,
-      b.2 (g 0), Pi.zero_apply (M := fun _ => B), Fin.sum_univ_succ, Fin.sum_univ_zero,
+      b.property (g 0), Pi.zero_apply (M := fun _ => B), Fin.sum_univ_succ, Fin.sum_univ_zero,
       add_zero, Fin.val_zero, zero_add, pow_one, neg_one_smul, add_neg_cancel]
   have hx0' : (inhomogeneousCochains.d (B.quotientToInvariants H) 0).hom
       (fun _ => (b' : B.quotientToInvariants H)) = 0 := by
     ext g
     simp only [inhomogeneousCochains.d, ModuleCat.hom_ofHom, LinearMap.coe_mk, AddHom.coe_mk,
-      b'.2 (g 0), Pi.zero_apply (M := fun _ => B.quotientToInvariants H), Fin.sum_univ_succ,
+      b'.property (g 0), Pi.zero_apply (M := fun _ => B.quotientToInvariants H), Fin.sum_univ_succ,
       Fin.sum_univ_zero, add_zero, Fin.val_zero, zero_add, pow_one, ZeroMemClass.coe_zero,
       Submodule.coe_add, SetLike.val_smul, neg_one_smul, add_neg_cancel]
   have hLHS : inhomogeneousCochains.d B 2

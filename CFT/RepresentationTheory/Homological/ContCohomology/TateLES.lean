@@ -174,7 +174,7 @@ theorem tateProfiniteLES_exact₂ (S : ShortComplex (Rep ℤ G)) (hS : S.ShortEx
   -- Finiteness of each left-diagram layer over the trivializing subsystem
   -- (`finite_tateProfiniteLayer`, `profinite-cohom:topology`(i)).
   have hfin : ∀ V : {V : OpenNormalSubgroup G // V ≤ U₀},
-      Finite ((incl ⋙ D₁).obj V) := fun V => finite_tateProfiniteLayer S.X₁ V.1 i
+      Finite ((incl ⋙ D₁).obj V) := fun V => finite_tateProfiniteLayer S.X₁ V.val i
   -- (Step 2) Termwise middle-exactness of the restricted layer complex: for each
   -- `V ≤ U₀`, the layer SES `0 → X₁^V → X₂^V → X₃^V → 0` (`layerShortExact`) plus
   -- `TateCohomology.tate_exact₂` gives exactness of the finite layer complex.
@@ -182,8 +182,8 @@ theorem tateProfiniteLES_exact₂ (S : ShortComplex (Rep ℤ G)) (hS : S.ShortEx
       (ShortComplex.mk ((Functor.whiskerLeft incl α).app V) ((Functor.whiskerLeft incl β).app V)
         (by rw [← NatTrans.comp_app, ← Functor.whiskerLeft_comp, h0]; rfl)).Exact := by
     intro V
-    have hV : (V.1 : Subgroup G) ≤ (U₀ : Subgroup G) := V.2
-    exact tate_exact₂ (layerShortExact S hS U₀ h₁ h₂ h₃ V.1 hV) i
+    have hV : (V.val : Subgroup G) ≤ (U₀ : Subgroup G) := V.property
+    exact tate_exact₂ (layerShortExact S hS U₀ h₁ h₂ h₃ V.val hV) i
   -- (Step 3) Cofiltered-limit exactness of the restricted system (`profinite-cohom-16-1-2-1`).
   have : IsCofiltered {V : OpenNormalSubgroup G // V ≤ U₀} :=
     inferInstanceAs (IsCofiltered ↥(Set.Iic U₀))
@@ -296,7 +296,7 @@ theorem whiskerLeft_g_comp_tateProfiniteConnectingNatTrans (S : ShortComplex (Re
   apply NatTrans.ext; funext V
   rw [NatTrans.comp_app, Functor.whiskerLeft_app, tateProfiniteDiagramNatTrans_app,
     tateProfiniteConnectingNatTrans_app, Limits.zero_app]
-  exact TateCohomology.map_δ (layerShortExact S hS U₀ h₁ h₂ h₃ V.1 V.2) i
+  exact TateCohomology.map_δ (layerShortExact S hS U₀ h₁ h₂ h₃ V.val V.property) i
 
 omit [TotallyDisconnectedSpace G] in
 /-- **Layerwise `δ ≫ f = 0`** over the trivializing subsystem `{V ≤ U₀}`: the layerwise Tate
@@ -312,7 +312,7 @@ theorem tateProfiniteConnectingNatTrans_comp_whiskerLeft_f (S : ShortComplex (Re
   apply NatTrans.ext; funext V
   rw [NatTrans.comp_app, Functor.whiskerLeft_app, tateProfiniteConnectingNatTrans_app,
     tateProfiniteDiagramNatTrans_app, Limits.zero_app]
-  exact TateCohomology.δ_map (layerShortExact S hS U₀ h₁ h₂ h₃ V.1 V.2) i
+  exact TateCohomology.δ_map (layerShortExact S hS U₀ h₁ h₂ h₃ V.val V.property) i
 
 omit [TotallyDisconnectedSpace G] in
 /-- **Composite-zero at the `Ĥⁱ(G, A'')` spot** of the integral non-positive Tate
@@ -365,7 +365,7 @@ theorem tateProfiniteLES_exact₃ (S : ShortComplex (Rep ℤ G)) (hS : S.ShortEx
     inferInstanceAs (IsCofiltered ↥(Set.Iic U₀))
   have hfin : ∀ V : {V : OpenNormalSubgroup G // V ≤ U₀},
       Finite ((trivializingIncl U₀ ⋙ tateProfiniteDiagram S.X₂ i (by omega)).obj V) :=
-    fun V => finite_tateProfiniteLayer S.X₂ V.1 i
+    fun V => finite_tateProfiniteLayer S.X₂ V.val i
   -- (composite-zero at the natural-transformation level).
   have hzr : βr ≫ δnt = 0 :=
     whiskerLeft_g_comp_tateProfiniteConnectingNatTrans S hS U₀ h₁ h₂ h₃ i hi
@@ -374,7 +374,7 @@ theorem tateProfiniteLES_exact₃ (S : ShortComplex (Rep ℤ G)) (hS : S.ShortEx
       (ShortComplex.mk (βr.app V) (δnt.app V)
         (by rw [← NatTrans.comp_app, hzr]; rfl)).Exact := by
     intro V
-    exact TateCohomology.exact₃ (layerShortExact S hS U₀ h₁ h₂ h₃ V.1 V.2) i
+    exact TateCohomology.exact₃ (layerShortExact S hS U₀ h₁ h₂ h₃ V.val V.property) i
   -- (cofiltered-limit exactness of the restricted system).
   have helperExact := shortComplex_limit_exact βr δnt hzr hexact
   -- Naturality of the cofinality reindexing for the middle map `g`.
@@ -454,7 +454,7 @@ theorem tateProfiniteLES_exact₁ (S : ShortComplex (Rep ℤ G)) (hS : S.ShortEx
     inferInstanceAs (IsCofiltered ↥(Set.Iic U₀))
   have : ∀ V : {V : OpenNormalSubgroup G // V ≤ U₀},
       Finite ((restrictedTateDiagram S.X₃ U₀ i (by omega)).obj V) := fun V =>
-    finite_tateProfiniteLayer S.X₃ V.1 i
+    finite_tateProfiniteLayer S.X₃ V.val i
   -- Layer exactness: mirror of `TateCohomology.tate_exact₁` at each `G/V`.
   have hexact : ∀ V : {V : OpenNormalSubgroup G // V ≤ U₀},
       (ShortComplex.mk ((tateProfiniteConnectingNatTrans S hS U₀ h₁ h₂ h₃ i hi).app V)
@@ -462,7 +462,7 @@ theorem tateProfiniteLES_exact₁ (S : ShortComplex (Rep ℤ G)) (hS : S.ShortEx
             (tateProfiniteDiagramNatTrans S.X₁ S.X₂ S.f (i + 1) (by omega))).app V)
         (by rw [← NatTrans.comp_app, hlz, Limits.zero_app])).Exact := by
     intro V
-    exact TateCohomology.exact₁ (layerShortExact S hS U₀ h₁ h₂ h₃ V.1 V.2) i
+    exact TateCohomology.exact₁ (layerShortExact S hS U₀ h₁ h₂ h₃ V.val V.property) i
   -- Cofiltered-limit exactness over the trivializing subsystem.
   have hR := shortComplex_limit_exact (tateProfiniteConnectingNatTrans S hS U₀ h₁ h₂ h₃ i hi)
     (Functor.whiskerLeft (trivializingIncl U₀)
@@ -576,14 +576,14 @@ noncomputable def tateProfiniteConnectingFiniteLayerMap (S : ShortComplex (Rep �
     (h₁ : IsFixedBy S.X₁ (U₀ : Subgroup G)) (h₂ : IsFixedBy S.X₂ (U₀ : Subgroup G))
     (h₃ : IsFixedBy S.X₃ (U₀ : Subgroup G)) (i : ℤ) (hi : i ≤ -1)
     (V : {V : OpenNormalSubgroup G // V ≤ U₀}) :
-    (tateProfiniteFiniteDiagram S.X₃ i (by omega)).obj V.1
-      ⟶ (tateProfiniteFiniteDiagram S.X₁ (i + 1) (by omega)).obj V.1 :=
-  haveI : Finite ↥((tateProfiniteDiagram S.X₃ i (by omega)).obj V.1) :=
-    finite_tateProfiniteLayer S.X₃ V.1 i
-  haveI : Finite ↥((tateProfiniteDiagram S.X₁ (i + 1) (by omega)).obj V.1) :=
-    finite_tateProfiniteLayer S.X₁ V.1 (i + 1)
+    (tateProfiniteFiniteDiagram S.X₃ i (by omega)).obj V.val
+      ⟶ (tateProfiniteFiniteDiagram S.X₁ (i + 1) (by omega)).obj V.val :=
+  haveI : Finite ↥((tateProfiniteDiagram S.X₃ i (by omega)).obj V.val) :=
+    finite_tateProfiniteLayer S.X₃ V.val i
+  haveI : Finite ↥((tateProfiniteDiagram S.X₁ (i + 1) (by omega)).obj V.val) :=
+    finite_tateProfiniteLayer S.X₁ V.val (i + 1)
   FiniteGrp.ofHom
-    ((TateCohomology.δ (layerShortExact S hS U₀ h₁ h₂ h₃ V.1 V.2)
+    ((TateCohomology.δ (layerShortExact S hS U₀ h₁ h₂ h₃ V.val V.property)
         i).hom.toAddMonoidHom.toMultiplicative)
 
 /-- The finite-layer coefficient maps `tateProfiniteFiniteLayerMap` assemble into
@@ -671,14 +671,14 @@ noncomputable def tateProfiniteConnectingFiniteLayerNatTrans (S : ShortComplex (
           = (((tateProfiniteConnectingNatTrans S hS U₀ h₁ h₂ h₃ i hi).app V
               ≫ (restrictedTateDiagram S.X₁ U₀ (i + 1) (by omega)).map φ)).hom y :=
       fun y => by rw [key]
-    have : Finite ↥((tateProfiniteDiagram S.X₃ i (by omega)).obj V.1) :=
-      finite_tateProfiniteLayer S.X₃ V.1 i
-    have : Finite ↥((tateProfiniteDiagram S.X₃ i (by omega)).obj U.1) :=
-      finite_tateProfiniteLayer S.X₃ U.1 i
-    have : Finite ↥((tateProfiniteDiagram S.X₁ (i + 1) (by omega)).obj V.1) :=
-      finite_tateProfiniteLayer S.X₁ V.1 (i + 1)
-    have : Finite ↥((tateProfiniteDiagram S.X₁ (i + 1) (by omega)).obj U.1) :=
-      finite_tateProfiniteLayer S.X₁ U.1 (i + 1)
+    have : Finite ↥((tateProfiniteDiagram S.X₃ i (by omega)).obj V.val) :=
+      finite_tateProfiniteLayer S.X₃ V.val i
+    have : Finite ↥((tateProfiniteDiagram S.X₃ i (by omega)).obj U.val) :=
+      finite_tateProfiniteLayer S.X₃ U.val i
+    have : Finite ↥((tateProfiniteDiagram S.X₁ (i + 1) (by omega)).obj V.val) :=
+      finite_tateProfiniteLayer S.X₁ V.val (i + 1)
+    have : Finite ↥((tateProfiniteDiagram S.X₁ (i + 1) (by omega)).obj U.val) :=
+      finite_tateProfiniteLayer S.X₁ U.val (i + 1)
     ext x
     exact hkey x
 
@@ -711,10 +711,10 @@ theorem continuous_tateProfiniteδNeg (S : ShortComplex (Rep ℤ G)) (hS : S.Sho
       ∀ V : {V : OpenNormalSubgroup G // V ≤ U₀},
         φ ≫ limit.π
             (tateProfiniteFiniteDiagram S.X₁ (i + 1) (by omega)
-              ⋙ forget₂ FiniteGrp ProfiniteGrp) V.1
+              ⋙ forget₂ FiniteGrp ProfiniteGrp) V.val
           = limit.π
               (tateProfiniteFiniteDiagram S.X₃ i (by omega)
-                ⋙ forget₂ FiniteGrp ProfiniteGrp) V.1
+                ⋙ forget₂ FiniteGrp ProfiniteGrp) V.val
             ≫ (forget₂ FiniteGrp ProfiniteGrp).map
                 (tateProfiniteConnectingFiniteLayerMap S hS U₀ h₁ h₂ h₃ i hi V) := by
   -- Length review (rule 7, ~60 lines). Necessary: the statement asks for an explicit
@@ -739,13 +739,13 @@ theorem continuous_tateProfiniteδNeg (S : ShortComplex (Rep ℤ G)) (hS : S.Sho
       (tateProfiniteConnectingFiniteLayerNatTrans S hS U₀ h₁ h₂ h₃ i hi)
       (forget₂ FiniteGrp ProfiniteGrp) with hM
   -- `hom`-side compatibility of the cofinality iso with the projections.
-  have hom_pi : (Functor.Initial.limitIso F G₁).hom ≫ limit.π G₁ V.1
+  have hom_pi : (Functor.Initial.limitIso F G₁).hom ≫ limit.π G₁ V.val
       = limit.π (F ⋙ G₁) V := by
     rw [← Iso.eq_inv_comp, Functor.Initial.limitIso_inv]
     exact (limit.pre_π G₁ F V).symm
   -- `inv`-side compatibility of the cofinality iso with the projections.
   have inv_pi : (Functor.Initial.limitIso F G₃).inv ≫ limit.π (F ⋙ G₃) V
-      = limit.π G₃ V.1 := by
+      = limit.π G₃ V.val := by
     rw [Functor.Initial.limitIso_inv]
     exact limit.pre_π G₃ F V
   rw [Category.assoc, Category.assoc, hom_pi,
@@ -888,7 +888,7 @@ theorem tateProfinitePadicLES_comp_zero₃_pos (S : ShortComplex (Rep ℤ G)) (h
     rw [NatTrans.comp_app, NatTrans.app_zero, Functor.whiskerLeft_app,
       finiteLayerSystemNatTrans_app]
     exact (groupCohomology.mapShortComplex₃
-      (layerShortExact S hS U₀ h₁ h₂ h₃ V.unop.1 V.unop.2) (by omega)).zero
+      (layerShortExact S hS U₀ h₁ h₂ h₃ V.unop.val V.unop.property) (by omega)).zero
   -- Push `colimMap nt` through `colimitIso.inv` using finality naturality
   -- (`finalColimitIso_hom_comp_colimMap`).
   have hni : colimMap (finiteLayerSystemNatTrans S.X₂ S.X₃ S.g i.toNat)
@@ -1607,7 +1607,7 @@ theorem tateProfinitePadicLES_exact₁_w_pos (S : ShortComplex (Rep ℤ G)) (hS 
         (finiteLayerSystemNatTrans S.X₁ S.X₂ S.f (i + 1).toNat).app
           ((trivializingIncl U₀).op.obj j) = 0 := by
     intro j
-    have hX := layerShortExact S hS U₀ h₁ h₂ h₃ j.unop.1 j.unop.2
+    have hX := layerShortExact S hS U₀ h₁ h₂ h₃ j.unop.val j.unop.property
     exact (groupCohomology.mapShortComplex₁ hX
       (show i.toNat + 1 = (i + 1).toNat by omega)).zero
   -- (2) Base-category composite of colimit maps is zero (pass the layer fact through

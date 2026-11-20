@@ -223,7 +223,7 @@ omit [TotallyDisconnectedSpace G] in
 @[simp]
 theorem tateZeroFromInvariantsToInvLimGen_coe (m : A.ρ.invariants)
     (V : OpenNormalSubgroup G) :
-    (tateZeroFromInvariantsToInvLimGen A m).1 V = QuotientAddGroup.mk m := rfl
+    (tateZeroFromInvariantsToInvLimGen A m).val V = QuotientAddGroup.mk m := rfl
 
 omit [TotallyDisconnectedSpace G] in
 /-- **General-`k` surjectivity of the inverse-limit coset map** for level-compact
@@ -267,8 +267,8 @@ theorem tateZeroFromInvariantsToInvLimGen_ker :
   · intro h V
     rw [← normFiltration_normImage_iff]
     have hval : (QuotientAddGroup.mk m : A.ρ.invariants ⧸ normFiltration A V) = 0 := by
-      have h1 : (tateZeroFromInvariantsToInvLimGen A m).1 V =
-          (0 : ↥(invLim (normFiltration A))).1 V := by
+      have h1 : (tateZeroFromInvariantsToInvLimGen A m).val V =
+          (0 : ↥(invLim (normFiltration A))).val V := by
         rw [h]
       rwa [tateZeroFromInvariantsToInvLimGen_coe, ZeroMemClass.coe_zero, Pi.zero_apply] at h1
     exact (QuotientAddGroup.eq_zero_iff m).mp hval
@@ -356,7 +356,7 @@ omit [TotallyDisconnectedSpace G] in
 @[simp]
 theorem tateZeroFromInvariantsToInvLim_coe (m : (tateInvariants A))
     (V : OpenNormalSubgroup G) :
-    (tateZeroFromInvariantsToInvLim A m).1 V = QuotientAddGroup.mk m := rfl
+    (tateZeroFromInvariantsToInvLim A m).val V = QuotientAddGroup.mk m := rfl
 
 /-- **The compact-invariants coset map** `q : (A)^G ⟶ Θ⁰(G, A) = tateProfinite A 0`.
 It sends `m` to its compatible family of cosets, transported through the
@@ -440,8 +440,8 @@ theorem tateZeroFromInvariantsToInvLim_ker :
     rw [← normFiltration_normImage_iff]
     -- `q₀ m = 0` in the inverse limit, so its `V`-component `[m]` is `0`.
     have hval : (QuotientAddGroup.mk m : (tateInvariants A) ⧸ normFiltration A V) = 0 := by
-      have h1 : (tateZeroFromInvariantsToInvLim A m).1 V =
-          (0 : ↥(invLim (normFiltration A))).1 V := by
+      have h1 : (tateZeroFromInvariantsToInvLim A m).val V =
+          (0 : ↥(invLim (normFiltration A))).val V := by
         rw [h]
       rwa [tateZeroFromInvariantsToInvLim_coe, ZeroMemClass.coe_zero, Pi.zero_apply] at h1
     exact (QuotientAddGroup.eq_zero_iff m).mp hval

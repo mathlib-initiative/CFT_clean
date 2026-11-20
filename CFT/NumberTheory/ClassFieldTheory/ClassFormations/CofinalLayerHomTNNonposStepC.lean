@@ -228,7 +228,7 @@ theorem tateCohMap_fixedRepMap_tateZeroπ_eq_domainEvalSrc
   classical
   let : (U : Subgroup G).Normal := U.isNormal'
   have hcomp := fixedRepMap_ihomTrivialObjIso_comp_evalZC (C := C) U
-    fun u a => hAU a (u : G) u.2
+    fun u a => hAU a (u : G) u.property
   -- **Key identity**: `domainEvalBridge.hom` sends the finite coefficient image of
   -- `tateZeroπ x` to the bare norm-quotient class `NQ.hom (tateZeroπ x)`.  The three
   -- finite coefficient-functoriality maps collapse to the identity via `hcomp`.

@@ -113,7 +113,7 @@ theorem unNormImageSurjAt_pre_of_divisible
   intro ψ
   -- (1) `ψ ∈ \UN_U Hom(R,C)` ⟹ `ψ` is valued in `\UN_U C` (forward of the identity).
   have hψval : ∀ m : ↑R, ValuedInLayerNorms C U (homApply R C ψ.val.val m) :=
-    (mem_layerUniversalNorms_homRep_iff R C U hfixR ψ.val).mp ψ.2
+    (mem_layerUniversalNorms_homRep_iff R C U hfixR ψ.val).mp ψ.property
   -- (2) On the `R`-basis, choose `\UN_U C`-preimages of `ψ`'s values, giving a
   -- linear map `g : R → \UN_U C` with `qcoe ∘ g = ψ` (both sides linear, agree on `bR`).
   have hcex : ∀ idx, ∃ q : ↥(layerUniversalNorms C U),
@@ -147,7 +147,7 @@ theorem unNormImageSurjAt_pre_of_divisible
   let φlin : ↑F →ₗ[ℤ] ↑C := qcoe ∘ₗ h
   let φhom : ↑(homRep F C) := φlin
   have hφval : ∀ m : ↑F, ValuedInLayerNorms C U (homApply F C φhom m) := by
-    exact fun m => (valuedInLayerNorms_iff C U _).mpr ⟨(h m).1, (h m).2, rfl⟩
+    exact fun m => (valuedInLayerNorms_iff C U _).mpr ⟨(h m).val, (h m).property, rfl⟩
   -- (5) `φhom` is `U`-fixed in `Hom(F,C)` (values in `C^U`, `U` fixes `F`).
   have hφfix : φhom ∈
       Representation.invariants ((homRep F C).ρ.comp U.toSubgroup.subtype) := by
@@ -156,7 +156,7 @@ theorem unNormImageSurjAt_pre_of_divisible
     refine hextF _ _ (fun idx => ?_)
     change homApply F C ((homRep F C).ρ w φhom) (bF idx) = homApply F C φhom (bF idx)
     rw [homApply_rho, hfixF (bF idx) ⟨w⁻¹, U.toSubgroup.inv_mem hw⟩]
-    exact (Representation.mem_invariants _ _).mp (h (bF idx)).1.2 ⟨w, hw⟩
+    exact (Representation.mem_invariants _ _).mp (h (bF idx)).val.property ⟨w, hw⟩
   let φfix : ↥(Rep.quotientToInvariants (homRep F C) U.toSubgroup) := ⟨φhom, hφfix⟩
   have hφmem : φfix ∈ layerUniversalNorms (homRep F C) U :=
     mem_layerUniversalNorms_homRep_iff_mpr F C U hfixF φfix hφval
@@ -207,6 +207,6 @@ theorem unSurjHyp_dualSC_of_divisible
     intro U hU
     have hle : (U.toSubgroup : Subgroup G) ≤ U₀.toSubgroup := fun x hx => hU hx
     exact unNormImageSurjAt_pre_of_divisible SA.X₂ SA.X₁ C SA.f hmono hdiv U
-      (fun m g => hfixF m ⟨g.1, hle g.2⟩) (fun m g => hfixR m ⟨g.1, hle g.2⟩)
+      (fun m g => hfixF m ⟨g.val, hle g.property⟩) (fun m g => hfixR m ⟨g.val, hle g.property⟩)
 
 end ContinuousCohomology

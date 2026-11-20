@@ -101,11 +101,11 @@ theorem primaryComponent_smul_bijective (hm : ¬ p ∣ m) :
       simpa using sub_eq_zero.2 this
     rw [← smul_sub] at hxy'
     have hmem : (x : M) - y ∈ primaryComponent M p :=
-      (primaryComponent M p).sub_mem x.2 y.2
+      (primaryComponent M p).sub_mem x.property y.property
     have := eq_zero_of_smul_eq_zero_of_mem_primaryComponent p hmem hm hxy'
     exact Subtype.ext (sub_eq_zero.1 this)
   · intro y
-    obtain ⟨w, hw, hwy⟩ := exists_smul_eq_of_mem_primaryComponent p y.2 hm
+    obtain ⟨w, hw, hwy⟩ := exists_smul_eq_of_mem_primaryComponent p y.property hm
     exact ⟨⟨w, hw⟩, Subtype.ext (by simpa using hwy)⟩
 
 -- blueprint.tex foundations:res-sylow (Prop)

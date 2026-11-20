@@ -108,7 +108,7 @@ noncomputable def invariantsToLayer (A' : Rep k G) (W : OpenNormalSubgroup G)
   ⟨(c₀ : A'.V), by
     rw [mem_invariants]
     intro g
-    exact (mem_invariants A'.ρ (c₀ : A'.V)).mp c₀.2 (g : G)⟩
+    exact (mem_invariants A'.ρ (c₀ : A'.V)).mp c₀.property (g : G)⟩
 
 omit [IsTopologicalGroup G] [CompactSpace G] in
 @[simp]
@@ -141,9 +141,9 @@ analogue of `productFibreObj`.) -/
 @[implicit_reducible]
 noncomputable def preimFibreObj (hlc : IsLevelCompact A') (V : OpenNormalSubgroup G)
     (c₀ : invariants A'.ρ) (Wj : {W : OpenNormalSubgroup G // W ≤ V}) : TopCat.{u} :=
-  letI : TopologicalSpace (Rep.quotientToInvariants A' Wj.1.toSubgroup) :=
-      flexFactorTopology hlc Wj.1
-  TopCat.of ↥(preimFibreSet A' Wj.1 c₀)
+  letI : TopologicalSpace (Rep.quotientToInvariants A' Wj.val.toSubgroup) :=
+      flexFactorTopology hlc Wj.val
+  TopCat.of ↥(preimFibreSet A' Wj.val c₀)
 
 /-- **The fibre is closed** in the compact layer `A'^W`: it is the preimage of the
 point `invariantsToLayer A' W c₀` under the continuous layer norm
@@ -178,14 +178,14 @@ theorem preimFibreMap_mem (c₀ : invariants A'.ρ) {W₁ W₂ : OpenNormalSubgr
 noncomputable def preimFibreHom (hlc : IsLevelCompact A') (V : OpenNormalSubgroup G)
     (c₀ : invariants A'.ρ) {W₁ W₂ : {W : OpenNormalSubgroup G // W ≤ V}} (h : W₁ ≤ W₂) :
     preimFibreObj hlc V c₀ W₁ ⟶ preimFibreObj hlc V c₀ W₂ :=
-  letI : TopologicalSpace (Rep.quotientToInvariants A' W₁.1.toSubgroup) :=
-      flexFactorTopology hlc W₁.1
-  letI : TopologicalSpace (Rep.quotientToInvariants A' W₂.1.toSubgroup) :=
-      flexFactorTopology hlc W₂.1
+  letI : TopologicalSpace (Rep.quotientToInvariants A' W₁.val.toSubgroup) :=
+      flexFactorTopology hlc W₁.val
+  letI : TopologicalSpace (Rep.quotientToInvariants A' W₂.val.toSubgroup) :=
+      flexFactorTopology hlc W₂.val
   TopCat.ofHom
     { toFun := fun y =>
-        ⟨layerNormTransition (A := A') (Subtype.coe_le_coe.mpr h) y.1,
-          preimFibreMap_mem c₀ (Subtype.coe_le_coe.mpr h) y.2⟩
+        ⟨layerNormTransition (A := A') (Subtype.coe_le_coe.mpr h) y.val,
+          preimFibreMap_mem c₀ (Subtype.coe_le_coe.mpr h) y.property⟩
       continuous_toFun :=
         ((continuous_layerNormTransition hlc (Subtype.coe_le_coe.mpr h)).comp
           continuous_induced_dom).subtype_mk _ }
@@ -203,13 +203,13 @@ noncomputable def preimFibreFunctor (hlc : IsLevelCompact A') (V : OpenNormalSub
     apply TopCat.ext
     intro y
     apply Subtype.ext
-    exact layerNormTransition_self y.1
+    exact layerNormTransition_self y.val
   map_comp {W₁ W₂ W₃} f g := by
     apply TopCat.ext
     intro y
     apply Subtype.ext
     exact (layerNormTransition_comp (Subtype.coe_le_coe.mpr (leOfHom f))
-      (Subtype.coe_le_coe.mpr (leOfHom g)) y.1).symm
+      (Subtype.coe_le_coe.mpr (leOfHom g)) y.val).symm
 
 /-- **The fibre object is a compact space**: a closed subset
 (`preimFibreSet_isClosed`) of the compact layer `A'^W` (`hlc.compactSpace`). -/
@@ -217,11 +217,11 @@ noncomputable def preimFibreFunctor (hlc : IsLevelCompact A') (V : OpenNormalSub
 theorem preimFibreObj_compactSpace (hlc : IsLevelCompact A') (V : OpenNormalSubgroup G)
     (c₀ : invariants A'.ρ) (Wj : {W : OpenNormalSubgroup G // W ≤ V}) :
     CompactSpace ((preimFibreFunctor hlc V c₀).obj Wj) := by
-  let tW : TopologicalSpace (Rep.quotientToInvariants A' Wj.1.toSubgroup) :=
-      flexFactorTopology hlc Wj.1
-  have : @CompactSpace _ tW := hlc.compactSpace Wj.1.toOpenSubgroup
-  have hcompact : @IsCompact _ tW (preimFibreSet A' Wj.1 c₀) :=
-    (preimFibreSet_isClosed hlc c₀ Wj.1).isCompact
+  let tW : TopologicalSpace (Rep.quotientToInvariants A' Wj.val.toSubgroup) :=
+      flexFactorTopology hlc Wj.val
+  have : @CompactSpace _ tW := hlc.compactSpace Wj.val.toOpenSubgroup
+  have hcompact : @IsCompact _ tW (preimFibreSet A' Wj.val c₀) :=
+    (preimFibreSet_isClosed hlc c₀ Wj.val).isCompact
   exact isCompact_iff_compactSpace.mp hcompact
 
 /-- **The fibre object is Hausdorff**: a subspace of the Hausdorff layer `A'^W`
@@ -230,10 +230,10 @@ theorem preimFibreObj_compactSpace (hlc : IsLevelCompact A') (V : OpenNormalSubg
 theorem preimFibreObj_t2Space (hlc : IsLevelCompact A') (V : OpenNormalSubgroup G)
     (c₀ : invariants A'.ρ) (Wj : {W : OpenNormalSubgroup G // W ≤ V}) :
     T2Space ((preimFibreFunctor hlc V c₀).obj Wj) := by
-  let tW : TopologicalSpace (Rep.quotientToInvariants A' Wj.1.toSubgroup) :=
-      flexFactorTopology hlc Wj.1
-  have : @T2Space _ tW := hlc.t2Space Wj.1.toOpenSubgroup
-  exact inferInstanceAs (T2Space ↥(preimFibreSet A' Wj.1 c₀))
+  let tW : TopologicalSpace (Rep.quotientToInvariants A' Wj.val.toSubgroup) :=
+      flexFactorTopology hlc Wj.val
+  have : @T2Space _ tW := hlc.t2Space Wj.val.toOpenSubgroup
+  exact inferInstanceAs (T2Space ↥(preimFibreSet A' Wj.val c₀))
 
 /-! ## The Kőnig coherent section and the norm read-off -/
 
@@ -248,9 +248,9 @@ Hausdorff fibres over `{W ≤ V}` admits a coherent section: a family
 theorem preimFibre_coherent_section (hlc : IsLevelCompact A') (V : OpenNormalSubgroup G)
     (c₀ : invariants A'.ρ)
     (hne : ∀ Wj : {W : OpenNormalSubgroup G // W ≤ V},
-        (preimFibreSet A' Wj.1 c₀).Nonempty) :
-    ∃ s : ∀ Wj : {W : OpenNormalSubgroup G // W ≤ V}, Rep.quotientToInvariants A' Wj.1.toSubgroup,
-      (∀ Wj, s Wj ∈ preimFibreSet A' Wj.1 c₀) ∧
+        (preimFibreSet A' Wj.val c₀).Nonempty) :
+    ∃ s : ∀ Wj : {W : OpenNormalSubgroup G // W ≤ V}, Rep.quotientToInvariants A' Wj.val.toSubgroup,
+      (∀ Wj, s Wj ∈ preimFibreSet A' Wj.val c₀) ∧
         ∀ {W₁ W₂ : {W : OpenNormalSubgroup G // W ≤ V}}
           (h : (W₁ : OpenNormalSubgroup G) ≤ W₂),
           layerNormTransition (A := A') h (s W₁) = s W₂ := by
@@ -265,7 +265,7 @@ theorem preimFibre_coherent_section (hlc : IsLevelCompact A') (V : OpenNormalSub
       (fun Wj => (hne Wj).to_subtype)
       (fun {_W₁ _W₂} f => ((preimFibreFunctor hlc V c₀).map f).hom.continuous)
   obtain ⟨s, hs⟩ := hsec
-  refine ⟨fun Wj => (s Wj).1, fun Wj => (s Wj).2, ?_⟩
+  refine ⟨fun Wj => (s Wj).val, fun Wj => (s Wj).property, ?_⟩
   intro W₁ W₂ h
   exact congrArg Subtype.val (hs (homOfLE (Subtype.coe_le_coe.mp h)))
 
@@ -287,7 +287,7 @@ divisibility + the coherent thread. -/
 theorem preimFibre_universalNorm (hlc : IsLevelCompact A') (V : OpenNormalSubgroup G)
     (c₀ : invariants A'.ρ)
     (hne : ∀ Wj : {W : OpenNormalSubgroup G // W ≤ V},
-        (preimFibreSet A' Wj.1 c₀).Nonempty) :
+        (preimFibreSet A' Wj.val c₀).Nonempty) :
     ∃ w' ∈ layerUniversalNorms A' V,
       ((layerNorm A' V w' : Rep.quotientToInvariants A' V.toSubgroup) : A'.V) = (c₀ : A'.V) := by
   obtain ⟨s, hfib, hcoh⟩ := preimFibre_coherent_section hlc V c₀ hne

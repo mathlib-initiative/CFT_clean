@@ -161,7 +161,7 @@ noncomputable def seamPSylowComapCtsMap (S : ShortComplex (Rep ℤ G))
       (AddCommGroup.primaryComponent (TateDisc S.X₁ 1) p)
       (fun y =>
         tateProfiniteδSeam_map_mem_primaryComponent S hS U₀ h₁ h₂ h₃ p hp
-          (AddSubgroup.mem_comap.mp y.2))),
+          (AddSubgroup.mem_comap.mp y.property))),
     by
       apply Continuous.subtype_mk
       change Continuous (fun y : ↥((abelianProfinitePSylow p ↥(tateProfinite S.X₃ 0)).comap
@@ -198,6 +198,6 @@ noncomputable def seamPSylowComapCtsMap (S : ShortComplex (Rep ℤ G))
       rw [hfun]
       exact continuous_of_discreteTopology.comp
         ((ProfiniteGrp.Hom.hom (limit.π D₃ U₀)).continuous.comp
-          (continuous_toMul.comp continuous_subtype_val))⟩
+          (continuous_toMul.comp continuous_subtypeVal))⟩
 
 end TateCohomology

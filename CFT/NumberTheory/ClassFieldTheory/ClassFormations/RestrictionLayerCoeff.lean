@@ -62,20 +62,21 @@ theorem resCoeff_mem_layerU
     (y : Representation.invariants
       ((Rep.res (resOpen U U').toSubgroup.subtype C).ρ.comp
         ((resOpen U V').toSubgroup.subgroupOf (resOpen U U').toSubgroup).subtype)) :
-    (y.1 : C) ∈ Representation.invariants
+    (y.val : C) ∈ Representation.invariants
       ((Rep.res U'.toSubgroup.subtype (Rep.res (U : Subgroup G).subtype C)).ρ.comp
         (V'.toSubgroup.subgroupOf U'.toSubgroup).subtype) := by
   intro t
   -- The image of `t : ↥(V'.subgroupOf U')` under `↥U ↪ G` lies in `resOpen V' ≤ resOpen U'`.
-  have hmemU' : ((U : Subgroup G).subtype (t.1 : ↥(U : Subgroup G)))
+  have hmemU' : ((U : Subgroup G).subtype (t.val : ↥(U : Subgroup G)))
       ∈ (resOpen U U').toSubgroup := by
     rw [resOpen_toSubgroup]
-    exact Subgroup.mem_map.mpr ⟨(t.1 : ↥(U : Subgroup G)), t.1.2, rfl⟩
-  have hmemV' : ((U : Subgroup G).subtype (t.1 : ↥(U : Subgroup G)))
+    exact Subgroup.mem_map.mpr ⟨(t.val : ↥(U : Subgroup G)), t.val.property, rfl⟩
+  have hmemV' : ((U : Subgroup G).subtype (t.val : ↥(U : Subgroup G)))
       ∈ (resOpen U V').toSubgroup := by
     rw [resOpen_toSubgroup]
-    exact Subgroup.mem_map.mpr ⟨(t.1 : ↥(U : Subgroup G)), Subgroup.mem_subgroupOf.mp t.2, rfl⟩
-  have hy := y.2 ⟨⟨_, hmemU'⟩, Subgroup.mem_subgroupOf.mpr hmemV'⟩
+    exact Subgroup.mem_map.mpr ⟨(t.val : ↥(U : Subgroup G)), Subgroup.mem_subgroupOf.mp t.property,
+        rfl⟩
+  have hy := y.property ⟨⟨_, hmemU'⟩, Subgroup.mem_subgroupOf.mpr hmemV'⟩
   -- Both actions are `C.ρ ((t : ↥U) : G)`; equal by defeq of the subtype composites.
   exact hy
 
@@ -89,22 +90,22 @@ theorem resCoeff_mem_layerResOpen
     (z : Representation.invariants
       ((Rep.res U'.toSubgroup.subtype (Rep.res (U : Subgroup G).subtype C)).ρ.comp
         (V'.toSubgroup.subgroupOf U'.toSubgroup).subtype)) :
-    (z.1 : C) ∈ Representation.invariants
+    (z.val : C) ∈ Representation.invariants
       ((Rep.res (resOpen U U').toSubgroup.subtype C).ρ.comp
         ((resOpen U V').toSubgroup.subgroupOf (resOpen U U').toSubgroup).subtype) := by
   intro s
   -- `s.1 : ↥(resOpen U')`, with `(s.1 : G) ∈ resOpen U'` and (from `s.2`) `∈ resOpen V'`.
-  have hs₁ := (SetLike.ext_iff.mp (resOpen_toSubgroup U U') (s.1 : G)).mp s.1.2
-  have hs₂ := (SetLike.ext_iff.mp (resOpen_toSubgroup U V') (s.1 : G)).mp
-    (Subgroup.mem_subgroupOf.mp s.2)
+  have hs₁ := (SetLike.ext_iff.mp (resOpen_toSubgroup U U') (s.val : G)).mp s.val.property
+  have hs₂ := (SetLike.ext_iff.mp (resOpen_toSubgroup U V') (s.val : G)).mp
+    (Subgroup.mem_subgroupOf.mp s.property)
   obtain ⟨a, ha, hae⟩ := Subgroup.mem_map.mp hs₁
   obtain ⟨b, hb, hbe⟩ := Subgroup.mem_map.mp hs₂
   have hab : a = b := (U : Subgroup G).subtype_injective (by rw [hae, hbe])
   have haV : a ∈ V'.toSubgroup := hab ▸ hb
-  have hz := z.2 ⟨⟨a, ha⟩, Subgroup.mem_subgroupOf.mpr haV⟩
+  have hz := z.property ⟨⟨a, ha⟩, Subgroup.mem_subgroupOf.mpr haV⟩
   -- Goal is `C.ρ ((s.1 : ↥(resOpen U')) : G) z.1 = z.1`; rewrite the group element to
   -- `(U).subtype a` via `hae`, then it is exactly `hz` (defeq of the subtype composites).
-  exact (congrArg (fun g => (C.ρ g) z.1) hae).symm.trans hz
+  exact (congrArg (fun g => (C.ρ g) z.val) hae).symm.trans hz
 
 -- Identity-on-vectors relabel (every field `rfl`), tagged like its deflation twin
 -- `deflationLayerCoeffLinearEquiv`: the naturality squares below need it at `.implicit`.
@@ -122,8 +123,8 @@ noncomputable def resLayerCoeffLinearEquiv :
       ≃ₗ[k] Representation.invariants
         ((Rep.res U'.toSubgroup.subtype (Rep.res (U : Subgroup G).subtype C)).ρ.comp
           (V'.toSubgroup.subgroupOf U'.toSubgroup).subtype) where
-  toFun y := ⟨y.1, resCoeff_mem_layerU U U' V' C y⟩
-  invFun z := ⟨z.1, resCoeff_mem_layerResOpen U U' V' C z⟩
+  toFun y := ⟨y.val, resCoeff_mem_layerU U U' V' C y⟩
+  invFun z := ⟨z.val, resCoeff_mem_layerResOpen U U' V' C z⟩
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
   left_inv _ := rfl

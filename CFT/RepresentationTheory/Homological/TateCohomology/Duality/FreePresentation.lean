@@ -204,7 +204,7 @@ theorem exists_profiniteFreePresentation (A : Rep.{0} ℤ G) (hA : IsDiscrete A)
     let := A.hV2
     refine ⟨fun g => ?_⟩
     ext a
-    exact hfixA a g.1 g.2
+    exact hfixA a g.val g.property
   set H := G ⧸ (U₀ : Subgroup G) with hH
   have : Finite H := Subgroup.quotient_finite_of_isOpen _ U₀.isOpen
   have : Fintype H := Fintype.ofFinite H

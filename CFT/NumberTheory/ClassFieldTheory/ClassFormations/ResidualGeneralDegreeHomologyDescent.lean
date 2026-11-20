@@ -142,7 +142,7 @@ theorem groupHomologyπ_comp_residualUniversalNormsToLimit (F : FlexibleFamily A
   have hLeg : residualUniversalNormsToLimit F hlc U n
         ≫ limit.π (residualNormImageHomologyDiagram F U n) V
       = groupHomology.map (MonoidHom.id (G ⧸ U.toSubgroup))
-          (residualUniversalNormsToNormImage F hlc V.2) n :=
+          (residualUniversalNormsToNormImage F hlc V.property) n :=
     residualUniversalNormsToLimit_π F hlc U n V
   -- LHS leg: `(π_UN ≫ toLimit) ≫ π_V = π_UN ≫ map(toNormImage V)`.
   have hL : (groupHomology.π (layerUniversalNormsRep A U) n
@@ -150,7 +150,7 @@ theorem groupHomologyπ_comp_residualUniversalNormsToLimit (F : FlexibleFamily A
         ≫ limit.π (residualNormImageHomologyDiagram F U n) V
       = groupHomology.π (layerUniversalNormsRep A U) n
         ≫ groupHomology.map (MonoidHom.id (G ⧸ U.toSubgroup))
-            (residualUniversalNormsToNormImage F hlc V.2) n := by
+            (residualUniversalNormsToNormImage F hlc V.property) n := by
     rw [Category.assoc]
     exact congrArg (fun x => groupHomology.π (layerUniversalNormsRep A U) n ≫ x) hLeg
   -- RHS leg: `(lift residualCyclesCone ≫ limMap β) ≫ π_V = cyclesMap(toNormImage V) ≫ π_{N_V}`.
@@ -158,8 +158,8 @@ theorem groupHomologyπ_comp_residualUniversalNormsToLimit (F : FlexibleFamily A
           ≫ limMap (residualNormImageCyclesToHomology F U n))
         ≫ limit.π (residualNormImageHomologyDiagram F U n) V
       = groupHomology.cyclesMap (MonoidHom.id (G ⧸ U.toSubgroup))
-            (residualUniversalNormsToNormImage F hlc V.2) n
-          ≫ groupHomology.π (residualNormImageRep F V.2) n := by
+            (residualUniversalNormsToNormImage F hlc V.property) n
+          ≫ groupHomology.π (residualNormImageRep F V.property) n := by
     rw [Category.assoc, limMap_π (residualNormImageCyclesToHomology F U n) V,
       ← Category.assoc, limit.lift_π (residualCyclesCone F hlc U n) V,
       residualCyclesCone_app]
@@ -167,10 +167,10 @@ theorem groupHomologyπ_comp_residualUniversalNormsToLimit (F : FlexibleFamily A
   -- The two legs agree by `homologyπ_naturality` (`π_UN ≫ map = cyclesMap ≫ π`).
   have hnat : groupHomology.π (layerUniversalNormsRep A U) n
         ≫ groupHomology.map (MonoidHom.id (G ⧸ U.toSubgroup))
-            (residualUniversalNormsToNormImage F hlc V.2) n
+            (residualUniversalNormsToNormImage F hlc V.property) n
       = groupHomology.cyclesMap (MonoidHom.id (G ⧸ U.toSubgroup))
-            (residualUniversalNormsToNormImage F hlc V.2) n
-          ≫ groupHomology.π (residualNormImageRep F V.2) n :=
+            (residualUniversalNormsToNormImage F hlc V.property) n
+          ≫ groupHomology.π (residualNormImageRep F V.property) n :=
     HomologicalComplex.homologyπ_naturality _ n
   exact hL.trans (hnat.trans hR.symm)
 

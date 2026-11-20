@@ -101,17 +101,17 @@ noncomputable def reducedHomCoeffMorphism (A' C' : Rep k H)
   set retrA : (Rep.quotientToInvariants A' WK).V →ₗ[k] (Rep.quotientToInvariants A' WU).V :=
     LinearMap.codRestrict (invariants (A'.ρ.comp WU.subtype))
       (invariants (A'.ρ.comp WK.subtype)).subtype
-      (fun a g => hfix a.1 (g : H) g.2) with hretr
+      (fun a g => hfix a.val (g : H) g.property) with hretr
   refine Rep.ofHom
     ⟨{ toFun := fun x =>
           ⟨Submodule.inclusion (invariants_comp_subtype_mono (A := C') hWKU) ∘ₗ
-              (x.1 : ↑(Rep.quotientToInvariants A' WU).V →ₗ[k]
+              (x.val : ↑(Rep.quotientToInvariants A' WU).V →ₗ[k]
                 ↑(Rep.quotientToInvariants C' WU).V) ∘ₗ retrA, fun t => by
             -- `NK`-invariance of `a ↦ inclC (x.1 (retrA a))`
-            obtain ⟨g, hgt, hgU⟩ := hNmap t.1 t.2
+            obtain ⟨g, hgt, hgU⟩ := hNmap t.val t.property
             refine LinearMap.ext fun a => Subtype.ext ?_
             have hxlin := LinearMap.congr_fun
-              (x.2 ⟨QuotientGroup.mk g, hgU⟩) (retrA a)
+              (x.property ⟨QuotientGroup.mk g, hgU⟩) (retrA a)
             have hxa := congrArg (Subtype.val) hxlin
             simp only [MonoidHom.comp_apply, Subgroup.coe_subtype] at hxa
             simp only [MonoidHom.comp_apply, Subgroup.coe_subtype, ← hgt,
@@ -145,14 +145,14 @@ theorem reducedHomCoeffMorphism_hom (A' C' : Rep k H)
         ∃ g : H, QuotientGroup.mk g = t ∧ (QuotientGroup.mk g : H ⧸ WU) ∈ NU)
     (x : (Rep.quotientToInvariants
       ((Rep.ihom (Rep.quotientToInvariants A' WU)).obj (Rep.quotientToInvariants C' WU)) NU).V) :
-    (((reducedHomCoeffMorphism A' C' WU WK hWKU hfix q hq hNmap).hom x).1 :
+    (((reducedHomCoeffMorphism A' C' WU WK hWKU hfix q hq hNmap).hom x).val :
         ↑(Rep.quotientToInvariants A' WK).V →ₗ[k] ↑(Rep.quotientToInvariants C' WK).V)
       = Submodule.inclusion (invariants_comp_subtype_mono (A := C') hWKU) ∘ₗ
-          (x.1 : ↑(Rep.quotientToInvariants A' WU).V →ₗ[k]
+          (x.val : ↑(Rep.quotientToInvariants A' WU).V →ₗ[k]
             ↑(Rep.quotientToInvariants C' WU).V) ∘ₗ
           LinearMap.codRestrict (invariants (A'.ρ.comp WU.subtype))
             (invariants (A'.ρ.comp WK.subtype)).subtype
-            (fun a g => hfix a.1 (g : H) g.2) := rfl
+            (fun a g => hfix a.val (g : H) g.property) := rfl
 
 end General
 

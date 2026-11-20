@@ -161,7 +161,7 @@ theorem unResidualToA_mem_range (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶ A
     (U : OpenNormalSubgroup G) (x : ↥(unResidualA' A A'' j U)) :
     unResidualToA A A'' j U x ∈ LinearMap.range i.hom.toLinearMap := by
   have h0 : unNormImageMap A A'' j U (x : layerUniversalNorms A U) = 0 :=
-    mem_unResidualA'.mp x.2
+    mem_unResidualA'.mp x.property
   have hj : j.hom (unResidualToA A A'' j U x) = 0 := by
     have hcoe : ((unNormImageMap A A'' j U (x : layerUniversalNorms A U) :
         layerUniversalNorms A'' U) : Rep.quotientToInvariants A'' U.toSubgroup)
@@ -216,7 +216,7 @@ theorem unResidualPreimage_mem_invariants (A' A A'' : Rep k G) (i : A' ⟶ A)
   rw [Representation.mem_invariants]
   intro u
   -- `(x : A)` lies in `A^U = invariants (A.ρ|_U)`
-  have hz := ((x : layerUniversalNorms A U) : Rep.quotientToInvariants A U.toSubgroup).2
+  have hz := ((x : layerUniversalNorms A U) : Rep.quotientToInvariants A U.toSubgroup).property
   -- reduce the goal on `A'` to an identity on `A` via the injection `i.hom`
   refine hmono ?_
   have key : i.hom ((A'.ρ.comp U.toSubgroup.subtype) u

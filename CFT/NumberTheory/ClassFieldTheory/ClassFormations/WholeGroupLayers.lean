@@ -89,7 +89,7 @@ theorem wholeGroupCoeff_le (A : Rep k G) (V : OpenSubgroup G) [(V : Subgroup G).
   intro a ha v
   have hv : ((v : (V : Subgroup G)) : G) ∈ ((⊤ : OpenSubgroup G) : Subgroup G) := trivial
   exact ha ⟨⟨((v : (V : Subgroup G)) : G), hv⟩, by
-    rw [Subgroup.mem_subgroupOf]; exact v.2⟩
+    rw [Subgroup.mem_subgroupOf]; exact v.property⟩
 
 /-- Reverse coefficient inclusion `C^V (over G/V) ⊆ C^V (over ⊤/V)`. Together with
 `wholeGroupCoeff_le` this shows the two invariants submodules coincide. -/
@@ -100,7 +100,7 @@ theorem wholeGroupCoeff_ge (A : Rep k G) (V : OpenSubgroup G) [(V : Subgroup G).
         ((V : Subgroup G).subgroupOf ((⊤ : OpenSubgroup G) : Subgroup G)).subtype) := by
   intro a ha w
   exact ha ⟨((w : (↥((⊤ : OpenSubgroup G) : Subgroup G))) : G), by
-    have := w.2; rw [Subgroup.mem_subgroupOf] at this; exact this⟩
+    have := w.property; rw [Subgroup.mem_subgroupOf] at this; exact this⟩
 
 /-- The `G ⧸ V`-equivariant coefficient morphism `C^V (over ⊤/V) ⟶ C^V (over G/V)`
 underlying the reindexing isomorphism `wholeGroupLayerIso`. Identity on the

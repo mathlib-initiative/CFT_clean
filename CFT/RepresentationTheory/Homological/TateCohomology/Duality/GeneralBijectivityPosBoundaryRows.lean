@@ -225,7 +225,7 @@ theorem mem_range_seamZeroPSylowComapCtsMap_at_A
   -- The underlying source element `x = eTgtA y ∈ Ĥ⁰(G, S.X₃)`, in the profinite `p`-Sylow.
   have hxmem : eTgtA (y : Additive ↥(tateProfiniteProfiniteGrp S.X₃ 0 (le_refl (0 : ℤ))))
       ∈ abelianProfinitePSylow p ↥(tateProfinite S.X₃ 0) := by
-    have h := y.2
+    have h := y.property
     rw [AddSubgroup.mem_comap, AddEquiv.coe_toAddMonoidHom] at h
     exact h
   -- Unfold `hy` through `seamZeroPSylowComapHom_coe` to `δ_fixed(π_{U₀}(eTgtA y)) = 0`.

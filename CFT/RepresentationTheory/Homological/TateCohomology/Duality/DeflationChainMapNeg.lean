@@ -189,7 +189,7 @@ theorem deflCoeffNeg_hom_coe [Finite (G ⧸ V)] (hVU : V ≤ U)
       (((deflCoeffThird A C hVU).hom.toLinearMap z :
           (Rep.res (QuotientGroup.quotientQuotientEquivQuotient V U hVU).toMonoidHom
               (Rep.quotientToInvariants (homRep A C) U)).V) : homRep A C)
-        = ((z.1 : (Rep.quotientToInvariants (homRep A C) V).V) : homRep A C) := by
+        = ((z.val : (Rep.quotientToInvariants (homRep A C) V).V) : homRep A C) := by
     have hEqid : ∀ {W : Rep ℤ ((G ⧸ V) ⧸ quotOfQuot V U)}
         (h : (Rep.quotientToInvariants (homRep A C) V).quotientToInvariants (quotOfQuot V U) = W)
         (z' : ((Rep.quotientToInvariants (homRep A C) V).quotientToInvariants (quotOfQuot V U)).V),

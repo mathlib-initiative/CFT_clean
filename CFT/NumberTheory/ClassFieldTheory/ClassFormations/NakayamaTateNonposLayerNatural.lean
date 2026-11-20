@@ -157,7 +157,7 @@ noncomputable def cofinalNonposRelativeNTFactor (i : ℤ) (hi : i ≤ 0)
       (Rep.quotientToInvariants A (U : Subgroup G)).ρ (u : G ⧸ (U : Subgroup G)) a = a := by
     rintro u a
     have hu1 : (u : G ⧸ (U : Subgroup G)) = 1 := by
-      obtain ⟨g, hg, hgu⟩ := u.2
+      obtain ⟨g, hg, hgu⟩ := u.property
       rw [← hgu]
       exact (QuotientGroup.eq_one_iff g).mpr hg
     rw [hu1]; simp
@@ -203,7 +203,7 @@ theorem cofinalNonposRelativeNTFactor_apply (i : ℤ) (hi : i ≤ 0)
           (cofinalResidualCocycleLayer_isFundamental fm U)
           (fun u a => by
             have hu1 : (u : G ⧸ (U : Subgroup G)) = 1 := by
-              obtain ⟨g, hg, hgu⟩ := u.2
+              obtain ⟨g, hg, hgu⟩ := u.property
               rw [← hgu]
               exact (QuotientGroup.eq_one_iff g).mpr hg
             rw [hu1]; simp) i :=
@@ -504,7 +504,7 @@ noncomputable def cofinalNonposEL (i : ℤ)
       (Rep.quotientToInvariants A (U.obj : Subgroup G)).ρ (u : G ⧸ (U.obj : Subgroup G)) a = a := by
     rintro u a
     have hu1 : (u : G ⧸ (U.obj : Subgroup G)) = 1 := by
-      obtain ⟨g, hg, hgu⟩ := u.2
+      obtain ⟨g, hg, hgu⟩ := u.property
       rw [← hgu]
       exact (QuotientGroup.eq_one_iff g).mpr hg
     rw [hu1]; simp

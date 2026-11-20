@@ -282,7 +282,7 @@ lemma indInvariants_smul_apply (A : Rep k G) (H : Subgroup G)
     (x : Representation.invariants ((ind A).ρ.comp H.subtype))
     {h : G} (hh : h ∈ H) (τ : G) :
     x.val (h * τ) = A.ρ h (x.val τ) := by
-  have hx : (ind A).ρ h x.val = x.val := x.2 ⟨h, hh⟩
+  have hx : (ind A).ρ h x.val = x.val := x.property ⟨h, hh⟩
   have hev := congrFun hx (h * τ)
   rw [ind_ρ_apply, inv_mul_cancel_left] at hev
   exact hev.symm
@@ -422,7 +422,7 @@ theorem isInduced_res_ind (A : Rep.{u} k G) (H : Subgroup G) :
     { toFun := fun x η t => x ((η : G) * (t : G))
       map_add' := fun x y => rfl
       map_smul' := fun c x => rfl
-      invFun := fun y g => y ⟨(e g).1, (e g).1.2⟩ (e g).2
+      invFun := fun y g => y ⟨(e g).1, (e g).1.property⟩ (e g).2
       left_inv := fun x => by
         funext g
         change x ((((e g).1 : G)) * ((e g).2 : G)) = x g
@@ -430,7 +430,7 @@ theorem isInduced_res_ind (A : Rep.{u} k G) (H : Subgroup G) :
       right_inv := fun y => by
         funext η t
         change y ⟨((e ((η : G) * (t : G))).1 : G), _⟩ (e ((η : G) * (t : G))).2 = y η t
-        have hs : e ((η : G) * (t : G)) = (⟨(η : G), η.2⟩, t) := by
+        have hs : e ((η : G) * (t : G)) = (⟨(η : G), η.property⟩, t) := by
           rw [← Equiv.eq_symm_apply, hT.equiv_symm_apply]
         rw [hs] }
   -- `Φ` intertwines the restricted `G`-action with the induced `H`-action on `B`.
@@ -831,7 +831,7 @@ lemma normCoinvariantsToInvariants_ind_eq (A : Rep k G) [Finite G] :
 
 open Representation in
 @[simp] lemma indNormLift_mk (A : Rep k G) [Finite G] (x : G → A.V) :
-    (indNormLift A (Coinvariants.mk (ind A).ρ x)).1 = (ind A).ρ.norm x := rfl
+    (indNormLift A (Coinvariants.mk (ind A).ρ x)).val = (ind A).ρ.norm x := rfl
 
 open Representation in
 /-- **Norm is an isomorphism on `Ind_G(A)`.** The underlying map of
@@ -845,22 +845,22 @@ lemma isIso_normCoinvariantsToInvariants_ind (A : Rep k G) [Finite G] :
   classical
   have hbij : Function.Bijective (indNormLift A) := by
     rw [Function.bijective_iff_has_inverse]
-    refine ⟨fun y => Coinvariants.mk (ind A).ρ (Pi.single 1 (y.1 1)), ?_, ?_⟩
+    refine ⟨fun y => Coinvariants.mk (ind A).ρ (Pi.single 1 (y.val 1)), ?_, ?_⟩
     · intro c
       induction c using Coinvariants.induction_on with
       | h x =>
         change Coinvariants.mk (ind A).ρ (Pi.single 1
-            ((indNormLift A (Coinvariants.mk (ind A).ρ x)).1 1)) = Coinvariants.mk (ind A).ρ x
+            ((indNormLift A (Coinvariants.mk (ind A).ρ x)).val 1)) = Coinvariants.mk (ind A).ρ x
         rw [indNormLift_mk, norm_ind_apply]
         simp only [mul_one]
         exact (mk_eq_single_norm A x).symm
     · intro y
       apply Subtype.ext
-      change (ind A).ρ.norm (Pi.single 1 (y.1 1)) = y.1
+      change (ind A).ρ.norm (Pi.single 1 (y.val 1)) = y.val
       funext τ
       rw [norm_ind_apply, Finset.sum_eq_single τ]
       · rw [inv_mul_cancel, Pi.single_eq_same]
-        have hy := congrFun ((mem_invariants _ _).1 y.2 τ) τ
+        have hy := congrFun ((mem_invariants _ _).1 y.property τ) τ
         rw [ind_ρ_apply, inv_mul_cancel] at hy
         exact hy
       · intro g _ hg
@@ -1543,7 +1543,7 @@ theorem isInduced_quotientToCoinvariants_ind [Finite G]
       (fun τ => if (↑τ : G ⧸ H) = q then indDescent A ((ind A).ρ (H.subtype η) x) τ else 0)
       (fun σ => if (↑σ : G ⧸ H) = q then indDescent A x σ else 0) (fun τ => ?_)
     simp only [Equiv.coe_mulLeft, indDescent_ind_apply]
-    rw [coe_mul_mem_left (h := (H.subtype η : G)⁻¹) (inv_mem η.2)]
+    rw [coe_mul_mem_left (h := (H.subtype η : G)⁻¹) (inv_mem η.property)]
   -- The map out of the coinvariants.
   let Lφ : Coinvariants ρc →ₗ[k] (G ⧸ H → A) := Coinvariants.lift ρc φ hinv
   -- The single-representative section, into the coinvariants.

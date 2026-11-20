@@ -922,7 +922,7 @@ private lemma mHZ_eqToHom_eq_ofHom {Q : Type u} [Group Q] {ft₁ ft₂ : Fintype
       ((Representation.Coinvariants.ker B.ρ).comap (@normKer k Q _ _ ft₁ B).subtype)
       ((Representation.Coinvariants.ker B.ρ).comap (@normKer k Q _ _ ft₂ B).subtype)
       (LinearMap.codRestrict (@normKer k Q _ _ ft₂ B) (@normKer k Q _ _ ft₁ B).subtype
-        (fun y => by cases Subsingleton.elim ft₁ ft₂; exact y.2))
+        (fun y => by cases Subsingleton.elim ft₁ ft₂; exact y.property))
       (by cases Subsingleton.elim ft₁ ft₂; intro a ha; exact ha)) := by
   cases Subsingleton.elim ft₁ ft₂
   rw [Subsingleton.elim h rfl, eqToHom_refl]
@@ -978,7 +978,7 @@ theorem modifiedHomologyZeroIsoTateNegOne_comp_tateLayerResCast
           (normKer (Rep.quotientToInvariants (Rep.res H.subtype A)
               ((W : Subgroup G).subgroupOf H))).subtype
           (fun y => by
-            convert y.2 using 2 <;>
+            convert y.property using 2 <;>
               rfl))
         (by intro a ha; exact ha))
       ≫ (modifiedHomologyZeroIsoTateNegOne
@@ -1016,7 +1016,7 @@ theorem modifiedHomologyZeroIsoTateNegOne_comp_tateLayerResCast
           (normKer (Rep.quotientToInvariants (Rep.res H.subtype A)
               ((W : Subgroup G).subgroupOf H))).subtype
           (fun y => by
-            convert y.2 using 2 <;>
+            convert y.property using 2 <;>
               rfl))
         (by intro a ha; exact ha)) = eqToHom h :=
     -- `restrictionONS H W` is `rfl`-equal to `(W).subgroupOf H`

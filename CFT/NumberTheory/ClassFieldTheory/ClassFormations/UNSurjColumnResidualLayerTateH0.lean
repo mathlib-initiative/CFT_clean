@@ -126,9 +126,9 @@ theorem unSurjColumnResidualLayerRepIso_tateH0Class (A' A A'' : Rep k G) (i : A'
     (U : OpenNormalSubgroup G) [Finite (G ⧸ U.toSubgroup)]
     (c₀ : (unResidualRepFaithful A' A A'' i j U).ρ.invariants)
     (y : ((unSurjColumn A A'' j U).X₁).ρ.invariants)
-    (hy : (y.1.1.1 : Rep.quotientToInvariants A U.toSubgroup)
+    (hy : (y.val.val.val : Rep.quotientToInvariants A U.toSubgroup)
         = (fixedRepMap A' A i U.toSubgroup).hom
-          (c₀.1.1 : Rep.quotientToInvariants A' U.toSubgroup)) :
+          (c₀.val.val : Rep.quotientToInvariants A' U.toSubgroup)) :
     (tateCohomologyFunctor 0).map
         (unSurjColumnResidualLayerRepIso A' A A'' i j hij hexact hmono U).hom
         (tateH0Class (unResidualRepFaithful A' A A'' i j U) c₀)

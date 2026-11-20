@@ -1314,7 +1314,7 @@ lemma wholeTransitionLift_desc (i : ℤ) (hi : i ≤ -1) (hi2 : i ≤ -2) (hi0 :
         (QuotientGroup.mk' (quotOfQuot V.toSubgroup U.toSubgroup))
         (deflCoeff (Rep.quotientToInvariants A V.toSubgroup)
             (quotOfQuot V.toSubgroup U.toSubgroup)))
-      n t1.val (LinearMap.mem_ker.mp t1.2)
+      n t1.val (LinearMap.mem_ker.mp t1.property)
   have h2 := moduleCatIso_eq_inv_hom_of_hom_eq _ _ _
     (deflationHomology_mkQ (Rep.quotientToInvariants A V.toSubgroup)
       (quotOfQuot V.toSubgroup U.toSubgroup) n t1 hz2)

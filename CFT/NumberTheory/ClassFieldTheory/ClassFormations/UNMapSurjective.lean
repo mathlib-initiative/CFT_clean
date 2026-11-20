@@ -111,18 +111,18 @@ theorem universalNorms_map_surjective (hlcA : IsLevelCompact A)
       (fun {V W} f => ((relFibreFunctor hlcA j y).map f).hom.continuous)
   obtain ⟨s, hs⟩ := hsec
   -- The single ambient element: the layer norm of the top-layer thread.
-  set x : A := ((layerNorm A topOpenNormal (s topOpenNormal).1 :
+  set x : A := ((layerNorm A topOpenNormal (s topOpenNormal).val :
       Rep.quotientToInvariants A (topOpenNormal : OpenNormalSubgroup G).toSubgroup) : A) with hx
   -- Every layer's norm value coincides with `x`: for `V ≤ ⊤` the section
   -- coherence gives `N_{⊤/V}(s_V) = s_⊤`, and `N_{G/⊤}(N_{⊤/V}·) = N_{G/V}·`
   -- (`layerNorm_comp_normTransition`) collapses both to `x`.
   have hVtop : ∀ V : OpenNormalSubgroup G, V ≤ topOpenNormal := fun V _ _ => trivial
   have hxV : ∀ V : OpenNormalSubgroup G,
-      ((layerNorm A V (s V).1 : Rep.quotientToInvariants A V.toSubgroup) : A) = x := by
+      ((layerNorm A V (s V).val : Rep.quotientToInvariants A V.toSubgroup) : A) = x := by
     intro V
     have hcoh := hs (homOfLE (hVtop V))
-    have hval : layerNormTransition (A := A) (hVtop V) (s V).1
-        = (s topOpenNormal).1 :=
+    have hval : layerNormTransition (A := A) (hVtop V) (s V).val
+        = (s topOpenNormal).val :=
       congrArg (Subtype.val (p := fun z => z ∈ relFibreSet j y topOpenNormal)) hcoh
     rw [hx, ← hval, layerNorm_comp_normTransition]
   refine ⟨x, ?_, ?_⟩
@@ -130,9 +130,9 @@ theorem universalNorms_map_surjective (hlcA : IsLevelCompact A)
     rw [mem_universalNorms]
     intro V
     rw [← hxV V]
-    exact Submodule.mem_map.mpr ⟨layerNorm A V (s V).1, LinearMap.mem_range_self _ _, rfl⟩
+    exact Submodule.mem_map.mpr ⟨layerNorm A V (s V).val, LinearMap.mem_range_self _ _, rfl⟩
   · -- `j.hom x = y`: the defining fibre condition of the top-layer thread.
-    have htop := (s topOpenNormal).2
+    have htop := (s topOpenNormal).property
     rw [mem_relFibreSet] at htop
     rw [hx]
     exact htop
@@ -188,7 +188,7 @@ theorem exists_layerUniversalNorms_layerNorm_eq (hlcA'' : IsLevelCompact A'')
   · -- `yW ∈ \UN_W(A'')`: an `N_{W/V}`-norm for every `V ⊆ W`, by thread coherence.
     rw [mem_layerUniversalNorms]
     rintro ⟨V, hVW⟩
-    have hcoh := ((mem_layerNormLimit A'').mp Y.2)
+    have hcoh := ((mem_layerNormLimit A'').mp Y.property)
       (i := OrderDual.toDual W) (j := OrderDual.toDual V)
       (OrderDual.toDual_le_toDual.mpr hVW)
     exact ⟨Y.val (OrderDual.toDual V), hcoh⟩
@@ -198,7 +198,7 @@ theorem exists_layerUniversalNorms_layerNorm_eq (hlcA'' : IsLevelCompact A'')
           (topOpenNormal : OpenNormalSubgroup G))).toSubgroup) : A'') = y :=
       (layerNormLimitToUniversal_coe A'' Y).symm.trans (congrArg Subtype.val hY)
     have hle : W ≤ (topOpenNormal : OpenNormalSubgroup G) := fun g _ => Subgroup.mem_top g
-    have hcoh := ((mem_layerNormLimit A'').mp Y.2)
+    have hcoh := ((mem_layerNormLimit A'').mp Y.property)
       (i := OrderDual.toDual (topOpenNormal : OpenNormalSubgroup G))
       (j := OrderDual.toDual W) (OrderDual.toDual_le_toDual.mpr hle)
     have hval : ((layerNormTransition (A := A'') hle yW :
@@ -265,23 +265,23 @@ theorem universalNorms_map_surjective_unSurjHyp (hlcA : IsLevelCompact A)
       (fun V => (relFibreSet_nonempty_unSurjHyp hlcA'' j h hy V).to_subtype)
       (fun {V W} f => ((relFibreFunctor hlcA j y).map f).hom.continuous)
   obtain ⟨s, hs⟩ := hsec
-  set x : A := ((layerNorm A topOpenNormal (s topOpenNormal).1 :
+  set x : A := ((layerNorm A topOpenNormal (s topOpenNormal).val :
       Rep.quotientToInvariants A (topOpenNormal : OpenNormalSubgroup G).toSubgroup) : A) with hx
   have hVtop : ∀ V : OpenNormalSubgroup G, V ≤ topOpenNormal := fun V _ _ => trivial
   have hxV : ∀ V : OpenNormalSubgroup G,
-      ((layerNorm A V (s V).1 : Rep.quotientToInvariants A V.toSubgroup) : A) = x := by
+      ((layerNorm A V (s V).val : Rep.quotientToInvariants A V.toSubgroup) : A) = x := by
     intro V
     have hcoh := hs (homOfLE (hVtop V))
-    have hval : layerNormTransition (A := A) (hVtop V) (s V).1
-        = (s topOpenNormal).1 :=
+    have hval : layerNormTransition (A := A) (hVtop V) (s V).val
+        = (s topOpenNormal).val :=
       congrArg (Subtype.val (p := fun z => z ∈ relFibreSet j y topOpenNormal)) hcoh
     rw [hx, ← hval, layerNorm_comp_normTransition]
   refine ⟨x, ?_, ?_⟩
   · rw [mem_universalNorms]
     intro V
     rw [← hxV V]
-    exact Submodule.mem_map.mpr ⟨layerNorm A V (s V).1, LinearMap.mem_range_self _ _, rfl⟩
-  · have htop := (s topOpenNormal).2
+    exact Submodule.mem_map.mpr ⟨layerNorm A V (s V).val, LinearMap.mem_range_self _ _, rfl⟩
+  · have htop := (s topOpenNormal).property
     rw [mem_relFibreSet] at htop
     rw [hx]
     exact htop

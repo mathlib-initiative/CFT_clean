@@ -80,7 +80,7 @@ theorem unSnakeZeroLimitExactJ (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶ A'
         (by
           refine NatTrans.ext (funext fun V => ?_)
           exact unSnakeδFactored_U_comp_snakeTargetInducedMap i j hij hexact hmono
-            V.obj V.2))).Exact := by
+            V.obj V.property))).Exact := by
   have : IsCofiltered (unNormImageSurjProperty A A'' j).FullSubcategory :=
     unNormImageSurjProperty_isCofiltered A A'' j hsurj
   exact ContinuousCohomology.shortComplex_limit_exact_of_compact
@@ -97,11 +97,11 @@ theorem unSnakeZeroLimitExactJ (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶ A'
         (leOfHom ((unNormImageSurjProperty A A'' j).ι.map f)))
     (fun V =>
       unSnakeδFactored_U_continuous A' A A'' i j hij hexact hmono
-        hlcA' hlcA'' hlcA hi hj V.obj V.2)
+        hlcA' hlcA'' hlcA hi hj V.obj V.property)
     (by
       refine NatTrans.ext (funext fun V => ?_)
       exact unSnakeδFactored_U_comp_snakeTargetInducedMap i j hij hexact hmono
-        V.obj V.2)
+        V.obj V.property)
     (fun V => unSnakeZeroResExact A' A A'' i j hij hexact hmono hlcA' V)
 
 /-! ## Full-poset terminal degree-`0` snake exactness -/

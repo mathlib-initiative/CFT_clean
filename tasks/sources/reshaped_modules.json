@@ -548,5 +548,7 @@
    "dropped_prefixes": []
   }
  },
- "new_modules": {}
+ "new_modules": {
+  "CFT/RepresentationTheory/Homological/GroupCohomology/FiniteCyclic/HerbrandLattice.lean": "New module, no port-source counterpart: groupCohomology.herbrandG_eq_of_isZLattice (Herbrand quotients of two G-stable full lattices in a real representation of a finite cyclic group agree), contributed from global-class-field-theory (blueprint node def:lattice-herbrand; NSW proof of (8.1.1)). Sibling of FiniteCyclic/HerbrandG.lean."
+ }
 }

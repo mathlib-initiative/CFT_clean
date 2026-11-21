@@ -549,6 +549,7 @@
   }
  },
  "new_modules": {
-  "CFT/RepresentationTheory/Homological/GroupCohomology/FiniteCyclic/HerbrandLattice.lean": "New module, no port-source counterpart: groupCohomology.herbrandG_eq_of_isZLattice (Herbrand quotients of two G-stable full lattices in a real representation of a finite cyclic group agree), contributed from global-class-field-theory (blueprint node def:lattice-herbrand; NSW proof of (8.1.1)). Sibling of FiniteCyclic/HerbrandG.lean."
+  "CFT/RepresentationTheory/Homological/GroupCohomology/FiniteCyclic/HerbrandLattice.lean": "New module, no port-source counterpart: groupCohomology.herbrandG_eq_of_isZLattice (Herbrand quotients of two G-stable full lattices in a real representation of a finite cyclic group agree), contributed from global-class-field-theory (blueprint node def:lattice-herbrand; NSW proof of (8.1.1)). Sibling of FiniteCyclic/HerbrandG.lean.",
+  "CFT/RepresentationTheory/Homological/TateCohomology/FilteredColimit.lean": "genuinely new (no port-source counterpart): Tate cohomology of a finite group commutes with filtered colimits (TateCohomology.isColimitTateCohomologyOfIsFiltered, preservesColimitsOfShape_tateComplexFunctor/_tateCohomologyFunctor, groupHomology.preservesColimitsOfShape_chainsFunctor), the Tate counterpart of ContinuousCohomology.preservesColimitsOfShape_groupCohomologyFunctor, proved from the same CFT_clean ingredients (preservesColimitsOfShape_cochainsFunctor, CofilteredSystem.preservesColimitsOfShape_homologyFunctor); requested by global-class-field-theory (NSW (8.1.2), blueprint node thm:tate-cohomology-colimit) as its upstream proposal upstream/cft/0002-tate-cohomology-colimit"
  }
 }

@@ -9,6 +9,8 @@ public import CFT.RepresentationTheory.Homological.GroupCohomology.FiniteCyclic.
 
 public import CFT.RepresentationTheory.Homological.GroupCohomology.FiniteCyclic.Periodicity
 
+public import CFT.RepresentationTheory.Homological.TateCohomology.Shapiro
+
 /-!
 # Cyclic: the Herbrand quotient `h(G, A)` and its multiplicativity
 
@@ -34,6 +36,8 @@ cyclic Tate machinery (`Periodicity.lean`) into the cyclic-`G` statements of
   -- blueprint.tex cyclic:herbrand-mult (i)
 * `groupCohomology.herbrandG_eq_one_of_finite` — `h(G,A) = 1` for finite `A`.
   -- blueprint.tex cyclic:herbrand-mult (ii) corollary
+* `groupCohomology.herbrandG_coind` — `h(G, Coind_H^G A) = h(H, A)` for `H ≤ G`, via the
+  Tate–Shapiro isomorphism `TateCohomology.tateSh` in degrees `0` and `-1`.
 
 Proofs of the three theorems are deferred to the follow-up tasks `cyclic-8-1`
 (identity), `cyclic-8-2` (multiplicativity) and `cyclic-8-3` (finite corollary).
@@ -395,5 +399,21 @@ theorem herbrandG_eq_one_of_finite (A : Rep ℤ G) [Finite A.V] (σ : G)
     herbrandG A = 1 := by
   rw [herbrandG_eq_herbrandQuotient A σ hσ]
   exact herbrandQuotient_eq_one_of_finite (dEnd_comp_normEnd σ A) (normEnd_comp_dEnd σ A)
+
+/-- **Herbrand quotients of coinduced modules.**  For `G` finite cyclic, a subgroup `H ≤ G` and
+an `H`-module `A` whose Herbrand quotient is defined, the Herbrand quotient of the coinduced
+`G`-module `Coind_H^G A = Rep.coind H.subtype A` is defined and equals `h(H, A)`.  The
+Tate–Shapiro isomorphisms `TateCohomology.tateSh H A n : Ĥⁿ(G, Coind_H^G A) ≅ Ĥⁿ(H, A)` in
+degrees `n = 0` and `n = -1` identify the two Tate groups entering each quotient
+(Neukirch–Schmidt–Wingberg, *Cohomology of Number Fields*, (1.7.4) and the remark after (1.6.4)).
+Cyclicity of `G` is not used by the proof; it is the setting in which `herbrandG` is the Herbrand
+quotient. -/
+theorem herbrandG_coind [IsCyclic G] (H : Subgroup G) (A : Rep ℤ H) (hA : HerbrandGDefined A) :
+    HerbrandGDefined (Rep.coind H.subtype A) ∧ herbrandG (Rep.coind H.subtype A) = herbrandG A := by
+  have e : ∀ n : ℤ, ↥(tateCohomology (Rep.coind H.subtype A) n) ≃ ↥(tateCohomology A n) :=
+    fun n => (tateSh H A n).toLinearEquiv.toEquiv
+  obtain ⟨h0, h1⟩ := hA
+  refine ⟨⟨Finite.of_equiv _ (e 0).symm, Finite.of_equiv _ (e (-1)).symm⟩, ?_⟩
+  rw [herbrandG, herbrandG, Nat.card_congr (e 0), Nat.card_congr (e (-1))]
 
 end groupCohomology

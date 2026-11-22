@@ -1,6 +1,6 @@
 # Technical debt — live summary
 
-Generated **2026-11-22** at `a9fc2dea2` · interactive dashboard: `dashboard/index.html` in your checkout (self-contained — just open it in a browser) · playbook, ledger & log: [`TechDebt.md`](../TechDebt.md)
+Generated **2026-11-22** at `3366e71a` · interactive dashboard: `dashboard/index.html` in your checkout (self-contained — just open it in a browser) · playbook, ledger & log: [`TechDebt.md`](../TechDebt.md)
 
 > This file is regenerated together with the dashboard (`python3 dashboard/generate.py`); GitHub renders it for everyone with read access.
 
@@ -165,31 +165,31 @@ Level 0 imports no debt-carrying file; fix those first (blast = transitive impor
 
 | L | module | open | blast | after |
 |---:|---|---:|---:|---|
-| 0 | `RepresentationTheory.Homological.TateCohomology.Tate` | 17 | 1063 | — |
-| 0 | `RepresentationTheory.Homological.TateCohomology.StandardResolution` | 7 | 1059 | — |
-| 0 | `RepresentationTheory.Homological.ContCohomology.TateCohomologyZero` | 3 | 970 | — |
-| 0 | `RepresentationTheory.Homological.TateCohomology.DiagonalHomEquivComp` | 5 | 968 | — |
-| 0 | `RepresentationTheory.Homological.ContCohomology.ModifiedHomologyZero` | 2 | 915 | — |
-| 0 | `RepresentationTheory.Homological.TateCohomology.GroupHomologyIsoComparison` | 1 | 618 | — |
-| 0 | `RepresentationTheory.Homological.TateCohomology.ShapiroGlueHomology` | 3 | 612 | — |
-| 0 | `RepresentationTheory.Homological.TateCohomology.ShapiroIndIsoFold` | 1 | 603 | — |
-| 0 | `RepresentationTheory.Homological.TateCohomology.HomologyGroupIsoBase` | 2 | 597 | — |
-| 0 | `RepresentationTheory.Homological.TateCohomology.TotalComplexAssembly` | 41 | 577 | — |
-| 0 | `RepresentationTheory.Homological.TateCohomology.InvariantsIhom` | 1 | 572 | — |
+| 0 | `RepresentationTheory.Homological.TateCohomology.Tate` | 17 | 1064 | — |
+| 0 | `RepresentationTheory.Homological.TateCohomology.StandardResolution` | 7 | 1060 | — |
+| 0 | `RepresentationTheory.Homological.ContCohomology.TateCohomologyZero` | 3 | 971 | — |
+| 0 | `RepresentationTheory.Homological.TateCohomology.DiagonalHomEquivComp` | 5 | 969 | — |
+| 0 | `RepresentationTheory.Homological.ContCohomology.ModifiedHomologyZero` | 2 | 916 | — |
+| 0 | `RepresentationTheory.Homological.TateCohomology.GroupHomologyIsoComparison` | 1 | 619 | — |
+| 0 | `RepresentationTheory.Homological.TateCohomology.ShapiroGlueHomology` | 3 | 613 | — |
+| 0 | `RepresentationTheory.Homological.TateCohomology.ShapiroIndIsoFold` | 1 | 604 | — |
+| 0 | `RepresentationTheory.Homological.TateCohomology.HomologyGroupIsoBase` | 2 | 598 | — |
+| 0 | `RepresentationTheory.Homological.TateCohomology.TotalComplexAssembly` | 41 | 578 | — |
+| 0 | `RepresentationTheory.Homological.TateCohomology.InvariantsIhom` | 1 | 573 | — |
 | 0 | `RepresentationTheory.Homological.ContCohomology.BilinearColimitDescent` | 1 | 442 | — |
 | 0 | `RepresentationTheory.Homological.ContCohomology.RestrictionLimit` | 3 | 413 | — |
 | 0 | `RepresentationTheory.Homological.ContCohomology.HomologyBarResolutionBridge` | 6 | 197 | — |
 | 0 | `RepresentationTheory.Homological.ContCohomology.Cup.HomLayerFinGenRep` | 7 | 107 | — |
-| 1 | `RepresentationTheory.Homological.TateCohomology.Induced` | 23 | 1040 | Tate |
-| 1 | `RepresentationTheory.Homological.TateCohomology.CompleteStandardComplexContractible` | 2 | 978 | StandardResolution |
-| 1 | `RepresentationTheory.Homological.TateCohomology.TateGroupIso` | 5 | 974 | Tate |
-| 1 | `RepresentationTheory.Homological.TateCohomology.CompleteResolutionSeamNorm` | 1 | 968 | StandardResolution |
-| 1 | `RepresentationTheory.Homological.TateCohomology.CompleteStandardBarComparison` | 1 | 618 | StandardResolution |
-| 1 | `RepresentationTheory.Homological.TateCohomology.GroupHomologyIsoChangeOfResolution` | 1 | 603 | ShapiroGlueHomology |
-| 1 | `RepresentationTheory.Homological.GroupCohomology.Cup.DiagonalDifferential` | 5 | 597 | StandardResolution |
-| 1 | `RepresentationTheory.Homological.GroupCohomology.Cup.DiagonalDifferentialPos` | 1 | 595 | StandardResolution |
-| 1 | `RepresentationTheory.Homological.TateCohomology.TateConnectingReprNeg` | 10 | 589 | Tate |
-| 1 | `RepresentationTheory.Homological.TateCohomology.DualStandardComplexRelabelIso` | 7 | 588 | StandardResolution |
+| 1 | `RepresentationTheory.Homological.TateCohomology.Induced` | 23 | 1041 | Tate |
+| 1 | `RepresentationTheory.Homological.TateCohomology.CompleteStandardComplexContractible` | 2 | 979 | StandardResolution |
+| 1 | `RepresentationTheory.Homological.TateCohomology.TateGroupIso` | 5 | 975 | Tate |
+| 1 | `RepresentationTheory.Homological.TateCohomology.CompleteResolutionSeamNorm` | 1 | 969 | StandardResolution |
+| 1 | `RepresentationTheory.Homological.TateCohomology.CompleteStandardBarComparison` | 1 | 619 | StandardResolution |
+| 1 | `RepresentationTheory.Homological.TateCohomology.GroupHomologyIsoChangeOfResolution` | 1 | 604 | ShapiroGlueHomology |
+| 1 | `RepresentationTheory.Homological.GroupCohomology.Cup.DiagonalDifferential` | 5 | 598 | StandardResolution |
+| 1 | `RepresentationTheory.Homological.GroupCohomology.Cup.DiagonalDifferentialPos` | 1 | 596 | StandardResolution |
+| 1 | `RepresentationTheory.Homological.TateCohomology.TateConnectingReprNeg` | 10 | 590 | Tate |
+| 1 | `RepresentationTheory.Homological.TateCohomology.DualStandardComplexRelabelIso` | 7 | 589 | StandardResolution |
 
 …and 516 more modules (see the dashboard).
 

@@ -11,6 +11,8 @@ public import CFT.RepresentationTheory.Homological.GroupCohomology.FiniteCyclic.
 
 public import CFT.RepresentationTheory.Homological.GroupCohomology.FiniteCyclic.HerbrandG
 
+public import CFT.RepresentationTheory.Homological.GroupCohomology.FiniteCyclic.HerbrandLattice
+
 public import CFT.RepresentationTheory.Homological.GroupCohomology.FiniteCyclic.Periodicity
 
 

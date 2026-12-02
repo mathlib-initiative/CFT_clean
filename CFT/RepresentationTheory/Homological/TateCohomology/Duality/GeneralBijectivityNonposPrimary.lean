@@ -562,7 +562,7 @@ theorem thetaLeZeroPrimaryMap_injective_free (A C : Rep ℤ G) [Module.Finite �
       have hχdiv : thetaLeZeroCts A C fmC hCd i hi hlc eSrc (↑x)
           = m • thetaLeZeroCts A C fmC hCd i hi hlc eSrc w := by
         rw [← thetaLeZeroCtsHom_apply, hw, map_nsmul, thetaLeZeroCtsHom_apply]
-      rw [hχdiv, ContinuousAddMonoidHom.nsmul_apply, ← map_nsmul, hmzp', map_zero]
+      rw [hχdiv, smul_apply, ← map_nsmul, hmzp', map_zero]
   -- `χ = 0`, so injectivity of the full iso `thetaLeZeroCts` forces `↑x = 0`.
   have hχ0 : thetaLeZeroCts A C fmC hCd i hi hlc eSrc (↑x) = 0 := by
     ext z; simpa using hzero_all z
@@ -594,7 +594,7 @@ theorem thetaLeZeroPrimaryMap_surjective_free (A C : Rep ℤ G) [Module.Finite �
   -- Length (~45 lines): is it necessary? Yes — four short linear steps: extend `ψ`
   -- (already extracted: `exists_qmodzd_extension_pdivisible`), pull back along the full
   -- iso, check Sylow membership, restrict. Pointwise `nsmul` uses Mathlib's
-  -- `ContinuousAddMonoidHom.nsmul_apply` / `AddMonoidHom.nsmul_apply`; no further general
+  -- `smul_apply` / `AddMonoidHom.nsmul_apply`; no further general
   -- lemma to extract, constructions are the right ones, strategy not circular.
   classical
   intro ψ
@@ -624,7 +624,7 @@ theorem thetaLeZeroPrimaryMap_surjective_free (A C : Rep ℤ G) [Module.Finite �
     have hmeq : (m • (⟨χ', continuous_of_discreteTopology⟩ : TateDisc A (2 - i) →ₜ+ QModZd))
         = χt := by
       ext z
-      rw [ContinuousAddMonoidHom.nsmul_apply, hχt, ContinuousAddMonoidHom.coe_mk,
+      rw [smul_apply, hχt, ContinuousAddMonoidHom.coe_mk,
         ContinuousAddMonoidHom.coe_mk, ← AddMonoidHom.nsmul_apply, hχ']
     have hy : m • yy = x' := by
       calc m • yy

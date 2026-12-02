@@ -2676,7 +2676,7 @@ theorem transgressionHigher_dimShift_square (m : ℕ) (hn : 1 ≤ m + 2)
   apply ModuleCat.hom_ext
   refine LinearMap.ext fun x => ?_
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply, LinearEquiv.toModuleIso_hom,
-    ModuleCat.hom_ofHom, LinearEquiv.coe_coe]
+    ModuleCat.hom_ofHom, LinearEquiv.coe_toLinearMap]
   rw [transgressionHigher_succ A H m hn hvanish]
   change (shiftUpInvariants_δ A H (hvanish 1 (by omega) (by omega)) (m + 2)).hom
         ((transgressionHigher (shiftUp A) H (m + 1) (by omega)

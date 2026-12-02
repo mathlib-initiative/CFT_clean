@@ -569,7 +569,7 @@ theorem tateδZeroSnakeTargetIso_hom_layer_eq (A' A A'' : Rep k G) (i : A' ⟶ A
     rw [tateδZeroSnakeTargetIso, Iso.trans_hom, Iso.symm_hom, ModuleCat.comp_apply,
       unSnakeTargetReconcileIso, Iso.trans_hom, ModuleCat.comp_apply, ← hx,
       ModuleCat.hom_inv_apply, LinearEquiv.toModuleIso_hom, ModuleCat.ofHom_apply,
-      LinearEquiv.coe_coe, unSnakeTargetLinearQuotEquiv_diag]
+      LinearEquiv.coe_toLinearMap, unSnakeTargetLinearQuotEquiv_diag]
   rw [hΦx, ← hx, hleg2E, hlegE, tateZeroLimitSubEval_apply, tateZeroDiagLinear_val_apply,
     unSnakeTargetLimitSubEval_apply, unSnakeTargetDiagLinear_apply, hqU]
   -- the two sides differ only in the layer index `OrderDual.ofDual (OrderDual.toDual U)` vs `U`

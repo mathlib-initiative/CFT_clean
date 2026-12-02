@@ -630,7 +630,12 @@ theorem resLayerCup_eq_relabel (A B C : Rep k G) (phi : A ⊗ B ⟶ C)
     simp only [Category.assoc]
     rw [hbrB]
   -- Assemble.
-  rw [resLayerCup, resLayerTateCup_relabel A B C phi H U hUH i m]
+  -- v4.37.0-rc1: unfold `resLayerCup` with `simp only` (not `rw`) so the def body's
+  -- `have`-lets (the `NeZero`/`Normal` instances) are zeta-reduced and inline to their
+  -- concrete witnesses; `rw` leaves them as local fvars, so the `resLayerTateCup_relabel`
+  -- pattern (whose instances are the inlined constants) would not match.
+  simp only [resLayerCup]
+  rw [resLayerTateCup_relabel A B C phi H U hUH i m]
   simp only [Category.assoc]
   rw [reassoc_of% hlead, hbrC]
 

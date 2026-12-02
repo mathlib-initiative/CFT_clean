@@ -346,6 +346,12 @@ whiskering with `ModuleCat.extendScalars (Int.castRingHom ℤ_[p])` on the right
 @[implicit_reducible]
 noncomputable def seamFunctorShortComplexPadic (p : ℕ) [Fact p.Prime] :
     ShortComplex (({V : OpenNormalSubgroup G // V ≤ U₀})ᵒᵖ ⥤ ModuleCat.{0} ℤ_[p]) :=
+  -- v4.37.0-rc1: `ShortComplex.map` needs the whiskered functor to `PreservesZeroMorphisms`;
+  -- `extendScalars` carries no `Additive` instance, so derive it from the adjunction
+  -- `extendScalars ⊣ restrictScalars` (the right adjoint `restrictScalars` IS `Additive`).
+  -- The whiskered functor's `Additive`→`PreservesZeroMorphisms` then synthesizes.
+  haveI : (ModuleCat.extendScalars.{0, 0, 0} (Int.castRingHom ℤ_[p])).Additive :=
+    (ModuleCat.extendRestrictScalarsAdj (Int.castRingHom ℤ_[p])).left_adjoint_additive
   (seamFunctorShortComplex S hS U₀ h₁ h₂ h₃).map
     ((CategoryTheory.Functor.whiskeringRight _ _ _).obj
       (ModuleCat.extendScalars.{0, 0, 0} (Int.castRingHom ℤ_[p])))

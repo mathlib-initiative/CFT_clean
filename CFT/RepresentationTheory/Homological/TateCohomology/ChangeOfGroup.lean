@@ -436,7 +436,7 @@ noncomputable def infCoinvCoeffIso :
     refine LinearMap.ext fun z => ?_
     refine Coinvariants.induction_on z fun x => ?_
     dsimp only [LinearMap.comp_apply, MonoidHom.comp_apply, MulEquiv.toMonoidHom_eq_coe,
-      MonoidHom.coe_ofClass, LinearEquiv.coe_coe, infCoinvCoeffLinearEquiv_apply]
+      MonoidHom.coe_ofClass, LinearEquiv.coe_toLinearMap, infCoinvCoeffLinearEquiv_apply]
     rfl
 
 end CoinfTransitivity

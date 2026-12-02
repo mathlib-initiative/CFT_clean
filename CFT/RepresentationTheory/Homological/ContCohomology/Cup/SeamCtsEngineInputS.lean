@@ -585,7 +585,7 @@ theorem sSeamBridge
   have hvv : (groupCohomology.cochainsIso₁ A₁).inv.hom ((slc : _ → A₁)) = v := by
     funext w
     simp only [hv, groupCohomology.cochainsIso₁, Iso.symm_inv, LinearEquiv.toModuleIso_hom,
-      ModuleCat.hom_ofHom, LinearEquiv.coe_coe, LinearEquiv.funCongrLeft_apply,
+      ModuleCat.hom_ofHom, LinearEquiv.coe_toLinearMap, LinearEquiv.funCongrLeft_apply,
       LinearMap.funLeft_apply, Equiv.funUnique_apply]
     congr 1
   -- The reindexed seam cochain is an inhomogeneous `1`-cocycle (same proof term as

@@ -2,6 +2,27 @@
  "_ruling": "Edison's ruling, 2026-09-30 08:30 local (option (b) of tasks/sources/CONTCOHOM_TOPREP.md): Mathlib #41144 is merged, so follow Mathlib's continuous cohomology — the TopRep k G coefficient structure and object-level continuousCohomology — exactly as CFT_clean main already did for TopologicalModels, Inflation and FiniteLayerCocone. Declaration names, hypotheses and mathematical content are preserved; statements are reshaped only along the correspondence table (memo §2), nothing weakened beyond what the table forces. Material that duplicates what Mathlib now provides is DELETED, not re-added; every dropped declaration is recorded under its module's `dropped` (name -> reason) or `dropped_prefixes`. Writing deliverables under new module names to dodge rule 5 is forbidden.",
  "_mechanism": "scripts/port_gate_check.py sigdiff: a module listed under `modules` does not fail on changed statements; each is printed as RESHAPED for the reviewer, who checks it against the table. Every declaration name of the port-source module must still be declared (modulo the retirement map) unless recorded under `dropped` / `dropped_prefixes` — an unrecorded disappearance fails. A `retired` module must not be ported at all (its names go through tasks/sources/retirement_map.json). A new CFT/ module with no port-source counterpart fails unless it is under CFT/ForMathlib/ or recorded under `new_modules` (path -> reason). Merged with the jsonunion driver (.gitattributes), so concurrent additions from several worktrees combine.",
  "modules": {
+  "CFT/RepresentationTheory/Homological/TateCohomology/ExtResolutionComparison.lean": {
+   "reason": "v4.37.0-rc1 refactored the Ext API: `ProjectiveResolution.isoExt n X` was removed in favour of `ProjectiveResolution.extIsoHomologyLinearYonedaObj X n` (argument order swapped). `isoExt_comparison_eq_homologyMap` is restated with `.extIsoHomologyLinearYonedaObj`; name, hypotheses and mathematical content preserved (faithful upstream rename, build-green, diff audited by hand).",
+   "table": "TechDebt.md Part III §B7 (v4.37.0-rc1 bump — Mathlib Ext refactor)",
+   "ruling": "2026-12-02 Edison (v4.37.0-rc1 bump)",
+   "dropped": {},
+   "dropped_prefixes": []
+  },
+  "CFT/RepresentationTheory/Homological/TateCohomology/Shapiro.lean": {
+   "reason": "v4.37.0-rc1 Ext refactor: `Ext k C n` → `Abelian.linearExtFunctor k C n` and `ProjectiveResolution.isoExt n X` → `extIsoHomologyLinearYonedaObj X n` (arg swap). `isoExt_inv_naturality` and `groupCohomologyIsoExt_inv_naturality` restated accordingly; also dropped the now-globally-`implicit_reducible` carriers `ChainComplex.linearYonedaObj`/`CategoryTheory.linearYoneda` from the local seam, and adapted `Representation.mem_coindV` to its new implicit `{φ σ f}`. 2 statements, faithful; names/hypotheses/content preserved.",
+   "table": "TechDebt.md Part III §B7 (v4.37.0-rc1 bump — Mathlib Ext refactor)",
+   "ruling": "2026-12-02 Edison (v4.37.0-rc1 bump)",
+   "dropped": {},
+   "dropped_prefixes": []
+  },
+  "CFT/RepresentationTheory/Homological/TateCohomology/ShapiroGlue.lean": {
+   "reason": "v4.37.0-rc1 Ext refactor (9 statements): `Ext k C n` → `Abelian.linearExtFunctor k C n` and `ProjectiveResolution.isoExt n X` → `extIsoHomologyLinearYonedaObj X n` across `extδ`, `groupCohomologyIso_eq_trans`, `barResolution_extIso_hom_naturality`, `groupCohomologyIsoExt_inv_naturality'`/`_general`, `isoExt_inv_extδ`; `isoExt_inv_naturality_linear`'s proof body was rebuilt on `extIsoHomologyLinearYonedaObj`/`extLinearEquivCohomologyClass`/`linearYonedaObjHomologyIso`. Removed the now-global `attribute [local implicit_reducible] ChainComplex.linearYonedaObj linearYoneda`; `universe u` → `u v`; added `[HasExt.{v} C]` and strengthened `[Ring R]` → `[CommRing R]` on the general lemmas. Names, hypotheses and content preserved.",
+   "table": "TechDebt.md Part III §B7 (v4.37.0-rc1 bump — Mathlib Ext refactor)",
+   "ruling": "2026-12-02 Edison (v4.37.0-rc1 bump)",
+   "dropped": {},
+   "dropped_prefixes": []
+  },
   "CFT/ClassFormations/CofinalH1ZeroDualHomFormation.lean": {
    "reason": "stated against the retired functor-level `continuousCohomology k G n` on `Action (TopModuleCat k) G` (Mathlib #41144 upstreamed it as object-level `continuousCohomology n X` on `TopRep`); `(continuousCohomology k W 1).obj (discreteModel M)` becomes `continuousCohomology 1 (discreteModel M)`, and the functor composite in the proofs uses `ContinuousCohomology.functor`",
    "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",

@@ -353,7 +353,7 @@ def Stage2aOutputNegOne
       = 0
 
 open scoped Classical in
-attribute [local implicit_reducible] CategoryTheory.linearYoneda ChainComplex.linearYonedaObj in
+-- v4.37.0-rc1: both decls now globally `[implicit_reducible]`; local attr removed.
 /-- **Route-(1) final assembly, stage 2a — degree `-1` (`N = 0`) twin.**  Passing
 the stage-1 level-`W` `DeflLayerBothChainIdentityNegOne` cochain identity to
 layer-`W` `tateCohomology` classes yields, for the same open normal `W`, the

@@ -130,7 +130,8 @@ private lemma coinvariantsTensorFreeFinsupp_apply_gen (A : Rep.{u} k S) (α : Ty
 --   * `Rep.tensor_ρ` in the `simp only` set rewrites `((tensorRight (free k S α)).obj X).ρ` to
 --     `X.ρ.tprod (free k S α).ρ`, so `Representation.Coinvariants.map_mk`, `Rep.hom_whiskerRight`
 --     and `Representation.IntertwiningMap.rTensor_apply` all apply as plain `rw` (the source
---     needed `erw` for them), and `LinearEquiv.coe_coe` normalises the `⇑↑e` coercion so the
+--     needed `erw` for them), and `LinearEquiv.coe_toLinearMap` normalises the `⇑↑e`
+--     coercion so the
 --     generator lemma applies as plain `rw` too;
 --   * `y` is reduced by `Finsupp.induction_linear` / `MonoidAlgebra.induction_linear` rather than
 --     by `Finsupp.lhom_ext'` + `MonoidAlgebra.lhom_ext'`, which had pulled `MonoidAlgebra.lsingle`,
@@ -163,7 +164,8 @@ theorem coinvariantsTensor_flip_free_preservesFiniteLimits (α : Type u) :
   rw [ModuleCat.hom_comp, ModuleCat.hom_comp, LinearMap.compr₂_apply, LinearMap.compr₂_apply,
     LinearMap.compr₂_apply, LinearMap.compr₂_apply, TensorProduct.mk_apply, LinearMap.comp_apply,
     LinearMap.comp_apply]
-  simp only [ConcreteCategory.hom_ofHom, LinearEquiv.coe_coe, Rep.coinvariantsFunctor_map_hom,
+  simp only [ConcreteCategory.hom_ofHom, LinearEquiv.coe_toLinearMap,
+    Rep.coinvariantsFunctor_map_hom,
     Functor.flip_obj_obj, Functor.flip_obj_map, MonoidalCategory.curriedTensor_obj_obj,
     MonoidalCategory.curriedTensor_map_app, Rep.tensor_ρ]
   rw [Representation.Coinvariants.map_mk, Rep.hom_whiskerRight,

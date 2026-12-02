@@ -749,7 +749,7 @@ theorem continuous_wholeLayerZeroLift (hlc : IsLevelCompact A) :
   rw [map_one, one_apply_eq_self]
   -- `cochainsIso₀ = funUnique`, so its value at `z.val` is `z.val default`.
   simp only [groupCohomology.cochainsIso₀, LinearEquiv.toModuleIso_hom,
-    ModuleCat.hom_ofHom, LinearEquiv.coe_coe, LinearEquiv.funUnique_apply, Function.eval]
+    ModuleCat.hom_ofHom, LinearEquiv.coe_toLinearMap, LinearEquiv.funUnique_apply, Function.eval]
   exact congrArg (fun w => ((z.val w : ↥(Rep.quotientToInvariants A V.toSubgroup)) : A))
     (Subsingleton.elim (α := Fin 0 → G ⧸ V.toSubgroup) _ _)
 
@@ -979,7 +979,7 @@ theorem normSubmoduleQuot_t2Space_of_continuous (A' : Rep k G) (hA' : IsLevelCom
   have hpre : SetLike.coe (normSubmodule (Rep.quotientToInvariants A' U.toSubgroup))
       = ⇑(invariantsOfInvariantsEquiv A' U.toSubgroup) ⁻¹'
           (SetLike.coe ((normImage A' U).comap (invariants A'.ρ).subtype)) := by
-    rw [← normSubmodule_map_eq, ← LinearEquiv.coe_coe, ← Submodule.comap_coe,
+    rw [← normSubmodule_map_eq, ← LinearEquiv.coe_toLinearMap, ← Submodule.comap_coe,
       Submodule.comap_map_eq_of_injective (invariantsOfInvariantsEquiv A' U.toSubgroup).injective]
   have hclosed : @IsClosed _ tB
       (SetLike.coe (normSubmodule (Rep.quotientToInvariants A' U.toSubgroup))) := by

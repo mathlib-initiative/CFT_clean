@@ -207,7 +207,7 @@ theorem tateLESQuotZeroTermIso_inv_π (B : Rep k G) (hB : IsLevelCompact B)
             (layerTateZeroDiagram B)).inv.hom
           ((layerTateZeroFullLimitIso B).inv.hom (tateZeroDiagLinear B c)) := by
     simp only [tateLESQuotZeroTermIso, Iso.trans_inv, ModuleCat.hom_comp, LinearMap.comp_apply,
-      LinearEquiv.toModuleIso_inv, ModuleCat.hom_ofHom, LinearEquiv.coe_coe, hz]
+      LinearEquiv.toModuleIso_inv, ModuleCat.hom_ofHom, LinearEquiv.coe_toLinearMap, hz]
   rw [hTinv]
   have e1 := congrArg (fun m => ModuleCat.Hom.hom m
       ((layerTateZeroFullLimitIso B).inv.hom (tateZeroDiagLinear B c))) hpre

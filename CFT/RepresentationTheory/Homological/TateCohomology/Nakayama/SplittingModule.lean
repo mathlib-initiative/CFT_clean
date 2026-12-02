@@ -389,7 +389,8 @@ noncomputable def splittingAug : Rep.leftRegular ℤ G ⟶ Rep.trivial ℤ G ℤ
               (MonoidAlgebra.coeffLinearEquiv ℤ).toLinearMap) (MonoidAlgebra.single x 1))
         rw [show (Rep.leftRegular ℤ G).ρ g = Representation.ofMulAction ℤ G G g from rfl,
           Representation.ofMulAction_single, Rep.trivial_ρ_apply]
-        simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, MonoidAlgebra.coeffLinearEquiv_apply,
+        simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
+          MonoidAlgebra.coeffLinearEquiv_apply,
           MonoidAlgebra.coeff_single, Finsupp.linearCombination_single] }
 
 /-- Applying `φ` on elements is `splittingφMap`. -/
@@ -438,7 +439,7 @@ lemma splittingφMap_coord_ne (x : C.V) (f : {σ : G // σ ≠ 1} →₀ ℤ) (�
         = Pi.single (⟨ρ, h⟩ : {σ : G // σ ≠ 1}) (1 : ℤ) from ?_]
   · rw [Finsupp.linearCombination_single_index, smul_eq_mul, mul_one]
   · funext τ
-    simp only [Function.comp_apply, LinearMap.comp_apply, LinearEquiv.coe_coe,
+    simp only [Function.comp_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
       MonoidAlgebra.coeffLinearEquiv_apply, MonoidAlgebra.coeff_sub, MonoidAlgebra.coeff_single,
       Finsupp.lapply_apply, Finsupp.coe_sub, Pi.sub_apply, Finsupp.single_apply, Pi.single_apply]
     rw [ite_eq_right (Ne.symm h), sub_zero]
@@ -466,7 +467,7 @@ lemma splittingφMap_coord_one (x : C.V) (f : {σ : G // σ ≠ 1} →₀ ℤ) :
     refine Finset.sum_congr rfl (fun τ _ => ?_)
     rw [smul_eq_mul, mul_neg_one]
   · funext τ
-    simp only [Function.comp_apply, LinearMap.comp_apply, LinearEquiv.coe_coe,
+    simp only [Function.comp_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
       MonoidAlgebra.coeffLinearEquiv_apply, MonoidAlgebra.coeff_sub, MonoidAlgebra.coeff_single,
       Finsupp.lapply_apply, Finsupp.coe_sub, Pi.sub_apply, Finsupp.single_apply]
     rw [ite_eq_right τ.property]
@@ -664,10 +665,10 @@ theorem splittingModule_iso_of_sub_mem_coboundaries (c c' : cocycles₂ C)
   refine ⟨Rep.mkIso (Representation.Equiv.mk (shearEquiv C y) (fun g => ?_))⟩
   refine splitting_ext C (fun x => ?_) (fun τ => ?_)
   · -- On the `C`-summand the change of basis is the identity: both sides are `C.ρ g`.
-    simp [LinearMap.comp_apply, LinearEquiv.coe_coe, splittingρ_apply, splittingRhoMap_inl,
+    simp [LinearMap.comp_apply, splittingρ_apply, splittingRhoMap_inl,
       shearEquiv_apply]
   · -- On a free generator `b_τ`: use `hbElt`, the action rule and the identity `h2c`.
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, splittingρ_apply,
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, splittingρ_apply,
       splittingRhoMap_single, map_add, map_sub, hbElt, shearEquiv_apply,
       shiftMap_single, map_zero, splittingRhoMap_inl]
     refine Prod.ext ?_ ?_

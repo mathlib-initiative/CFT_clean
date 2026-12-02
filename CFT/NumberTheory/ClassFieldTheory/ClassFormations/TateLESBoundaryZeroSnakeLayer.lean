@@ -199,7 +199,7 @@ theorem unResidualPreimage_spec (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶ A
     i.hom (unResidualPreimage A' A A'' i j hexact hmono U x)
       = unResidualToA A A'' j U x := by
   change i.hom.toLinearMap (unResidualPreimage A' A A'' i j hexact hmono U x) = _
-  rw [unResidualPreimage, LinearMap.comp_apply, LinearEquiv.coe_coe,
+  rw [unResidualPreimage, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
     LinearEquiv.ofInjective_symm_apply, LinearMap.codRestrict_apply]
 
 /-- The preimage `x'` is `U`-fixed: `x' ∈ (A')^U = invariants (A'.ρ|_U)`.

@@ -181,7 +181,7 @@ lemma normRange_res_map_eq :
         (LinearMap.range (normCoinvariantsToInvariants (Rep.res e.toMonoidHom B)).hom)
       = LinearMap.range (normCoinvariantsToInvariants B).hom := by
   ext w
-  simp only [Submodule.mem_map, LinearMap.mem_range, LinearEquiv.coe_coe]
+  simp only [Submodule.mem_map, LinearMap.mem_range, LinearEquiv.coe_toLinearMap]
   constructor
   · rintro ⟨y, ⟨z, rfl⟩, rfl⟩
     exact ⟨coinvariantsResEquiv e B z,
@@ -261,7 +261,7 @@ lemma normKerIso_map_eq {C D : Rep k G} (φ : C ≅ D) :
         (LinearMap.ker (normCoinvariantsToInvariants C).hom)
       = LinearMap.ker (normCoinvariantsToInvariants D).hom := by
   ext w
-  simp only [Submodule.mem_map, LinearMap.mem_ker, LinearEquiv.coe_coe]
+  simp only [Submodule.mem_map, LinearMap.mem_ker, LinearEquiv.coe_toLinearMap]
   constructor
   · rintro ⟨y, hy, rfl⟩
     rw [← normCoinvariantsToInvariants_iso_comm φ y,
@@ -291,7 +291,7 @@ lemma normRangeIso_map_eq {C D : Rep k G} (φ : C ≅ D) :
         (LinearMap.range (normCoinvariantsToInvariants C).hom)
       = LinearMap.range (normCoinvariantsToInvariants D).hom := by
   ext w
-  simp only [Submodule.mem_map, LinearMap.mem_range, LinearEquiv.coe_coe]
+  simp only [Submodule.mem_map, LinearMap.mem_range, LinearEquiv.coe_toLinearMap]
   constructor
   · rintro ⟨y, ⟨z, rfl⟩, rfl⟩
     exact ⟨coinvariantsIsoEquiv φ z, (normCoinvariantsToInvariants_iso_comm φ z).symm⟩

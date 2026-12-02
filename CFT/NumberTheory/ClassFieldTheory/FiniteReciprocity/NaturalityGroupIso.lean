@@ -642,7 +642,8 @@ lemma cupCoeff_trivPairing_groupIso (φ : C₁ ≅ Rep.res e.toMonoidHom C₂) :
     LinearEquiv.symm_mk, LinearMap.id_coe, LinearMap.coe_mk, AddHom.coe_mk, LinearEquiv.mk_coe',
     trivPairing, Rep.hom_comp, Rep.hom_hom_rightUnitor,
     Representation.IntertwiningMap.comp_toLinearMap, Representation.TensorProduct.toLinearMap_rid,
-    LinearMap.comp_apply, Representation.IntertwiningMap.coe_toLinearMap, LinearEquiv.coe_coe,
+    LinearMap.comp_apply, Representation.IntertwiningMap.coe_toLinearMap,
+    LinearEquiv.coe_toLinearMap,
     Rep.resMap_hom_toLinearMap]
   rw [← Representation.IntertwiningMap.coe_toLinearMap, groupCohomology.cupCoeff_hom_tmul]
   simp only [Representation.IntertwiningMap.coe_toLinearMap, ConcreteCategory.hom_ofHom,

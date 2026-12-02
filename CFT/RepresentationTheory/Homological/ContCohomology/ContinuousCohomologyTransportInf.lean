@@ -137,7 +137,7 @@ theorem continuousInf_comp_continuousCohomologyTransport
   refine ContinuousCohomology.map_congr (ContinuousMonoidHom.ext fun x => ?_) ?_ n
   · have h := DFunLike.congr_fun hdesc (φ.symm x)
     simp only [ContinuousMonoidHom.coe_comp, Function.comp_apply, contHom,
-      ContinuousMonoidHom.coe_coe, ContinuousMulEquiv.apply_symm_apply] at h ⊢
+      ContinuousMonoidHom.coe_ofClass, ContinuousMulEquiv.apply_symm_apply] at h ⊢
     rw [← h, ContinuousMulEquiv.symm_apply_apply]
   · ext x
     have h := DFunLike.congr_fun (congrArg TopRep.Hom.hom hcoeff) x

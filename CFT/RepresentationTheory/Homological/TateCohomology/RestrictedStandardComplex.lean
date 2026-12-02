@@ -129,7 +129,7 @@ theorem ofMulAction_asModule_free_finite {Γ Y : Type u} [Group Γ] [MulAction �
     Representation.Equiv.mk E₀ <| by
       intro g
       refine Finsupp.lhom_ext' fun ω => MonoidAlgebra.lhom_ext' fun h => LinearMap.ext_ring ?_
-      simp only [LinearMap.comp_apply, Finsupp.lsingle_apply, LinearEquiv.coe_coe,
+      simp only [LinearMap.comp_apply, Finsupp.lsingle_apply, LinearEquiv.coe_toLinearMap,
         MonoidAlgebra.lsingle_apply, Representation.free_single_single, key,
         Representation.ofMulAction_single, mul_smul]
   let iso : Rep.of (Representation.free k Γ Ω) ≅ Rep.of (Representation.ofMulAction k Γ Y) :=

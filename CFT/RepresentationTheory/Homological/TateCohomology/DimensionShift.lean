@@ -1250,7 +1250,7 @@ noncomputable def indTensorRepEquiv (B : Rep k G) :
   apply TensorProduct.ext'
   intro b p
   funext τ
-  simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.trans_apply,
+  simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.trans_apply,
     Representation.tprod_apply, TensorProduct.map_tmul,
     TensorProduct.congr_tmul, LinearEquiv.refl_apply,
     MonoidAlgebra.coeffLinearEquiv_apply,
@@ -2568,9 +2568,9 @@ noncomputable def indTensorRightIso (A B : Rep.{v} k G) : ind A ⊗ B ≅ ind (A
     funext τ
     simp only [LinearMap.comp_apply]
     rw [Representation.tprod_apply, TensorProduct.map_tmul]
-    -- `↑E` and `E` print alike but are not syntactically equal; `LinearEquiv.coe_coe`
+    -- `↑E` and `E` print alike but are not syntactically equal; `LinearEquiv.coe_toLinearMap`
     -- rewrites to the spelling `hE` is stated in.
-    simp only [LinearEquiv.coe_coe]
+    simp only [LinearEquiv.coe_toLinearMap]
     rw [hE (indRep A g x) (B.ρ g b) τ, indRep_apply, indRep_apply, hE x b (g⁻¹ * τ),
       Rep.tensor_ρ]
     simp [Representation.tprod_apply, TensorProduct.map_tmul]

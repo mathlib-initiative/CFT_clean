@@ -80,8 +80,8 @@ theorem value_mem_invariants (hNK : N ≤ K) (x : (Rep.quotientToInvariants (Wmo
     (g : Q) :
     x.val.val g ∈ invariants (B.ρ.comp N.subtype) := by
   intro m
-  have hcoind := (Representation.mem_coindV K.subtype (Rep.res K.subtype B).ρ x.val.val).1
-      x.val.property
+  -- v4.37.0-rc1: `mem_coindV`'s `φ σ f` are now implicit; infer them from `x.val.property`.
+  have hcoind := (Representation.mem_coindV).1 x.val.property
     ⟨(m : Q), hNK m.property⟩ g
   have hinvfun : ∀ n : N, x.val.val (g * (n : Q)) = x.val.val g := by
     intro n
@@ -109,8 +109,7 @@ omit [Finite Q] in
 /-- Coinduction property of the underlying function of an element of `W`. -/
 theorem coind_apply' (x : (Rep.quotientToInvariants (Wmod B K) N).V) (a : K) (g : Q) :
     x.val.val ((a : Q) * g) = B.ρ (a : Q) (x.val.val g) := by
-  have := (Representation.mem_coindV K.subtype (Rep.res K.subtype B).ρ x.val.val).1 x.val.property a
-      g
+  have := (Representation.mem_coindV).1 x.val.property a g
   simpa [Rep.coe_res_obj_ρ'] using this
 
 end CoindFixed
@@ -157,9 +156,7 @@ noncomputable def coindFixedEquiv (hNK : N ≤ K) :
             intro a h
             have hmem : (QuotientGroup.mk (a : Q) : Q ⧸ N) ∈ corLayerSubgroup K N :=
               ⟨(a : Q), a.property, rfl⟩
-            have hy := (Representation.mem_coindV (corLayerSubgroup K N).subtype
-              (Rep.res (corLayerSubgroup K N).subtype (Rep.quotientToInvariants B N)).ρ y.val).1
-                  y.property
+            have hy := (Representation.mem_coindV).1 y.property
               ⟨QuotientGroup.mk (a : Q), hmem⟩ (QuotientGroup.mk h)
             change ((y.val (QuotientGroup.mk ((a : Q) * h))).val : B) = _
             rw [QuotientGroup.mk_mul]

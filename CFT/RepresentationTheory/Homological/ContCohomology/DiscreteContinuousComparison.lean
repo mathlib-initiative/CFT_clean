@@ -342,7 +342,7 @@ omit [DiscreteTopology k] [DiscreteTopology H] in
 theorem resolution_d_succ_apply (X : TopRep k H) (n : ℕ) (x : resolutionX X (n + 1)) (h : H) :
     DFunLike.coe (F := C(H, resolutionX X (n + 1))) ((d X (n + 1)).hom x) h
       = x - (d X n).hom (DFunLike.coe (F := C(H, resolutionX X n)) x h) := by
-  rw [hom_d_succ, ContIntertwiningMap.sub_apply, ContinuousMap.sub_apply,
+  rw [hom_d_succ, _root_.sub_apply, ContinuousMap.sub_apply,
     ContRepresentation.coind₁ι_toFun, ContinuousMap.const_apply,
     ContRepresentation.coind₁Map_toFun, ContinuousMap.comp_apply]
   rfl
@@ -548,7 +548,7 @@ theorem homogeneousCochainsDiscreteModelEquiv_comm (B : Rep k H) (i : ℕ) :
   ext f h
   simp only [LinearEquiv.toModuleIso_hom, ModuleCat.hom_comp, LinearMap.coe_comp,
     Function.comp_apply, inhomogeneousCochains.d_hom_apply, ModuleCat.hom_ofHom,
-    LinearEquiv.coe_coe]
+    LinearEquiv.coe_toLinearMap]
   rw [homogeneousCochainsDiscreteModelEquiv_eq_partialProd,
     homogeneousCochainsDiscreteModelEquiv_eq_partialProd]
   beta_reduce

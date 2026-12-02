@@ -374,7 +374,7 @@ theorem ihomShortComplex_shortExact_of_injective {X : ShortComplex (Rep k G)}
           (X.g.hom.toLinearMap.quotKerEquivOfSurjective hg).symm.toLinearMap, ?_⟩
       apply LinearMap.ext; intro w
       change LinearMap.lcomp k V.V X.g.hom.toLinearMap _ w = χ w
-      rw [LinearMap.lcomp_apply, LinearMap.comp_apply, LinearEquiv.coe_coe,
+      rw [LinearMap.lcomp_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
         LinearMap.quotKerEquivOfSurjective_symm_apply, Submodule.liftQ_apply]
     exact { exact := hexact
             mono_f := (ModuleCat.mono_iff_injective _).2 hCf
@@ -457,7 +457,7 @@ theorem ihomShortComplex_functionExact {X : ShortComplex (Rep k G)}
         (X.g.hom.toLinearMap.quotKerEquivOfSurjective hg).symm.toLinearMap, ?_⟩
     apply LinearMap.ext; intro w
     change LinearMap.lcomp k V.V X.g.hom.toLinearMap _ w = χ w
-    rw [LinearMap.lcomp_apply, LinearMap.comp_apply, LinearEquiv.coe_coe,
+    rw [LinearMap.lcomp_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
       LinearMap.quotKerEquivOfSurjective_symm_apply, Submodule.liftQ_apply]
   have hSE : ((ihomShortComplex X V).map (forget₂ (Rep k G) (ModuleCat k))).Exact :=
     ShortComplex.exact_of_iso e.symm hexact

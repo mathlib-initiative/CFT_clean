@@ -1103,7 +1103,7 @@ noncomputable def inhomogToHomogDeg (A : Rep k G) (hA : IsDiscrete A) (n : ℕ) 
     (fun φ g => by
       -- `G`-invariance of the preimage: by injectivity of `nestedUncurry`, reduce
       -- to a function identity, then use `nestedUncurry_ρ` and `covBackLin_ρ`.
-      simp only [LinearMap.comp_apply, LinearEquiv.coe_coe]
+      simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap]
       apply nestedUncurry_injective A n
       funext x
       rw [nestedUncurry_ρ]

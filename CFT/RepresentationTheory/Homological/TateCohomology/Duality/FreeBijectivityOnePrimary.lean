@@ -186,7 +186,7 @@ theorem thetaOnePrimaryMap_injective_free (A C : Rep ℤ G) [Module.Finite ℤ A
     rw [thetaOnePrimaryMap_apply_apply] at h
     simpa [hχdef] using h
   have hpk : ∀ q, (p ^ k : ℕ) • χ q = 0 := fun q => by
-    rw [← ContinuousAddMonoidHom.nsmul_apply, hχtor, ContinuousAddMonoidHom.coe_zero, Pi.zero_apply]
+    rw [← smul_apply, hχtor, FunLike.coe_zero, Pi.zero_apply]
   have hzero_all : ∀ z : TateDisc A 1, χ z = 0 :=
     map_eq_zero_of_pow_nsmul_eq_zero_of_primaryComponent hp htor χ k hpk hvan
   -- `χ = 0`, so injectivity of the full iso forces `↑x = 0`.
@@ -206,7 +206,7 @@ theorem thetaOnePrimaryMap_injective_free (A C : Rep ℤ G) [Module.Finite ℤ A
 -- API call plus coercion bookkeeping.  (2) Extraction: the uniform-exponent step is extracted
 -- (`exists_pow_nsmul_primaryComponent_eq_zero`) and the three hand-rolled `nsmul`-evaluation
 -- inductions were replaced by Mathlib's `AddMonoidHom.nsmul_apply` /
--- `ContinuousAddMonoidHom.nsmul_apply`; no construction is at fault.  (3) Strategy: direct.
+-- `smul_apply`; no construction is at fault.  (3) Strategy: direct.
 /-- **Surjectivity core of the `ℤ`-free degree-`1` both-discrete `p`-part restriction
 bridge** (`dual:abstract`(ii) Step 3, `i = 1`).  Given a character `ψ` of the finite
 target `p`-primary component `T(p)`, its uniform exponent `p^b` gives `p^b • ψ = 0`;
@@ -243,8 +243,8 @@ theorem thetaOnePrimaryMap_surjective_free (A C : Rep ℤ G) [Module.Finite ℤ 
   set χt : TateDisc A 1 →ₜ+ QModZd := ⟨χ, continuous_of_discreteTopology⟩ with hχt
   have hχt0 : p ^ b • χt = 0 := by
     ext z
-    simp only [ContinuousAddMonoidHom.coe_zero, Pi.zero_apply]
-    rw [ContinuousAddMonoidHom.nsmul_apply χt (p ^ b) z]
+    simp only [FunLike.coe_zero, Pi.zero_apply]
+    rw [smul_apply χt (p ^ b) z]
     change p ^ b • (χ z) = 0
     rw [← AddMonoidHom.nsmul_apply χ (p ^ b) z, hpbχ, AddMonoidHom.zero_apply]
   -- (5) The full ℤ-free adjoint iso as an `AddEquiv`; pull `χt` back.

@@ -127,7 +127,7 @@ theorem unNormImageSurjAt_pre_of_divisible
   have hg_basis : ∀ idx, g (bR idx) = c idx := by
     intro idx
     change (Finsupp.linearCombination ℤ c).comp bR.repr.toLinearMap (bR idx) = c idx
-    rw [LinearMap.comp_apply, LinearEquiv.coe_coe, bR.repr_self,
+    rw [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, bR.repr_self,
       Finsupp.linearCombination_single]
     exact one_smul ℤ (c idx)
   have hqg : qcoe.comp g = (ψ.val.val : homLM R C) := by

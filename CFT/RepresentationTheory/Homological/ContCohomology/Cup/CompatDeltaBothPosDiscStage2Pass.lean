@@ -699,7 +699,7 @@ def Stage2aOutput
 open scoped Classical in
 -- `linearYonedaObj` carrier seam (`iCycles_cyclesMk`, `ConcreteCategory.comp_apply`
 -- on `homCochainComplex`).
-attribute [local implicit_reducible] CategoryTheory.linearYoneda ChainComplex.linearYonedaObj in
+-- v4.37.0-rc1: both decls now globally `[implicit_reducible]`; local attr removed.
 /-- **Route-(1) final assembly, stage 2a.**  Passing the stage-1 level-`W`
 `DeflLayerBothChainIdentity` cochain identity to layer-`W` `tateCohomology`
 classes yields, for the same open normal `W`, the `Stage2aOutput` package: the RHS

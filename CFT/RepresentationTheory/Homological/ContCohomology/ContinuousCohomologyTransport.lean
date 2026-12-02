@@ -93,7 +93,7 @@ variable {P Q : Type u} [Group P] [TopologicalSpace P] [IsTopologicalGroup P]
 for the same thing; upstream wants the *continuous* monoid hom, the continuity being part of the
 bundle rather than a side hypothesis.) -/
 noncomputable abbrev contHom (φ : P ≃ₜ* Q) : P →ₜ* Q :=
-  ContinuousMonoidHom.toContinuousMonoidHom φ
+  ContinuousMonoidHom.ofClass φ
 
 /-- The coefficient round-trip iso `res φ.symm (res φ B) ≅ B`, with identity underlying vectors;
 equivariance is `φ (φ.symm q) = q`.  This is the glue that reconciles the codomain of the
@@ -106,8 +106,10 @@ goals, so unfolding it at `.implicit` transparency reveals nothing a consumer co
 @[implicit_reducible]
 noncomputable def continuousCohomologyResRoundTrip (φ : P ≃ₜ* Q) (B : TopRep.{u} k Q) :
     res ((contHom φ.symm : Q →ₜ* P) : Q →* P) (res ((contHom φ : P →ₜ* Q) : P →* Q) B) ≅ B where
-  hom := ofHom ⟨ContinuousLinearMap.id k B.V, fun g => by ext x; simp⟩
-  inv := ofHom ⟨ContinuousLinearMap.id k B.V, fun g => by ext x; simp⟩
+  hom := ofHom ⟨ContinuousLinearMap.id k B.V, fun g => by
+    ext x; simp [contHom, ContinuousMulEquiv.apply_symm_apply]⟩
+  inv := ofHom ⟨ContinuousLinearMap.id k B.V, fun g => by
+    ext x; simp [contHom, ContinuousMulEquiv.apply_symm_apply]⟩
   hom_inv_id := by apply TopRep.hom_ext; rfl
   inv_hom_id := by apply TopRep.hom_ext; rfl
 

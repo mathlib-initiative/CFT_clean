@@ -334,7 +334,7 @@ private theorem verticalVer_tnTargetDual_inv (H : Subgroup G) :
   have : H.FiniteIndex := inferInstance
   refine ModuleCat.hom_ext (LinearMap.ext (fun a => ?_))
   have h := LinearMap.congr_fun (tnTargetDual_dual_tateCor_eq_verLinear (G := G) H) a
-  simp only [LinearMap.comp_apply, LinearEquiv.coe_coe] at h
+  simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap] at h
   have h2 := congrArg (tnTargetDual (G := ↥H)).toLinearEquiv.symm h
   rw [LinearEquiv.symm_apply_apply] at h2
   exact h2.symm

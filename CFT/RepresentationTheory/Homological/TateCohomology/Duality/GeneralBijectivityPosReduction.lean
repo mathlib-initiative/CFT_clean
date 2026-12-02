@@ -87,7 +87,7 @@ theorem compLeft_bijective_of_bijective {X Y E : Type*} [AddCommGroup X] [Topolo
   let homeo : X ≃ₜ Y :=
     Continuous.homeoOfEquivCompactToT2 (f := Equiv.ofBijective φ hφ) φ.continuous_toFun
   let φₑ : X ≃ₜ+ Y := ContinuousAddEquiv.mk' homeo (fun a b => map_add φ a b)
-  let ψ : Y →ₜ+ X := ContinuousAddMonoidHom.toContinuousAddMonoidHom φₑ.symm
+  let ψ : Y →ₜ+ X := ContinuousAddMonoidHom.ofClass φₑ.symm
   refine Function.bijective_iff_has_inverse.mpr
     ⟨ContinuousAddMonoidHom.compLeft E ψ, fun g => ?_, fun h => ?_⟩
   · ext y

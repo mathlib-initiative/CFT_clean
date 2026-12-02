@@ -1173,7 +1173,7 @@ theorem thetaLeZeroCts_map_zero (A C : Rep ℤ G) [Module.Finite ℤ A]
     thetaLeZeroCts A C fmC hCd i hi hlc eSrc 0 = 0 := by
   ext y
   simp only [thetaLeZeroCts_apply_apply, map_zero, QModZd.ofHom_zero, AddMonoidHom.zero_apply,
-    ContinuousAddMonoidHom.coe_zero, Pi.zero_apply]
+    FunLike.coe_zero, Pi.zero_apply]
 
 /-- `thetaLeZeroCts` respects `+` (`dual:topological-pairing`(b)). -/
 -- blueprint.tex dual:topological-pairing (b) (θᵢ additive, i ≤ 0)
@@ -1186,7 +1186,7 @@ theorem thetaLeZeroCts_map_add (A C : Rep ℤ G) [Module.Finite ℤ A]
       = thetaLeZeroCts A C fmC hCd i hi hlc eSrc x₁
         + thetaLeZeroCts A C fmC hCd i hi hlc eSrc x₂ := by
   ext y
-  simp only [thetaLeZeroCts_apply_apply, ContinuousAddMonoidHom.add_apply, map_add,
+  simp only [thetaLeZeroCts_apply_apply, add_apply, map_add,
     QModZd.ofHom_add, AddMonoidHom.add_apply]
 
 /-- **Bundled `AddMonoidHom` incarnation** of the `i ≤ 0` topological adjoint
@@ -1227,7 +1227,7 @@ theorem thetaGeTwoCts_map_zero (A C : Rep ℤ G) [Module.Finite ℤ A]
     thetaGeTwoCts A C fmC hCd i hi hj eTgt hTgtπ 0 = 0 := by
   ext y
   simp only [thetaGeTwoCts_apply_apply, map_zero, QModZd.ofHom_zero, AddMonoidHom.zero_apply,
-    ContinuousAddMonoidHom.coe_zero, Pi.zero_apply]
+    FunLike.coe_zero, Pi.zero_apply]
 
 /-- `thetaGeTwoCts` respects `+` (`dual:topological-pairing`(b)). -/
 -- blueprint.tex dual:topological-pairing (b) (θᵢ additive, i ≥ 2)
@@ -1244,7 +1244,7 @@ theorem thetaGeTwoCts_map_add (A C : Rep ℤ G) [Module.Finite ℤ A]
       = thetaGeTwoCts A C fmC hCd i hi hj eTgt hTgtπ x₁
         + thetaGeTwoCts A C fmC hCd i hi hj eTgt hTgtπ x₂ := by
   ext y
-  simp only [thetaGeTwoCts_apply_apply, ContinuousAddMonoidHom.add_apply, map_add,
+  simp only [thetaGeTwoCts_apply_apply, add_apply, map_add,
     QModZd.ofHom_add, AddMonoidHom.add_apply]
 
 /-- **Bundled `AddMonoidHom` incarnation** of the `i ≥ 2` topological adjoint
@@ -1288,7 +1288,7 @@ theorem thetaOneCts_map_zero (A C : Rep ℤ G) [Module.Finite ℤ A]
     thetaOneCts A C fmC hCd 0 = 0 := by
   ext y
   simp only [thetaOneCts_apply_apply, map_zero, QModZd.ofHom_zero, AddMonoidHom.zero_apply,
-    ContinuousAddMonoidHom.coe_zero, Pi.zero_apply]
+    FunLike.coe_zero, Pi.zero_apply]
 
 /-- `thetaOneCts` respects `+` (`dual:topological-pairing`(b)). -/
 -- blueprint.tex dual:topological-pairing (b) (θᵢ additive, i = 1)
@@ -1298,7 +1298,7 @@ theorem thetaOneCts_map_add (A C : Rep ℤ G) [Module.Finite ℤ A]
     thetaOneCts A C fmC hCd (x₁ + x₂)
       = thetaOneCts A C fmC hCd x₁ + thetaOneCts A C fmC hCd x₂ := by
   ext y
-  simp only [thetaOneCts_apply_apply, ContinuousAddMonoidHom.add_apply, map_add,
+  simp only [thetaOneCts_apply_apply, add_apply, map_add,
     QModZd.ofHom_add, AddMonoidHom.add_apply]
 
 /-- **Bundled `AddMonoidHom` incarnation** of the `i = 1` topological adjoint

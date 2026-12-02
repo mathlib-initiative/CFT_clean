@@ -73,7 +73,8 @@ noncomputable def indEquivResFwd :
         TensorProduct.curry_apply, LinearMap.coe_restrictScalars, Representation.tprod_apply,
         MonoidHom.coe_comp, TensorProduct.map_tmul, TensorProduct.lift.tmul,
         MulEquiv.coe_toMonoidHom, Representation.ofMulAction_single, MonoidAlgebra.lsingle_apply,
-        LinearEquiv.coe_coe, MonoidAlgebra.coeffLinearEquiv_apply, MonoidAlgebra.coeff_single,
+        LinearEquiv.coe_toLinearMap, MonoidAlgebra.coeffLinearEquiv_apply,
+        MonoidAlgebra.coeff_single,
         smul_eq_mul, Finsupp.linearCombination_single, one_smul]
       -- goal: `A.ρ (e.symm (e g * h))⁻¹ (A.ρ g a) = A.ρ (e.symm h)⁻¹ a`
       rw [map_mul, MulEquiv.symm_apply_apply, ← mul_apply_eq_comp, ← map_mul]
@@ -98,7 +99,7 @@ theorem indEquivResFwd_mk_tmul (h : H) (a : A) :
     indEquivResFwd e A (Coinvariants.mk _ (MonoidAlgebra.single h (1 : k) ⊗ₜ[k] a))
       = A.ρ ((e.symm h)⁻¹) a := by
   simp only [indEquivResFwd, Coinvariants.lift_mk, TensorProduct.lift.tmul,
-    LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_coe,
+    LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_toLinearMap,
     MonoidAlgebra.coeffLinearEquiv_apply, MonoidAlgebra.coeff_single,
     Finsupp.linearCombination_single, one_smul]
 
@@ -159,7 +160,7 @@ noncomputable def indEquivRes :
     intro h₁
     refine Representation.IndV.hom_ext _ _ (fun h => ?_)
     refine LinearMap.ext (fun a => ?_)
-    simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_coe,
+    simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_toLinearMap,
       indEquivResLinearEquiv_apply, Representation.IndV.mk, TensorProduct.mk_apply]
     -- LHS: fwd (ind h₁ ⟦single h ⊗ a⟧) = fwd ⟦single (h h₁⁻¹) ⊗ a⟧
     rw [ind_mk_tmul, indEquivResFwd_mk_tmul, indEquivResFwd_mk_tmul]
@@ -185,7 +186,7 @@ theorem indEquivRes_hom_mk (h : H) (a : A) :
     (indEquivRes e A).hom.hom (Representation.IndV.mk e.toMonoidHom A.ρ h a)
       = A.ρ ((e.symm h)⁻¹) a := by
   simp only [indEquivRes]
-  rw [Rep.mkIso_hom_hom_apply, Representation.Equiv.toLinearMap_mk', LinearEquiv.coe_coe,
+  rw [Rep.mkIso_hom_hom_apply, Representation.Equiv.toLinearMap_mk', LinearEquiv.coe_toLinearMap,
     indEquivResLinearEquiv_apply, indEquivResFwd_mk]
 
 end IndEquivRes

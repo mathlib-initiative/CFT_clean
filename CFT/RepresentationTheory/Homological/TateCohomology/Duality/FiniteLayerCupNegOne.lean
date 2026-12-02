@@ -601,7 +601,7 @@ theorem negOneSrcClass_eq_tateNegOneClass
             (V : Subgroup G))).inv.hom
             (negOneTateCoord A C V z) := by
       simp only [groupHomology.chainsIso₀, LinearEquiv.toModuleIso_inv, ModuleCat.hom_ofHom,
-        LinearEquiv.coe_coe]
+        LinearEquiv.coe_toLinearMap]
       apply Finsupp.ext
       intro c
       rw [Finsupp.uniqueLinearEquiv_symm_apply_apply, negOneTateCoord]

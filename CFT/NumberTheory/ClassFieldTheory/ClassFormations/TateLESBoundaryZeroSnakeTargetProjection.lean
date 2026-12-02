@@ -224,7 +224,7 @@ theorem unSnakeTargetReconcileIso_hom_comp_layerQuotMap
       = Submodule.Quotient.mk c := by
     rw [← hc, unSnakeTargetLinearQuotEquiv_diag]
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply, LinearEquiv.toModuleIso_hom,
-    ModuleCat.hom_ofHom, LinearEquiv.coe_coe, hqe, unSnakeTargetLimitSubEval_apply]
+    ModuleCat.hom_ofHom, LinearEquiv.coe_toLinearMap, hqe, unSnakeTargetLimitSubEval_apply]
   -- Both sides are the layer class `[c]_U`.
   rw [unSnakeTargetLayerQuotMap_mk, ← hc, unSnakeTargetDiagLinear_apply]
 

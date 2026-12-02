@@ -79,11 +79,9 @@ open CategoryTheory Rep
 
 namespace TateCohomology
 
-universe u
+universe u v
 
 variable {k G : Type u} [CommRing k] [Group G]
-
-attribute [local implicit_reducible] ChainComplex.linearYonedaObj linearYoneda
 
 lemma HomologicalComplex.unop_op {V : Type*} [Category V] [Preadditive V]
     {ι : Type*} {c : ComplexShape ι} [CategoryWithHomology V]
@@ -184,13 +182,15 @@ theorem groupCohomologyIsoExt_eq_trans (A : Rep k G) (n : ℕ) :
       (isoOfQuasiIsoAt (HomotopyEquiv.ofIso (groupCohomology.inhomogeneousCochainsIso A)).hom n ≪≫
         (Rep.barResolution.extIso k G A n).symm : groupCohomology A n ≅ _) := by
   rw [groupCohomologyIsoExt]
+  rfl
 
 /-- **`groupCohomologyIso`, unfolded.** Its defining equation: `groupCohomologyIsoExt` followed
 by `P.isoExt`. As for `groupCohomologyIsoExt_eq_trans`, the kernel's comparison of Mathlib's body
 with the declared type is paid once here rather than in every proof that unfolds the definition. -/
 theorem groupCohomologyIso_eq_trans (A : Rep k G) (n : ℕ)
     (P : ProjectiveResolution (Rep.trivial k G k)) :
-    groupCohomologyIso A n P = groupCohomologyIsoExt A n ≪≫ P.isoExt n A := by
+    groupCohomologyIso A n P = groupCohomologyIsoExt A n ≪≫
+      P.extIsoHomologyLinearYonedaObj A n := by
   rw [groupCohomologyIso]
 
 set_option backward.isDefEq.respectTransparency false in
@@ -214,37 +214,198 @@ theorem groupCohomologyIso_barResolution_hom (B : Rep k G) (n : ℕ) :
 
 section IsoExtNaturalityLinear
 
-variable (R : Type*) [Ring R] {C : Type*} [Category* C] [Abelian C] [Linear R C]
-  [EnoughProjectives C]
+variable (R : Type*) [CommRing R] {C : Type*} [Category.{v} C] [Abelian C] [Linear R C]
+  [EnoughProjectives C] [HasExt.{v} C]
 
--- The seams inside `ProjectiveResolution.isoExt`: it is typed through `Ext` and
--- `ChainComplex.linearYonedaObj` (shape `ComplexShape.up ℕ`) but built from
--- `isoLeftDerivedObj`, `HomologicalComplex.homologyFunctor` and `homologyUnop` (shape
--- `(ComplexShape.down ℕ).symm`).
-attribute [local implicit_reducible] Ext
-
-/-- **`isoExt` naturality in the coefficient, any `R`-linear abelian category.** For a
-projective resolution `P` of `X` and `f : A ⟶ B`, any chain map `φ` equal to the
-postcomposition map `Hom(P, A) ⟶ Hom(P, B)` (in its `unopFunctor`/`mapHomologicalComplex`
-spelling) corresponds, across the inverses of `P.isoExt`, to the action of the `Ext`-bifunctor
-in its second variable. Proved once over an abstract `C`, where the kernel's comparison of the
-`Ext` spelling with the `leftDerived` spelling is cheap; `isoExt_inv_naturality_general`
-instantiates it at `Rep k G`. -/
+omit [EnoughProjectives C] in
+set_option backward.isDefEq.respectTransparency false in
+/-- **`extIsoHomologyLinearYonedaObj` naturality in the coefficient, any `R`-linear abelian
+category.** For a projective resolution `P` of `X` and `f : A ⟶ B`, any chain map `φ` equal to
+the postcomposition map `Hom(P, A) ⟶ Hom(P, B)` (in its `unopFunctor`/`mapHomologicalComplex`
+spelling) corresponds, across the inverses of `P.extIsoHomologyLinearYonedaObj`, to the action
+of the `Ext`-bifunctor in its second variable (`Abelian.linearExtFunctor`).
+`isoExt_inv_naturality_general` instantiates it at `Rep k G`. -/
 theorem isoExt_inv_naturality_linear {X : C} (P : ProjectiveResolution X) {A B : C}
     (f : A ⟶ B) (n : ℕ) (φ : P.complex.linearYonedaObj R A ⟶ P.complex.linearYonedaObj R B)
     (hφ : φ = (HomologicalComplex.unopFunctor (ModuleCat R) (ComplexShape.down ℕ)).map
         ((NatTrans.mapHomologicalComplex (NatTrans.rightOp ((linearYoneda R C).map f))
             (ComplexShape.down ℕ)).app P.complex).op) :
-    HomologicalComplex.homologyMap φ n ≫ (P.isoExt n B).inv =
-      (P.isoExt n A).inv ≫ ((Ext R C n).obj (Opposite.op X)).map f := by
-  subst hφ
-  dsimp only [Ext, Functor.flip_obj_map, NatTrans.leftOp_app, Opposite.unop_op]
-  rw [ProjectiveResolution.leftDerived_app_eq _ P n]
-  dsimp only [ProjectiveResolution.isoExt]
-  simp only [Iso.trans_inv, Iso.symm_inv, unop_comp, Category.assoc, ← Iso.unop_hom,
-    ← Iso.unop_inv]
-  rw [Iso.hom_inv_id_assoc, ← Category.assoc, homologyUnop_hom_naturality, Category.assoc]
-  with_implicit rfl
+    HomologicalComplex.homologyMap φ n ≫ (P.extIsoHomologyLinearYonedaObj B n).inv =
+      (P.extIsoHomologyLinearYonedaObj A n).inv ≫
+        ((Abelian.linearExtFunctor R C n).obj (Opposite.op X)).map f := by
+  -- Transpose to the `.hom` form: `iA.hom ≫ homologyMap φ n = Emap ≫ iB.hom`.
+  rw [Iso.comp_inv_eq, Category.assoc, Iso.eq_inv_comp]
+  have hAhom : (P.extIsoHomologyLinearYonedaObj (R := R) A n).hom =
+      P.extLinearEquivCohomologyClass.toModuleIso.hom ≫
+        (P.complex.linearYonedaObjHomologyIso R A n n).inv := rfl
+  have hBhom : (P.extIsoHomologyLinearYonedaObj (R := R) B n).hom =
+      P.extLinearEquivCohomologyClass.toModuleIso.hom ≫
+        (P.complex.linearYonedaObjHomologyIso R B n n).inv := rfl
+  rw [hAhom, hBhom]
+  refine ModuleCat.hom_ext (LinearMap.ext fun α => ?_)
+  obtain ⟨g, hg, rfl⟩ := P.extMk_surjective α (n + 1) rfl
+  have bridge : ∀ {Y' : C} (g' : P.complex.X n ⟶ Y')
+      (hg' : P.complex.d (n + 1) n ≫ g' = 0),
+      (P.extLinearEquivCohomologyClass (R₀ := R) (P.extMk g' (n + 1) rfl hg')) =
+        P.extEquivCohomologyClass (P.extMk g' (n + 1) rfl hg') := fun _ _ => rfl
+  simp only [ModuleCat.hom_comp, LinearMap.comp_apply, LinearEquiv.toModuleIso_hom,
+    ModuleCat.hom_ofHom, Abelian.linearExtFunctor_obj, Abelian.linearExtFunctorObj_map,
+    Abelian.Ext.postcompOfLinear, LinearMap.flip_apply,
+    Abelian.Ext.bilinearCompOfLinear_apply_apply]
+  rw [P.extMk_comp_mk₀]
+  erw [bridge, bridge, ProjectiveResolution.extEquivCohomologyClass_extMk,
+    ProjectiveResolution.extEquivCohomologyClass_extMk]
+  simp only [ChainComplex.linearYonedaObjHomologyIso, Iso.trans_inv, Iso.symm_inv,
+    HomologicalComplex.homologyMapIso_inv, ModuleCat.hom_comp, LinearMap.comp_apply]
+  conv_lhs => rw [← ModuleCat.comp_apply, ← HomologicalComplex.extendHomologyIso_hom_naturality,
+    ModuleCat.comp_apply]
+  congr 1
+  -- Layer 3: `linearLeftHomologyData'.homologyIso.inv (mk c) = homologyπ (cyclesIso.inv c)`.
+  have key3 : ∀ {Y' : C} {K : CochainComplex C ℤ}
+      (c : CochainComplex.HomComplex.Cocycle K ((CochainComplex.singleFunctor C 0).obj Y') (n : ℤ)),
+      (ModuleCat.Hom.hom (CochainComplex.HomComplex.linearLeftHomologyData' R K
+            ((CochainComplex.singleFunctor C 0).obj Y') ((ComplexShape.up ℤ).prev (n : ℤ)) (n : ℤ)
+            ((ComplexShape.up ℤ).next (n : ℤ)) (by simp) (by simp)).homologyIso.inv)
+          (CochainComplex.HomComplex.CohomologyClass.mk c) =
+        (ModuleCat.Hom.hom ((CochainComplex.linearHomComplex R K
+              ((CochainComplex.singleFunctor C 0).obj Y')).homologyπ (n : ℤ)))
+          ((ModuleCat.Hom.hom (CochainComplex.HomComplex.linearLeftHomologyData' R K
+            ((CochainComplex.singleFunctor C 0).obj Y') ((ComplexShape.up ℤ).prev (n : ℤ)) (n : ℤ)
+            ((ComplexShape.up ℤ).next (n : ℤ)) (by simp) (by simp)).cyclesIso.inv) c) := by
+    intro Y' K c
+    have hpi := (CochainComplex.HomComplex.linearLeftHomologyData' R K
+      ((CochainComplex.singleFunctor C 0).obj Y') ((ComplexShape.up ℤ).prev (n : ℤ)) (n : ℤ)
+      ((ComplexShape.up ℤ).next (n : ℤ)) (by simp) (by simp)).π_comp_homologyIso_inv
+    have h2 := congrArg (fun φ => ModuleCat.Hom.hom φ c) hpi
+    simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at h2
+    exact h2
+  erw [key3, key3]
+  -- Layer 2: `homologyMap ψ (homologyπ z) = homologyπ (cyclesMap ψ z)`.
+  have hnat : ∀ {K L : CochainComplex (ModuleCat R) ℤ} (ψ : K ⟶ L) (z : (K.cycles (n : ℤ))),
+      (ModuleCat.Hom.hom (HomologicalComplex.homologyMap ψ (n : ℤ)))
+          ((ModuleCat.Hom.hom (K.homologyπ (n : ℤ))) z) =
+        (ModuleCat.Hom.hom (L.homologyπ (n : ℤ)))
+          ((ModuleCat.Hom.hom (HomologicalComplex.cyclesMap ψ (n : ℤ))) z) := by
+    intro K L ψ z
+    have h2 := congrArg (fun φ => ModuleCat.Hom.hom φ z)
+      (HomologicalComplex.homologyπ_naturality ψ (n : ℤ))
+    simpa only [ModuleCat.hom_comp, LinearMap.comp_apply] using h2
+  rw [hnat, hnat, hnat]
+  congr 1
+  -- Reduce the cycles equation by injectivity of `iCycles`.
+  have hci : ∀ {K L : CochainComplex (ModuleCat R) ℤ} (ψ : K ⟶ L) (x : (K.cycles (n : ℤ))),
+      (ModuleCat.Hom.hom (L.iCycles (n : ℤ))) ((ModuleCat.Hom.hom
+          (HomologicalComplex.cyclesMap ψ (n : ℤ))) x) =
+        (ModuleCat.Hom.hom (ψ.f (n : ℤ))) ((ModuleCat.Hom.hom (K.iCycles (n : ℤ))) x) := by
+    intro K L ψ x
+    have h2 := congrArg (fun φ => ModuleCat.Hom.hom φ x)
+      (HomologicalComplex.cyclesMap_i ψ (n : ℤ))
+    simpa only [ModuleCat.hom_comp, LinearMap.comp_apply] using h2
+  have hcyc : ∀ {Y' : C} {K : CochainComplex C ℤ}
+      (c : CochainComplex.HomComplex.Cocycle K ((CochainComplex.singleFunctor C 0).obj Y') (n : ℤ)),
+      (ModuleCat.Hom.hom ((CochainComplex.linearHomComplex R K
+            ((CochainComplex.singleFunctor C 0).obj Y')).iCycles (n : ℤ)))
+          ((ModuleCat.Hom.hom (CochainComplex.HomComplex.linearLeftHomologyData' R K
+            ((CochainComplex.singleFunctor C 0).obj Y') ((ComplexShape.up ℤ).prev (n : ℤ)) (n : ℤ)
+            ((ComplexShape.up ℤ).next (n : ℤ)) (by simp) (by simp)).cyclesIso.inv) c) =
+        (CochainComplex.HomComplex.Cocycle.toCochainLinearMap R K
+          ((CochainComplex.singleFunctor C 0).obj Y') (n : ℤ)) c := by
+    intro Y' K c
+    have hii := (CochainComplex.HomComplex.linearLeftHomologyData' R K
+      ((CochainComplex.singleFunctor C 0).obj Y') ((ComplexShape.up ℤ).prev (n : ℤ)) (n : ℤ)
+      ((ComplexShape.up ℤ).next (n : ℤ)) (by simp) (by simp)).cyclesIso_inv_comp_iCycles
+    have h2 := congrArg (fun φ => ModuleCat.Hom.hom φ c) hii
+    simp only [ModuleCat.hom_comp, LinearMap.comp_apply,
+      CochainComplex.HomComplex.linearLeftHomologyData'_i, ModuleCat.hom_ofHom] at h2
+    exact h2
+  have hmono := (ModuleCat.mono_iff_injective
+    (((P.complex.linearYonedaObj R B).extend ComplexShape.embeddingUpNat).iCycles (n : ℤ))).1
+    inferInstance
+  refine hmono ?_
+  rw [hci, hci, hci, hcyc, hcyc]
+  have hfn : ComplexShape.embeddingUpNat.f n = (↑n : ℤ) := rfl
+  have hsmul : ∀ {M N : ModuleCat.{v} R} (m : M ⟶ N) (σ : ℤˣ) (x : M),
+      ModuleCat.Hom.hom m (σ • x) = σ • ModuleCat.Hom.hom m x := by
+    intro M N m σ x
+    simp only [Units.smul_def]
+    exact map_zsmul (ModuleCat.Hom.hom m) (σ : ℤ) x
+  have hC_gen : ∀ (Y' : C)
+      (hfn' : ComplexShape.embeddingUpNat.f n = (↑n : ℤ)) (g : P.complex.X n ⟶ Y'),
+      ModuleCat.Hom.hom ((P.complex.extendLinearYonedaObjIso R Y').inv.f (↑n : ℤ))
+          (CochainComplex.HomComplex.Cochain.toSingleMk
+            ((HomologicalComplex.extendXIso P.complex ComplexShape.embeddingDownNat
+              (i := n) (i' := (-↑n : ℤ)) (by simp)).hom ≫ g)
+            (by simp : (-↑n) + (↑n : ℤ) = 0)) =
+        (↑n * (↑n + 1) / 2 : ℤ).negOnePow •
+          ModuleCat.Hom.hom (HomologicalComplex.extendXIso (P.complex.linearYonedaObj R Y')
+            ComplexShape.embeddingUpNat hfn').inv g := by
+    intro Y' hfn' g
+    have key_hom : ModuleCat.Hom.hom ((P.complex.extendLinearYonedaObjIso R Y').hom.f (↑n : ℤ))
+          (ModuleCat.Hom.hom (HomologicalComplex.extendXIso (P.complex.linearYonedaObj R Y')
+            ComplexShape.embeddingUpNat hfn').inv g) =
+        (↑n * (↑n + 1) / 2 : ℤ).negOnePow •
+          CochainComplex.HomComplex.Cochain.toSingleMk
+            ((HomologicalComplex.extendXIso P.complex ComplexShape.embeddingDownNat
+              (i := n) (i' := (-↑n : ℤ)) (by simp)).hom ≫ g)
+            (by simp : (-↑n) + (↑n : ℤ) = 0) := by
+      have hmorph : (P.complex.extendLinearYonedaObjIso R Y').hom.f (↑n : ℤ) =
+          (HomologicalComplex.extendXIso (P.complex.linearYonedaObj R Y')
+              ComplexShape.embeddingUpNat hfn').hom ≫
+            (P.complex.linearYonedaObjXIso R Y' (↑n) n rfl).hom := by
+        rw [ChainComplex.extendLinearYonedaObjIso]
+        simp only [Iso.trans_hom, HomologicalComplex.comp_f, Functor.mapIso_hom, asIso_hom,
+          ComplexShape.Embedding.extendFunctor_map]
+        rw [HomologicalComplex.extendMap_f _ ComplexShape.embeddingUpNat hfn',
+          HomologicalComplex.ιStupidTrunc_f,
+          HomologicalComplex.ιStupidTruncf'_eq _ ComplexShape.embeddingUpNat hfn']
+        simp only [ChainComplex.linearYonedaObjIso, HomologicalComplex.Hom.isoOfComponents_hom_f,
+          Category.assoc, Iso.inv_hom_id_assoc, HomologicalComplex.restrictionXIso]
+        simp
+      have hinner : ModuleCat.Hom.hom
+            (HomologicalComplex.extendXIso (P.complex.linearYonedaObj R Y')
+            ComplexShape.embeddingUpNat hfn').hom
+            (ModuleCat.Hom.hom (HomologicalComplex.extendXIso (P.complex.linearYonedaObj R Y')
+              ComplexShape.embeddingUpNat hfn').inv g) = g := by
+        rw [← LinearMap.comp_apply, ← ModuleCat.hom_comp, Iso.inv_hom_id, ModuleCat.hom_id,
+          LinearMap.id_apply]
+      rw [hmorph, ModuleCat.hom_comp, LinearMap.comp_apply, hinner]
+      erw [P.complex.linearYonedaObjXIso_hom_apply R Y' (-↑n) (↑n) n g (by simp) (by simp)]
+    have hcancel : ModuleCat.Hom.hom ((P.complex.extendLinearYonedaObjIso R Y').inv.f (↑n:ℤ))
+        (ModuleCat.Hom.hom ((P.complex.extendLinearYonedaObjIso R Y').hom.f (↑n:ℤ))
+          (ModuleCat.Hom.hom (HomologicalComplex.extendXIso (P.complex.linearYonedaObj R Y')
+            ComplexShape.embeddingUpNat hfn').inv g)) =
+        ModuleCat.Hom.hom (HomologicalComplex.extendXIso (P.complex.linearYonedaObj R Y')
+            ComplexShape.embeddingUpNat hfn').inv g := by
+      rw [← LinearMap.comp_apply, ← ModuleCat.hom_comp, ← HomologicalComplex.comp_f,
+        Iso.hom_inv_id, HomologicalComplex.id_f, ModuleCat.hom_id, LinearMap.id_apply]
+    have hk2 : CochainComplex.HomComplex.Cochain.toSingleMk
+            ((HomologicalComplex.extendXIso P.complex ComplexShape.embeddingDownNat
+              (i := n) (i' := (-↑n : ℤ)) (by simp)).hom ≫ g)
+            (by simp : (-↑n) + (↑n : ℤ) = 0) =
+        (↑n * (↑n + 1) / 2 : ℤ).negOnePow •
+          ModuleCat.Hom.hom ((P.complex.extendLinearYonedaObjIso R Y').hom.f (↑n : ℤ))
+            (ModuleCat.Hom.hom (HomologicalComplex.extendXIso (P.complex.linearYonedaObj R Y')
+              ComplexShape.embeddingUpNat hfn').inv g) := by
+      rw [key_hom, smul_smul, Int.units_mul_self, one_smul]
+    rw [hk2, hsmul, hcancel]
+  have hLYP : ∀ (g : P.complex.X n ⟶ A), ModuleCat.Hom.hom (φ.f n) g = g ≫ f := by
+    intro g
+    rw [hφ]
+    simp only [HomologicalComplex.unopFunctor_map_f, Quiver.Hom.unop_op]
+    rfl
+  have hinnerA : ModuleCat.Hom.hom (HomologicalComplex.extendXIso (P.complex.linearYonedaObj R A)
+        ComplexShape.embeddingUpNat hfn).hom
+        (ModuleCat.Hom.hom (HomologicalComplex.extendXIso (P.complex.linearYonedaObj R A)
+          ComplexShape.embeddingUpNat hfn).inv g) = g := by
+    rw [← LinearMap.comp_apply, ← ModuleCat.hom_comp, Iso.inv_hom_id, ModuleCat.hom_id,
+      LinearMap.id_apply]
+  simp only [CochainComplex.HomComplex.Cocycle.toCochainLinearMap_apply,
+    CochainComplex.HomComplex.Cocycle.toSingleMk_coe,
+    ProjectiveResolution.cochainComplexXIso]
+  rw [hC_gen A hfn g, hC_gen B hfn (g ≫ f), hsmul,
+    HomologicalComplex.extendMap_f φ ComplexShape.embeddingUpNat hfn,
+    ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_comp, LinearMap.comp_apply,
+    hinnerA, hLYP]
 
 end IsoExtNaturalityLinear
 
@@ -260,9 +421,9 @@ blueprint.tex foundations:shapiro (Prop. 1.13) — Ext-comparison naturality (is
 theorem isoExt_inv_naturality_general (P : ProjectiveResolution (Rep.trivial k G k))
     {A B : Rep k G} (f : A ⟶ B) (n : ℕ) :
     HomologicalComplex.homologyMap (linYonedaMap P.complex f) n ≫
-        (P.isoExt n B).inv =
-      (P.isoExt n A).inv ≫
-        ((Ext k (Rep k G) n).obj (Opposite.op (Rep.trivial k G k))).map f := by
+        (P.extIsoHomologyLinearYonedaObj B n).inv =
+      (P.extIsoHomologyLinearYonedaObj A n).inv ≫
+        ((Abelian.linearExtFunctor k (Rep k G) n).obj (Opposite.op (Rep.trivial k G k))).map f := by
   have hL : linYonedaMap P.complex f =
       (HomologicalComplex.unopFunctor (ModuleCat k) (ComplexShape.down ℕ)).map
         ((NatTrans.mapHomologicalComplex (NatTrans.rightOp ((linearYoneda k (Rep k G)).map f))
@@ -313,9 +474,10 @@ the general form of `isoExt_inv_naturality` (stated there for `shRes H`); it is
 -- blueprint.tex foundations:shapiro (Prop. 1.13) — Ext functoriality (isoExt naturality in Y) -/
 theorem projRes_isoExt_inv_naturality {H : Type u} [Group H]
     (P : ProjectiveResolution (Rep.trivial k H k)) {A B : Rep k H} (f : A ⟶ B) (n : ℕ) :
-    HomologicalComplex.homologyMap (linYonedaMap P.complex f) n ≫ (P.isoExt n B).inv =
-      (P.isoExt n A).inv ≫
-        ((Ext k (Rep k H) n).obj (Opposite.op (Rep.trivial k H k))).map f :=
+    HomologicalComplex.homologyMap (linYonedaMap P.complex f) n ≫
+        (P.extIsoHomologyLinearYonedaObj B n).inv =
+      (P.extIsoHomologyLinearYonedaObj A n).inv ≫
+        ((Abelian.linearExtFunctor k (Rep k H) n).obj (Opposite.op (Rep.trivial k H k))).map f :=
   isoExt_inv_naturality_general P f n
 
 /-- **Ext functoriality over the bar resolution (square b).** The comparison
@@ -327,7 +489,7 @@ This is `Ext` functoriality in the second variable transported across
 -- blueprint.tex foundations:shapiro (Prop. 1.13) — Ext functoriality (isoExt naturality in Y) -/
 theorem barResolution_extIso_hom_naturality {H : Type u} [Group H]
     {A B : Rep k H} (f : A ⟶ B) (n : ℕ) :
-    ((Ext k (Rep k H) n).obj (Opposite.op (Rep.trivial k H k))).map f ≫
+    ((Abelian.linearExtFunctor k (Rep k H) n).obj (Opposite.op (Rep.trivial k H k))).map f ≫
         (Rep.barResolution.extIso k H B n).hom =
       (Rep.barResolution.extIso k H A n).hom ≫
         HomologicalComplex.homologyMap (linYonedaMap (Rep.barComplex k H) f) n := by
@@ -337,18 +499,19 @@ theorem barResolution_extIso_hom_naturality {H : Type u} [Group H]
       HomologicalComplex.homologyMap (linYonedaMap (Rep.barComplex k H) f) n ≫
           (Rep.barResolution.extIso k H B n).inv =
         (Rep.barResolution.extIso k H A n).inv ≫
-          ((Ext k (Rep k H) n).obj (Opposite.op (Rep.trivial k H k))).map f :=
+          ((Abelian.linearExtFunctor k (Rep k H) n).obj (Opposite.op (Rep.trivial k H k))).map f :=
     projRes_isoExt_inv_naturality (Rep.barResolution k H) f n
   -- Transpose: from `L ≫ iB.inv = iA.inv ≫ E` deduce `E ≫ iB.hom = iA.hom ≫ L`.
-  calc ((Ext k (Rep k H) n).obj (Opposite.op (Rep.trivial k H k))).map f ≫
+  calc ((Abelian.linearExtFunctor k (Rep k H) n).obj (Opposite.op (Rep.trivial k H k))).map f ≫
           (Rep.barResolution.extIso k H B n).hom
       = ((Rep.barResolution.extIso k H A n).hom ≫ (Rep.barResolution.extIso k H A n).inv) ≫
-          ((Ext k (Rep k H) n).obj (Opposite.op (Rep.trivial k H k))).map f ≫
+          ((Abelian.linearExtFunctor k (Rep k H) n).obj (Opposite.op (Rep.trivial k H k))).map f ≫
             (Rep.barResolution.extIso k H B n).hom := by
         rw [Iso.hom_inv_id, Category.id_comp]
     _ = (Rep.barResolution.extIso k H A n).hom ≫
           ((Rep.barResolution.extIso k H A n).inv ≫
-            ((Ext k (Rep k H) n).obj (Opposite.op (Rep.trivial k H k))).map f) ≫
+            ((Abelian.linearExtFunctor k (Rep k H) n).obj
+                (Opposite.op (Rep.trivial k H k))).map f) ≫
             (Rep.barResolution.extIso k H B n).hom := by
         simp only [Category.assoc]
     _ = (Rep.barResolution.extIso k H A n).hom ≫
@@ -369,7 +532,7 @@ square (b) `barResolution_extIso_hom_naturality`, using
 -- blueprint.tex foundations:shapiro (Prop. 1.13) — Ext-comparison naturality (isoExt-Ext square) -/
 theorem groupCohomologyIsoExt_inv_naturality' {H : Type u} [Group H] {A B : Rep k H}
     (f : A ⟶ B) (n : ℕ) :
-    ((Ext k (Rep k H) n).obj (Opposite.op (Rep.trivial k H k))).map f ≫
+    ((Abelian.linearExtFunctor k (Rep k H) n).obj (Opposite.op (Rep.trivial k H k))).map f ≫
         (groupCohomologyIsoExt B n).inv =
       (groupCohomologyIsoExt A n).inv ≫
         HomologicalComplex.homologyMap (groupCohomology.cochainsMap (MonoidHom.id _) f) n := by
@@ -411,7 +574,7 @@ This is the arbitrary-group form of `groupCohomologyIsoExt_inv_naturality`
 (Shapiro.lean).
 -- blueprint.tex foundations:shapiro (Prop. 1.13) — Ext-comparison naturality (isoExt-Ext square) -/
 theorem groupCohomologyIsoExt_inv_naturality_general {A B : Rep k G} (f : A ⟶ B) (n : ℕ) :
-    ((Ext k (Rep k G) n).obj (Opposite.op (Rep.trivial k G k))).map f ≫
+    ((Abelian.linearExtFunctor k (Rep k G) n).obj (Opposite.op (Rep.trivial k G k))).map f ≫
         (groupCohomologyIsoExt B n).inv =
       (groupCohomologyIsoExt A n).inv ≫
         HomologicalComplex.homologyMap (groupCohomology.cochainsMap (MonoidHom.id _) f) n :=
@@ -742,27 +905,29 @@ projective resolution `shRes H` of the trivial representation), in the second
 (coefficient) variable:
 ```
 δ^Ext :
-  ((Ext k (Rep k H) n).obj (op (trivial k H k))).obj Y.X₃
-    ⟶ ((Ext k (Rep k H) (n+1)).obj (op (trivial k H k))).obj Y.X₁.
+  ((Abelian.linearExtFunctor k (Rep k H) n).obj (op (trivial k H k))).obj Y.X₃
+    ⟶ ((Abelian.linearExtFunctor k (Rep k H) (n+1)).obj (op (trivial k H k))).obj Y.X₁.
 ```
 Mathlib packages no `ModuleCat`-level connecting map for `Abelian.Ext`, so we
 build it as the homology connecting map `HomologySequence.δ` of the short exact
 sequence of `linearYonedaObj` cochain complexes
 (`shRes_linearYonedaObj_map_shortExact`), conjugated across the resolution
-comparison isomorphism `ProjectiveResolution.isoExt`.  Resolution-independence of
-this map is precisely what `foundations-11-2-3-2-3-2-2` then proves.
+comparison isomorphism `ProjectiveResolution.extIsoHomologyLinearYonedaObj`.
+Resolution-independence of this map is precisely what
+`foundations-11-2-3-2-3-2-2` then proves.
 -- blueprint.tex foundations:shapiro (Prop. 1.13) — covariant Ext connecting map δ^Ext -/
 noncomputable def extδ (H : Subgroup G) {Y : ShortComplex (Rep k ↥H)}
     (hY : Y.ShortExact) (n : ℕ) :
-    ((Ext k (Rep k ↥H) n).obj (Opposite.op (Rep.trivial k ↥H k))).obj Y.X₃ ⟶
-      ((Ext k (Rep k ↥H) (n + 1)).obj (Opposite.op (Rep.trivial k ↥H k))).obj Y.X₁ :=
+    ((Abelian.linearExtFunctor k (Rep k ↥H) n).obj (Opposite.op (Rep.trivial k ↥H k))).obj Y.X₃ ⟶
+      ((Abelian.linearExtFunctor k (Rep k ↥H) (n + 1)).obj
+          (Opposite.op (Rep.trivial k ↥H k))).obj Y.X₁ :=
   -- `(by simp)`, not `rfl`: `rfl` would unify the degree through `ComplexShape.up`, spelling the
   -- `n + 1` of the last factor unlike the declared type, which costs a kernel `Ext` comparison.
-  ((shRes H).isoExt n Y.X₃).hom ≫
+  ((shRes H).extIsoHomologyLinearYonedaObj Y.X₃ n).hom ≫
     (shRes_linearYonedaObj_map_shortExact H hY).δ n (n + 1) (by simp) ≫
-      ((shRes H).isoExt (n + 1) Y.X₁).inv
+      ((shRes H).extIsoHomologyLinearYonedaObj Y.X₁ (n + 1)).inv
 
--- The statement composes `(shRes H).isoExt n Y.X₃` (codomain spelled with
+-- The statement composes `(shRes H).extIsoHomologyLinearYonedaObj Y.X₃ n` (codomain spelled with
 -- `(shRes H).complex.linearYonedaObj k Y.X₃`) with the connecting map of
 -- `Y.map (shResLinYonedaFunctor H)`; the two spellings agree once `shResLinYonedaFunctor`
 -- unfolds, which is now global (`attribute [implicit_reducible] shResLinYonedaFunctor` at the
@@ -776,16 +941,17 @@ exact sequence machinery (`homology_exact₁/₂/₃`, `δ_comp`, `comp_δ`).
 @[reassoc]
 theorem isoExt_inv_extδ (H : Subgroup G) {Y : ShortComplex (Rep k ↥H)}
     (hY : Y.ShortExact) (n : ℕ) :
-    ((shRes H).isoExt n Y.X₃).inv ≫ extδ H hY n =
+    ((shRes H).extIsoHomologyLinearYonedaObj Y.X₃ n).inv ≫ extδ H hY n =
       (shRes_linearYonedaObj_map_shortExact H hY).δ n (n + 1) rfl ≫
-        ((shRes H).isoExt (n + 1) Y.X₁).inv := by
+        ((shRes H).extIsoHomologyLinearYonedaObj Y.X₁ (n + 1)).inv := by
   unfold extδ
   -- `h` is the statement's right-hand side, with the degree `n + 1` unified through
   -- `ComplexShape.up_Rel` exactly as the statement's `rfl` unifies it, so the kernel relates
   -- the unfolded `extδ` to the statement without extra `Ext`-object comparisons.
   exact Iso.inv_hom_id_assoc _
     ((shRes_linearYonedaObj_map_shortExact H hY).δ n (n + 1)
-      (Eq.mpr (ComplexShape.up_Rel ℕ n _) rfl) ≫ ((shRes H).isoExt (n + 1) Y.X₁).inv)
+      (Eq.mpr (ComplexShape.up_Rel ℕ n _) rfl) ≫
+        ((shRes H).extIsoHomologyLinearYonedaObj Y.X₁ (n + 1)).inv)
 
 /-- Application formula for `linYonedaPrecomp`: on a degree-`i` element (a hom
 `g : Q.complex.X i ⟶ Y` out of the resolution) it is precomposition with `φ.f i`.

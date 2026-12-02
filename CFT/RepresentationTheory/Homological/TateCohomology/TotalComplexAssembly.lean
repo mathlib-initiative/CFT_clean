@@ -1105,10 +1105,14 @@ lemma augmentedBicomplexf_comm
     (hcoh : ∀ p, νp p ≫ D.d p (p + 1) =
       (HomologicalComplex.single (ModuleCat k) (ComplexShape.up ℕ) 0).map (K.d p (p + 1)) ≫
         νp (p + 1)) (p : ℕ) :
-    augmentedRow D K p (νp p) ⟶ augmentedRow D K (p + 1) (νp (p + 1)) :=
-  CochainComplex.ofHom (X := augmentedRow D K p (νp p))
-    (Y := augmentedRow D K (p + 1) (νp (p + 1)))
-    (augmentedBicomplexf D K p) (augmentedBicomplexf_comm D K νp hcoh p)
+    augmentedRow D K p (νp p) ⟶ augmentedRow D K (p + 1) (νp (p + 1)) where
+  -- v4.37.0-rc1 bump: mathlib made `CochainComplex.ofHom` a `to_dual`-generated dual of
+  -- `ChainComplex.ofHom`, which flips the direction convention of its component function; build
+  -- the cochain map directly from the structure instead (convention-proof, `.f n` stays `rfl`).
+  f := augmentedBicomplexf D K p
+  comm' := by
+    rintro i j (rfl : i + 1 = j)
+    exact augmentedBicomplexf_comm D K νp hcoh p i
 
 @[simp] lemma augmentedBicomplexHom_f
     (hcoh : ∀ p, νp p ≫ D.d p (p + 1) =
@@ -1655,6 +1659,73 @@ kernel of `πK.f (m+1) = augmentedTotalXIsoSucc ≫ biprod.fst`, i.e. the
         ((D.total (ComplexShape.up ℕ)).extendXIso natShiftEmbedding
           (show natShiftEmbedding.f m = m + 1 from rfl)).symm
 
+/-- The `i ≥ 1` summand inclusion `biprod.inr ≫ (augmentedTotalXIsoSucc ·).inv` is a chain map
+from the shifted `D.total` into `D⁺.total`: the vertical `(D.X p).d` and horizontal
+`augmentedBicomplexHom` differentials both keep the inner index `≥ 1`, matching the `D.total`
+total differential summand-for-summand.  Extracted from the body of
+`augmentedTotalSES_X₁_extendComponent_comm` to keep that proof under the longDeclaration limit. -/
+-- augmented-row infra (endgame of `quasiIso_of_rowwise_quasiIso`)
+lemma augmentedTotalSES_X₁_extendComponent_comm_aux
+    (D : HomologicalComplex₂ (ModuleCat.{v} k) (ComplexShape.up ℕ) (ComplexShape.up ℕ))
+    [D.HasTotal (ComplexShape.up ℕ)]
+    (K : CochainComplex (ModuleCat.{v} k) ℕ)
+    (ν : ∀ p, (HomologicalComplex.single (ModuleCat.{v} k) (ComplexShape.up ℕ) 0).obj (K.X p) ⟶
+      D.X p)
+    (hcoh : ∀ p, ν p ≫ D.d p (p + 1) =
+      (HomologicalComplex.single (ModuleCat.{v} k) (ComplexShape.up ℕ) 0).map (K.d p (p + 1)) ≫
+        ν (p + 1)) (m : ℕ) :
+    (D.total (ComplexShape.up ℕ)).d m (m + 1) ≫
+          (Limits.biprod.inr ≫ (augmentedTotalXIsoSucc D K ν hcoh (m + 1)).inv)
+      = (Limits.biprod.inr ≫ (augmentedTotalXIsoSucc D K ν hcoh m).inv) ≫
+        ((augmentedBicomplex D K ν hcoh).total (ComplexShape.up ℕ)).d (m + 1) (m + 1 + 1) := by
+  -- The `i ≥ 1` summand inclusion `biprod.inr ≫ (isoSucc ·).inv` is a chain map from the
+  -- shifted `D.total` into `D⁺.total`: the vertical `(D.X p).d` and horizontal
+  -- `augmentedBicomplexHom` differentials both keep the inner index `≥ 1`, matching the
+  -- `D.total` total differential summand-for-summand (all `ε₁ = 1`, and `ε₂` depends only
+  -- on the first index).  Pure `totalDesc`/`d₁_eq`/`d₂_eq` summand bookkeeping, mirroring
+  -- the projection case `augmentedTotalπK.comm'`.
+  have hε1 : ∀ x : ℕ × ℕ,
+      (ComplexShape.ε₁ (ComplexShape.up ℕ) (ComplexShape.up ℕ) (ComplexShape.up ℕ) x)
+        = 1 := fun _ => rfl
+  -- horizontal differential match: `(D⁺.d p (p+1)).f (q+1) = (D.d p (p+1)).f q`.
+  have hAd : ∀ p q : ℕ,
+      ((augmentedBicomplex D K ν hcoh).d p (p + 1)).f (q + 1) = (D.d p (p + 1)).f q := by
+    intro p q
+    simp only [augmentedBicomplex, CochainComplex.of_d, augmentedBicomplexHom_f]
+    rfl
+  -- vertical differential match: `((D⁺.X p)).d (q+1) (q+2) = (D.X p).d q (q+1)`.
+  have hAv : ∀ p q : ℕ,
+      ((augmentedBicomplex D K ν hcoh).X p).d (q + 1) (q + 2) = (D.X p).d q (q + 1) := by
+    intro p q
+    simp only [augmentedBicomplex_X, augmentedRow_d_succ]
+    rfl
+  -- Unfold the two `i ≥ 1` section inclusions `jm(n) = biprod.inr ≫ (isoSucc n).inv`.
+  simp only [augmentedTotalXIsoSucc_inr_inv]
+  apply HomologicalComplex₂.total.hom_ext
+  intro p q hpq
+  have hpq' : p + q = m := hpq
+  rw [HomologicalComplex₂.total_d, HomologicalComplex₂.total_d]
+  simp only [Preadditive.comp_add, Preadditive.add_comp, Category.assoc,
+    HomologicalComplex₂.ι_D₁_assoc, HomologicalComplex₂.ι_D₂_assoc,
+    HomologicalComplex₂.ι_totalDesc_assoc,
+    HomologicalComplex₂.ι_D₁, HomologicalComplex₂.ι_D₂]
+  rw [D.d₁_eq (ComplexShape.up ℕ) (show (ComplexShape.up ℕ).Rel p (p + 1) from rfl) q (m + 1)
+        (show p + 1 + q = m + 1 by omega),
+      D.d₂_eq (ComplexShape.up ℕ) p (show (ComplexShape.up ℕ).Rel q (q + 1) from rfl) (m + 1)
+        (show p + (q + 1) = m + 1 by omega),
+      (augmentedBicomplex D K ν hcoh).d₁_eq (ComplexShape.up ℕ)
+        (show (ComplexShape.up ℕ).Rel p (p + 1) from rfl) (q + 1) (m + 1 + 1)
+        (show p + 1 + (q + 1) = m + 1 + 1 by omega),
+      (augmentedBicomplex D K ν hcoh).d₂_eq (ComplexShape.up ℕ) p
+        (show (ComplexShape.up ℕ).Rel (q + 1) (q + 2) from rfl) (m + 1 + 1)
+        (show p + (q + 1 + 1) = m + 1 + 1 by omega)]
+  simp only [Linear.units_smul_comp, Linear.comp_units_smul, hε1, one_smul,
+    Category.assoc, HomologicalComplex₂.ι_totalDesc, eqToHom_refl, Category.id_comp,
+    hAd, hAv]
+  -- Both sides are now `d ≫ (eqToHom ≫ ιTotal)` vs `eqToHom ≫ (d ≫ ιTotal)` with matching
+  -- differentials; the `eqToHom` casts are along defeq types (identities).
+  congr 1
+
 -- Mechanism note: the body of the irreducible `augmentedTotalSES_X₁_extendComponentIso`
 -- composes `PreservesKernel.iso` (codomain `kernel ((eval _ _ (m+1)).map πK)`) with
 -- `kernelIsIsoComp` (domain `kernel (augmentedTotalXIsoSucc.hom ≫ biprod.fst)`), which agree
@@ -1778,57 +1849,7 @@ lemma augmentedTotalSES_X₁_extendComponent_comm
             (augmentedTotalπK D K ν hcoh)).hom ≫ x) h1
         exact h2.trans (hPKι (n + 1))
       -- The inclusion is a chain map from `D.total` (shifted) into `D⁺.total`.
-      have hj : (D.total (ComplexShape.up ℕ)).d m (m + 1) ≫
-            (Limits.biprod.inr ≫ (augmentedTotalXIsoSucc D K ν hcoh (m + 1)).inv)
-          = (Limits.biprod.inr ≫ (augmentedTotalXIsoSucc D K ν hcoh m).inv) ≫
-            ((augmentedBicomplex D K ν hcoh).total (ComplexShape.up ℕ)).d (m + 1) (m + 1 + 1) := by
-        -- The `i ≥ 1` summand inclusion `biprod.inr ≫ (isoSucc ·).inv` is a chain map from the
-        -- shifted `D.total` into `D⁺.total`: the vertical `(D.X p).d` and horizontal
-        -- `augmentedBicomplexHom` differentials both keep the inner index `≥ 1`, matching the
-        -- `D.total` total differential summand-for-summand (all `ε₁ = 1`, and `ε₂` depends only
-        -- on the first index).  Pure `totalDesc`/`d₁_eq`/`d₂_eq` summand bookkeeping, mirroring
-        -- the projection case `augmentedTotalπK.comm'`.
-        have hε1 : ∀ x : ℕ × ℕ,
-            (ComplexShape.ε₁ (ComplexShape.up ℕ) (ComplexShape.up ℕ) (ComplexShape.up ℕ) x)
-              = 1 := fun _ => rfl
-        -- horizontal differential match: `(D⁺.d p (p+1)).f (q+1) = (D.d p (p+1)).f q`.
-        have hAd : ∀ p q : ℕ,
-            ((augmentedBicomplex D K ν hcoh).d p (p + 1)).f (q + 1) = (D.d p (p + 1)).f q := by
-          intro p q
-          simp only [augmentedBicomplex, CochainComplex.of_d, augmentedBicomplexHom_f]
-          rfl
-        -- vertical differential match: `((D⁺.X p)).d (q+1) (q+2) = (D.X p).d q (q+1)`.
-        have hAv : ∀ p q : ℕ,
-            ((augmentedBicomplex D K ν hcoh).X p).d (q + 1) (q + 2) = (D.X p).d q (q + 1) := by
-          intro p q
-          simp only [augmentedBicomplex_X, augmentedRow_d_succ]
-          rfl
-        -- Unfold the two `i ≥ 1` section inclusions `jm(n) = biprod.inr ≫ (isoSucc n).inv`.
-        simp only [augmentedTotalXIsoSucc_inr_inv]
-        apply HomologicalComplex₂.total.hom_ext
-        intro p q hpq
-        have hpq' : p + q = m := hpq
-        rw [HomologicalComplex₂.total_d, HomologicalComplex₂.total_d]
-        simp only [Preadditive.comp_add, Preadditive.add_comp, Category.assoc,
-          HomologicalComplex₂.ι_D₁_assoc, HomologicalComplex₂.ι_D₂_assoc,
-          HomologicalComplex₂.ι_totalDesc_assoc,
-          HomologicalComplex₂.ι_D₁, HomologicalComplex₂.ι_D₂]
-        rw [D.d₁_eq (ComplexShape.up ℕ) (show (ComplexShape.up ℕ).Rel p (p + 1) from rfl) q (m + 1)
-              (show p + 1 + q = m + 1 by omega),
-            D.d₂_eq (ComplexShape.up ℕ) p (show (ComplexShape.up ℕ).Rel q (q + 1) from rfl) (m + 1)
-              (show p + (q + 1) = m + 1 by omega),
-            (augmentedBicomplex D K ν hcoh).d₁_eq (ComplexShape.up ℕ)
-              (show (ComplexShape.up ℕ).Rel p (p + 1) from rfl) (q + 1) (m + 1 + 1)
-              (show p + 1 + (q + 1) = m + 1 + 1 by omega),
-            (augmentedBicomplex D K ν hcoh).d₂_eq (ComplexShape.up ℕ) p
-              (show (ComplexShape.up ℕ).Rel (q + 1) (q + 2) from rfl) (m + 1 + 1)
-              (show p + (q + 1 + 1) = m + 1 + 1 by omega)]
-        simp only [Linear.units_smul_comp, Linear.comp_units_smul, hε1, one_smul,
-          Category.assoc, HomologicalComplex₂.ι_totalDesc, eqToHom_refl, Category.id_comp,
-          hAd, hAv]
-        -- Both sides are now `d ≫ (eqToHom ≫ ιTotal)` vs `eqToHom ≫ (d ≫ ιTotal)` with matching
-        -- differentials; the `eqToHom` casts are along defeq types (identities).
-        congr 1
+      have hj := augmentedTotalSES_X₁_extendComponent_comm_aux D K ν hcoh m
       -- Chain-map property of the kernel inclusion.
       have hcomm : (Limits.kernel.ι (augmentedTotalπK D K ν hcoh)).f (m + 1) ≫
             ((augmentedBicomplex D K ν hcoh).total (ComplexShape.up ℕ)).d (m + 1) (m + 1 + 1)

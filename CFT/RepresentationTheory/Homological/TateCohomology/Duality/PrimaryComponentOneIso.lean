@@ -122,12 +122,12 @@ noncomputable def thetaOnePrimaryMap (A C : Rep ℤ G) [Module.Finite ℤ A]
     ext y
     simp only [AddSubgroup.coe_zero, thetaOneCts_map_zero,
       ContinuousAddMonoidHom.coe_comp, Function.comp_apply,
-      ContinuousAddMonoidHom.coe_zero, Pi.zero_apply]
+      FunLike.coe_zero, Pi.zero_apply]
   map_add' x₁ x₂ := by
     ext y
     simp only [AddSubgroup.coe_add, thetaOneCts_map_add,
       ContinuousAddMonoidHom.coe_comp, Function.comp_apply,
-      ContinuousAddMonoidHom.add_apply]
+      add_apply]
 
 /-- **Value of the restricted map `thetaOnePrimaryMap`.**  Applied to a `p`-primary
 source class `x` and a `p`-primary target class `y`, it is the adjoint pairing value

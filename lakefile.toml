@@ -12,7 +12,7 @@ maxSynthPendingDepth = 3
 [[require]]
 name = "mathlib"
 scope = "leanprover-community"
-rev = "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9" # master 2026-11-19T16:25Z = the bors merge of #46114, the LAST v4.36.0-toolchain master commit (its direct child #46167 bumps the toolchain to v4.37.0-rc1). 36 commits past the previous pin 58187470c of 2026-11-18.
+rev = "b87ed347d44f50490f192d846ee639f90941fbac" # master tip on v4.37.0-rc1 (2026-12-01 bump from v4.36.0 pin 6c9a0a07); #46167 bumped master off v4.36.0 to the rc1 toolchain, this is the current rc1 master HEAD.
 
 [[require]]
 name = "aftk"

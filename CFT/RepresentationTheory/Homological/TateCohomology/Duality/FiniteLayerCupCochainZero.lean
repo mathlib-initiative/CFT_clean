@@ -248,7 +248,7 @@ theorem zeroTateCoord_continuous (hlc : IsLevelCompact (homRep A C)) :
         (fun f : ((tateComplex cV).X 0) => (groupCohomology.cochainsIso₀ cV).hom.hom f) :=
       (continuous_apply (default : Fin 0 → (G ⧸ (V : Subgroup G)))).congr (fun f => by
         simp only [groupCohomology.cochainsIso₀, LinearEquiv.toModuleIso_hom,
-          ModuleCat.hom_ofHom, LinearEquiv.coe_coe, LinearEquiv.funUnique_apply,
+          ModuleCat.hom_ofHom, LinearEquiv.coe_toLinearMap, LinearEquiv.funUnique_apply,
           Function.eval]
         exact congrArg f (Subsingleton.elim _ _))
     exact hev.comp continuous_induced_dom

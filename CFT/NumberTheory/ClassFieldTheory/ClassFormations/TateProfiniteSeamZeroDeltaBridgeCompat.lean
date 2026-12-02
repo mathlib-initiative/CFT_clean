@@ -190,7 +190,7 @@ theorem rTensor_congr_refl_comp {X Y Z : Type*} [AddCommGroup X] [AddCommGroup Y
   induction y using TensorProduct.inductionOn with
   | tmul a s =>
     simp only [TensorProduct.congr_tmul, LinearEquiv.refl_apply,
-      LinearMap.rTensor_tmul, LinearMap.comp_apply, LinearEquiv.coe_coe]
+      LinearMap.rTensor_tmul, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap]
   | add u v hu hv => simp only [map_add, hu, hv]
 
 /-- Membership in `invLimPrimary B_ p` is the transition-compatibility of the components;

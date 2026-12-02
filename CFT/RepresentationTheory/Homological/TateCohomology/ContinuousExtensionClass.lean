@@ -103,9 +103,9 @@ theorem isContinuousCochain_two_of_continuous (hA : IsDiscrete A) (φ : G × G �
     obtain ⟨Uy, hUy⟩ := ProfiniteGrp.exist_openNormalSubgroup_sub_open_nhds_of_one hoy h1y
     refine ⟨Ux ⊓ Uy, fun a b ha hb => ?_⟩
     have hxa : x * a ∈ V₁ :=
-      hUx (SetLike.mem_coe.mpr (IsConcreteLE.le_iff.mp inf_le_left ha))
+      hUx (SetLike.mem_coe.mpr (IsMemLE.le_iff_mem_imp_mem.mp inf_le_left ha))
     have hyb : y * b ∈ V₂ :=
-      hUy (SetLike.mem_coe.mpr (IsConcreteLE.le_iff.mp inf_le_right hb))
+      hUy (SetLike.mem_coe.mpr (IsMemLE.le_iff_mem_imp_mem.mp inf_le_right hb))
     have hmem2 := hsub (Set.mk_mem_prod hxa hyb)
     simpa using hmem2
   choose U hU using pointwise
@@ -314,7 +314,7 @@ theorem contCochainElt_val_eq (hA : IsDiscrete A) :
   funext σ
   rw [contCochainElt_apply]
   simp only [cochainsIso₂, Iso.symm_inv, LinearEquiv.toModuleIso_hom, ModuleCat.hom_ofHom,
-    LinearEquiv.coe_coe, LinearEquiv.funCongrLeft_apply, LinearMap.funLeft_apply,
+    LinearEquiv.coe_toLinearMap, LinearEquiv.funCongrLeft_apply, LinearMap.funLeft_apply,
     piFinTwoEquiv_apply, cocycles₂.val_eq_coe]
 
 /-- The reindexed section 2-cochain lies in the kernel of the continuous coboundary

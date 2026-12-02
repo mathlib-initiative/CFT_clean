@@ -1243,7 +1243,7 @@ theorem cochainCup_Dstd_negTwo_one_apply_gen [DecidableEq G] (A B C : Rep k G)
   refine Finset.sum_congr rfl (fun t _ => ?_)
   rw [Representation.IntertwiningMap.tensor_apply]
 
-attribute [local implicit_reducible] CategoryTheory.linearYoneda ChainComplex.linearYonedaObj in
+-- v4.37.0-rc1: both decls now globally `[implicit_reducible]`; local attr removed.
 /-- **(-2,1) canonical-diagonal cup cochain value — block (C), the assembly**
 (deliverable of `cup-13-5-2-3-2-2-3-1-2-1-1-3-1-3-2-1-3`).  For the CANONICAL
 diagonal approximation `Dstd`, the underlying degree-`(-1)` cup cochain
@@ -5671,14 +5671,14 @@ lemma seamPrimComp_eq_dZeroOne (C : Rep.{u} k G) [DecidableEq G]
   rw [hP] at hsq
   have hP0 : (groupCohomology.cochainsIso₀ (ind C)).hom.hom P = P (fun _ => (1 : G)) := by
     simp only [groupCohomology.cochainsIso₀, LinearEquiv.toModuleIso_hom,
-      ModuleCat.hom_ofHom, LinearEquiv.coe_coe, LinearEquiv.funUnique_apply, Function.eval]
+      ModuleCat.hom_ofHom, LinearEquiv.coe_toLinearMap, LinearEquiv.funUnique_apply, Function.eval]
     congr 1
     exact Subsingleton.elim _ _
   rw [hP0] at hsq
   rw [hsq]
   funext g
   simp only [Function.comp_apply, groupCohomology.cochainsIso₁, Iso.symm_hom,
-    LinearEquiv.toModuleIso_inv, ModuleCat.hom_ofHom, LinearEquiv.coe_coe,
+    LinearEquiv.toModuleIso_inv, ModuleCat.hom_ofHom, LinearEquiv.coe_toLinearMap,
     LinearEquiv.funCongrLeft_symm, LinearEquiv.funCongrLeft_apply, LinearMap.funLeft_apply,
     Equiv.funUnique_symm_apply]
   congr 1
@@ -5782,7 +5782,7 @@ lemma seamPrim_H1π_eq_π_cocyclesMk (C : Rep.{u} k G) [DecidableEq G]
         (fun g : G => w' (fun _ => g)) = w' := by
     funext v
     simp only [groupCohomology.cochainsIso₁, Iso.symm_inv, LinearEquiv.toModuleIso_hom,
-      ModuleCat.hom_ofHom, LinearEquiv.coe_coe, LinearEquiv.funCongrLeft_apply,
+      ModuleCat.hom_ofHom, LinearEquiv.coe_toLinearMap, LinearEquiv.funCongrLeft_apply,
       LinearMap.funLeft_apply, Equiv.funUnique_apply]
     congr 1
     funext _
@@ -16108,7 +16108,7 @@ lemma tateCocycleClass_eq_isoInv_H1π (B : Rep.{u} k G)
   have hh : (groupCohomology.cochainsIso₁ B).hom.hom y = fun g : G => y (fun _ => g) := by
     funext g
     simp only [groupCohomology.cochainsIso₁, Iso.symm_hom, LinearEquiv.toModuleIso_inv,
-      ModuleCat.hom_ofHom, LinearEquiv.coe_coe, LinearEquiv.funCongrLeft_symm,
+      ModuleCat.hom_ofHom, LinearEquiv.coe_toLinearMap, LinearEquiv.funCongrLeft_symm,
       LinearEquiv.funCongrLeft_apply, LinearMap.funLeft_apply,
       Equiv.funUnique_symm_apply]
     -- residual (if any) is `y (uniqueElim g) = y (fun _ => g)`; `uniqueElim g` is

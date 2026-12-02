@@ -416,7 +416,7 @@ theorem unResidualQuotZeroTermIso_inv_π (hlc : IsLevelCompact A')
           ((unResidualQuotFullLimitIso A' A A'' i j hij hexact hmono).inv.hom
             (unResidualQuotDiagLinear A' A A'' i j hij hexact hmono c)) := by
     simp only [unResidualQuotZeroTermIso, Iso.trans_inv, ModuleCat.hom_comp, LinearMap.comp_apply,
-      LinearEquiv.toModuleIso_inv, ModuleCat.hom_ofHom, LinearEquiv.coe_coe, hz]
+      LinearEquiv.toModuleIso_inv, ModuleCat.hom_ofHom, LinearEquiv.coe_toLinearMap, hz]
   rw [hTinv]
   have e1 := congrArg (fun m => ModuleCat.Hom.hom m
       ((unResidualQuotFullLimitIso A' A A'' i j hij hexact hmono).inv.hom

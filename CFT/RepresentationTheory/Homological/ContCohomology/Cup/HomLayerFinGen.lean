@@ -239,7 +239,7 @@ theorem mem_layerUniversalNorms_homRep_iff_mpr
     (Finsupp.linearCombination ℤ (fun i => (c i : ↑C))).comp b.repr.toLinearMap
   have hψ₀ : ∀ i, homApply M C ψ₀ (b i) = (c i : ↑C) := by
     intro i
-    rw [homApply, LinearMap.comp_apply, LinearEquiv.coe_coe, b.repr_self,
+    rw [homApply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, b.repr_self,
       Finsupp.linearCombination_single]
     exact @one_smul ℤ ↑C _ C.hV2.toMulAction _
   -- `ψ₀` is `V`-fixed: its values are `V`-invariant and `V` fixes `M`.

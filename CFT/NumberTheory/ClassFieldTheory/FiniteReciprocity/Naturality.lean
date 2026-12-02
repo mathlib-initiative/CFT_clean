@@ -424,7 +424,7 @@ theorem tnTargetDual_dual_tateCor_eq_verLinear (H : Subgroup G) [H.FiniteIndex]
   -- term mode (`Eq.trans`): the intermediate terms cross the carrier identification
   -- `Rep.res H.subtype (Zrep G) = Zrep ↥H`, where `rw` cannot build a motive.
   have hcdt := congrFun (congrArg (⇑) (cor_dual_eq_transfer (G := G) H)) a
-  simp only [LinearMap.comp_apply, LinearEquiv.coe_coe] at hcdt
+  simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap] at hcdt
   rw [corDual_def] at hcdt
   refine ((congrArg (tnTargetDual (G := ↑H)).toLinearEquiv
     (congrArg (corDualTate H) (tnTargetDual_toLinearEquiv_symm_apply G a))).trans
@@ -579,7 +579,7 @@ theorem tnTargetDual_dual_tateRes_eq_piLinear (H : Subgroup G) [H.FiniteIndex]
   -- Reduce to `res_dual_eq_pi` at `a`, peeling the common `hTwoZ_G` factor
   -- and collapsing the middle `dual(compZ_G.symm) ∘ res∨ ∘ dual(compZ_H)` to `resDual`.
   have hrdp := congrFun (congrArg (⇑) (res_dual_eq_pi (G := G) H)) a
-  simp only [LinearMap.comp_apply, LinearEquiv.coe_coe] at hrdp
+  simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap] at hrdp
   rw [resDual_def] at hrdp
   rw [← hrdp]
   congr 1

@@ -189,7 +189,7 @@ theorem profiniteLayerTateZeroIso_coeff_naturality (U : OpenNormalSubgroup G) :
   obtain ⟨y, rfl⟩ := (layerTateZeroQuotEquiv A' U).surjective q
   obtain ⟨x, rfl⟩ := Submodule.Quotient.mk_surjective _ y
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply, LinearEquiv.toModuleIso_inv,
-    LinearEquiv.toModuleIso_hom, ModuleCat.hom_ofHom, LinearEquiv.coe_coe,
+    LinearEquiv.toModuleIso_hom, ModuleCat.hom_ofHom, LinearEquiv.coe_toLinearMap,
     LinearEquiv.symm_apply_apply, Submodule.mapQ_apply]
   rw [layerTateZeroQuotEquiv_mk, layerTateZeroQuotEquiv_mk, layerTateZeroCoeffMap_mk,
     invariantsOfInvariantsEquiv_coeffInvariantsMap]
@@ -300,12 +300,12 @@ theorem tateProfiniteZeroIsoQuot_naturality_zero
       = (tateProfiniteZeroInvLimIso A').inv.hom (tateZeroDiagLinear A' c') := by
     rw [tateProfiniteZeroIsoQuot]
     simp only [Iso.trans_inv, ModuleCat.hom_comp, LinearMap.comp_apply,
-      LinearEquiv.toModuleIso_inv, ModuleCat.hom_ofHom, LinearEquiv.coe_coe]
+      LinearEquiv.toModuleIso_inv, ModuleCat.hom_ofHom, LinearEquiv.coe_toLinearMap]
     rw [hsymm]
   rw [ModuleCat.hom_comp, ModuleCat.hom_comp, LinearMap.comp_apply, LinearMap.comp_apply,
     hinv, tateProfiniteZeroIsoQuot]
   simp only [Iso.trans_hom, ModuleCat.hom_comp, LinearMap.comp_apply,
-    LinearEquiv.toModuleIso_hom, ModuleCat.hom_ofHom, LinearEquiv.coe_coe]
+    LinearEquiv.toModuleIso_hom, ModuleCat.hom_ofHom, LinearEquiv.coe_toLinearMap]
   rw [tateProfiniteMap_zero_diag, tateZeroLinearQuotEquiv_diag, Submodule.mapQ_apply]
 
 end ClassFieldTheory

@@ -291,12 +291,12 @@ lemma cokernelπ_comp_unSnakePresIso_inv :
   -- syntactically, then run the `first-isomorphism-theorem` collapse under plain `rw`.
   unfold unSnakeAugKer
   simp only [ModuleCat.hom_comp, ModuleCat.hom_ofHom, LinearMap.comp_apply,
-    LinearEquiv.coe_coe, Submodule.Quotient.equiv_symm]
+    LinearEquiv.coe_toLinearMap, Submodule.Quotient.equiv_symm]
   -- `quotKerEquiv.symm (φ x) = [x]`; the `Quotient.equiv`/`quotEquivOfEq` legs then
   -- collapse to `[isoKer⁻¹ (isoKer z)]`, and `hz` finishes `= [z]`.
   rw [LinearMap.quotKerEquivOfSurjective_symm_apply, Submodule.Quotient.equiv_apply,
     Submodule.mapQ_apply, Submodule.quotEquivOfEq_mk, Submodule.mkQ_apply,
-    LinearEquiv.coe_coe, hz]
+    LinearEquiv.coe_toLinearMap, hz]
 
 end Presentation
 

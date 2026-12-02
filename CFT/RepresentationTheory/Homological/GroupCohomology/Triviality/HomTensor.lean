@@ -627,7 +627,7 @@ theorem ihom_shortExact_of_injective {S : ShortComplex (Rep k H)}
       (S.g.hom.toLinearMap.quotKerEquivOfSurjective hsurj).symm.toLinearMap, ?_⟩
     rw [ShortComplex.map_f, dualSC_f, pre_app_eq_precompIH]
     refine (precompIH_hom_apply S.g B _).trans (LinearMap.ext fun y => ?_)
-    rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearEquiv.coe_coe,
+    rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
       LinearMap.quotKerEquivOfSurjective_symm_apply]
     exact Submodule.liftQ_apply _ _ _
   · -- mono: precomposition by the epi `S.g` is injective

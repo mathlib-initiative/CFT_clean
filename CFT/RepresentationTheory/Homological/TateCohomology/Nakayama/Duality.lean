@@ -222,7 +222,7 @@ lemma homSES_shortExact (A : Rep ℤ G) [Module.Free ℤ A] :
         rfl
       refine ⟨e.symm.toLinearMap.comp (x.codRestrict (LinearMap.range i) hmem), ?_⟩
       ext a
-      simp only [LinearMap.llcomp_apply, LinearMap.comp_apply, LinearEquiv.coe_coe]
+      simp only [LinearMap.llcomp_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap]
       rw [key (x.codRestrict (LinearMap.range i) hmem a)]
       rfl
   · -- `mono_f`: right adjoint preserves the mono `ℤ ↪ ℚ`.

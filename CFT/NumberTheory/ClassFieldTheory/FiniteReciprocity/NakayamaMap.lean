@@ -289,7 +289,7 @@ noncomputable def qArrowCharEquiv (X : Type) [AddCommGroup X] [Module ℤ X] :
           map_add' := fun x y => by simp only [map_add]
           map_smul' := fun c x => by
             simpa only [Int.cast_id, RingHom.id_apply, AddMonoidHom.coe_comp,
-              Function.comp_apply, LinearMap.toAddMonoidHom_coe, LinearEquiv.coe_coe]
+              Function.comp_apply, LinearMap.toAddMonoidHom_coe, LinearEquiv.coe_toLinearMap]
               using map_intCast_smul
                 ((qModAddCircleEquiv.symm.toLinearMap.toAddMonoidHom).comp g) ℤ ℤ c x }
       map_add' := fun g h => by ext x; simp
@@ -665,7 +665,7 @@ private theorem tnTargetDual_symm_apply_eval
   rw [char_eqToIso_inv_apply, char_eqToIso_inv_apply]
   simp only [CharacterModule.congr, LinearEquiv.symm_ofLinearMap, LinearEquiv.coe_ofLinearMap,
     CharacterModule.dual_apply, Iso.toLinearEquiv_symm, Iso.toLinearEquiv_apply,
-    LinearEquiv.coe_coe]
+    LinearEquiv.coe_toLinearMap]
   rfl
 
 /-- **Deliverable 6 — the characterizing identity** (`thm:finrec-nakayama-map`).

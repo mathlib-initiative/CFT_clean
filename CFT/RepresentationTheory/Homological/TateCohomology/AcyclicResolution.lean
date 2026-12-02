@@ -561,7 +561,8 @@ lemma fixedPointsToRow_comp_inhomIso (q : ℕ) :
   rw [invariantToTrivialHom_hom_apply, one_smul]
   rfl
 
-attribute [local implicit_reducible] ChainComplex.linearYonedaObj in
+-- v4.37.0-rc1: `ChainComplex.linearYonedaObj` is already `[implicit_reducible]` upstream, so the
+-- local attribute below is redundant (and now errors); removed.
 -- blueprint.tex foundations:acyclic-resolution: degree-0 homology of the column augmentation
 theorem fixedPointsAugCol_quasiIsoAt_zero (q : ℕ) :
     QuasiIsoAt (R.fixedPointsAugCol q) 0 := by

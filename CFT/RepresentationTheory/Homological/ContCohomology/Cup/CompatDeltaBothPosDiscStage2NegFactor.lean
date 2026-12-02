@@ -189,7 +189,7 @@ end NegFactorAssembly
 
 omit [TotallyDisconnectedSpace G] in
 open scoped Classical in
-attribute [local implicit_reducible] CategoryTheory.linearYoneda ChainComplex.linearYonedaObj in
+-- v4.37.0-rc1: both decls now globally `[implicit_reducible]`; local attr removed.
 /-- **Finite-layer descent of the negative connecting factor (stage 2c crux).**
 The layer-`W` class of the negative connecting cochain `b_conn`
 (`deflLayerClass … b_conn hcb = homologyπ b_conn`) equals the finite-layer Tate

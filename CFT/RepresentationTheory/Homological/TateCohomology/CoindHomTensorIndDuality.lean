@@ -276,7 +276,7 @@ theorem coindHomDuality_eq_tensorIndTransport :
   rw [coinvariantsTensorMk_compr₂_apply, coinvariantsTensorMk_compr₂_apply]
   simp only [LinearMap.comp_apply, ModuleCat.hom_comp, freeTensorHomDualityIso,
     LinearEquiv.toModuleIso_hom, LinearEquiv.toModuleIso_inv, ModuleCat.hom_ofHom,
-    LinearEquiv.coe_coe]
+    LinearEquiv.coe_toLinearMap]
   rw [tensorIndChain_mk_tmul_single K C α c i g]
   simp only [map_sum]
   change (resCoindHomEquiv.{u,u,u,u} K.subtype ((ihom (free k G α)).obj (Rep.trivial k G k)) C).symm

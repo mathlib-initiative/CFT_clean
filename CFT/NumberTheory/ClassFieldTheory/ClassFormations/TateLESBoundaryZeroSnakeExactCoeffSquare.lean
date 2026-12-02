@@ -157,7 +157,7 @@ theorem unSnakeTargetReconcile_cof_inv_π (A' A A'' : Rep k G) (i : A' ⟶ A) (j
           (unSnakeTargetDiagLinear A' A A'' i j hij hexact hmono c) := by
     rw [unSnakeTargetReconcileIso]
     simp only [Iso.trans_inv, ModuleCat.hom_comp, LinearMap.comp_apply,
-      LinearEquiv.toModuleIso_inv, ModuleCat.hom_ofHom, LinearEquiv.coe_coe, hsymm]
+      LinearEquiv.toModuleIso_inv, ModuleCat.hom_ofHom, LinearEquiv.coe_toLinearMap, hsymm]
   rw [hz]
   have e1 := congrArg (fun m => ModuleCat.Hom.hom m
       ((unSnakeTargetInvLimIso A' A A'' i j hij hexact hmono).inv.hom
@@ -193,7 +193,7 @@ theorem unSnakeTargetAReconcile_cof_inv_π (A A'' : Rep k G) (j : A ⟶ A'')
       = (unSnakeTargetAInvLimIso A).inv.hom (unSnakeTargetADiagLinear A d) := by
     rw [unSnakeTargetAReconcileIso]
     simp only [Iso.trans_inv, ModuleCat.hom_comp, LinearMap.comp_apply,
-      LinearEquiv.toModuleIso_inv, ModuleCat.hom_ofHom, LinearEquiv.coe_coe, hsymm]
+      LinearEquiv.toModuleIso_inv, ModuleCat.hom_ofHom, LinearEquiv.coe_toLinearMap, hsymm]
   rw [hz]
   have e1 := congrArg (fun m => ModuleCat.Hom.hom m
       ((unSnakeTargetAInvLimIso A).inv.hom (unSnakeTargetADiagLinear A d))) hpre

@@ -106,7 +106,7 @@ lemma infTransCoeffIso_hom_hom_apply {k G : Type u} [CommRing k] [Group G] (A : 
     (x : ((A.quotientToInvariants H).quotientToInvariants (quotOfQuot H F)).V) :
     (infTransCoeffIso A H F h).hom.hom x = infTransCoeffLinearEquiv A H F h x := by
   rw [infTransCoeffIso, Rep.mkIso_hom_hom_apply, ← Representation.Equiv.toLinearEquiv_toLinearMap,
-    Representation.Equiv.toLinearEquiv_mk', LinearEquiv.coe_coe]
+    Representation.Equiv.toLinearEquiv_mk', LinearEquiv.coe_toLinearMap]
 
 section CoeffNorm
 
@@ -328,7 +328,7 @@ lemma infCoinvCoeffIso_inv_hom_apply
     (infCoinvCoeffIso A W V h).inv.hom.toLinearMap y = infCoinvInverse A W V h y := by
   rw [infCoinvCoeffIso, Rep.mkIso_inv_hom_toLinearMap, Representation.Equiv.mk_symm,
     ← Representation.Equiv.toLinearEquiv_toLinearMap, Representation.Equiv.toLinearEquiv_mk',
-    LinearEquiv.coe_coe, infCoinvCoeffLinearEquiv_symm_apply]
+    LinearEquiv.coe_toLinearMap, infCoinvCoeffLinearEquiv_symm_apply]
 
 omit [W.Normal] [V.Normal] in
 /-- **Underlying-vector action of Mathlib's coinvariant projection** `A ⟶ A.toCoinvariants S`:
@@ -833,7 +833,7 @@ theorem alphaNegD_single (i : ℕ) (q : Fin i → G ⧸ U) (r : k) :
         if (fun j => (QuotientGroup.mk (g j) : G ⧸ U)) = q then
           MonoidAlgebra.single g r else 0 := by
   rw [alphaNegD]
-  simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_coe]
+  simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_toLinearMap]
   rw [show (MonoidAlgebra.coeffLinearEquiv k) (MonoidAlgebra.single q r)
       = Finsupp.single q r from rfl, Finsupp.lift_apply, Finsupp.sum_single_index]
   · rw [Finset.smul_sum]

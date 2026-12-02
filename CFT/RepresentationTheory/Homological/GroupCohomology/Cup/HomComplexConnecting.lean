@@ -88,9 +88,9 @@ noncomputable def homComplexFunctor : Rep k G ⥤ CochainComplex (ModuleCat k) �
           ((TateCohomology.completeStandardResolution k G).complex)).op)
   map_id A := by rfl
   map_comp {A B C} f g := by
+    -- v4.37.0-rc1: `simp only` now closes the goal; the trailing `rfl` is redundant ("No goals").
     simp only [Functor.map_comp, NatTrans.rightOp_comp, NatTrans.mapHomologicalComplex_comp,
       NatTrans.comp_app, op_comp, Functor.map_comp]
-    rfl
 
 instance homComplexFunctor_preservesZeroMorphisms :
     (homComplexFunctor (k := k) (G := G)).PreservesZeroMorphisms where
@@ -769,7 +769,7 @@ theorem linearYonedaCupHomology_homComplexδ_right (D : DiagonalApprox k G)
       iCycles_comp_eqToHom_apply hdeg, hicW, homCochainComplex_X_eqToHom_apply hdeg, hWdef,
       Preadditive.comp_zsmul, ← Category.assoc, eqToHom_trans, eqToHom_refl, Category.id_comp,
       hVdef]
-    rfl
+    -- v4.37.0-rc1: the `rw` chain above now closes the goal; the trailing `rfl` is redundant.
   rw [hcyc, map_zsmul]
   exact neg_one_pow_natAbs_zsmul_negOnePow p _
 

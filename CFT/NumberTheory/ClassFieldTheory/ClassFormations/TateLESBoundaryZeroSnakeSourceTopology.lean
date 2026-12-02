@@ -437,7 +437,7 @@ theorem unSnakeCycleLift_continuous (hA'' : IsLevelCompact A'')
       = (groupHomology.chainsIso₀ (layerUniversalNormsRep A'' U)).inv.hom
           (unSnakeNormKer A'' U z).val c
   simp only [groupHomology.chainsIso₀, LinearEquiv.toModuleIso_inv, ModuleCat.hom_ofHom,
-    LinearEquiv.coe_coe, Finsupp.uniqueLinearEquiv_symm_apply_apply]
+    LinearEquiv.coe_toLinearMap, Finsupp.uniqueLinearEquiv_symm_apply_apply]
 
 /-! ## The quotient-map / coinduce identity -/
 

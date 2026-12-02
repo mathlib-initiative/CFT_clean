@@ -3644,7 +3644,7 @@ private theorem diagonalφ_chain_posNeg_caseD (p q : ℤ) (hp : 0 ≤ p) (hq : q
         ∘ₗ (MonoidAlgebra.coeffLinearEquiv k).symm.toLinearMap))
     key
   simp only [map_sum, map_smul, map_add, TensorProduct.map_tmul, LinearMap.comp_apply,
-    LinearEquiv.coe_coe, MonoidAlgebra.coeffLinearEquiv_symm_apply,
+    LinearEquiv.coe_toLinearMap, MonoidAlgebra.coeffLinearEquiv_symm_apply,
         MonoidAlgebra.ofCoeff_single,
     ma_mapDomainLinearMap_apply, MonoidAlgebra.mapDomain_single] at hmap
   refine Eq.trans ?_ (hmap.trans ?_)

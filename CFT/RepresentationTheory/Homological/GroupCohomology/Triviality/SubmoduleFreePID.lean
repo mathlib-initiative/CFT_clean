@@ -184,7 +184,7 @@ theorem leadFamily_linearIndependent [WellFoundedLT ι]
   have hφ : ∀ j : leadSupport b N, φ (leadFamily b N j) = b.repr (xwit b N j.val) i₀.val := by
     intro j
     simp only [φ, LinearMap.comp_apply, Finsupp.lapply_apply, Submodule.subtype_apply,
-      LinearEquiv.coe_coe, leadFamily]
+      LinearEquiv.coe_toLinearMap, leadFamily]
   -- apply the functional to the vanishing combination
   have key : ∑ j ∈ s, g j • b.repr (xwit b N j.val) i₀.val = 0 := by
     have h := congrArg φ hsum

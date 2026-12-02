@@ -88,7 +88,7 @@ theorem normSubmodule_map_eq (U : OpenNormalSubgroup G) :
     obtain ⟨y, rfl⟩ := hz
     rw [Submodule.mem_comap, Submodule.subtype_apply, normImage, Submodule.mem_map]
     refine ⟨layerNorm A U y, LinearMap.mem_range_self _ _, ?_⟩
-    rw [LinearEquiv.coe_coe, invariantsOfInvariantsEquiv_apply_coe]
+    rw [LinearEquiv.coe_toLinearMap, invariantsOfInvariantsEquiv_apply_coe]
     rfl
   · intro hx
     rw [Submodule.mem_comap, Submodule.subtype_apply, normImage, Submodule.mem_map] at hx
@@ -97,7 +97,7 @@ theorem normSubmodule_map_eq (U : OpenNormalSubgroup G) :
     refine ⟨tateNormToInvariants (Rep.quotientToInvariants A (U : Subgroup G)) y,
       LinearMap.mem_range_self _ _, ?_⟩
     apply Subtype.ext
-    rw [LinearEquiv.coe_coe, invariantsOfInvariantsEquiv_apply_coe]
+    rw [LinearEquiv.coe_toLinearMap, invariantsOfInvariantsEquiv_apply_coe]
     exact hwx
 
 /-- The quotient transport `((A^U)^{G/U}) / N_{G/U}A^U ≃ₗ[k] A^G / N_{G/U}A^U`
@@ -187,7 +187,7 @@ theorem profiniteLayerTateZeroIso_naturality {V U : OpenNormalSubgroup G}
     rw [invariantsOfInvariantsEquiv_apply_coe, invariantsOfInvariantsEquiv_apply_coe]
     rfl
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_ofHom,
-    LinearEquiv.toModuleIso_hom, Submodule.mapQ_apply, LinearEquiv.coe_coe]
+    LinearEquiv.toModuleIso_hom, Submodule.mapQ_apply, LinearEquiv.coe_toLinearMap]
   rw [layerTateZeroQuotEquiv_mk, layerTateZeroQuotEquiv_mk, tateZeroTransition_mk, hcoef]
 
 end ClassFieldTheory

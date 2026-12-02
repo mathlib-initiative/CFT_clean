@@ -663,7 +663,7 @@ theorem tateCupOfDiagonal_delta_both_heart_class (D : DiagonalApprox k G)
       Category.assoc, ← hheart, Preadditive.comp_add, Linear.comp_smul]
     simp only [HomologicalComplex.XIsoOfEq, eqToIso.hom, ← Category.assoc, eqToHom_trans,
       eqToHom_refl, Category.id_comp]
-    rfl
+    -- v4.37.0-rc1: the `simp only` above now closes the goal; the trailing `rfl` is redundant.
   rw [hbd, ← ModuleCat.comp_apply, HomologicalComplex.toCycles_comp_homologyπ]
   simp
 

@@ -190,12 +190,12 @@ lemma splittingCarrierEquiv_splittingRhoMap (σ : G₁) (v : SplittingCarrier C�
           (splittingCarrierEquiv e C₂ C₁ φ : SplittingCarrier C₂ →ₗ[ℤ] SplittingCarrier C₁) := by
     refine splitting_ext' C₂ (fun x => ?_) (fun τ => ?_)
     · -- `C`-summand: naturality of `φ.inv`.
-      simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_coe,
+      simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_toLinearMap,
         splittingRhoMap_inl, splittingCarrierEquiv_inl]
       congr 1
       exact Rep.hom_comm_apply φ.inv σ x
     · -- free summand: the uniform generator rule + cocycle transport.
-      simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_coe]
+      simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_toLinearMap]
       rw [splittingRhoMap_single, map_add, map_sub, splittingCarrierEquiv_bElt,
         splittingCarrierEquiv_bElt, splittingCarrierEquiv_inl, splittingCarrierEquiv_single,
         splittingRhoMap_single, splittingIndexEquiv_apply]

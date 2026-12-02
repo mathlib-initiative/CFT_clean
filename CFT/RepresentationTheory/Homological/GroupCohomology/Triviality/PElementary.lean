@@ -16,6 +16,8 @@ public import Mathlib.LinearAlgebra.Basis.VectorSpace
 public import Mathlib.LinearAlgebra.Finsupp.VectorSpace
 public import Mathlib.LinearAlgebra.DirectSum.Basis
 public import Mathlib.RepresentationTheory.Subrepresentation
+-- v4.37.0-rc1: `ModuleCat.coprodIsoDirectSum` no longer transitively in scope; import directly.
+public import Mathlib.Algebra.Category.ModuleCat.Products
 
 /-!
 # Triviality: the `p`-elementary induced criterion
@@ -569,7 +571,7 @@ lemma repCoprodVEquiv_comm (g : H) (v : (∐ M).V) :
     simpa using this
   refine DirectSum.linearMap_ext _ fun i => ?_
   ext m
-  simp only [LinearMap.comp_apply, DirectSum.lof_eq_of, LinearEquiv.coe_coe]
+  simp only [LinearMap.comp_apply, DirectSum.lof_eq_of, LinearEquiv.coe_toLinearMap]
   rw [← DirectSum.lof_eq_of k, repCoprodVEquiv_symm_lof,
     ← Rep.hom_comm_apply (Sigma.ι M i) g m, repCoprodVEquiv_ι, DirectSum.lmap_lof]
 
@@ -1019,7 +1021,7 @@ theorem isIso_dist (hpA : ∀ a : A.V, (p : ℤ) • a = 0) :
     apply (invBasis p A hpA).ext
     intro i
     change (dist p A hpA).hom (invBasis p A hpA i) = _
-    rw [dist_invBasis, he, LinearEquiv.coe_coe, Module.Basis.equiv_apply, Equiv.refl_apply,
+    rw [dist_invBasis, he, LinearEquiv.coe_toLinearMap, Module.Basis.equiv_apply, Equiv.refl_apply,
       Vbasis_apply]
   -- (Coercions of `ZMod p`-linear maps are ambiguous under the ambient `ℤ`-module `let`s,
   -- so the bijectivity is read off `d.toFun`, which is `dist.hom`'s function by construction.)

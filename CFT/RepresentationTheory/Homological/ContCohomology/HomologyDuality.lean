@@ -528,7 +528,7 @@ theorem exact_lcomp_of_baer {R : Type} [CommRing R]
     change h'' ⟨g x, _⟩ = h x
     have hv : (⟨g x, ⟨x, rfl⟩⟩ : LinearMap.range g)
           = g.quotKerEquivRange (Submodule.Quotient.mk x) := rfl
-    simp only [h'', LinearMap.comp_apply, hv, LinearEquiv.coe_coe,
+    simp only [h'', LinearMap.comp_apply, hv, LinearEquiv.coe_toLinearMap,
       LinearEquiv.symm_apply_apply, hbar, Submodule.liftQ_apply]
   · rintro ⟨y, rfl⟩
     ext x

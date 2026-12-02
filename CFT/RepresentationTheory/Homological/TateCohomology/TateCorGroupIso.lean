@@ -143,9 +143,7 @@ noncomputable def coindRelabelEquiv :
     { toFun := fun x => ⟨fun g₁ => φ.hom.hom (x.val (e g₁)), by
         intro s g₁
         have hmem : (e (s : G₁)) ∈ H₂ := Subgroup.mem_comap.mp s.property
-        have hx := (Representation.mem_coindV H₂.subtype (Rep.res H₂.subtype B).ρ x.val).1
-            x.property
-          ⟨e (s : G₁), hmem⟩ (e g₁)
+        have hx := (Representation.mem_coindV).1 x.property ⟨e (s : G₁), hmem⟩ (e g₁)
         have hφ := Rep.hom_comm_apply φ.hom (s : G₁) (x.val (e g₁))
         simp only [MonoidHom.comp_apply, Subgroup.coe_subtype,
           MulEquiv.coe_toMonoidHom] at hx hφ ⊢
@@ -155,9 +153,7 @@ noncomputable def coindRelabelEquiv :
         intro t g₂
         have hmem : (e.symm (t : G₂)) ∈ H₂.comap e.toMonoidHom := by
           rw [Subgroup.mem_comap]; simp
-        have hy := (Representation.mem_coindV (H₂.comap e.toMonoidHom).subtype
-          (Rep.res (H₂.comap e.toMonoidHom).subtype A).ρ y.val).1 y.property
-          ⟨e.symm (t : G₂), hmem⟩ (e.symm g₂)
+        have hy := (Representation.mem_coindV).1 y.property ⟨e.symm (t : G₂), hmem⟩ (e.symm g₂)
         have hφ := Rep.hom_comm_apply φ.inv (e.symm (t : G₂)) (y.val (e.symm g₂))
         simp only [MonoidHom.comp_apply, Subgroup.coe_subtype,
           MulEquiv.coe_toMonoidHom, MulEquiv.apply_symm_apply] at hy hφ ⊢
@@ -279,8 +275,7 @@ lemma coindResTrace_comp_coindRelabelIso [Finite ↥H₂]
     simp only [hhh]; group
   -- Move the `H₂`-twist across `x` using its `H₂`-equivariance.
   have hxeq : x.val ((δ q).out) = B.ρ ((hh : G₂)⁻¹) (x.val (e q.out)) := by
-    have := (Representation.mem_coindV H₂.subtype (Rep.res H₂.subtype B).ρ x.val).1 x.property
-      (hh⁻¹) (e q.out)
+    have := (Representation.mem_coindV).1 x.property (hh⁻¹) (e q.out)
     rw [← hfac]
     simpa [Rep.coe_res_obj_ρ'] using this
   -- The φ-intertwining moves `B.ρ (e ·)` to `A.ρ ·`.
@@ -562,7 +557,7 @@ theorem resCoindYonedaIso_coindRelabelIso_app (P : Rep k G₂)
   change φ.hom.hom (f.hom (P.ρ (e (1 : G₁)) c)) = φ.hom.hom (f.hom c)
   simp only [map_one, one_apply_eq_self]
 
-attribute [local implicit_reducible] CategoryTheory.linearYoneda in
+-- v4.37.0-rc1: `linearYoneda` now globally `[implicit_reducible]`; local attr removed.
 omit [Finite G₁] [Finite G₂] [DecidableEq G₁] [DecidableEq G₂] in
 /-- **Coefficient (Hom-side) square of the coind Tate/restricted-Hom relabel, degreewise.**
 For any `G₂`-representation `P`, `G₁`-representation `Q`, resolution-relabel iso
@@ -614,7 +609,7 @@ theorem resCoindYonedaIso_coindRelabelIso_relabelComponent (P : Rep k G₂) (Q :
   rfl
 
 attribute [local instance] Fintype.ofFinite in
-attribute [local implicit_reducible] CategoryTheory.linearYoneda in
+-- v4.37.0-rc1: `linearYoneda` now globally `[implicit_reducible]`; local attr removed.
 /-- **First-factor chain square of the coind Tate/restricted-Hom bridge under
 group relabeling.**  The group-relabel Tate chain iso induced by the compatible
 pair `(e, coindRelabelIso e φ H₂)` intertwines, through the coinduced

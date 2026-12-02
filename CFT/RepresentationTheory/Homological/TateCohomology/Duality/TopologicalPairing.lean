@@ -477,7 +477,7 @@ theorem homRepGen_exists_lift (A : Rep ℤ G) [Module.Finite ℤ A] {C : Type*} 
   have h : (Submodule.liftQ (LinearMap.ker φ) g hle).comp
       (φ.quotKerEquivOfSurjective hsurj).symm.toLinearMap (φ (Pi.single i 1))
         = g (Pi.single i 1) := by
-    rw [LinearMap.comp_apply, LinearEquiv.coe_coe,
+    rw [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
       LinearMap.quotKerEquivOfSurjective_symm_apply, Submodule.liftQ_apply]
   -- `1 • x = x` for the `Module ℤ` action produced by `linearCombination`: a bare
   -- `rw [one_smul]` would synthesize the default `MulAction ℤ _` and fail to match, so

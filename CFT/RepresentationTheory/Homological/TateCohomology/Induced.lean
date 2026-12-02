@@ -376,7 +376,7 @@ theorem isInduced_quotientToInvariants_ind (A : Rep k G) (H : Subgroup G) [H.Nor
     | _ σ =>
       ext y
       funext τ
-      simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.ofBijective_apply,
+      simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.ofBijective_apply,
         indQuotInvOfMap, LinearMap.coe_mk, AddHom.coe_mk,
         quotientToInvariants_ind_mk_val, ind_ρ_apply, indRep_apply, Representation.trivial_apply]
       rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel_left]
@@ -1040,7 +1040,7 @@ noncomputable def indTensorFirstIso [Finite G] (A B : Rep.{u} k G) :
     -- The ascription `(E : … →ₗ[k] _)` above has a metavariable codomain, so the
     -- `CoeHead` path (`LinearMap.instCoeToLinearMap`, needing `LinearMapClass F R M₁ ?M₂`)
     -- is not taken and Lean falls back to `LinearEquiv.instCoe = ⟨toLinearMap⟩`.
-    -- `LinearEquiv.coe_coe` is stated for the `SemilinearMapClass.semilinearMap` spelling
+    -- `LinearEquiv.coe_toLinearMap` is stated for the `SemilinearMapClass.semilinearMap` spelling
     -- and so does not fire; `LinearEquiv.coe_toLinearMap` is the one that reaches `⇑E`.
     -- Unfold `E` the same way `hE` is proved, so the coercion spelling in the goal
     -- does not matter; both sides then reduce to `A.ρ g (x (g⁻¹ τ)) ⊗ₜ B.ρ g b`.

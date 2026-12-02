@@ -8,6 +8,9 @@ module
 public import Mathlib.Algebra.Homology.ShortComplex.HomologicalComplex
 public import Mathlib.Algebra.Homology.ShortComplex.HomologyCofork
 public import Mathlib.CategoryTheory.ObjectProperty.FunctorCategory.ExactColimits
+-- v4.37.0-rc1 bump: `ExactColimits` no longer re-exports `ColimitLimit`, so
+-- `preservesColimitsOfShape_lim_iff_preservesLimitsOfShape_colim` needs a direct public import.
+public import Mathlib.CategoryTheory.Limits.ColimitLimit
 
 /-!
 # For Mathlib: the homology functor preserves exact limits

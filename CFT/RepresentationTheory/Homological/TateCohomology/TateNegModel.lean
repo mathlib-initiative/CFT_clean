@@ -365,7 +365,7 @@ lemma reduce_apply (A : Rep k G) (n : ℕ)
                 ((x : (Fin (n + 1) → G) → A) (Fin.partialProd y))
                 (MonoidAlgebra.single (Fin.partialProd y) (1 : k)))) := by
   rw [reduce]
-  simp only [LinearMap.coe_comp, LinearEquiv.coe_coe, Function.comp_apply,
+  simp only [LinearMap.coe_comp, LinearEquiv.coe_toLinearMap, Function.comp_apply,
     dualityCoinvMap_ofMulActionValueEquiv_symm]
 
 omit [Finite G] [DecidableEq G] in
@@ -526,7 +526,7 @@ lemma dualityCoinvMap_injective (A : Rep k G) (n : ℕ) :
         = fun c => reduce A n (Rep.ofMulActionValueEquiv A (Fin (n + 1) → G) c) := by
     funext c
     rw [reduce]
-    simp only [LinearMap.coe_comp, LinearEquiv.coe_coe, Function.comp_apply,
+    simp only [LinearMap.coe_comp, LinearEquiv.coe_toLinearMap, Function.comp_apply,
       LinearEquiv.symm_apply_apply]
   have hinj : Function.Injective
       (fun c => Rep.coinvariantsTensorFreeLEquiv A (Fin n → G)

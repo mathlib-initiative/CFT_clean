@@ -370,8 +370,8 @@ noncomputable def nakayamaTateProfinitePosTargetDualEquiv
   -- Step 3: precompose continuous characters along the homeomorphism `eTgtCAE`.
   let precomp : (↥(tateProfinite A (2 - i)) →ₜ+ QModZd)
       ≃+ (Additive ↥(tateProfiniteProfiniteGrp A (2 - i) hj) →ₜ+ QModZd) :=
-    { toFun := fun f => f.comp (ContinuousAddMonoidHom.toContinuousAddMonoidHom eTgtCAE)
-      invFun := fun g => g.comp (ContinuousAddMonoidHom.toContinuousAddMonoidHom eTgtCAE.symm)
+    { toFun := fun f => f.comp (ContinuousAddMonoidHom.ofClass eTgtCAE)
+      invFun := fun g => g.comp (ContinuousAddMonoidHom.ofClass eTgtCAE.symm)
       left_inv := by
         intro f
         apply ContinuousAddMonoidHom.ext

@@ -1149,7 +1149,7 @@ private theorem shrink_congr_rTensor {X Y : Type*} [AddCommGroup X] [AddCommGrou
   induction x using TensorProduct.inductionOn with
   | tmul a z =>
     simp only [LinearMap.rTensor_tmul, TensorProduct.congr_tmul, LinearEquiv.refl_apply,
-      LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.apply_symm_apply]
+      LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.apply_symm_apply]
   | add u v hu hv => simp only [map_add, hu, hv]
 
 /-- `tensorPadic_equiv_invLim_padic_naturality` restated at the `Shrink` spelling in which
@@ -1220,7 +1220,7 @@ theorem tensorPadic_equiv_invLim_padic'_naturality_coe {X Y : Type*}
   obtain ⟨u, rfl⟩ := QuotientAddGroup.mk_surjective s
   have huv : (Shrink.linearEquiv ℤ Y) (ψ u) = φ ((Shrink.linearEquiv ℤ X) u) := by
     rw [hψ]
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.apply_symm_apply]
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.apply_symm_apply]
   exact congrArg QuotientAddGroup.mk huv
 
 /-! ### Bridging `invLimPrimary` to a subgroup-quotient inverse limit `invLim K_`

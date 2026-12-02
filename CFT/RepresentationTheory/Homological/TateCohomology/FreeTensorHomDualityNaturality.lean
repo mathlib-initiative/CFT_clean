@@ -78,7 +78,7 @@ noncomputable def freeDualIso (β : Type u) [Finite β] [Finite G] [DecidableEq 
     fun g i => free_ρ_freeBasis β g i
   refine Rep.mkIso (Representation.Equiv.mk b.toDualEquiv (fun g => ?_))
   refine b.ext fun i => b.ext fun j => ?_
-  simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_coe,
+  simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_toLinearMap,
     Module.Basis.toDualEquiv_apply, hb, Module.Basis.toDual_apply,
     Representation.linHom_apply, Representation.trivial_apply]
   obtain ⟨i₁, i₂⟩ := i

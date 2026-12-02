@@ -399,7 +399,7 @@ theorem aug₀_bar_hval (idx : Fin 0 → G) :
       (Finsupp.single idx (MonoidAlgebra.single (1 : G) (1 : k))) = (1 : k) := by
   rw [Rep.comp_apply, diagonalSuccIsoFree_inv_hval, standardComplex.ε]
   simp only [ConcreteCategory.hom_ofHom, IntertwiningMap.coe_mk, LinearMap.coe_comp,
-    LinearEquiv.coe_coe, Function.comp_apply]
+    LinearEquiv.coe_toLinearMap, Function.comp_apply]
   rw [MonoidAlgebra.coeffLinearEquiv_apply, MonoidAlgebra.coeff_single,
     Finsupp.linearCombination_single, smul_eq_mul, mul_one]
 

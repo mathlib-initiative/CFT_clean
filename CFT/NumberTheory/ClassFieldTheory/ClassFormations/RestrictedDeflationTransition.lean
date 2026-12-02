@@ -473,7 +473,11 @@ theorem restrictedDeflationTateNeg_self {U : OpenNormalSubgroup G}
   have hmn : i = -(((-i - 1).toNat : ℕ) + 1) := by push_cast [hcast]; omega
   have : NeZero ((-i - 1).toNat) := ⟨by omega⟩
   -- Expand the deflation as (layer deflation on Tate) ≫ (third-iso transport).
-  rw [restrictedDeflationTateNeg, restrictedDeflationTateNegLayer, restrictedInfTransTateIso]
+  -- v4.37.0-rc1: unfold via `restrictedDeflationTateNeg_eq_layer` (supplying the context's own
+  -- `hmn`/`NeZero` for `n = (-i-1).toNat`) rather than `rw [restrictedDeflationTateNeg]`, whose
+  -- body bakes in an internal `NeZero` instance that breaks the layer equation-lemma rewrite.
+  rw [restrictedDeflationTateNeg_eq_layer (le_refl U) SU SU hU hU hcompat i hi2
+      ((-i - 1).toNat) hmn, restrictedDeflationTateNegLayer, restrictedInfTransTateIso]
   -- Post-compose with the (iso, hence mono) source homology comparison so the
   -- transport iso sits next to a `tateNegIsoHomology.hom` and can be descended.
   rw [← cancel_mono (tateNegIsoHomology

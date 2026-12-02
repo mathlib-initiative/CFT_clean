@@ -210,7 +210,7 @@ theorem exists_linearMap_extend_of_pDivisible_pPowerTorsion_cokernel
   set φ : F →ₗ[ℤ] C := (Finsupp.linearCombination ℤ v).comp (snf.bM.repr : F →ₗ[ℤ] _)
     with hφdef
   have hφ : ∀ k, φ (snf.bM k) = v k := fun k => by
-    rw [hφdef, LinearMap.comp_apply, LinearEquiv.coe_coe, Module.Basis.repr_self,
+    rw [hφdef, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, Module.Basis.repr_self,
         Finsupp.linearCombination_single]
     exact (Int.cast_smul_eq_zsmul ℤ 1 (v k)).trans (one_zsmul (v k))
   have hφz : ∀ (a : ℤ) (k), φ (a • snf.bM k) = a • v k := fun a k => by

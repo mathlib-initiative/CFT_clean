@@ -190,8 +190,7 @@ noncomputable def invariantsToHomCochainH0 (A : Rep k G) :
     (Rep.invariantsFunctor k G).obj A ⟶ (homCochainComplex A).homology 0 :=
   invariantsToHomCochainCyclesH0 A ≫ (homCochainComplex A).homologyπ 0
 
-attribute [local implicit_reducible]
-  CategoryTheory.linearYoneda ChainComplex.linearYonedaObj in
+-- v4.37.0-rc1: both decls now globally `[implicit_reducible]`; local attr removed.
 /-- **Cocycle-representative characterization (cycles level).** The cocycle
 representing `invariantsToHomCochainH0 A a` is `invariantCochainZero A a`:
 following `invariantsToHomCochainCyclesH0` by the inclusion of cycles recovers the
@@ -289,9 +288,9 @@ lemma iCycles_comp_tateComplexIsoLinearYoneda_hom_f_zero (A : Rep k G) :
   -- `invariantTrivialHom A a` is `x ↦ x • a.1`, so its value at `1` is `a.1`.
   rw [invariantTrivialHom_hom_apply, one_smul]
 
+-- v4.37.0-rc1: `linearYoneda`/`linearYonedaObj` dropped (now globally `[implicit_reducible]`).
 attribute [local implicit_reducible]
-  ChainComplex.linearYonedaObj tateComplexFunctor tateCohomologyFunctor
-  groupCohomology.cochainsFunctor CategoryTheory.linearYoneda in
+  tateComplexFunctor tateCohomologyFunctor groupCohomology.cochainsFunctor in
 /-- **Degree-`0` comparison bridge = norm-quotient / invariants identification**
 (`cup:tate` (ii)).  In degree `0` the comparison bridge
 `tateCohomologyIsoLinearYonedaHomology A 0` (`Ĥ⁰(G,A) ≅ H⁰(homCochainComplex A)`)
@@ -713,7 +712,8 @@ theorem linearYonedaCupHomology_homologyπ_tmul (D : DiagonalApprox k G) {A B C 
   -- Rewrite the source class as `e (za ⊗ₜ zb)` for `e = homologyπ ⊗ homologyπ`.
   -- Then unfold the descent (`liftQ ∘ quotKerEquivOfSurjective.symm`) and evaluate it there.
   rw [← TensorProduct.map_tmul, linearYonedaCupHomology, ModuleCat.hom_ofHom, LinearMap.comp_apply,
-    LinearEquiv.coe_coe, LinearMap.quotKerEquivOfSurjective_symm_apply, Submodule.liftQ_apply,
+    LinearEquiv.coe_toLinearMap, LinearMap.quotKerEquivOfSurjective_symm_apply,
+    Submodule.liftQ_apply,
     ModuleCat.hom_comp, LinearMap.comp_apply]
 
 /-- **The Tate cup family of a diagonal approximation** (`cup:tate`, existence).
@@ -986,8 +986,7 @@ theorem tateCohomologyIsoLinearYonedaHomology_naturality {A A' : Rep k G} (fA : 
   simp only [HomologicalComplex.homologyMap_comp] at h'
   rw [h']
 
-attribute [local implicit_reducible]
-  CategoryTheory.linearYoneda ChainComplex.linearYonedaObj in
+-- v4.37.0-rc1: both decls now globally `[implicit_reducible]`; local attr removed.
 /-- **Naturality of the descended cochain cup** (`cup:tate` (i), helper).  For a
 commuting square of pairings `(fA ⊗ fB) ≫ φ' = φ ≫ fC`, the descent
 `linearYonedaCupHomology D` is natural in all three coefficient modules against

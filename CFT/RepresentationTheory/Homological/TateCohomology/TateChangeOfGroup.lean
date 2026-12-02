@@ -247,7 +247,9 @@ noncomputable def coindResTrace (A : Rep k G) (H : Subgroup G) :
     simp [hhh, mul_assoc]
   -- Use `H`-equivariance of `v` to move the twist onto `A`.
   have hmemv : v.val ((hh : G) * (e q).out) = A.ρ (hh : G) (v.val (e q).out) := by
-    have := (Representation.mem_coindV H.subtype σ v.val).1 v.property hh (e q).out
+    -- v4.37.0-rc1: `Representation.mem_coindV` now takes `φ`/`σ`/`f` implicitly (it is `Iff.rfl`);
+    -- the carrier is inferred from `v.property`.
+    have := Representation.mem_coindV.1 v.property hh (e q).out
     simpa [hσ, Rep.coe_res_obj_ρ'] using this
   rw [hfac] at hmemv
   -- Both sides are `A.ρ (g * (e q).out⁻¹) (v.1 (e q).out)`.
@@ -329,7 +331,7 @@ lemma coindResTrace_naturality {A B : Rep k G} (ψ : A ⟶ B) (H : Subgroup G) :
     Representation.IntertwiningMap.toLinearMap_apply]
   rw [coindResTrace_hom_apply B, coindResTrace_hom_apply A, map_sum]
   refine Finset.sum_congr rfl fun q _ => ?_
-  rw [Rep.coindFunctor_map, Rep.hom_ofHom, Representation.coindMap_coe_apply_apply]
+  rw [Rep.coindFunctor_map, Rep.hom_ofHom, Representation.coe_coindMap_apply_apply]
   exact (Rep.hom_comm_apply ψ (q.out)⁻¹ (w.val q.out)).symm
 
 /-! ## Completeness of the restricted standard resolution `Res^G_H X_.(G)`
@@ -1564,7 +1566,7 @@ noncomputable def conjNormalCoeff [H.Normal] (σ : G) :
     simp only [LinearMap.coe_comp,
       Function.comp_apply, MonoidHom.coe_comp, MulEquiv.coe_toMonoidHom,
       Subgroup.coe_subtype]
-    rw [LinearEquiv.coe_coe, rhoLinearEquiv_apply, rhoLinearEquiv_apply,
+    rw [LinearEquiv.coe_toLinearMap, rhoLinearEquiv_apply, rhoLinearEquiv_apply,
       show ((MulAut.conjNormal σ).symm τ : G) = σ⁻¹ * (τ : G) * σ from
         MulAut.conjNormal_symm_apply σ τ,
       ← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul]
@@ -1627,7 +1629,7 @@ noncomputable def conjCoeffIso (σ : G) :
     simp only [LinearMap.coe_comp,
       Function.comp_apply, MonoidHom.coe_comp, MulEquiv.coe_toMonoidHom,
       Subgroup.coe_subtype]
-    rw [LinearEquiv.coe_coe, rhoLinearEquiv_apply, rhoLinearEquiv_apply,
+    rw [LinearEquiv.coe_toLinearMap, rhoLinearEquiv_apply, rhoLinearEquiv_apply,
       show (((MulAut.conj σ).subgroupMap H).symm τ' : G) = σ⁻¹ * (τ' : G) * σ from by
         simp [MulEquiv.subgroupMap_symm_apply, MulAut.conj_symm_apply],
       ← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul]
@@ -2037,7 +2039,7 @@ lemma tateConj_mul_mem [Finite ↥H] [H.Normal] (σ : G) (η : G) (hη : η ∈ 
             Rep.mkIso_hom_hom_toLinearMap, Equiv.toLinearMap_mk']
           ext v
           simp only [
-            Representation.IntertwiningMap.coe_toLinearMap, LinearEquiv.coe_coe,
+            Representation.IntertwiningMap.coe_toLinearMap, LinearEquiv.coe_toLinearMap,
             rhoLinearEquiv_apply, map_mul, mul_apply_eq_comp]
           rfl
     _ = tateCohomologyIsoOfCompatiblePair (MulAut.conjNormal η).symm

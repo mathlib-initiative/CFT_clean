@@ -175,7 +175,7 @@ theorem restrictedNormCokerConjIso_tateZeroCokernelIso'
   refine congrArg (fun f => f ≫ (tateCohomologyZeroIso A).inv) ?_
   refine ModuleCat.hom_ext (LinearMap.ext fun x => ?_)
   simp only [ModuleCat.hom_comp, ModuleCat.hom_ofHom, LinearMap.comp_apply, Submodule.mkQ_apply,
-    Submodule.mapQ_apply, LinearEquiv.toModuleIso_hom, LinearEquiv.coe_coe]
+    Submodule.mapQ_apply, LinearEquiv.toModuleIso_hom, LinearEquiv.coe_toLinearMap]
   rw [restrictedH0CoeffNormNormCoker_changeOfGroupIso_mk, Submodule.quotEquivOfEq_mk]
   refine congrArg Submodule.Quotient.mk (Subtype.ext ?_)
   rw [compatibleInvariantsMap_coe, invariantsIsoEquiv_apply_coe, invariantsResEquiv_symm_apply_coe]

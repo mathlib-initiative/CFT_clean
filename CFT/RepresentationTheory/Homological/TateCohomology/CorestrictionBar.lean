@@ -99,7 +99,7 @@ lemma corBarComponent_hom_single' (n : ℕ) (τ : Fin n → G) (g : G) (r : k) :
             (⟨g * (rep (Quotient.mk _ g))⁻¹, resFree_mem H rep hrep g⟩ : H) r) := by
   rw [corBarComponent, resFreeLift, Rep.hom_comp, Representation.IntertwiningMap.comp_apply,
     resFreeIso, Rep.mkIso_hom_hom_apply, Representation.Equiv.toLinearMap_mk',
-    LinearEquiv.coe_coe, resFreeLinearEquiv_single_single, Rep.hom_ofHom,
+    LinearEquiv.coe_toLinearMap, resFreeLinearEquiv_single_single, Rep.hom_ofHom,
     Representation.freeLift_single_single, Representation.free_single_single]
   simp
 

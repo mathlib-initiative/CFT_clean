@@ -772,7 +772,7 @@ theorem restrictedH0CoeffNormNormKer_self :
   classical
   refine LinearMap.ext fun w => ?_
   obtain ⟨c, hcmem⟩ := w
-  rw [LinearMap.comp_apply, LinearMap.id_apply, LinearEquiv.coe_coe]
+  rw [LinearMap.comp_apply, LinearMap.id_apply, LinearEquiv.coe_toLinearMap]
   apply Subtype.ext
   rw [restrictedH0CoeffNormNormKer_changeOfGroupIso_val]
   -- The underlying coinvariants class of the kernel leg on `⟨c, _⟩` is
@@ -859,7 +859,7 @@ theorem restrictedH0CoeffNormNormKer_comp :
   | h x =>
     intro hz
     simp only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_ofHom,
-      LinearEquiv.coe_coe]
+      LinearEquiv.coe_toLinearMap]
     -- Compute the LHS's underlying `(G/W)`-class by splicing the two legs.
     rw [restrictedH0CoeffNormNormKer_changeOfGroupIso_leg_val hUW SU SW hU hW hcompatUW,
       restrictedH0CoeffNormNormKer_changeOfGroupIso_leg_val hVU SV SU hV hU hcompatVU,

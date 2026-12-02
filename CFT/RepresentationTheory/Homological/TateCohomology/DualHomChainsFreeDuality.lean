@@ -178,7 +178,7 @@ theorem dualHomChainsXIso_hom_eq_freeTensorHomDuality (B : Rep k H) (n : ℕ) :
     (B.coinvariantsTensorFreeLEquiv (Fin n → H)).toModuleIso.hom) _).symm
   simp only [LinearMap.comp_apply, linearYoneda_obj_map, freeTensorHomDualityIso,
     LinearEquiv.toModuleIso_inv, LinearEquiv.toModuleIso_hom, ModuleCat.hom_ofHom,
-    LinearEquiv.coe_coe, Quiver.Hom.unop_op]
+    LinearEquiv.coe_toLinearMap, Quiver.Hom.unop_op]
   rw [dualHomChainsXEquiv_apply_eq]
   refine Eq.trans ?_ (coinvariantsTensorFreeLEquiv_freeTensorHomDualityEquiv_symm B _ _).symm
   rw [← Category.assoc, ← freeDualIso_hom_comp_dual_isoStandardComplex_inv_f]

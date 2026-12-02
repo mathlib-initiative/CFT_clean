@@ -87,7 +87,8 @@ theorem normEndo_coind_apply (hNK : N ≤ K) (w : (Wmod B K).V) (g : Q) :
     · intro σ; ext; simp [mul_assoc]
   · -- `w.1 (g * τ) = B.ρ (g τ g⁻¹) (w.1 g)` from the coinduction property of `w`.
     have hmem : g * (τ : Q) * g⁻¹ ∈ K := hNK (by simpa using ‹N.Normal›.conj_mem τ τ.property g)
-    have hcoind := (Representation.mem_coindV K.subtype (Rep.res K.subtype B).ρ w.val).1 w.property
+    -- v4.37.0-rc1: `mem_coindV`'s `φ σ f` are now implicit; infer them from `w.property`.
+    have hcoind := (Representation.mem_coindV).1 w.property
       ⟨g * (τ : Q) * g⁻¹, hmem⟩ g
     simp only [Subgroup.coe_subtype] at hcoind
     rw [show g * (τ : Q) * g⁻¹ * g = g * (τ : Q) by group] at hcoind
@@ -111,7 +112,7 @@ private lemma indToCoind_val_indVMk
       = Rep.indToCoindAux D g a h := by
   simp only [Rep.indToCoind, Representation.IndV.mk, LinearMap.coe_comp, Function.comp_apply,
     TensorProduct.mk_apply, Representation.Coinvariants.lift_mk, TensorProduct.lift.tmul,
-    LinearEquiv.coe_coe, MonoidAlgebra.coeffLinearEquiv_apply, MonoidAlgebra.coeff_single,
+    LinearEquiv.coe_toLinearMap, MonoidAlgebra.coeffLinearEquiv_apply, MonoidAlgebra.coeff_single,
     Finsupp.linearCombination_single, one_smul]
   rfl
 
@@ -194,7 +195,7 @@ theorem coindCoinvIso_hom_apply (hNK : N ≤ K) (w : (Wmod B K).V) (g : Q) :
             (corLayerCoinvCoeffIso (B := B) (K := K) (N := N) hNK).hom.hom from rfl]
   -- Read off the coind value at `mk' N g` through the coefficient iso, then distribute the
   -- coinvariants-`mk` and factors 2, 3 over the coset sum.
-  rw [Representation.coindMap_coe_apply_apply]
+  rw [Representation.coe_coindMap_apply_apply]
   rw [map_sum, map_sum, map_sum, AddSubmonoidClass.coe_finsetSum, Finset.sum_apply, map_sum]
   -- Only the coset of `g` survives.
   rw [Finset.sum_eq_single (Quotient.mk (QuotientGroup.rightRel K) g)]
@@ -250,7 +251,7 @@ theorem coeffNorm_coindCoinvIso_coindFixedIso_compat (hNK : N ≤ K) :
   rw [Rep.hom_comp_toLinearMap, Rep.hom_comp_toLinearMap, LinearMap.comp_apply,
     LinearMap.comp_apply, IntertwiningMap.toLinearMap_apply, coindFixedIso_hom_apply_mk,
     Subtype.coe_mk, coeffNorm_hom_apply_mk, Rep.coindFunctor_map, Rep.hom_ofHom,
-    IntertwiningMap.toLinearMap_apply, Representation.coindMap_coe_apply_apply,
+    IntertwiningMap.toLinearMap_apply, Representation.coe_coindMap_apply_apply,
     coindCoinvIso_hom_apply B K N hNK w g, Rep.resMap_hom_apply,
     ← IntertwiningMap.toLinearMap_apply, coeffNorm_hom_apply_mk]
   exact normEndo_coind_apply B K N hNK w g

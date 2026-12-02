@@ -85,7 +85,7 @@ theorem tateProfiniteπ_proj_eq_tateZeroπ (C : Rep k G) (U : OpenNormalSubgroup
   -- representatives of the class in `(C^U)^{G/U} / N_{G/U}C^U`.
   rw [profiniteLayerTateZeroIso, Iso.trans_inv, tateZeroπ]
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply, LinearEquiv.toModuleIso_inv,
-    ModuleCat.hom_ofHom, LinearMap.coe_comp, LinearEquiv.coe_coe]
+    ModuleCat.hom_ofHom, LinearMap.coe_comp, LinearEquiv.coe_toLinearMap]
   -- `(layerTateZeroQuotEquiv C U).symm [x] = [(fixedInvariantsEquiv C U).symm x]`.
   have hkey : (layerTateZeroQuotEquiv C U).symm (Submodule.Quotient.mk x)
       = Submodule.Quotient.mk ((fixedInvariantsEquiv C (U : Subgroup G)).symm x) := by

@@ -580,7 +580,7 @@ private theorem homToChar_lcomp_ver
   apply CharacterModule.ext
   intro a
   dsimp only [LinearMap.comp_apply, CharacterModule.dual_apply, AddMonoidHom.comp_apply,
-    LinearMap.toAddMonoidHom_coe, LinearMap.lcomp_apply, LinearEquiv.coe_coe,
+    LinearMap.toAddMonoidHom_coe, LinearMap.lcomp_apply, LinearEquiv.coe_toLinearMap,
     LinearEquiv.coe_toLinearMap, homToChar_apply, homToChar_symm_apply]
   rw [LinearEquiv.apply_symm_apply]
   rfl
@@ -659,7 +659,7 @@ theorem hTwoZDualIsoAbelianization_symm_apply_eq [Finite G]
   simp only [CategoryTheory.Iso.trans_symm, CategoryTheory.Iso.trans_hom,
     CategoryTheory.Iso.symm_hom, LinearEquiv.toModuleIso]
   rw [ModuleCat.comp_apply, hom_eqToIso_inv_apply, ConcreteCategory.hom_ofHom,
-    LinearEquiv.coe_coe, LinearEquiv.symm_trans_apply, LinearEquiv.symm_symm,
+    LinearEquiv.coe_toLinearMap, LinearEquiv.symm_trans_apply, LinearEquiv.symm_symm,
     CharacterModule.congr, LinearEquiv.symm_ofLinearMap, LinearEquiv.coe_ofLinearMap,
     homToChar]
 
@@ -677,7 +677,7 @@ theorem hTwoZDualIsoAbelianization_apply_eq [Finite G]
   rw [CategoryTheory.Iso.toLinearEquiv_apply, hTwoZDualIsoAbelianization]
   simp only [CategoryTheory.Iso.trans_hom, LinearEquiv.toModuleIso]
   rw [ModuleCat.comp_apply, hom_eqToIso_hom_apply, ConcreteCategory.hom_ofHom,
-    LinearEquiv.coe_coe, LinearEquiv.trans_apply, CharacterModule.congr,
+    LinearEquiv.coe_toLinearMap, LinearEquiv.trans_apply, CharacterModule.congr,
     LinearEquiv.coe_ofLinearMap, homToChar]
 
 attribute [local instance] Fintype.ofFinite in
@@ -753,7 +753,7 @@ theorem cor_dual_eq_transfer (H : Subgroup G) [H.FiniteIndex] [Finite H]
       LinearEquiv.apply_symm_apply]
   rw [CharacterModule.dual_apply, CharacterModule.dual_apply]; erw [CharacterModule.dual_apply]
   rw [AddMonoidHom.comp_apply, AddMonoidHom.comp_apply, AddMonoidHom.comp_apply]
-  simp only [LinearMap.toAddMonoidHom_coe, LinearMap.comp_apply, LinearEquiv.coe_coe,
+  simp only [LinearMap.toAddMonoidHom_coe, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
     LinearEquiv.trans_apply, LinearEquiv.symm_trans_apply, htriso, htriso_symm,
     characterModuleReflexive_apply, LinearEquiv.apply_symm_apply]
   rw [characterModuleReflexive_apply, homToChar_apply, LinearMap.lcomp_apply,
@@ -928,7 +928,7 @@ private theorem homToChar_lcomp_pi (H : Subgroup G) :
   apply CharacterModule.ext
   intro a
   dsimp only [LinearMap.comp_apply, CharacterModule.dual_apply, AddMonoidHom.comp_apply,
-    LinearMap.toAddMonoidHom_coe, LinearMap.lcomp_apply, LinearEquiv.coe_coe,
+    LinearMap.toAddMonoidHom_coe, LinearMap.lcomp_apply, LinearEquiv.coe_toLinearMap,
     LinearEquiv.coe_toLinearMap, homToChar_apply, homToChar_symm_apply]
   rw [LinearEquiv.apply_symm_apply]
   rfl
@@ -1057,7 +1057,7 @@ theorem res_dual_eq_pi (H : Subgroup G) [H.FiniteIndex] [Finite H]
       LinearEquiv.apply_symm_apply]
   rw [CharacterModule.dual_apply, CharacterModule.dual_apply]; erw [CharacterModule.dual_apply]
   rw [AddMonoidHom.comp_apply, AddMonoidHom.comp_apply, AddMonoidHom.comp_apply]
-  simp only [LinearMap.toAddMonoidHom_coe, LinearEquiv.coe_coe,
+  simp only [LinearMap.toAddMonoidHom_coe, LinearEquiv.coe_toLinearMap,
     LinearEquiv.symm_trans_apply, htriso_symm, characterModuleReflexive_apply]
   rw [characterModuleReflexive_apply, LinearEquiv.trans_apply, homToChar_apply]
   -- Restate the tainted (defeq) composite with a fresh, `groupCohomology`-typed

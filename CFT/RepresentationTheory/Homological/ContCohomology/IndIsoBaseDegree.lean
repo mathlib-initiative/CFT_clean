@@ -79,7 +79,7 @@ noncomputable abbrev augMap : MonoidAlgebra k G →ₗ[k] k :=
 omit [Group G] in
 @[simp]
 lemma augMap_single (g : G) (r : k) : augMap (MonoidAlgebra.single g r) = r := by
-  simp only [augMap, LinearMap.coe_comp, LinearEquiv.coe_coe, Function.comp_apply,
+  simp only [augMap, LinearMap.coe_comp, LinearEquiv.coe_toLinearMap, Function.comp_apply,
     MonoidAlgebra.coeffLinearEquiv_apply, MonoidAlgebra.coeff_single,
     Finsupp.linearCombination_single, smul_eq_mul, mul_one]
 

@@ -162,9 +162,11 @@ lemma freeLiftLEquiv_symm_naturality {α : Type u} {M N : Rep k G} (ψ : M ⟶ N
 -- Mathlib definitions bridging the two spellings are opened here, scoped to this theorem,
 -- instead of switching off `backward.isDefEq.respectTransparency` (each one measured
 -- load-bearing).
+-- v4.37.0-rc1: `ChainComplex.linearYonedaObj` and `CategoryTheory.linearYoneda` are now globally
+-- `[implicit_reducible]` upstream (setting them locally again errors); dropped from the list.
+-- `Rep.barResolution` and `mapProjectiveResolution` remain semireducible upstream and load-bearing.
 attribute [local implicit_reducible] Rep.barResolution
-  CategoryTheory.Functor.mapProjectiveResolution ChainComplex.linearYonedaObj
-  CategoryTheory.linearYoneda in
+  CategoryTheory.Functor.mapProjectiveResolution in
 /-- **Constituent (Φ) naturality.** The cochain-level Shapiro isomorphism `shPhi`
 is natural in the coefficient `H`-module `A`: precomposition by
 `cochainsMap (id) (Coind f)` corresponds, across `shPhi`, to postcomposition by
@@ -210,9 +212,9 @@ This is `projRes_isoExt_inv_naturality` (`ShapiroGlue.lean`) at `P := shRes H`.
 -- blueprint.tex foundations:shapiro (Prop. 1.13) — Ext-comparison naturality (isoExt square) -/
 theorem isoExt_inv_naturality (H : Subgroup G) {A B : Rep k H} (f : A ⟶ B) (n : ℕ) :
     HomologicalComplex.homologyMap (linYonedaMap (shRes H).complex f) n ≫
-        ((shRes H).isoExt n B).inv =
-      ((shRes H).isoExt n A).inv ≫
-        ((Ext k (Rep k H) n).obj (Opposite.op (Rep.trivial k H k))).map f :=
+        ((shRes H).extIsoHomologyLinearYonedaObj B n).inv =
+      ((shRes H).extIsoHomologyLinearYonedaObj A n).inv ≫
+        ((Abelian.linearExtFunctor k (Rep k H) n).obj (Opposite.op (Rep.trivial k H k))).map f :=
   projRes_isoExt_inv_naturality (shRes H) f n
 
 
@@ -225,7 +227,7 @@ on `Hⁿ(H, -)`. Reduces to naturality of `inhomogeneousCochainsIso` and of
 -- blueprint.tex foundations:shapiro (Prop. 1.13) — Ext-comparison naturality (isoExt-Ext square) -/
 theorem groupCohomologyIsoExt_inv_naturality (H : Subgroup G) {A B : Rep k H}
     (f : A ⟶ B) (n : ℕ) :
-    ((Ext k (Rep k H) n).obj (Opposite.op (Rep.trivial k H k))).map f ≫
+    ((Abelian.linearExtFunctor k (Rep k H) n).obj (Opposite.op (Rep.trivial k H k))).map f ≫
         (groupCohomologyIsoExt B n).inv =
       (groupCohomologyIsoExt A n).inv ≫
         HomologicalComplex.homologyMap (groupCohomology.cochainsMap (MonoidHom.id _) f) n :=
@@ -640,7 +642,8 @@ noncomputable def shCounit :
         intro g t
         have hx : (x : G → B) ((H.subtype t⁻¹ : G) * (g⁻¹ * σ)) =
             (Rep.res H.subtype B).ρ (t⁻¹) ((x : G → B) (g⁻¹ * σ)) :=
-          (Representation.mem_coindV _ _ _).1 x.property (t⁻¹) (g⁻¹ * σ)
+          -- v4.37.0-rc1: `mem_coindV` takes `φ`/`σ`/`f` implicitly; inferred from `x.property`.
+          (Representation.mem_coindV).1 x.property (t⁻¹) (g⁻¹ * σ)
         simp only [hFdef]
         rw [mul_inv_rev]
         have harg : ((t : G)⁻¹ * g⁻¹ * σ) = (H.subtype t⁻¹ : G) * (g⁻¹ * σ) := by
@@ -934,7 +937,7 @@ theorem coindResTrace_eq_shCounit (B : Rep k G) (H : Subgroup G) [Finite G]
       rw [hmg]; group
     -- `H`-equivariance of `w`
     have hw : w.val (e q).out = B.ρ (((m⁻¹ : H) : G)) (w.val (q.out : G)⁻¹) := by
-      have hmem2 := (Representation.mem_coindV H.subtype σ w.val).1 w.property (m⁻¹) ((q.out : G)⁻¹)
+      have hmem2 := (Representation.mem_coindV).1 w.property (m⁻¹) ((q.out : G)⁻¹)
       rw [hfac]
       simpa [hσ, Rep.coe_res_obj_ρ'] using hmem2
     rw [hw, hinv, ← mul_apply_eq_comp, ← map_mul]
@@ -1289,7 +1292,7 @@ noncomputable def shEval1 :
     intro h
     -- coinduction condition at `g = 1`
     have hc : (x.val : G → A) (H.subtype h * 1) = A.ρ h ((x.val : G → A) 1) :=
-      (Representation.mem_coindV H.subtype A.ρ (x.val : G → A)).1 x.val.property h 1
+      (Representation.mem_coindV).1 x.val.property h 1
     -- `G`-invariance of `x`: it is constant
     rw [mul_one, coind_invariants_apply_eq H A x (H.subtype h)] at hc
     exact hc.symm⟩
@@ -1406,7 +1409,8 @@ theorem sh_zero_cochain :
   dsimp only [Rep.coindFunctor_obj]
   unfold groupCohomology.cochainsIso₀
   rw [LinearEquiv.toModuleIso_hom, ModuleCat.hom_ofHom, ModuleCat.hom_ofHom, he1,
-    LinearMap.comp_apply, LinearMap.proj_apply, Submodule.subtype_apply, LinearEquiv.coe_coe,
+    LinearMap.comp_apply, LinearMap.proj_apply, Submodule.subtype_apply,
+    LinearEquiv.coe_toLinearMap,
     LinearEquiv.funUnique_apply, Function.eval_apply]
 
 -- `sh_hom` rewrites `sh H A 0` (typed at `groupCohomology`) into `homologyMap (shPhi H A) 0 ≫ …`
@@ -1542,7 +1546,7 @@ theorem cor_comp_sh_eq_zero (B : Rep k G) (H : Subgroup G) [Finite (G ⧸ H)] :
   have ha : ∀ (x : (coind H.subtype A).ρ.invariants) (h : H),
       A.ρ h ((x.val : G → A) 1) = (x.val : G → A) 1 := by
     intro x h
-    have hc := (Representation.mem_coindV H.subtype A.ρ (x.val : G → A)).1 x.val.property h 1
+    have hc := (Representation.mem_coindV).1 x.val.property h 1
     rw [mul_one, hconst x (H.subtype h)] at hc
     exact hc.symm
   -- The invariants-level identity `corNorm ∘ shEval1 = (invariantsFunctor).map ν`.

@@ -108,7 +108,7 @@ theorem totallyDisconnectedSpace_quotient (hH : IsClosed (H : Set G)) :
   have hf_cont : Continuous f :=
     continuous_pi fun _ => continuous_id.quotient_map' _
   have hf_inj : Function.Injective f := by
-    refine fun q₁ q₂ => Quotient.inductionOn₂' q₁ q₂ (fun a b hq => ?_)
+    refine fun q₁ q₂ => Quotient.inductionOn₂ q₁ q₂ (fun a b hq => ?_)
     -- `hq` says `(a : G ⧸ N) = b` for every open `N ⊇ H`; conclude `a⁻¹ * b ∈ H = sInf S`.
     change (QuotientGroup.mk a : G ⧸ H) = QuotientGroup.mk b
     rw [QuotientGroup.eq, hHeq, Subgroup.mem_sInf]

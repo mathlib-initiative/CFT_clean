@@ -156,7 +156,7 @@ lemma cohH0FixedIsoInvariants_inv_H0Iso_coe (x : A.ρ.invariants) :
     (((groupCohomology.H0Iso (Rep.quotientToInvariants A U)).hom.hom
         ((cohH0FixedIsoInvariants A U).inv.hom x)).val.val : A) = (x.val : A) := by
   simp only [cohH0FixedIsoInvariants, Iso.trans_inv, ModuleCat.hom_comp, LinearMap.comp_apply,
-    LinearEquiv.toModuleIso_inv, ModuleCat.hom_ofHom, LinearEquiv.coe_coe]
+    LinearEquiv.toModuleIso_inv, ModuleCat.hom_ofHom, LinearEquiv.coe_toLinearMap]
   rw [ModuleCat.hom_inv_apply, fixedInvariantsEquiv_symm_apply_coe_coe]
 
 /-- Underlying-`A`-vector computation of the transport `recDomainTransport` through the
@@ -171,7 +171,8 @@ lemma recDomainTransport_hom_coe (h : U ≤ K)
           ((Rep.quotientToInvariants A U).quotientToInvariants
             (K.map (QuotientGroup.mk' U)))).hom.hom w).val.val.val : A) := by
   simp only [recDomainTransport, Iso.trans_hom, Iso.symm_hom, ModuleCat.hom_comp,
-    LinearMap.comp_apply, LinearEquiv.toModuleIso_hom, ModuleCat.hom_ofHom, LinearEquiv.coe_coe]
+    LinearMap.comp_apply, LinearEquiv.toModuleIso_hom, ModuleCat.hom_ofHom,
+    LinearEquiv.coe_toLinearMap]
   rw [ModuleCat.hom_inv_apply, recDomainInvEquiv_coe]
 
 end InvEquiv

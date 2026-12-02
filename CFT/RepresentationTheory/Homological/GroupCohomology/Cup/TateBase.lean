@@ -313,7 +313,7 @@ theorem indTensorFirstIso_hom_apply (A B : Rep k G) (x : G → A) (b : B) (τ : 
   rw [indTensorFirstIso, Rep.mkIso]
   rw [Rep.hom_ofHom, Representation.Equiv.toIntertwiningMap_mk',
     Representation.IntertwiningMap.coe_mk, TensorProduct.piLeft]
-  rw [LinearEquiv.coe_coe, LinearEquiv.trans_apply]
+  rw [LinearEquiv.coe_toLinearMap, LinearEquiv.trans_apply]
   rw [LinearEquiv.trans_apply, TensorProduct.comm_tmul, piRight_apply, piRightHom_tmul,
     LinearEquiv.piCongrRight_apply, TensorProduct.comm_tmul]
 

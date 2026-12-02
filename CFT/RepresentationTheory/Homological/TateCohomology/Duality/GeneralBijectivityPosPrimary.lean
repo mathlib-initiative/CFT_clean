@@ -384,7 +384,7 @@ private theorem exists_primary_add_coprime_nsmul_eq_zero {X : Type*} [AddCommGro
 -- `p`-Sylow comap (topology bookkeeping on `aSideTopology`), Pontryagin extension, pull-back
 -- through the full iso, primary splitting, and the restriction-back computation.
 -- (2) Extraction: done — the primary splitting is `exists_primary_add_coprime_nsmul_eq_zero`
--- and the hand-rolled `nsmul` evaluation was replaced by `ContinuousAddMonoidHom.nsmul_apply`;
+-- and the hand-rolled `nsmul` evaluation was replaced by `smul_apply`;
 -- no construction is at fault.  (3) Strategy: direct, not circular.
 /-- **Surjectivity core of the `ℤ`-free `p`-part restriction bridge**
 (`dual:abstract`(ii) Step 3): the `p`-primary restriction
@@ -458,10 +458,10 @@ theorem thetaGeTwoPrimaryMap_surjective_free (A C : Rep ℤ G) [Module.Finite �
     rw [map_nsmul, eTgt.apply_symm_apply]; exact hw.symm
   have hmΨ0 : m • (Ψ xq) = 0 := by rw [← map_nsmul, hmxq, map_zero]
   have hΨxq0 : (Ψ xq) (↑y) = 0 := by
-    rw [hy_eq, map_nsmul, ← ContinuousAddMonoidHom.nsmul_apply, hmΨ0]; simp
+    rw [hy_eq, map_nsmul, ← smul_apply, hmΨ0]; simp
   -- Conclude: `Ψ xp (↑y) = χ (↑y) - Ψ xq (↑y) = ψ y`.
   have key : (Ψ xp) (↑y) + (Ψ xq) (↑y) = ψ y := by
-    rw [← ContinuousAddMonoidHom.add_apply, hadd, hχ y]
+    rw [← add_apply, hadd, hχ y]
   rw [hΨxq0, add_zero] at key
   exact key
 

@@ -544,7 +544,7 @@ theorem homNorm_negTerm_surjective (i : ℕ) [NeZero i] :
   have hsum : (∑ g : G, A.ρ g (z ((negTerm k G i).ρ g⁻¹ (MonoidAlgebra.single a b))))
       = A.ρ (a 0) (z ((negTerm k G i).ρ (a 0)⁻¹ (MonoidAlgebra.single a b))) := by
     refine Finset.sum_eq_single (a 0) (fun g _ hg => ?_) (fun h => absurd (Finset.mem_univ _) h)
-    rw [hρ, hz, LinearMap.comp_apply, LinearEquiv.coe_coe,
+    rw [hρ, hz, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
       MonoidAlgebra.coeffLinearEquiv_apply, MonoidAlgebra.coeff_single,
       Finsupp.linearCombination_single]
     have hne : (g⁻¹ • a) 0 ≠ 1 := by
@@ -552,7 +552,7 @@ theorem homNorm_negTerm_surjective (i : ℕ) [NeZero i] :
       intro hcontra
       exact hg (by rw [← mul_one g, ← hcontra, mul_inv_cancel_left])
     rw [ite_eq_right hne, smul_zero, map_zero]
-  rw [hsum, hρ, hz, LinearMap.comp_apply, LinearEquiv.coe_coe,
+  rw [hsum, hρ, hz, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
     MonoidAlgebra.coeffLinearEquiv_apply, MonoidAlgebra.coeff_single,
     Finsupp.linearCombination_single]
   -- `((a 0)⁻¹ • a) 0 = 1`, so we are on the representative branch.

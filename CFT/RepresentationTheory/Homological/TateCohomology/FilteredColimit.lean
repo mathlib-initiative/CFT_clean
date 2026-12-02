@@ -79,7 +79,8 @@ noncomputable def chainsEvalIsoCochainsEval [Finite G] (n : ℕ) :
       CochainComplex.of_X]
     refine ModuleCat.hom_ext (LinearMap.ext fun x => funext fun g => ?_)
     simp only [LinearEquiv.toModuleIso_hom, ModuleCat.hom_comp, ConcreteCategory.hom_ofHom,
-      chainsMap_id_f_hom_eq_mapRange, LinearMap.coe_comp, LinearEquiv.coe_coe, Function.comp_apply,
+      chainsMap_id_f_hom_eq_mapRange, LinearMap.coe_comp, LinearEquiv.coe_toLinearMap,
+      Function.comp_apply,
       Finsupp.mapRange.linearMap_apply, Representation.IntertwiningMap.coe_toLinearMap,
       Finsupp.linearEquivFunOnFinite_apply, Finsupp.mapRange_apply,
       groupCohomology.cochainsMap_id_f_hom_eq_compLeft, LinearMap.compLeft_apply])

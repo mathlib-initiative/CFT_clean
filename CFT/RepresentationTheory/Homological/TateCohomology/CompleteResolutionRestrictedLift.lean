@@ -226,7 +226,7 @@ lemma transferLinear_single (n : ℕ) (d : Fin (n + 1) → ↥H) (r : k) :
     transferLinear H n (MonoidAlgebra.single d r)
       = ∑ c ∈ cosetFiber H n d, MonoidAlgebra.single c r := by
   rw [transferLinear]
-  simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_coe]
+  simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_toLinearMap]
   rw [show (MonoidAlgebra.coeffLinearEquiv k) (MonoidAlgebra.single d r)
       = Finsupp.single d r from rfl, Finsupp.linearCombination_single, Finset.smul_sum]
   refine Finset.sum_congr rfl fun c _ => ?_

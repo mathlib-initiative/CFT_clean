@@ -424,8 +424,9 @@ theorem cupH_π_π (A B : Rep k G) (p q : ℕ)
     apply Subtype.ext
     rw [restrictBilin_apply_coe, cocycleClass_coe, cocycleClass_coe, cocycleClass_coe,
       iCocycles_mk, iCocycles_mk, iCocycles_mk]
-  rw [cupH, LinearMap.compl₁₂_apply, LinearMap.compr₂_apply, LinearEquiv.coe_coe,
-    LinearEquiv.coe_coe, LinearEquiv.coe_coe, cohomologyQuotEquiv_π, cohomologyQuotEquiv_π,
+  rw [cupH, LinearMap.compl₁₂_apply, LinearMap.compr₂_apply, LinearEquiv.coe_toLinearMap,
+    LinearEquiv.coe_toLinearMap, LinearEquiv.coe_toLinearMap,
+    cohomologyQuotEquiv_π, cohomologyQuotEquiv_π,
     bilinearQuotient_mk_mk, key, ← cohomologyQuotEquiv_π, LinearEquiv.symm_apply_apply]
 
 /-! ### Degree-`(0,0)` cup product and its compatibility with `cupH`

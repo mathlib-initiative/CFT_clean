@@ -129,7 +129,7 @@ theorem componentNegEquiv_zero_chainsIso₀_inv_gen (C : Rep k G) (E : C) :
     simp only [map_one, one_apply_eq_self]
     -- `((chainsIso₀ C).inv E) g = single default E g = E` (`Fin 0 → G` is a subsingleton).
     simp only [groupHomology.chainsIso₀, LinearEquiv.toModuleIso_inv, ModuleCat.hom_ofHom,
-      LinearEquiv.coe_coe, Finsupp.uniqueLinearEquiv_symm_apply_apply]
+      LinearEquiv.coe_toLinearMap, Finsupp.uniqueLinearEquiv_symm_apply_apply]
   -- Cancel the self-duality round-trip on the argument at the morphism level.
   rw [mixedDomainIso_inv_single_eq_dual, Rep.hom_comp,
     Representation.IntertwiningMap.comp_apply]

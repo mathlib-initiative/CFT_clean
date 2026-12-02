@@ -232,10 +232,10 @@ noncomputable def rightMulCosetEquiv (g : G) : rightCosets H ≃ rightCosets H :
       have : (b * g⁻¹) * (a * g⁻¹)⁻¹ = b * a⁻¹ := by group
       rw [this]; exact hab)
     left_inv := fun q => by
-      induction q using Quotient.inductionOn' with
+      induction q using Quotient.inductionOn with
       | h x => simp only [Quotient.map'_mk'', mul_inv_cancel_right]
     right_inv := fun q => by
-      induction q using Quotient.inductionOn' with
+      induction q using Quotient.inductionOn with
       | h x => simp only [Quotient.map'_mk'', inv_mul_cancel_right] }
 
 -- Transparent wrapper: `rightMulCosetEquiv g` is the `Equiv` bundling `Quotient.map' (· * g)`

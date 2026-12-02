@@ -557,7 +557,7 @@ theorem tateCoindStd_barShapiro_opcyclesSeam_component [DecidableEq G]
   have hu : (groupCohomology.cochainsIso₀ B).hom.hom ((κ.f 0).hom φ)
       = ((φ (default : Fin 0 → G)).val) (1 : G) := by
     simpa only [groupCohomology.cochainsIso₀, LinearEquiv.toModuleIso_hom, ModuleCat.hom_ofHom,
-      LinearEquiv.coe_coe, LinearEquiv.funUnique_apply, Function.eval] using
+      LinearEquiv.coe_toLinearMap, LinearEquiv.funUnique_apply, Function.eval] using
       tateCoindStd_transport_f_zero_default B φ
   have hvmem : (groupCohomology.cochainsIso₀ B).hom.hom ((g.f 0).hom φ)
         - ((φ (default : Fin 0 → G)).val) (1 : G) ∈ Set.range B.ρ.norm :=

@@ -332,7 +332,7 @@ theorem negOneTargetLift_continuous (hlc : IsLevelCompact A) (U : OpenNormalSubg
   change (x.val : (Rep.quotientToInvariants A U.toSubgroup).V)
       = (groupHomology.chainsIso₀ (Rep.quotientToInvariants A U.toSubgroup)).inv.hom x.val c
   simp only [groupHomology.chainsIso₀, LinearEquiv.toModuleIso_inv, ModuleCat.hom_ofHom,
-    LinearEquiv.coe_coe, Finsupp.uniqueLinearEquiv_symm_apply_apply]
+    LinearEquiv.coe_toLinearMap, Finsupp.uniqueLinearEquiv_symm_apply_apply]
 
 /-- Local name of the shared `ShortComplex.moduleCatHomologyIso_hom_homologyMap_mkQ`
 (`CFT/Algebra/Homology/ShortComplex/ModuleCat.lean`), which replaced this

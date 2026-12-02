@@ -117,7 +117,7 @@ theorem layerTateZeroLimitQuotIso_naturality (hA' : IsLevelCompact A') (hA : IsL
       = (layerTateZeroFullLimitIso A').inv.hom (tateZeroDiagLinear A' c) := by
     rw [layerTateZeroLimitQuotIso]
     simp only [Iso.trans_inv, ModuleCat.hom_comp, LinearMap.comp_apply,
-      LinearEquiv.toModuleIso_inv, ModuleCat.hom_ofHom, LinearEquiv.coe_coe, hsymm]
+      LinearEquiv.toModuleIso_inv, ModuleCat.hom_ofHom, LinearEquiv.coe_toLinearMap, hsymm]
   set u1 := (layerTateZeroFullLimitIso A').inv.hom (tateZeroDiagLinear A' c) with hu1
   set u2 := (limMap (layerTateZeroCoeffNatTrans A' A i)).hom u1 with hu2
   -- Per-layer value of `u2`: the coefficient map sends `[c]` to `[f^G c]`.
@@ -141,7 +141,7 @@ theorem layerTateZeroLimitQuotIso_naturality (hA' : IsLevelCompact A') (hA : IsL
     Submodule.mapQ_apply]
   rw [hinv, ← hu2, layerTateZeroLimitQuotIso]
   simp only [Iso.trans_hom, ModuleCat.hom_comp, LinearMap.comp_apply,
-    LinearEquiv.toModuleIso_hom, ModuleCat.hom_ofHom, LinearEquiv.coe_coe]
+    LinearEquiv.toModuleIso_hom, ModuleCat.hom_ofHom, LinearEquiv.coe_toLinearMap]
   -- `layerTateZeroFullLimitIso A .hom u2` is the diagonal family of `f^G c`.
   have hw : (layerTateZeroFullLimitIso A).hom.hom u2
       = tateZeroDiagLinear A (coeffInvariantsMapG A' A i c) := by

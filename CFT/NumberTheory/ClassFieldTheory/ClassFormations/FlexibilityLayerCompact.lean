@@ -565,7 +565,7 @@ chain on the empty tuple. -/
 lemma chainsIso₀_inv_hom_apply {H : Type u} [Group H] (M : Rep k H) (x : M.V) :
     (groupHomology.chainsIso₀ M).inv.hom x = Finsupp.single (default : Fin 0 → H) x := by
   simp only [groupHomology.chainsIso₀, LinearEquiv.toModuleIso, ModuleCat.hom_ofHom,
-    LinearEquiv.coe_coe, Finsupp.uniqueLinearEquiv_symm_apply]
+    LinearEquiv.coe_toLinearMap, Finsupp.uniqueLinearEquiv_symm_apply]
 
 /-- On chain degree `0`, `groupHomology.chainsIso₀` sends a single chain (on the unique empty
 tuple) to its coefficient. -/

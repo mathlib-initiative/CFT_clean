@@ -376,7 +376,7 @@ theorem hTwoZDualIsoAbelianization_hom_apply (G : Type) [Group G] [Finite G]
         (CharacterModule.congr (hTwoZCharEquiv G) x) := by
   rw [hTwoZDualIsoAbelianization]
   simp only [Iso.trans_hom, eqToIso.hom, ModuleCat.hom_comp, ModuleCat.hom_ofHom,
-    LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.trans_apply,
+    LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.trans_apply,
     LinearEquiv.toModuleIso_hom, hTwoZCharEquiv]
   congr 2
   exact eqToHom_moduleCat_apply _ x
@@ -415,7 +415,8 @@ theorem hTwoZCharEquiv_symm_naturality
       = (homQZInduced φ).hom ((toCharEquiv B).symm c) := by
     apply (toCharEquiv A).injective
     have e2 := LinearMap.congr_fun (toCharEquiv_naturality φ) ((toCharEquiv B).symm c)
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.apply_symm_apply] at e2
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
+      LinearEquiv.apply_symm_apply] at e2
     rw [LinearEquiv.apply_symm_apply]
     exact e2
   -- Assemble.

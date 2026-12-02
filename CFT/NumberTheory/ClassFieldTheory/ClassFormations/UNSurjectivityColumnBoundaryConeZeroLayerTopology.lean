@@ -171,7 +171,7 @@ theorem continuous_flexLayerZeroLift :
     intro z
     rw [flexLayerZeroLift_coe]
     simp only [groupCohomology.cochainsIso₀, LinearEquiv.toModuleIso_hom,
-      ModuleCat.hom_ofHom, LinearEquiv.coe_coe, LinearEquiv.funUnique_apply, Function.eval]
+      ModuleCat.hom_ofHom, LinearEquiv.coe_toLinearMap, LinearEquiv.funUnique_apply, Function.eval]
     exact congrArg (fun w => (z.val w : ↥(F.residualRep U)))
       (Subsingleton.elim (α := Fin 0 → G ⧸ U.toSubgroup) _ _)
   have heval : @Continuous _ _ (flexCyclesTopology hlc F U 0) (flexCoeffTopology hlc F U)

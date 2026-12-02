@@ -2343,9 +2343,9 @@ noncomputable def dcQuotEquiv :
     rw [DoubleCoset.eq]
     exact ⟨1, H.one_mem, a⁻¹ * b, hm, by group⟩)
   left_inv := by
-    rintro q; refine Quotient.inductionOn' q fun g => ?_; rfl
+    rintro q; refine Quotient.inductionOn q fun g => ?_; rfl
   right_inv := by
-    rintro x; refine Quotient.inductionOn' x fun g => ?_; rfl
+    rintro x; refine Quotient.inductionOn x fun g => ?_; rfl
 
 variable (A : Rep k G) [Fintype (G ⧸ H)]
 

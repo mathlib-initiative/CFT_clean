@@ -235,7 +235,7 @@ theorem eps_hom_toLinearMap :
   refine MonoidAlgebra.lhom_ext' fun g => LinearMap.ext fun r => ?_
   change (eps (G := G)).hom (MonoidAlgebra.single g r) = _
   rw [eps_single]
-  simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, MonoidAlgebra.lsingle_apply,
+  simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, MonoidAlgebra.lsingle_apply,
     MonoidAlgebra.coeffLinearEquiv_apply, MonoidAlgebra.coeff_single,
     Finsupp.linearCombination_single, smul_eq_mul, mul_one]
 
@@ -570,7 +570,8 @@ theorem sesLeftTensor_shortExact (A : Rep ℤ G)
         change ((Finsupp.lapply (1 : G) : (G →₀ ℤ) →ₗ[ℤ] ℤ) ∘ₗ
             (MonoidAlgebra.coeffLinearEquiv ℤ).toLinearMap)
           ((sesLeft (G := G) σ).f.hom.toLinearMap (1 : ℤ)) = 1
-        rw [h1, LinearMap.comp_apply, LinearEquiv.coe_coe, MonoidAlgebra.coeffLinearEquiv_apply,
+        rw [h1, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
+          MonoidAlgebra.coeffLinearEquiv_apply,
           Finsupp.lapply_apply, normElt_eq, MonoidAlgebra.coeff_sum, Finsupp.finsetSum_apply]
         simp [MonoidAlgebra.coeff_single]))
 
@@ -590,7 +591,8 @@ theorem sesRightTensor_shortExact (A : Rep ℤ G) :
         change (eps (G := G)).hom.toLinearMap
           ((MonoidAlgebra.lsingle (1 : G) : ℤ →ₗ[ℤ] MonoidAlgebra ℤ G) 1) = 1
         rw [eps_hom_toLinearMap, MonoidAlgebra.lsingle_apply]
-        simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, MonoidAlgebra.coeffLinearEquiv_apply,
+        simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
+          MonoidAlgebra.coeffLinearEquiv_apply,
           MonoidAlgebra.coeff_single, Finsupp.linearCombination_single, smul_eq_mul, mul_one]))
 
 /-!

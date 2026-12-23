@@ -1,5 +1,7 @@
 /-
 Copyright (c) 2026 CFT contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: CFT contributors
 -/
 -- Route-P-justified [Fintype] residual (task p15-finite-refactor-6-1; operator STANDING
 -- generalization commit 2343add70): this file is in the irreducible Tate-norm defeq cone
